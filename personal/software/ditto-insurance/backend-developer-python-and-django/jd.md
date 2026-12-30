@@ -1,3 +1,8 @@
+---
+type: note
+title: "jd"
+---
+
 # Backend Developer (Python and Django) at Ditto Insurance — Bengaluru, Karnataka, India | LinkedIn Jobs
 Ditto Insurance · Bengaluru, Karnataka, India
 https://in.linkedin.com/jobs/view/backend-developer-python-and-django-at-ditto-insurance-4489891446

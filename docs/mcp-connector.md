@@ -1,3 +1,8 @@
+---
+type: note
+title: "mcp connector"
+---
+
 # Hosted MCP connector (jobs.guaqai.me/mcp)
 
 Remote MCP server for Claude, ChatGPT, Cursor and any MCP client. Code: `scraper/mcp_transport.py`

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Wikimedia Foundation · Software Engineering Internship Program (2027)
 
 - Posting: https://job-boards.greenhouse.io/wikimedia/jobs/8268853

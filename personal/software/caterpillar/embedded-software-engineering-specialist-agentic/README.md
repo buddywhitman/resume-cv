@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Caterpillar · Embedded Software Engineering Specialist - Agentic IDE
 
 - Posting: https://cat.wd5.myworkdayjobs.com/en-US/CaterpillarCareers/job/Mossville-Illinois/Embedded-Software-Engineering-Specialist---Agentic-IDE_R0000404578

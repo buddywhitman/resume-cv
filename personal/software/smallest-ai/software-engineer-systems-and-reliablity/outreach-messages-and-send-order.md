@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Outreach · Smallest AI · Software Engineer - Systems and Reliability (`70fd055624`)
 Nothing here has been sent. Availability line: "I graduate in July 2027, can work remotely now and from the office from May."
 Send order: 1) co-founder (Sudarshan Kamath), 2) the SRE/infra engineer from people_todo (day 2+), 3) Akshat Mandloi only if no reply by day 5.

@@ -1,3 +1,8 @@
+---
+type: note
+title: "pinterest"
+---
+
 # Pinterest
 
 - Stage: not on file (?)

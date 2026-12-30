@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # GitLab · Threat Research Engineer
 
 - Posting: https://job-boards.greenhouse.io/gitlab/jobs/8867649002

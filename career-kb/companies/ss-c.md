@@ -1,3 +1,8 @@
+---
+type: note
+title: "ss c"
+---
+
 # SS&C
 
 - Stage: not on file (?)

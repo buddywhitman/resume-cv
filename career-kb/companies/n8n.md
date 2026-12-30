@@ -1,3 +1,8 @@
+---
+type: note
+title: "n8n"
+---
+
 # n8n
 
 - Stage: Raised $5200M (startup) · source: posting text: "investment - bringing us to a $5.2bn" (checked 2026-11-14)

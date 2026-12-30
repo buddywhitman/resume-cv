@@ -1,3 +1,8 @@
+---
+type: note
+title: "coinbase"
+---
+
 # Coinbase
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "ramp"
+---
+
 # Ramp
 
 - Stage: not on file (?)

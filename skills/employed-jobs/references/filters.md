@@ -1,3 +1,8 @@
+---
+type: note
+title: "filters"
+---
+
 # Filter vocabulary
 
 Pass these as arguments to `search_jobs`, `count_jobs`, `list_companies` and `export_jobs`. Exact ids matter: a wrong spelling gives a silent zero-row answer. When unsure, call `api_meta` and copy values from it.

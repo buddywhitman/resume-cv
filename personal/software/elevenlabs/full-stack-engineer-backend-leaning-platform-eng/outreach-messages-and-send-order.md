@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # ElevenLabs · Full-Stack Engineer (Backend Leaning) - Platform Engineering · outreach
 Shared ElevenLabs budget: at most 3 people across the Studio (`9f7ae8eda3`), Payments (`1c8c341511`) and Platform (`ca9979f304`) packets. Nothing is sent automatically.
 

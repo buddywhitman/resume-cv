@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # CynLr · Software Engineering Roles
 
 - Posting: https://jobs.ashbyhq.com/cynlr/770171cb-9407-4903-b87a-99f39b620710

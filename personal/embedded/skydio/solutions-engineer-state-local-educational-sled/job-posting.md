@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Solutions Engineer - State, Local, Educational (SLED)
 Skydio · US Remote
 https://jobs.ashbyhq.com/skydio/3a04cc3a-0474-4500-8c61-330e25da45f8

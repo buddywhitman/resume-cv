@@ -1,3 +1,8 @@
+---
+type: note
+title: "SECURITY"
+---
+
 # Security policy
 
 ## Reporting a vulnerability

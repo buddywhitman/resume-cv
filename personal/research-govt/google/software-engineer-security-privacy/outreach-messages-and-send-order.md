@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Outreach: Google · Software Engineer, Security/Privacy (Hyderabad)
 
 Send order: 1) alumni or team engineer via LinkedIn (owner search below; best odds for an Early role), 2) Preeti Lobana, 3) Heather Adkins. Nothing sent; drafts only.

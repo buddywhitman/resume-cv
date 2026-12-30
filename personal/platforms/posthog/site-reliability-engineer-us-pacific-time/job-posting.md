@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Site Reliability Engineer (US - Pacific/mountain time)
 PostHog · Remote (US)
 https://jobs.ashbyhq.com/PostHog/1464036f-94d5-4dbd-aef8-fe99246a26d4

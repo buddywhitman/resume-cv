@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach"
+---
+
 # Outreach playbook (referrals and direct notes)
 
 Read by the `jobhunt-deep` routine before it writes `applications/<id>/outreach.md`. A worked example sits on the state

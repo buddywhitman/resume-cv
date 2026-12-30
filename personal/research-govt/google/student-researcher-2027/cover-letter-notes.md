@@ -1,3 +1,8 @@
+---
+type: note
+title: "cover letter notes"
+---
+
 # Cover letter notes: Google Student Researcher 2027 (`2adc290756`)
 
 The packet had no cover letter before; `cover-letter.txt` is the one to paste or upload. It is about 400 words and every claim is in `career-kb` (ledger status in brackets).

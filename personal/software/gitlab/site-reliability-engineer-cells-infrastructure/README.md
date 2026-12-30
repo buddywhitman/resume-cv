@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # GitLab · Site Reliability Engineer, Cells Infrastructure
 
 - Posting: https://job-boards.greenhouse.io/gitlab/jobs/8867756002

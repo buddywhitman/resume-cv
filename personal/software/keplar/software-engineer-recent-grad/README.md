@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Keplar · Software Engineer, Recent Grad
 
 - Posting: https://jobs.ashbyhq.com/keplar/9da9bb8e-d7f1-4247-b6da-8392ebc852bd

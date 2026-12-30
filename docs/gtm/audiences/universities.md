@@ -1,3 +1,8 @@
+---
+type: note
+title: "universities"
+---
+
 > Draft, 2026-12-02. Not sent to anyone. Public page: /hiring-intelligence/universities. Spec: [../../b2b-personas.md](../../b2b-personas.md). Pricing: [../pricing-strategy.md](../pricing-strategy.md). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). State limits first: panel history is 86 days, coverage differs by country and source, stated visa only, no prediction claims.
 
 # Audience: universities and colleges

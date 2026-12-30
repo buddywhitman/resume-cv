@@ -1,3 +1,8 @@
+---
+type: note
+title: "blockers"
+---
+
 # Screening blockers: what gets a strong profile auto-rejected or quietly passed over
 
 Ordered by how often each one kills an application without a referral. Each has a fix you

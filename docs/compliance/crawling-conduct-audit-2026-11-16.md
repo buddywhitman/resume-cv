@@ -1,3 +1,8 @@
+---
+type: note
+title: "crawling conduct audit 2026 11 16"
+---
+
 > Part of the compliance pack, index: [README](README.md). Method: code read of `scraper/` at commit 20bdffdb plus `requirements.txt`; no production traffic was observed. Line numbers are as of that commit.
 
 > **Update 2026-11-16:** code fixes for this document's findings are on the remediation branch; see [remediation-status-2026-11-16.md](remediation-status-2026-11-16.md) for what is closed. The text below is the audit as written, before the fixes.

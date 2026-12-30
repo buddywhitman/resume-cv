@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Performance Engineer - Benchmarking
 Supabase · Remote, Global
 https://jobs.ashbyhq.com/supabase/11beb619-0c25-4b11-9818-3f18e278c65b

@@ -1,3 +1,8 @@
+---
+type: note
+title: "01 evidencerank"
+---
+
 # Study 1: EvidenceRank
 
 **Working title:** EvidenceRank: Eligibility-Constrained Job Ranking with Epistemically Typed Evidence

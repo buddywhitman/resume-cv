@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Data Platform Engineer
 ClickHouse · The Netherlands
 https://jobs.ashbyhq.com/clickhouse/6d2d05da-c1f4-4ff6-9d02-a30306940857

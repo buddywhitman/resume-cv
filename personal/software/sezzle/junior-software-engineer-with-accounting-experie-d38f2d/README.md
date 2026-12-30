@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Sezzle · Junior Software Engineer with Accounting Experience (Mexico)
 
 - Posting: https://job-boards.greenhouse.io/sezzle/jobs/7598107003

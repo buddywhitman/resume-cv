@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # GE Vernova · Associate Test Systems Engineer – Controls
 
 - Posting: https://in.linkedin.com/jobs/view/associate-test-systems-engineer-%E2%80%93-controls-at-ge-vernova-4489805309

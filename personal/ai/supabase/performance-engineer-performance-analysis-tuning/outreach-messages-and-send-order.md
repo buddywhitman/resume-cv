@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Supabase, Performance Analysis & Tuning: outreach (DRAFT, nothing sent)
 
 Apply on Ashby first (also the Benchmarking role), then one note.

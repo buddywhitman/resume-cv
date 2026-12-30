@@ -1,3 +1,8 @@
+---
+type: note
+title: "collabora"
+---
+
 # Collabora
 
 - Stage: Established (established) · source: https://en.wikipedia.org/wiki/Collabora (founded 2005, ~150 engineers, profitable consultancy) (checked 2026-11-24)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "04 eligibility and gates"
+---
+
 # 04: Eligibility and packet gates
 
 Reference: `jobhunt/eligibility.py`, `jobhunt/config.yaml → eligibility`, `jobhunt/tracker.py` (check, packet, elig). In the product, the constants become the user's `profile.yaml`.

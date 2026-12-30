@@ -1,3 +1,8 @@
+---
+type: note
+title: "apple"
+---
+
 # Apple
 
 - Stage: not on file (?)

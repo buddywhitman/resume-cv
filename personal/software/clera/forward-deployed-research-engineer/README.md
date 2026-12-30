@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Clera · Forward Deployed Research Engineer
 
 - Posting: https://jobs.ashbyhq.com/Clera/b58482e6-b6c4-4072-8efa-9d7e8186a181

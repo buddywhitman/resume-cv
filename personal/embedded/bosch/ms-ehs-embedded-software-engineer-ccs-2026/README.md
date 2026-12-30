@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Bosch India (RBEI) · MS/EHS: Embedded Software Engineer [CCS]_2026
 
 - Posting: https://jobs.smartrecruiters.com/BoschGroup/744000161025665

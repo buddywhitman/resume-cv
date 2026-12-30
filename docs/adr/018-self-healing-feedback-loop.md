@@ -1,3 +1,8 @@
+---
+type: note
+title: "018 self healing feedback loop"
+---
+
 # 018 - Closing the Self-Healing and Self-Improving Loops
 
 Date: 2026-08-23

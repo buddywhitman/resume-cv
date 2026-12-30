@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Outreach: Tensordyne · Software Engineer – Cloud Services – Rust (Munich)
 
 Sources (public, verify on LinkedIn): Gilles Backhus, VP of AI, Munich, profiled in The Next Platform (2026-06-16, nextplatform.com/compute/2026/06/16/tensordyne-converts-ai-matrix-math-to-logs); RK Anand, co-founder, same article; Marc Bolitho, CEO, interview at investmentreports.co/interview/marc-bolitho-2153.

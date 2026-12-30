@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 #  Software Engineer - Data
 DeepIntent · Pune, India 
 https://job-boards.greenhouse.io/deepintent/jobs/5987259004

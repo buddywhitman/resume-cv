@@ -1,3 +1,8 @@
+---
+type: note
+title: "finn"
+---
+
 # Finn
 
 - Stage: not on file (?)

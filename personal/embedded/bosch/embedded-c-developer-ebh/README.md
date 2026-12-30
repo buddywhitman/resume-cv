@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Bosch India (RBEI) · Embedded_C++ Developer_EBH
 
 - Posting: https://jobs.smartrecruiters.com/BoschGroup/744000160126673

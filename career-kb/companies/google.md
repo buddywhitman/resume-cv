@@ -1,3 +1,8 @@
+---
+type: note
+title: "google"
+---
+
 # Google
 
 - Stage: not on file (established)

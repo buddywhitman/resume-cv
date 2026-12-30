@@ -1,3 +1,8 @@
+---
+type: note
+title: "canonical"
+---
+
 # Canonical
 
 - Stage: not on file (?)

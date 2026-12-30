@@ -1,3 +1,8 @@
+---
+type: note
+title: "opensesame"
+---
+
 # OpenSesame
 
 - Stage: not on file (?)

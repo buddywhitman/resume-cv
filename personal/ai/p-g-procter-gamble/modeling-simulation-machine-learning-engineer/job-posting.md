@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Modeling & Simulation Machine Learning Engineer - P&G home page logo
 P&G - Procter & Gamble · HYDERABAD OFFICE APAC PSC GDOP
 https://pg.wd5.myworkdayjobs.com/en-US/1000/job/HYDERABAD-OFFICE-APAC-PSC-GDOP/Modeling---Simulation-Machine-Learning-Engineer_R000161635

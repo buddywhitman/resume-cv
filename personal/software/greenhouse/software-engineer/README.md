@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Greenhouse · Software Engineer
 
 - Posting: https://job-boards.greenhouse.io/greenhouse/jobs/8357016?gh_jid=8357016

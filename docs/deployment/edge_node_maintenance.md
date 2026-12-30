@@ -1,3 +1,8 @@
+---
+type: note
+title: "edge node maintenance"
+---
+
 # Edge node storage & maintenance
 
 > **Paths below are as of the audit.** Since 2026-11-05 every cron script, log and state

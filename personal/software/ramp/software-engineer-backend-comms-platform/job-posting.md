@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, Backend, Comms Platform
 Ramp · Remote (US)
 https://jobs.ashbyhq.com/ramp/939892e5-5273-4bfc-8c41-a6c51cabb228

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Research Associate I - Patient Centered Research, Evidera - Stacked logo mark reading Thermo Fisher Scientific in red and black
 Thermo Fisher Scientific · Remote, Mexico
 https://thermofisher.wd5.myworkdayjobs.com/en-US/thermofishercareers/job/Remote-Mexico/Research-Associate-I---Patient-Centered-Research--Evidera_R-01375964

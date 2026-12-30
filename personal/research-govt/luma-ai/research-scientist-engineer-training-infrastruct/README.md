@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Luma AI · Research Scientist / Engineer – Training Infrastructure
 
 - Posting: https://jobs.ashbyhq.com/lumaai/d94b1360-710c-4f3b-93a8-e4ac51591e9a

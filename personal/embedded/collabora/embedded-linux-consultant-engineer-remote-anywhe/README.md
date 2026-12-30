@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Collabora · Embedded Linux Consultant Engineer (Remote/Anywhere)
 
 - Posting: https://jobs.lever.co/collabora/1d10fee4-5504-4abb-a623-276c926aad03

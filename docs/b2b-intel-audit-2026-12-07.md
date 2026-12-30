@@ -1,3 +1,8 @@
+---
+type: note
+title: "b2b intel audit 2026 12 07"
+---
+
 # B2B workspace audit (`/?view=intel`), 2026-12-07
 
 Scope: every tab of the organisation workspace (4 personas, 28 tabs), at desktop (1440x900)

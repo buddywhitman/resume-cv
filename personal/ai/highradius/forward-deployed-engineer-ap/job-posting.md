@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Grow With Us - Join The HighRadius Team
 HighRadius · Hyderabad, Telangana, India
 https://www.highradius.com/about/careers-list?gh_jid=7601743003

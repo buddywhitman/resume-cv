@@ -1,3 +1,8 @@
+---
+type: note
+title: "legacy inventory"
+---
+
 # Legacy source inventory (every unique line, 2026-10-27)
 
 Generated from all 125 PDFs, the .tex files without a PDF, and the .docx/.md/.txt files under `personal/`.

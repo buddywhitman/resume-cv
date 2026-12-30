@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # BuildQ | Founding Engineer | REMOTE (PT to ET overlap preferred) | $130K - $150K... | Hacker News
 BuildQ · REMOTE (PT to ET overlap preferred)
 https://news.ycombinator.com/item?id=50396245

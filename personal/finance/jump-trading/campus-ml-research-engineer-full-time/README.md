@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Jump Trading · Campus ML Research Engineer (Full-Time)
 
 - Posting: https://www.jumptrading.com/hr/job?gh_jid=7977132

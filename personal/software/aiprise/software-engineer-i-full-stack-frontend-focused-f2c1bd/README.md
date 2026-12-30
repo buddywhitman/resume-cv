@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # AiPrise · Software Engineer I, Full Stack (Frontend Focused)
 
 - Posting: https://unstop.com/jobs/software-engineer-i-full-stack-frontend-focused-aiprise-1807656

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Cerebras · Full Stack Machine Learning Engineer
 
 - Posting: https://jobs.ashbyhq.com/cerebras/c2198d42-ccad-4bee-aa43-83027aa5e46e

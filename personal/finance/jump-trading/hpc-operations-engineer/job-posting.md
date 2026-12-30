@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # HPC Operations Engineer | Careers at Jump Trading
 Jump Trading · Sydney and Mumbai
 https://www.jumptrading.com/hr/job?gh_jid=6786146

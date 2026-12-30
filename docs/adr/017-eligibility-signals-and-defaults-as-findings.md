@@ -1,3 +1,8 @@
+---
+type: note
+title: "017 eligibility signals and defaults as findings"
+---
+
 # 017 - Eligibility Signals That Were Extracted and Discarded
 
 Date: 2026-08-23

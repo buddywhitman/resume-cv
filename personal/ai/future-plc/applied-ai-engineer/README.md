@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Future plc · Applied AI Engineer
 
 - Posting: https://job-boards.greenhouse.io/future/jobs/4745515005

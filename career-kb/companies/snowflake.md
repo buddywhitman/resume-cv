@@ -1,3 +1,8 @@
+---
+type: note
+title: "snowflake"
+---
+
 # Snowflake
 
 - Stage: not on file (?)

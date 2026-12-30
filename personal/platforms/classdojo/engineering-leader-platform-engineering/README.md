@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Classdojo · Engineering Leader, Platform Engineering
 
 - Posting: https://jobs.ashbyhq.com/ClassDojo/9fd92594-833a-4b70-9c65-897b9042ed0c

@@ -1,3 +1,8 @@
+---
+type: note
+title: "sambanova"
+---
+
 # SambaNova
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Supabase · Performance Engineer, Benchmarking (Remote, Global) · research (2026-12-11)
 Stage and pay: Series F (publicly stated in the posting). Pay not stated. Remote and open to hires outside its region (eligibility ok). A new performance team, one seasoned engineer, growing to about six; the role owns benchmarking and profiling systems, regression detection and published numbers.
 Work: continuous benchmarking infrastructure (run on PRs or locally), reference workloads, load-generator reliability, root-cause help for product teams. Asks deep distributed-systems performance experience and depth in Linux kernel or database internals.

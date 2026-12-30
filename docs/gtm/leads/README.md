@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 > Part of the GTM pack, issue #227. Index: [../README.md](../README.md). Pitches: [../segment-pitches.md](../segment-pitches.md).
 
 # Target lists by buyer segment

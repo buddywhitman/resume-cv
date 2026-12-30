@@ -1,3 +1,8 @@
+---
+type: note
+title: "barclays"
+---
+
 # Barclays
 
 - Stage: not on file (?)

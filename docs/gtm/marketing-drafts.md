@@ -1,3 +1,8 @@
+---
+type: note
+title: "marketing drafts"
+---
+
 > Part of the GTM pack, issue #227. Index: [README](README.md). Figures: [metrics-ledger-2026-12-09.md](metrics-ledger-2026-12-09.md) (counts) and [metrics-ledger-2026-11-15.md](metrics-ledger-2026-11-15.md) (skills, datasets, size bands). **Drafts only: nothing here is published.** Blogs publish through `docs/blogging.md`.
 
 # Marketing drafts: landing-page blocks and blog outlines

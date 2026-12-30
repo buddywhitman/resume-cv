@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # LinkedIn: Log In or Sign Up
 GE Vernova · Greater Hyderabad Area
 https://in.linkedin.com/jobs/view/associate-test-systems-engineer-%E2%80%93-controls-at-ge-vernova-4489805309

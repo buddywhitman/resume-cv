@@ -1,3 +1,8 @@
+---
+type: note
+title: "019 target acquisition from ingested urls"
+---
+
 # 019 - Target Acquisition: the Boards Were Already in Our Own Data
 
 Date: 2026-08-23

@@ -1,3 +1,8 @@
+---
+type: note
+title: "005 jibe ats scraper and target updates"
+---
+
 # ADR 005: Jibe ATS Scraper Integration and Target Updates
 
 ## Status

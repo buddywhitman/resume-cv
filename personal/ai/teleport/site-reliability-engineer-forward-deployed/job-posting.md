@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Site Reliability Engineer (Forward Deployed)
 Teleport · United States (Remote)
 https://jobs.ashbyhq.com/goteleport/219963ed-01b6-4e78-a9c8-7048c0109141

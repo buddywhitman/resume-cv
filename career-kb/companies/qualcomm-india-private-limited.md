@@ -1,3 +1,8 @@
+---
+type: note
+title: "qualcomm india private limited"
+---
+
 # Qualcomm India Private Limited
 
 - Stage: not on file (?)

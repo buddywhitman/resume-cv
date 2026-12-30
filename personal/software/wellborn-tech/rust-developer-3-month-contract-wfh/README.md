@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Wellborn Tech · Rust Developer (3-month contract, WFH)
 
 - Posting: https://wellborntech.in

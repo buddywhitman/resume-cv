@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Senior Machine Learning Engineer — SimForge · freehire
 SimForge · Panaji, Goa, India
 https://freehire.me/jobs/senior-machine-learning-engineer-simforge-hckhnt33

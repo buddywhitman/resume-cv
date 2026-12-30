@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Wellborn Tech, Rust Developer 3-month contract: reply to the recruiter (DRAFT, nothing sent)
 
 Send in the LinkedIn chat, with the résumé PDF attached from this packet (`resume.pdf`, systems track). Her message asked for a CV in the chat; the reply stays short and states the gap.

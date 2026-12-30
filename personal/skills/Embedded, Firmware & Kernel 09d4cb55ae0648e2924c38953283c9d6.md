@@ -1,3 +1,8 @@
+---
+type: note
+title: "Embedded, Firmware & Kernel 09d4cb55ae0648e2924c38953283c9d6"
+---
+
 # Embedded, Firmware & Kernel
 
 **SDE (in hardware teams), Software Engineer- Linux Driver and Kernel, CPU Performance, SoC Embedded Software,  Silicon Validation Software Engineer: Embedded, Pre-Silicon Machine Learning Compiler, Software Engineer- SoC Level Validation, SoC Embedded Software, (EDA) Systems/System Software, Touch Sensing HW- Algorithm Systems, Firmware Quality, Driver, Embedded Software, HID Firmware, HID - Software, Embedded SoC Driver, OS Charging Software, Core BringUp, Embedded Sensor Software, (BMC) Firmware, Boot Software, IO Validation, Applications Software, Platform Software, Hardware Application Engineer, Silicon Solutions, SW Solution**

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Working Nomads · Remote Embedded Software Engineer – Tool Qualification
 
 - Posting: https://www.working-nomads.com/jobs/quest-defense-systems-and-038-solutions-inc-embedded-software-engineer-tool-qualification-remote-2026-11-13

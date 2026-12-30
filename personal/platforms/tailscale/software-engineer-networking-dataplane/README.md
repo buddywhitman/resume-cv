@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Tailscale · Software Engineer, Networking (Dataplane)
 
 - Posting: https://job-boards.greenhouse.io/tailscale/jobs/4732897005

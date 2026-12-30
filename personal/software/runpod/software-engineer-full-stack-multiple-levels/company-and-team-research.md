@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # RunPod: Software Engineer (Full-Stack), Remote USA
 
 Prepared 2026-12-05. Nothing sent. Apply: https://jobs.ashbyhq.com/runpod/d7c53f7a-ce66-4ecb-91f6-75b1565d4d62

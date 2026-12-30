@@ -1,3 +1,8 @@
+---
+type: note
+title: "handoff"
+---
+
 # Handoff: launch state, verified facts, and open blockers
 
 Written so the next person (or agent) can pick up without re-deriving anything. Every

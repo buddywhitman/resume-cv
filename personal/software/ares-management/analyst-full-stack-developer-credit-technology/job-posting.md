@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Careers
 Ares Management · Mumbai, India
 https://aresmgmt.wd1.myworkdayjobs.com/en-US/external/job/Mumbai-India/Analyst--Full-Stack-Developer--Credit-Technology-_R8709

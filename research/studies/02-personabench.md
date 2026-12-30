@@ -1,3 +1,8 @@
+---
+type: note
+title: "02 personabench"
+---
+
 # Study 2: PersonaBench
 
 **Working title:** PersonaBench: Evaluating Eligibility and Interest in Job Feeds per Persona

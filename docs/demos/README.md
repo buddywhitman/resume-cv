@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # B2B demo videos
 
 One narrated, captioned demo per audience: universities (`edu`), government (`gov`), private markets (`vc`) and public markets (`quant`). Each has a chaptered main video, a 30 s teaser, `.srt`/`.vtt` captions and a chapter index.

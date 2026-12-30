@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Meltplan · AI Research Scientist -Computer Vision
 
 - Posting: https://job-boards.greenhouse.io/meltplan/jobs/4245005009

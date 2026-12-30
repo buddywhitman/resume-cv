@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Application Reliability Engineer
 Graviton Research Capital · Gurugram, Haryana, India
 https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8781321002

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, Infrastructure Security
 OpenAI · US - Remote
 https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2

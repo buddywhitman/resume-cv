@@ -1,3 +1,8 @@
+---
+type: note
+title: "Hardware 7c1d00c6ccea40adb8e52b4839d04895"
+---
+
 # Hardware
 
 [SoC](SoC%20880ca72949bb43b792c841f1e4c91df0.md)

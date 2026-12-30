@@ -1,3 +1,8 @@
+---
+type: note
+title: "2026 12 task ledger"
+---
+
 # Task ledger, 14 Dec 2026
 
 What the design brief and the EvidenceRank blueprint asked for, and where each item stands. Checked against

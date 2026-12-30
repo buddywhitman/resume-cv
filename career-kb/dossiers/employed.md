@@ -1,3 +1,8 @@
+---
+type: note
+title: "employed"
+---
+
 # Employed by Guaq AI (jobs.guaqai.me)
 
 ```yaml

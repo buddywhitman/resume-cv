@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer- Python
 Graviton Research Capital · Gurugram, Haryana, India
 https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8147013002

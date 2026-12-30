@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Mistral AI, Applied AI Forward Deployed Engineer CyberSecurity: outreach (DRAFT, nothing sent)
 
 No contact names yet: fill `<first name>` from people_todo in research.md. Apply on Ashby first, then one note to an engineer on the team.

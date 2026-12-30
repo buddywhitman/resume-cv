@@ -1,3 +1,8 @@
+---
+type: note
+title: "003 scraper dashboard and eligibility"
+---
+
 # ADR 003: Scraper Dashboard and Eligibility Checks
 
 ## Status

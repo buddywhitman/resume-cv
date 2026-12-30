@@ -1,3 +1,8 @@
+---
+type: note
+title: "public markets"
+---
+
 # Public markets: funds, research, quants, compliance
 
 Sources: knowledge base (wealth and trading: equity research analysts and PMS fund managers use it; Head of Research or CIO decides; CIO or COO signs; compliance asks where every source comes from; "three months of history is too short to test"), alternative-data due diligence guidance (compliance.md: explain every source, scraping draws extra scrutiny, MNPI). Neudata via Business Insider: funds spent about $2.8 billion on alternative data in 2025, web-scraped data about 15% of it. Story ids M1 onward.

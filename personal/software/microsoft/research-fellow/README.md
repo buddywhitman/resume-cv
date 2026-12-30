@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Microsoft · Research Fellow
 
 - Posting: https://apply.careers.microsoft.com/careers/job/1970393556972317?domain=microsoft.com

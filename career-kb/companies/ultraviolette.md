@@ -1,3 +1,8 @@
+---
+type: note
+title: "ultraviolette"
+---
+
 # Ultraviolette
 
 - Stage: Series E (startup) · source: https://yourstory.com/2026/09/ultraviolette-raises-85-million-series-e (checked 2026-12-03)

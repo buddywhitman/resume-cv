@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Precisionmedicinegroup · Associate Research Scientist, Real World Evidence
 
 - Posting: https://job-boards.greenhouse.io/precisionmedicinegroup/jobs/6128935004

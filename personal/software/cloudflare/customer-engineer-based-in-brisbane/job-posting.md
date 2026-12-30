@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Customer Engineer (based in Brisbane)
 Cloudflare · Distributed
 https://boards.greenhouse.io/cloudflare/jobs/8466471?gh_jid=8466471

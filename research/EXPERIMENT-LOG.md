@@ -1,3 +1,8 @@
+---
+type: note
+title: "EXPERIMENT LOG"
+---
+
 # Experiment log
 
 The lab notebook: one entry per experiment, positive or negative, in time order. Numbers live in the

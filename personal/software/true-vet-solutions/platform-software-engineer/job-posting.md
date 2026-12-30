@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Platform/Software Engineer - True Vet Solutions - Career Page
 True Vet Solutions · Remote
 https://truevetsolutions.applytojob.com/apply/rl80SiVQbn/PlatformSoftware-Engineer

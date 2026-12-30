@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Research Engineer, Inference Foundation
 Mistral AI · Munich
 https://jobs.ashbyhq.com/mistral.ai/162e8d27-8a88-403e-9f35-2bf541b387d7

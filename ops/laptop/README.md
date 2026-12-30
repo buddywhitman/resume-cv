@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # The laptop
 
 The edge node is always on and weak; this machine is strong and sometimes on. Work that is not

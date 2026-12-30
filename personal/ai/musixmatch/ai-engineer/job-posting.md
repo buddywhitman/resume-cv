@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # AI Engineer
 Musixmatch · Bologna or Remote
 https://jobs.lever.co/musixmatch/36fa6d33-47c8-4a2f-9d4f-129c0f02bef8

@@ -1,3 +1,8 @@
+---
+type: note
+title: "warm accounts"
+---
+
 > Part of the GTM pack, issue #227. Index: [README](README.md). Drafts and maps only: nothing here is sent without the founder's explicit approval in the session. Roles and role mailboxes only; no named person, no Apollo, no sign-in links or test accounts for prospects.
 
 # Warm accounts: MAHE (Manipal) and Amity (mapped 2026-12-06)

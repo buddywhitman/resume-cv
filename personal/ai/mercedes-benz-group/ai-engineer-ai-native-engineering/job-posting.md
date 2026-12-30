@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Job Description - AI Engineer- AI Native Engineering (MER0004AAR)
 Mercedes-Benz Group · India-Karnataka-Bangalore
 https://tas-daimler.taleo.net/careersection/ex/jobdetail.ftl?job=MER0004AAR

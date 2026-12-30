@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Front End AI Engineer 
 G-P · United States (Remote-First)
 https://job-boards.greenhouse.io/globalizationpartners/jobs/7979219003

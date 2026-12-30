@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Applied Research Scientist, AI Research
 Descript · San Francisco, CA or Remote, US
 https://boards.greenhouse.io/descript/jobs/7967440003?gh_jid=7967440003

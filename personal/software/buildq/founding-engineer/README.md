@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # BuildQ · Founding Engineer
 
 - Posting: https://news.ycombinator.com/item?id=50396245

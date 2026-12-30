@@ -1,3 +1,8 @@
+---
+type: note
+title: "resume import feasibility"
+---
+
 # Resume-driven onboarding pre-fill - feasibility & scope
 
 **Question asked:** can we import data from LinkedIn, PDF/DOCX/Google Docs/LaTeX resumes

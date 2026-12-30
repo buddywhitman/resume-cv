@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Customer Engineer, APAC
 Cresta · Australia (Remote)
 https://job-boards.greenhouse.io/cresta/jobs/5389409008

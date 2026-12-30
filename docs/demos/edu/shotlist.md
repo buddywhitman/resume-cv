@@ -1,3 +1,8 @@
+---
+type: note
+title: "shotlist"
+---
+
 # Universities: shot list
 
 | # | Step | Caption | Screen | Zoom ring |

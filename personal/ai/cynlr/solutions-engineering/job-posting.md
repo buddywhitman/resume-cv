@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Solutions Engineering
 CynLr · Bengaluru
 https://jobs.ashbyhq.com/cynlr/691a208a-1c8d-43df-b29f-af86d8a1bce8

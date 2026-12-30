@@ -1,3 +1,8 @@
+---
+type: note
+title: "020 url is the identity of a posting"
+---
+
 # 020 - A Posting's Identity Is Its URL
 
 Date: 2026-08-23

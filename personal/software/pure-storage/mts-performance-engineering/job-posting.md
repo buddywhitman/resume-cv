@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # MTS - Performance Engineering
 Pure Storage · Bangalore, India
 https://job-boards.greenhouse.io/purestorage/jobs/8242551

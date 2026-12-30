@@ -1,3 +1,8 @@
+---
+type: note
+title: "accreditation angle"
+---
+
 > Part of the GTM pack, issue #227. Index: [README](README.md). Drafts only: nothing here is sent without the founder's explicit approval in the session.
 
 # NAAC, NIRF and accreditation-report angle (drafted 2026-12-06)

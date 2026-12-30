@@ -1,3 +1,8 @@
+---
+type: note
+title: "jd"
+---
+
 # DevOps Engineer
 Sarvam AI · Bengaluru
 https://jobs.ashbyhq.com/sarvam/d2d593e6-be5a-4431-b1fa-86f18d1c7edf

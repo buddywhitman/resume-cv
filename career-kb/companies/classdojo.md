@@ -1,3 +1,8 @@
+---
+type: note
+title: "classdojo"
+---
+
 # Classdojo
 
 - Stage: not on file (?)

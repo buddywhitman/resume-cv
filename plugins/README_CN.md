@@ -1,3 +1,8 @@
+---
+type: note
+title: "README CN"
+---
+
 # Employed by Guaq AI：智能体插件
 
 [English](README.md) | 中文

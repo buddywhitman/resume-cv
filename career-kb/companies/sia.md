@@ -1,3 +1,8 @@
+---
+type: note
+title: "sia"
+---
+
 # Sia
 
 - Stage: Established (established) · source: posting text: "founded in 1999" (checked 2026-11-14)

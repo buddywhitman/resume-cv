@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # ElevenLabs: Full-Stack Engineer, Ads Engine (founding engineer). Remote-first
 
 Prepared 2026-12-04. Nothing sent. Apply on the Ashby listing for job 796e0b9b90. Company research is shared with the sibling role: see `../8e09c6431b/research.md` (Series D $500M at $11B in February 2026, later tender at a reported $22B).

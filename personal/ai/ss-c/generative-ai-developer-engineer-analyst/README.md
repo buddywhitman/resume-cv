@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # SS&C · Generative AI Developer / Engineer/Analyst
 
 - Posting: https://ssctech.wd1.myworkdayjobs.com/en-US/ssctechnologies/job/Remote---Karnataka/Generative-AI-Developer---Engineer-Analyst_R46242

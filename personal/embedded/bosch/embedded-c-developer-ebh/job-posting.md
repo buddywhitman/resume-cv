@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Embedded_C++ Developer_EBH
 Bosch India (RBEI) · hosur road bangalore, , India
 https://jobs.smartrecruiters.com/BoschGroup/744000160126673

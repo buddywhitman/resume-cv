@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # AI Engineer 
 AB InBev · Remote
 https://job-boards.greenhouse.io/abinbev/jobs/8868234002

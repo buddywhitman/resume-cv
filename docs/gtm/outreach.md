@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach"
+---
+
 > Part of the GTM pack, issue #227. Index: [README](README.md).
 
 # Outreach: personas, sequences, objections, FAQ

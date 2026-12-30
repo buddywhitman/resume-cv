@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Security Infrastructure Engineer
 Tailscale · Remote (Canada)
 https://job-boards.greenhouse.io/tailscale/jobs/4726152005

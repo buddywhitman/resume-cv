@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Render · Software Engineer, Dev Velocity (all levels)
 
 - Posting: https://jobs.ashbyhq.com/render/a3f88090-5e37-43a7-b392-04b02056db6d

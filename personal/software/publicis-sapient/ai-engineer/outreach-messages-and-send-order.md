@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Publicis Sapient, AI Engineer / FDE: reply to the recruiter (DRAFT, nothing sent)
 
 Send in the LinkedIn chat with the résumé from this packet (`resume.pdf`, forward-deployed track). Lines marked OWNER are yours to fill: the KB holds no CTC figures and the owner decides what to disclose.

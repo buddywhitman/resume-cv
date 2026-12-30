@@ -1,3 +1,8 @@
+---
+type: note
+title: "HR OS MASS SCALE PLAN"
+---
+
 # HR-OS Mass Scale & Universal Coverage Plan
 
 **Objective:** Achieve 100% autonomous discovery, tailoring, and application submission (up to the final submit button) for:

@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # ElevenLabs · Full-Stack Engineer (Backend Leaning) - Platform Engineering · research (2026-11-15)
 
 Company facts (stage, India office, remote policy) are in `applications/9f7ae8eda3/research.md`. Eligibility: ok (remote, no country restriction).

@@ -1,3 +1,8 @@
+---
+type: note
+title: "tenstorrent"
+---
+
 # Tenstorrent
 
 - Stage: not on file (?)

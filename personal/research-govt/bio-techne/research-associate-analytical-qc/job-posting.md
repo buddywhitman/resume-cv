@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Research Associate, Analytical QC
 Bio-Techne · Minneapolis, MN
 https://biotechne.wd5.myworkdayjobs.com/en-US/Biotechne/job/Minneapolis-MN/Research-Associate--Analytical-QC_JR102259-2

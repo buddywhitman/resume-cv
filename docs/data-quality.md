@@ -1,3 +1,8 @@
+---
+type: note
+title: "data quality"
+---
+
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md) · pipeline overview: [docs/ARCHITECTURE.md](ARCHITECTURE.md).
 
 # Data quality

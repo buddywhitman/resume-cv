@@ -1,3 +1,8 @@
+---
+type: note
+title: "04 financial projections"
+---
+
 > Part of the accelerator-application pack (issue #228). Index: [README](README.md). Code: [model/model.py](model/model.py).
 
 # Financial projections: 36 months, three scenarios

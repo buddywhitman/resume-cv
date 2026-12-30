@@ -1,3 +1,8 @@
+---
+type: note
+title: "data room"
+---
+
 > Part of the GTM pack, issue #228. Index: [README](README.md).
 
 # Data room checklist

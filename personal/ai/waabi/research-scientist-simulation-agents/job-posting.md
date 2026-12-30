@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Research Scientist, Simulation Agents
 Waabi · Remote US & Canada
 https://jobs.lever.co/waabi/48a13158-5489-4fac-8643-2d4e2fdc410e

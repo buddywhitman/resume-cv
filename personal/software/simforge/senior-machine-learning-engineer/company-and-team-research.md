@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # SimForge · Senior Machine Learning Engineer (Panaji, Goa): inquiry, not an application
 Posting read 2026-11-27 (freehire listing, posted 23 Nov 2026, valid to 25 Dec 2026). Apply path stated: "mail us your resume at jobs@simforge.ai".
 Role: lead hands-on work on vision-language models and vision-language-action models for autonomous vehicles and robotics: fine-tune VLMs/VLAs for scene understanding, spatial and temporal reasoning, behaviour prediction and action generation; training pipelines on real sensor logs, synthetic data and simulation; multi-camera video, LiDAR; closed-loop evaluation; distillation and efficient inference.

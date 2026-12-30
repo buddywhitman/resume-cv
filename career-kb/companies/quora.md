@@ -1,3 +1,8 @@
+---
+type: note
+title: "quora"
+---
+
 # Quora
 
 - Stage: not on file (?)

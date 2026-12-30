@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Sarvam AI · Infrastructure Engineer
 
 - Posting: https://jobs.ashbyhq.com/sarvam/f09b6a35-e2d1-4833-8bc5-2b495991d882

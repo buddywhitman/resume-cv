@@ -1,3 +1,8 @@
+---
+type: note
+title: "zeit ai"
+---
+
 # Zeit AI
 
 - Stage: not on file (?)

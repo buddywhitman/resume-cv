@@ -1,3 +1,8 @@
+---
+type: note
+title: "quant"
+---
+
 # Live demo cheat sheet: Public markets
 
 **Open with:** Hiring is a slow signal on what companies plan to do.

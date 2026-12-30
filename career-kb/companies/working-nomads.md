@@ -1,3 +1,8 @@
+---
+type: note
+title: "working nomads"
+---
+
 # Working Nomads
 
 - Stage: not on file (?)

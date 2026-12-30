@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Ares Management · Analyst - Full Stack Developer - Credit Technology
 
 - Posting: https://aresmgmt.wd1.myworkdayjobs.com/en-US/external/job/Mumbai-India/Analyst--Full-Stack-Developer--Credit-Technology-_R8709

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer : AI
 Apple · Bengaluru, India; Hyderabad, India
 https://jobs.apple.com/en-us/details/200689026-0321/software-engineer-ai

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Founding Engineer, Speech Model Training
 Clera · remote
 https://jobs.ashbyhq.com/Clera/60c8b16f-e2ce-4ea7-b62f-2f3be1bc16bc

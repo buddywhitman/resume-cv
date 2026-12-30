@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Luma AI · Research Scientist / Engineer – Reinforcement Learning Infrastructure
 
 - Posting: https://jobs.ashbyhq.com/lumaai/3abaffc4-01f1-4d72-b20d-4c8474d8cc80

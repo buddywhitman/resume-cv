@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Ultraviolette, Project Engineer Electronics Systems: outreach (DRAFT, nothing sent)
 
 No contact names yet: fill `<first name>` from the people_todo searches in research.md. Order: someone on the program or NPI team first, then the hiring manager, then recruiter after you apply.

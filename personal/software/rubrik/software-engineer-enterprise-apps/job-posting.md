@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer - Enterprise Apps
 Rubrik · Bangalore 
 https://www.rubrik.com/company/careers/departments/job.8405589?gh_jid=8405589

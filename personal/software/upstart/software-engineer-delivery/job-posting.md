@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, Delivery - United States
 Upstart · United States | Remote
 https://careers.upstart.com/jobs?gh_jid=8159614

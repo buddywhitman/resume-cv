@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Manufacturing Engineer (Electronics)
 ICEYE · Espoo
 https://jobs.ashbyhq.com/iceye/cd035996-66ce-478b-beb9-d42a69293946

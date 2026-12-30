@@ -1,3 +1,8 @@
+---
+type: note
+title: "iceye"
+---
+
 # ICEYE
 
 - Stage: Established (established) · source: posting text: "1000 employees" (checked 2026-11-18)

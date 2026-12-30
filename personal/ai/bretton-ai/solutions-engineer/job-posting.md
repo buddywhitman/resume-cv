@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Solutions Engineer
 Bretton AI · Remote- United States
 https://jobs.ashbyhq.com/brettonai/7ce44efa-553c-4f30-99f7-ffce02725290

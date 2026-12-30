@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Research program
 
 The engineering work in this repository (EvidenceRank, PersonaBench, liveness) is also a research

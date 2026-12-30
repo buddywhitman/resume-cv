@@ -1,3 +1,8 @@
+---
+type: note
+title: "one page note causal"
+---
+
 # Identifying the latent regime before estimating the effect (one-page note, Pulkit Kumar)
 
 **Where my work stops.** In my AISTATS 2027 submission (first author, under review) a latent Markov regime confounds a time-series treatment and outcome. Regime-aware double ML trusts its estimate when the posterior is confident and the score Jacobian is well-conditioned. I show this check fails in a predictable way: a generated (HMM-inferred) state inflates the smallest eigenvalue of the Gram matrix as state error grows ("phantom causal resolution"). I derive exact bias laws and OR-DML, whose nuisances are conditioned on the posterior so the coupled score is Neyman-orthogonal for every posterior; the closed-form law matches a 4,900-run factorial experiment within 2%.

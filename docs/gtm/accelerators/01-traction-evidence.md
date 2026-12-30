@@ -1,3 +1,8 @@
+---
+type: note
+title: "01 traction evidence"
+---
+
 > Part of the accelerator-application pack (issue #228). Index: [README](README.md). Reconciliation: [00](00-claims-reconciliation.md).
 
 # Traction evidence, read on 2026-11-13

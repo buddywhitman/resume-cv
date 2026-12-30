@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Device - Software Engineer (Firmware)
 SPAN · Bengaluru
 https://jobs.ashbyhq.com/span/49e95a7b-944e-4b4c-8a25-2187c092a75d

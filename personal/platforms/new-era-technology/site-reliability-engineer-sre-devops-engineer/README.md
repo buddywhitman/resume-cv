@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # New Era Technology · Site Reliability Engineer (SRE) / DevOps Engineer
 
 - Posting: https://job-boards.greenhouse.io/neweratech/jobs/8713404002

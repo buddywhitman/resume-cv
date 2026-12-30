@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Stripe · Backend Engineer, Core Technology
 
 - Posting: https://stripe.com/jobs/search?gh_jid=6042172

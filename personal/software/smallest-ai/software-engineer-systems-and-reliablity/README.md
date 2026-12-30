@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Smallest AI · Software Engineer - Systems and Reliablity
 
 - Posting: https://jobs.ashbyhq.com/smallest/f0879803-4119-4278-bcfc-4f0b25df943b

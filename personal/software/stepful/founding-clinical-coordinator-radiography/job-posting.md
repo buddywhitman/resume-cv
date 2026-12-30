@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Founding Clinical Coordinator, Radiography
 Stepful · Remote, United States
 https://jobs.ashbyhq.com/Stepful/bc19e3fe-34fb-4c0b-ae35-1ff8b8679dad

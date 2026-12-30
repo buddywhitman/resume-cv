@@ -1,3 +1,8 @@
+---
+type: note
+title: "010 feed integrity junk listings and domain coverage"
+---
+
 # 010 - Feed Integrity: Junk Listings, Domain Coverage, and Broken Apply Links
 
 Date: 2026-08-22

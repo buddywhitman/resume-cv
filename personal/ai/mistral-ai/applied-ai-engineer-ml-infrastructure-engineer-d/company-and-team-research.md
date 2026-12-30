@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Mistral AI: Applied AI Engineer, ML Infrastructure / DevOps - EMEA (Paris)
 
 Prepared 2026-12-06. Nothing sent. Apply on Mistral's Ashby listing for job c0e139b92e. Company facts: see `../e17728bd07/research.md` (Series D, €3B, above €21B).

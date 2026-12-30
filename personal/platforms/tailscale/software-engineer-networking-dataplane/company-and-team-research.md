@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Tailscale · Software Engineer, Networking (Dataplane) (research)
 Stage and pay: stage not re-verified this run (eligibility passes on the stated pay); posting pay $163k-$226k (about 143-199 LPA). Remote (United States), open to hires outside its region per eligibility check; stretch is the contractor route if Tailscale will not hire in India.
 Team: Dataplane Engineering (client connectivity, subnet routers, exit nodes). Public code: github.com/tailscale/tailscale (Go).

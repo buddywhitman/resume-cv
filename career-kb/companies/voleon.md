@@ -1,3 +1,8 @@
+---
+type: note
+title: "voleon"
+---
+
 # Voleon
 
 - Stage: not on file (?)

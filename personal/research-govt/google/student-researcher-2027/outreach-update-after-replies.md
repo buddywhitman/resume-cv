@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach update after replies"
+---
+
 
 ---
 # UPDATE 2026-11-25: Netrapalli replied (owner's screenshot)

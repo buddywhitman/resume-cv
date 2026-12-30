@@ -1,3 +1,8 @@
+---
+type: note
+title: "02 market sizing"
+---
+
 > Part of the accelerator-application pack (issue #228). Index: [README](README.md). Numbers come from `model/model.py` (`python model.py`); do not edit tables by hand.
 
 # Addressable market: TAM, SAM, SOM with the method behind each number

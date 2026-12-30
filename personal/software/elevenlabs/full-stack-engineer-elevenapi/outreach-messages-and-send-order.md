@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # ElevenLabs, Full-Stack Engineer ElevenAPI: outreach (DRAFT, nothing sent)
 
 No contact names yet: fill `<first name>` from people_todo in research.md. Apply on the Ashby page first, then one note to an engineer on the team.

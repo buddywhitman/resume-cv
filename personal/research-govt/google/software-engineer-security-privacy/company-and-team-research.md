@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Research: Google · Software Engineer, Security/Privacy (Hyderabad), id c4badbd9de
 Owner request 2026-12-14. Posting: https://www.google.com/about/careers/applications/jobs/results/142947946210435782 (Early level, GBO, in-person interviews).
 

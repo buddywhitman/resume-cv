@@ -1,3 +1,8 @@
+---
+type: note
+title: "HANDOFF"
+---
+
 # Job-hunt machine: handoff
 
 For the next agent or person picking this up. `README.md` in this folder is the operator manual (how it works, commands);

@@ -1,3 +1,8 @@
+---
+type: note
+title: "023 composite risk scoring replaces the two device rule"
+---
+
 # ADR 023 - Composite risk scoring replaces the two-device rule
 
 Date: 2026-08-25

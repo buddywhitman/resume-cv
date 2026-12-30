@@ -1,3 +1,8 @@
+---
+type: note
+title: "VAULT README"
+---
+
 # Career vault
 
 Private. Three things live here:

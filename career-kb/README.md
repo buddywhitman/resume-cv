@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Career knowledge base: the single source of truth for résumé tailoring
 
 Everything a tailoring agent (or you) needs to build a résumé for any role, company, industry

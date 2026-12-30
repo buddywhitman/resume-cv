@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Canonical · Junior Linux Kernel Engineer - Ubuntu
 
 - Posting: https://job-boards.greenhouse.io/canonical/jobs/5370815

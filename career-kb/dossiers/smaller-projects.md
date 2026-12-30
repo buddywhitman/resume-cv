@@ -1,3 +1,8 @@
+---
+type: note
+title: "smaller projects"
+---
+
 # Smaller Projects (B/C tier: use only when a role specifically asks for these skills)
 
 ---

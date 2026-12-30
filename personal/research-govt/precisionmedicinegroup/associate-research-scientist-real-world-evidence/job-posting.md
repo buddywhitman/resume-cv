@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Associate Research Scientist, Real World Evidence
 Precisionmedicinegroup · Remote, United States
 https://job-boards.greenhouse.io/precisionmedicinegroup/jobs/6128935004

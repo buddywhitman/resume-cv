@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Microsoft · Software Engineering IC2 · Fabric Platform / Microsoft IQ (Hyderabad)
 Job id 200066417 (Eightfold id 1970393557069836). Posted 9 Nov 2026, updated 20 Nov 2026; "open for a minimum of 5 days, applications accepted until the position is filled". Apply: https://apply.careers.microsoft.com/careers/job/1970393557069836?domain=microsoft.com
 

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineering Roles
 CynLr · Bengaluru
 https://jobs.ashbyhq.com/cynlr/770171cb-9407-4903-b87a-99f39b620710

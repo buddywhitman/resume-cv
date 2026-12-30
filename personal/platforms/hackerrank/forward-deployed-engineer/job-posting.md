@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Forward Deployed Engineer
 HackerRank Careers · Hybrid in Bengaluru, India
 https://job-boards.greenhouse.io/hackerrank/jobs/7461142

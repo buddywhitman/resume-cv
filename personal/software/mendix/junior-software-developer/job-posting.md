@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Junior Software Developer
 Mendix · Rotterdam
 https://jobs.lever.co/mendix/7cbae919-1705-4737-9b0e-a942dd1451b3

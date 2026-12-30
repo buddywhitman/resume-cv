@@ -1,3 +1,8 @@
+---
+type: note
+title: "teachafy"
+---
+
 # Teachafy Labs: WhatsApp HR Automation + Frappe ↔ Supabase Sync
 
 ```yaml

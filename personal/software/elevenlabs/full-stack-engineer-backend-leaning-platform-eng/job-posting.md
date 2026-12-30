@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Full-Stack Engineer (Backend Leaning) - Platform Engineering
 ElevenLabs · Remote
 https://jobs.ashbyhq.com/ElevenLabs/ce3d5a59-fb8c-482b-bc3f-60e44576c5e0

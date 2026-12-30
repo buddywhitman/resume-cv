@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # AI Engineer Job in Bangalore at Infosys | Unstop
 Infosys · Bangalore, India
 https://unstop.com/jobs/ai-engineer-infosys-1800570

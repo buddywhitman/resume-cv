@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Infrastructure Software Engineer
 Dropbox · Remote - Mexico
 https://jobs.dropbox.com/listing/7758123?gh_jid=7758123

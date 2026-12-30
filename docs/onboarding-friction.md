@@ -1,3 +1,8 @@
+---
+type: note
+title: "onboarding friction"
+---
+
 # Onboarding friction - diagnosis and proposal
 
 Written 2026-09-23 after reading the wizard's actual wiring (`steps()`, `obNext()`,

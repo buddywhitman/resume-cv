@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Rescale, Software Engineer Money Team: outreach (DRAFT, nothing sent)
 
 Apply on Ashby first, then one note.

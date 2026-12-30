@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Qualcomm · SOC Design Implementation Engineer (Hyderabad) · research (2026-12-09)
 Posting: Unstop aggregator listing (updated 23 Nov 2026); the Qualcomm careers page was not read, so confirm it is still open before applying. In office, Hyderabad; asks BTech plus 2+ years hardware experience, or a master's plus 1+. Eligibility stretch (permanent role, in office from May 2027).
 Work: RTL synthesis for PPA, static low-power checks on gate-level netlists, logic-equivalence checks, signoff STA and ECO flows, timing closure with Design/DFT/PD teams.

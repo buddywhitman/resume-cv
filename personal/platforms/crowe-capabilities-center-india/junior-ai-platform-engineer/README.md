@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Crowe Capabilities Center – India · Junior AI Platform Engineer
 
 - Posting: https://in.linkedin.com/jobs/view/junior-ai-platform-engineer-at-crowe-capabilities-center-%E2%80%93-india-4490300205

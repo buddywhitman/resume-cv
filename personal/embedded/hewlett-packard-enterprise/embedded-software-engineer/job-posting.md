@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Embedded Software Engineer Job in Bangalore at Hewlett Packard Enterprise | Unstop
 Hewlett Packard Enterprise · Bangalore, India
 https://unstop.com/jobs/embedded-software-engineer-hewlett-packard-enterprise-1795183

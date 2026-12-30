@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Roboflow · Research Scientist
 
 - Posting: https://jobs.ashbyhq.com/roboflow/40c3389e-c7ea-4054-8c90-05b1beb38bff

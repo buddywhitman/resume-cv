@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Linux Kernel Consultant (Remote/Anywhere)
 Collabora · Remote
 https://jobs.lever.co/collabora/fb757480-1900-48c6-b903-2db192408c63

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Tenstorrent · Infrastructure Operations Engineer / SRE
 
 - Posting: https://job-boards.greenhouse.io/tenstorrent/jobs/5283701007

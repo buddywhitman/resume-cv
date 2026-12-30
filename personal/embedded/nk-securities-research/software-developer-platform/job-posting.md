@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Developer Platform
 NK Securities Research · Gurugram, Haryana, India
 https://job-boards.eu.greenhouse.io/nksecuritiesresearch/jobs/4519747101

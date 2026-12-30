@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Ops/Developer Platform Engineer 
 Tensordyne · Munich, Germany
 https://job-boards.greenhouse.io/tensordyne/jobs/8911728002

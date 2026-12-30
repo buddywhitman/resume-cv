@@ -1,3 +1,8 @@
+---
+type: note
+title: "microsoft"
+---
+
 # Microsoft
 
 - Stage: not on file (?)

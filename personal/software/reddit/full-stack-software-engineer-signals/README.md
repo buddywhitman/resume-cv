@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Reddit · Full-Stack Software Engineer, Signals
 
 - Posting: https://job-boards.greenhouse.io/reddit/jobs/8415139

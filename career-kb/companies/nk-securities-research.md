@@ -1,3 +1,8 @@
+---
+type: note
+title: "nk securities research"
+---
+
 # NK Securities Research
 
 - Stage: Established (established) · source: posting text: "founded in 2011" (checked 2026-11-17)

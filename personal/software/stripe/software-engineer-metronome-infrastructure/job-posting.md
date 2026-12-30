@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Stripe Careers | Software Engineer, Metronome Infrastructure
 Stripe · Toronto, Vancouver, Canada-Remote
 https://stripe.com/jobs/search?gh_jid=8231439

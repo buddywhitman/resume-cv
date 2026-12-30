@@ -1,3 +1,8 @@
+---
+type: note
+title: "elastic"
+---
+
 # Elastic
 
 - Stage: not on file (?)

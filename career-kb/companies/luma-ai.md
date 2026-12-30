@@ -1,3 +1,8 @@
+---
+type: note
+title: "luma ai"
+---
+
 # Luma AI
 
 - Stage: Series C (startup) · source: https://lumalabs.ai/blog/news/series-c (checked 2026-11-16)

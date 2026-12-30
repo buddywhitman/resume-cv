@@ -1,3 +1,8 @@
+---
+type: note
+title: "bl 21 sponsor record spike"
+---
+
 # BL-21: sponsor-record match spike (2026-12-16)
 
 **Question:** before building "Sponsor history" (a per-employer count of past H-1B filings shown next to

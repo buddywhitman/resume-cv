@@ -1,3 +1,8 @@
+---
+type: note
+title: "applied intuition"
+---
+
 # Applied Intuition
 
 - Stage: Late stage (startup) · source: posting text: "valued at $15 billion" (checked 2026-11-14)

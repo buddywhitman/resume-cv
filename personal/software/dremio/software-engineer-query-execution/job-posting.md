@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Job Postings | Career Opportunities | Dremio
 Dremio · Portugal - Remote
 https://www.dremio.com/careers/job-postings?gh_jid=8005826003

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Rust Developer (3-month contract, WFH)
 Wellborn Tech · Remote (work from home)
 https://wellborntech.in/

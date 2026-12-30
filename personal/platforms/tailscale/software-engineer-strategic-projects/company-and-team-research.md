@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Tailscale: Software Engineer, Strategic Projects (Remote)
 
 Prepared 2026-12-05. Nothing sent. Apply: https://job-boards.greenhouse.io/tailscale/jobs/4721714005

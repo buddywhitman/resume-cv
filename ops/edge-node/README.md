@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # edge-node: where everything lives
 
 `buddywhitman@edge-node` (192.168.1.200, Tailscale 100.109.10.43). This file is installed at

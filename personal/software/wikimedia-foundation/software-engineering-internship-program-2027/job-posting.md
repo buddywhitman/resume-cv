@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineering Internship Program (2027)
 Wikimedia Foundation · Remote
 https://job-boards.greenhouse.io/wikimedia/jobs/8268853

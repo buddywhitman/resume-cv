@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # ElevenLabs · Full-Stack Engineer (Backend Leaning) - Payments Engineering · research (2026-11-14)
 
 ## Company

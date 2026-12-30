@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Anthropic · Research Engineer, Knowledge Team
 
 - Posting: https://job-boards.greenhouse.io/anthropic/jobs/4017331008

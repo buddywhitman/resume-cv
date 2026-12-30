@@ -1,3 +1,8 @@
+---
+type: note
+title: "private markets"
+---
+
 # Private markets: VC, PE, family offices, corporate development
 
 Sources: knowledge base (VC and PE: associates and analysts use it, partner decides, COO or platform head signs, judged on portfolio monitoring and deal sourcing; private investors do not need long history for alerts and sourcing; check coverage of a fund's portfolio before selling), vendor landscape (Standard Metrics benchmarks headcount from opt-in data; Hunt Club and Synaptic sell talent signals). Story ids P1 onward.

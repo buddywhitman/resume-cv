@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Solutions Engineer
 Snowflake · MX-Mexico-Remote
 https://jobs.ashbyhq.com/snowflake/da8298e6-c9e1-4d12-8af2-2405ba766602

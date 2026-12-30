@@ -1,3 +1,8 @@
+---
+type: note
+title: "026 frictionless mcp and cli packaging"
+---
+
 # ADR 026 - Frictionless MCP and CLI packaging
 
 Status: accepted

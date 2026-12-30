@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Constructor · Full Stack Engineer: Retail Media
 
 - Posting: https://jobs.ashbyhq.com/constructor/815739c5-aba3-4b08-af02-57e0057a46b0

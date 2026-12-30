@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # DevOps Engineer
 Toradex · Bengaluru, Karnataka, India
 https://job-boards.greenhouse.io/toradex/jobs/7797417003

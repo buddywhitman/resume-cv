@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Founding Full Stack Software Engineer, Consulting
 OpenAI · San Francisco
 https://jobs.ashbyhq.com/openai/80c40695-5cd7-4206-96b6-873158a8e696

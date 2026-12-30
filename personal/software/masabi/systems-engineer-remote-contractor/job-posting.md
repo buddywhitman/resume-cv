@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Systems Engineer (Remote - Contractor)
 Masabi · India - remote
 https://jobs.ashbyhq.com/masabi/fca8ebee-2309-4e75-8e7e-65ada7eeaf51

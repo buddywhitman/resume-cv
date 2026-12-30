@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Tensordyne, Working Student LLM Quantization: outreach (DRAFT, nothing sent)
 
 Apply on Greenhouse first, then one note.

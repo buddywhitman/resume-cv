@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Threat Research Engineer
 GitLab · Bangalore, India
 https://job-boards.greenhouse.io/gitlab/jobs/8867649002

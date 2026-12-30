@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # G-P · Front End AI Engineer 
 
 - Posting: https://job-boards.greenhouse.io/globalizationpartners/jobs/7979219003

@@ -1,3 +1,8 @@
+---
+type: note
+title: "profile"
+---
+
 # Profile: identity, education, credentials
 
 ```yaml

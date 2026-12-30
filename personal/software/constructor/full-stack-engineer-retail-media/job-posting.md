@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Full Stack Engineer: Retail Media
 Constructor · Remote - EMEA
 https://jobs.ashbyhq.com/constructor/815739c5-aba3-4b08-af02-57e0057a46b0

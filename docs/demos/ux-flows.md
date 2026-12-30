@@ -1,3 +1,8 @@
+---
+type: note
+title: "ux flows"
+---
+
 # B2B workspaces: visual QA, user stories, screen flows
 
 Source: frames of the four demo videos (13 Dec 2026), the product knowledge base (B2B personas) and the Employed design brief (3 Dec, intel findings I1 to I4).

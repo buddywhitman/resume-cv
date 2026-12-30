@@ -1,3 +1,8 @@
+---
+type: note
+title: "jd"
+---
+
 # Full Stack Engineer at SUNAMY.AI — Chennai, Tamil Nadu, India | LinkedIn Jobs
 SUNAMY.AI · Chennai, Tamil Nadu, India
 https://in.linkedin.com/jobs/view/full-stack-engineer-at-sunamy-ai-4487463377

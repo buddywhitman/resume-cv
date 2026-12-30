@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer (Go - All Levels) | Careers - Matrice AI
 Matrice AI · India (Remote)
 https://matrice.ai/careers/job?id=go-engineer

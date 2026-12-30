@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Rescale · Software Engineer, Money Team
 
 - Posting: https://jobs.ashbyhq.com/rescale/13c6317e-4b89-4b34-8f0f-4473db854bc6

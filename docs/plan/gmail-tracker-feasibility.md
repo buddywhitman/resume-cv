@@ -1,3 +1,8 @@
+---
+type: note
+title: "gmail tracker feasibility"
+---
+
 # Updating the tracker from a job seeker's email: feasibility
 
 Status: proposal, 2026-12-23. Nothing is built. The goal is that when an employer writes "we've

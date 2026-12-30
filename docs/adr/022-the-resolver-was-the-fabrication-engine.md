@@ -1,3 +1,8 @@
+---
+type: note
+title: "022 the resolver was the fabrication engine"
+---
+
 # 022 - The Resolver Was the Fabrication Engine
 
 Date: 2026-08-24

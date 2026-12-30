@@ -1,3 +1,8 @@
+---
+type: note
+title: "dropbox"
+---
+
 # Dropbox
 
 - Stage: Public (established) · source: https://stockanalysis.com/stocks/dbx (checked 2026-11-15)

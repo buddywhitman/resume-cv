@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 > Index of the go-to-market and fundraising material. Parent: [CLAUDE.md](../../CLAUDE.md). Issues: #227 (high-finance buyers), #228 (seed round).
 
 # Go-to-market and fundraising pack

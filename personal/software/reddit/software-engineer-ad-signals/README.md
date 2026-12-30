@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Reddit · Software Engineer, Ad Signals
 
 - Posting: https://job-boards.greenhouse.io/reddit/jobs/8319655

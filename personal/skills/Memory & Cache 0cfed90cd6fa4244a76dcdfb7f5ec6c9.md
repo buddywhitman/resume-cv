@@ -1,3 +1,8 @@
+---
+type: note
+title: "Memory & Cache 0cfed90cd6fa4244a76dcdfb7f5ec6c9"
+---
+
 # Memory & Cache
 
 **DRAM Design Validation Engineer, SoC Memory Performance, SoC Cache Architecture Performance Modeling, Circuit Design Engineer - SRAM, Senior Architect**

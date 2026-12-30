@@ -1,3 +1,8 @@
+---
+type: note
+title: "batches"
+---
+
 > Part of the GTM pack, issue #227. Routes: [routes.csv](routes.csv), [routes2.csv](routes2.csv).
 
 # Expansion batches

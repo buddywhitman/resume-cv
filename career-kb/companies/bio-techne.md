@@ -1,3 +1,8 @@
+---
+type: note
+title: "bio techne"
+---
+
 # Bio-Techne
 
 - Stage: not on file (?)

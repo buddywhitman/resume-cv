@@ -1,3 +1,8 @@
+---
+type: note
+title: "implementation plan"
+---
+
 # Employed by Guaq AI for Employers
 
 ## Ashby-first pilot

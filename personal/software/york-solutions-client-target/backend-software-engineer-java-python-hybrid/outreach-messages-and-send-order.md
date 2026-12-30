@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Reply to Vishwa Pranay (York Solutions) - DRAFT, not sent
 
 Send by LinkedIn message. Fill the two brackets yourself; I have not stated any pay or CTC.

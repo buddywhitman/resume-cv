@@ -1,3 +1,8 @@
+---
+type: note
+title: "wikimedia foundation"
+---
+
 # Wikimedia Foundation
 
 - Stage: not on file (?)

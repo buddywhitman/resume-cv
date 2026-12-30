@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Full-Stack Engineer (React / Go - All Levels) | Careers - Matrice AI
 Matrice AI · India (Remote)
 https://matrice.ai/careers/job?id=fullstack-engineer

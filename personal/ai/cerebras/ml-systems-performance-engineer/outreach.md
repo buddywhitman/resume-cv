@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach"
+---
+
 # Cerebras · ML Systems Performance Engineer · outreach
 Send order: contact 2 (team engineer, once found) → contact 3 (alumni) → contact 1 (site lead). One person per day, apply through the referral if one is offered, otherwise apply the day after the first note.
 Nothing here is sent automatically. Links: vLLM PR https://github.com/vllm-project/vllm/pull/44794 · engine https://github.com/buddywhitman/hft-engine

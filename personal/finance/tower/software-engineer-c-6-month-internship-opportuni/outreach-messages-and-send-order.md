@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Tower Research Capital, Software Engineer C++ 6-month internship (Singapore): outreach (DRAFT, nothing sent)
 
 Apply on Greenhouse first, then one note. Erica Ross is from a third-party profile (unverified); confirm her title on LinkedIn before sending. Otherwise use `<first name>` for a Core Engineering engineer or recruiter found by the searches in research.md.

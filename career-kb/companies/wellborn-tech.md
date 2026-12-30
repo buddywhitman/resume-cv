@@ -1,3 +1,8 @@
+---
+type: note
+title: "wellborn tech"
+---
+
 # Wellborn Tech
 
 - Stage: not on file (?)

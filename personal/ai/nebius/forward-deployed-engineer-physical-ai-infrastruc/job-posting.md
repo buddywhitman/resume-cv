@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Forward Deployed Engineer, Physical AI Infrastructure at Nebius
 Nebius · Remote - Europe
 https://careers.nebius.com?gh_jid=4976988101

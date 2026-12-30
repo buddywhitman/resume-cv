@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Pure Storage · MTS - Performance Engineering
 
 - Posting: https://job-boards.greenhouse.io/purestorage/jobs/8242551

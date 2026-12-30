@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # OpenSesame · Applied AI Engineer, Internal Automation
 
 - Posting: https://boards.greenhouse.io/opensesame/jobs/8435728?gh_jid=8435728

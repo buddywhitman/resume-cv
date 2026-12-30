@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Graduate Software Engineer, Open Source and Linux, Canonical Ubuntu
 Canonical · Home based - Worldwide
 https://job-boards.greenhouse.io/canonical/jobs/8379825

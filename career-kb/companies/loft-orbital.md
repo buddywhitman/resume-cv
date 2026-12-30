@@ -1,3 +1,8 @@
+---
+type: note
+title: "loft orbital"
+---
+
 # Loft Orbital
 
 - Stage: not on file (?)

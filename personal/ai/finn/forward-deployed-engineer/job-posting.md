@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Forward Deployed Engineer at Finn • Bangalore Urban • Remote (Work from Home) | Wellfound
 Finn · Bangalore Urban (Remote)
 https://wellfound.com/jobs/4637063-forward-deployed-engineer

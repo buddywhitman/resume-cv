@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Anyscale · Software Engineer, Ray Core (Bengaluru) · research (2026-11-16)
 
 Eligibility: stretch (in-office in Bengaluru from May 2027). Asks "at least 2 years". Anyscale: $250M+ raised (a16z, NEA, Addition), per the posting.

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Clera · Product Engineer
 
 - Posting: https://jobs.ashbyhq.com/Clera/b18c581a-ed4e-4544-af94-6dddfe49b6bf

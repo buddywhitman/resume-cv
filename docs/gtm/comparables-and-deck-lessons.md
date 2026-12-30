@@ -1,3 +1,8 @@
+---
+type: note
+title: "comparables and deck lessons"
+---
+
 > Part of the GTM pack, issue #228. Index: [README](README.md).
 
 # Comparable raises and what they change in our decks

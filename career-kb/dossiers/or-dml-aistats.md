@@ -1,3 +1,8 @@
+---
+type: note
+title: "or dml aistats"
+---
+
 # Reliable Causal Estimation under Latent Markov Confounding (AISTATS 2027 submission)
 
 ```yaml

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Professional Careers at Kyndryl
 Kyndryl · Bangalore, Karnataka, India; Pune, Maharashtra, India
 https://kyndryl.wd5.myworkdayjobs.com/en-US/kyndrylprofessionalcareers/job/Bangalore-Karnataka-India/Agentic-AI-Engineer---Mainframe-Modernization_R-71697

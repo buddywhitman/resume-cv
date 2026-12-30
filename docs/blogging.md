@@ -1,3 +1,8 @@
+---
+type: note
+title: "blogging"
+---
+
 # Blogging runbook (jobs.guaqai.me)
 
 How a post gets from a Markdown file to jobs.guaqai.me/blogs. Design rationale: [ADR 029](adr/029-automated-seo-geo-blog-infrastructure.md).

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Anthropic · Staff Software Engineer, Internal Products
 
 - Posting: https://job-boards.greenhouse.io/anthropic/jobs/5481096008

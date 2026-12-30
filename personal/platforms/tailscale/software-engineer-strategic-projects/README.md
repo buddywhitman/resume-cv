@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Tailscale · Software Engineer, Strategic Projects
 
 - Posting: https://job-boards.greenhouse.io/tailscale/jobs/4721714005

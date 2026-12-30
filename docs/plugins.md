@@ -1,3 +1,8 @@
+---
+type: note
+title: "plugins"
+---
+
 # Agent plugin bundle (`plugins/`)
 
 `plugins/` is the single source tree for every agent marketplace listing of Employed by Guaq AI (Claude Code and the Anthropic directory, OpenAI ChatGPT and Codex, Copilot CLI, Cursor, Kiro, Antigravity, Microsoft 365 Copilot Cowork, MiniMax, Devin, ZCode, Hermes, OpenClaw, Qoder, Qwen, DeepSeek Harness, OpenHands, Cline, Mistral Vibe, the official MCP Registry). It is mirrored to the public repo **https://github.com/Guaq-AI/employed-plugins**; the mirror never contains server code, `scripts/`, `dist/`, `dsh/` or `docs/SUBMISSIONS.md`. The DeepSeek Harness bundle (`plugins/dsh/`) is mirrored on its own to **https://github.com/Guaq-AI/employed-dsh**: dsh has no OAuth, so it reads an API key, and in the main repo that held the Claude directory submission (lint `MCP_FORWARDS_CREDENTIAL_ENV`). `build.py check` now fails if any public file names an API-key variable outside `smithery.yaml` and `mcp-registry/server.json` (both declare a value the user types in), so keep key-based setup on https://jobs.guaqai.me/docs, not in the plugin.

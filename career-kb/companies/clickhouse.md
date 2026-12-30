@@ -1,3 +1,8 @@
+---
+type: note
+title: "clickhouse"
+---
+
 # ClickHouse
 
 - Stage: not on file (?)

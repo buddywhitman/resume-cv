@@ -1,3 +1,8 @@
+---
+type: note
+title: "round recommendation"
+---
+
 > Part of the GTM pack, issue #228. Index: [README](README.md). Supersedes the first-pass sizing given in conversation on 2026-10-16.
 
 # Round and instrument recommendation

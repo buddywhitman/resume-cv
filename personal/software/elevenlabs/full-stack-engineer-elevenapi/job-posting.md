@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Full-Stack Engineer - ElevenAPI
 ElevenLabs · Remote
 https://jobs.ashbyhq.com/ElevenLabs/108c99e6-ba2b-44a0-b830-7d535e14a152

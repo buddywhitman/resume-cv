@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Enterpret · Applied AI Research Engineer
 
 - Posting: https://job-boards.greenhouse.io/enterpret/jobs/7580532003

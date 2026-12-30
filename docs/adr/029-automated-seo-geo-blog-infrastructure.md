@@ -1,3 +1,8 @@
+---
+type: note
+title: "029 automated seo geo blog infrastructure"
+---
+
 # ADR 029 - Automated SEO/GEO Blogging Infrastructure
 
 Status: accepted

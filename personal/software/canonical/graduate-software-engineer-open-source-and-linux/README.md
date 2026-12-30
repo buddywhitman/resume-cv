@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Canonical · Graduate Software Engineer, Open Source and Linux, Canonical Ubuntu
 
 - Posting: https://job-boards.greenhouse.io/canonical/jobs/8379825

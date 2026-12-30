@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Stripe · Software Engineer, Metronome Infrastructure
 
 - Posting: https://stripe.com/jobs/search?gh_jid=8231439

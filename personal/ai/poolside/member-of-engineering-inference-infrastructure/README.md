@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Poolside · Member of Engineering (Inference Infrastructure)
 
 - Posting: https://jobs.ashbyhq.com/poolside/1f2a733a-a3fe-48fe-bf61-1425eddb30f6

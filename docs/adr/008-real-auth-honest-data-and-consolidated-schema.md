@@ -1,3 +1,8 @@
+---
+type: note
+title: "008 real auth honest data and consolidated schema"
+---
+
 # ADR 008: Real Session Verification, Honest Metadata, and Consolidated Schema/Classification
 
 ## Context

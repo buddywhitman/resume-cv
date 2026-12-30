@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Nebius · Site Reliability Engineer in Hardware Infrastructure
 
 - Posting: https://careers.nebius.com?gh_jid=4661466101

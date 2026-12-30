@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Microsoft · Software Engineering IC2
 
 - Posting: https://apply.careers.microsoft.com/careers/job/1970393557069836?domain=microsoft.com&hl=en

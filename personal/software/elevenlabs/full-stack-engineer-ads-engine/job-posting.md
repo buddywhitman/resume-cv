@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Full-Stack Engineer - Ads Engine
 ElevenLabs · Remote
 https://jobs.ashbyhq.com/ElevenLabs/3abf96ca-2937-4290-9d23-5208aece08b2

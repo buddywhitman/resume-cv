@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Forward Deployed Engineer
 Gushwork · Bengaluru
 https://jobs.lever.co/gushwork/bf544796-090e-47fd-b05d-79b0b5339f92

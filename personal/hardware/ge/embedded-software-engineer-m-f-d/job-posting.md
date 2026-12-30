@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Embedded Software Engineer (m/f/d)
 GE HealthCare · Munster
 https://gehc.wd5.myworkdayjobs.com/en-US/gehc_externalsite/job/Munster/Embedded-Software-Engineer--m-f-d-_R4048326-1

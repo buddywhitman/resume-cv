@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Forward Deployed Engineer · Careers | Wayam AI
 Wayam AI · not stated in the screenshot
 https://www.wayam.ai/careers/forward-deployed-engineer

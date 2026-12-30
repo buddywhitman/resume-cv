@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer - Systems and Reliablity
 Smallest AI · Bengaluru
 https://jobs.ashbyhq.com/smallest/f0879803-4119-4278-bcfc-4f0b25df943b

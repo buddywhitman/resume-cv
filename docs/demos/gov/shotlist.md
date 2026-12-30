@@ -1,3 +1,8 @@
+---
+type: note
+title: "shotlist"
+---
+
 # Government: shot list
 
 | # | Step | Caption | Screen | Zoom ring |

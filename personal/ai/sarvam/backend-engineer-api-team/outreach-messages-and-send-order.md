@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Sarvam AI, Backend Engineer API Team: outreach (DRAFT, nothing sent)
 
 No contact names yet: fill `<first name>` from the people_todo searches in research.md. Order: an engineer on the API team (referral), then the hiring manager, then recruiter after you apply.

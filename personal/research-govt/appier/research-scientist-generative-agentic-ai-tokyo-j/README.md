@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Appier · Research Scientist (Generative & Agentic AI) - Tokyo,Japan.
 
 - Posting: https://job-boards.greenhouse.io/appier/jobs/8127251

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Zeit AI · Forward-Deployed Engineer
 
 - Posting: https://jobs.ashbyhq.com/zeit-ai/66203527-9373-4664-93d0-fa3078d7ca92

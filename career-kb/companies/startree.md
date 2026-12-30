@@ -1,3 +1,8 @@
+---
+type: note
+title: "startree"
+---
+
 # StarTree
 
 - Stage: Series B (startup) · source: posting text: "artree recently announced our series b funding with investment from ggv capital, sapphire" (checked 2026-11-14)

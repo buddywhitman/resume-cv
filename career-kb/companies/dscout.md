@@ -1,3 +1,8 @@
+---
+type: note
+title: "dscout"
+---
+
 # Dscout
 
 - Stage: not on file (?)

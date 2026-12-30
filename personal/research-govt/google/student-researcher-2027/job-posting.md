@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Student Researcher, 2027 — Google Careers
 Google · India (remote eligible)
 https://www.google.com/about/careers/applications/jobs/results/125423735539671750-student-researcher

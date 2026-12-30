@@ -1,3 +1,8 @@
+---
+type: note
+title: "personabench"
+---
+
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md).
 
 # PersonaBench

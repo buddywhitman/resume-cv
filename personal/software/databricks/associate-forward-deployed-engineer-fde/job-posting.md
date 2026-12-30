@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Associate Forward Deployed Engineer (FDE) - Databricks
 Databricks · Remote - Brazil; Sao Paulo, Brazil
 https://databricks.com/company/careers/open-positions/job?gh_jid=8686204002

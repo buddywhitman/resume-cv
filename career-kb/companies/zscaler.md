@@ -1,3 +1,8 @@
+---
+type: note
+title: "zscaler"
+---
+
 # Zscaler
 
 - Stage: Public (established) · source: posting text: "nasdaq: zs" (checked 2026-11-15)

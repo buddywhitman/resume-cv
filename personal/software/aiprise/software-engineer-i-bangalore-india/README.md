@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # AiPrise · Software Engineer I (Bangalore, India)
 
 - Posting: https://jobs.ashbyhq.com/aiprise/3763c791-a387-4078-9ca4-00cbfbf9b1a6

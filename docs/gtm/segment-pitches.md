@@ -1,3 +1,8 @@
+---
+type: note
+title: "segment pitches"
+---
+
 > Part of the GTM pack, issues #227 and #228. Index: [README](README.md). Figures: [metrics-ledger-2026-12-09.md](metrics-ledger-2026-12-09.md) (counts) and [metrics-ledger-2026-11-15.md](metrics-ledger-2026-11-15.md) (skills, datasets, size bands). Leads: [leads/](leads/README.md).
 
 # Segment pitches

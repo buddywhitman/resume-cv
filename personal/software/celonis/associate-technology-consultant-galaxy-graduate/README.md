@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Celonis · Associate Technology Consultant - Galaxy Graduate Program
 
 - Posting: https://in.linkedin.com/jobs/view/associate-technology-consultant-galaxy-graduate-program-at-celonis-4488923863

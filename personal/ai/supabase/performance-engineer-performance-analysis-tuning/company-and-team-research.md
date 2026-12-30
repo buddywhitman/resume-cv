@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Supabase · Performance Engineer, Performance Analysis & Tuning (Remote, Global) · research (2026-12-11)
 Stage and pay: Series F (publicly stated in the posting). Pay not stated. Remote, open to hires outside its region (eligibility ok). Sibling of the Benchmarking role (packet dc59975345): a new performance team of about six, one seasoned performance engineer so far.
 Work: find bottlenecks in live production systems and characterise them; partner with database teams (Multigres, OrioleDB) and infra; tune kernel paging; reduce memory overhead; remove latency spikes from application to kernel; observability signals. Asks deep performance analysis of distributed systems and the ability to follow a tail-latency problem from optimiser to syscall to IO scheduler.

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # LinkedIn Login, Sign in | LinkedIn
 York Solutions (client: Target) · Manyata Tech Park, Bengaluru
 https://www.linkedin.com/messaging/thread/york-solutions-target-backend-java-python

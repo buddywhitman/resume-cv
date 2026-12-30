@@ -1,3 +1,8 @@
+---
+type: note
+title: "voice"
+---
+
 # Copy and voice
 
 The onboarding voice is the house style: plain, specific, and it says what the answer changes.

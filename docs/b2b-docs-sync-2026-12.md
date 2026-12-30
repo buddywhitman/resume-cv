@@ -1,3 +1,8 @@
+---
+type: note
+title: "b2b docs sync 2026 12"
+---
+
 # B2B docs, MCP and skills sync, 2026-12-09
 
 Pass 1 (main at `5589703d`). Pass 2 is due after #422 (NSE mapping), #441 (hiring signals), #484 (investor gaps) and the perf PR merge; the checklist is at the end. Live numbers come from `docs/gtm/metrics-ledger-2026-12-09.md` (read-only prod, 12:44 UTC) and `llms.txt`.

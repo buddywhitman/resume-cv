@@ -1,3 +1,8 @@
+---
+type: note
+title: "jd"
+---
+
 # Full Stack Software Engineer - Postgres
 ClickHouse · India
 https://jobs.ashbyhq.com/clickhouse/8d7ef0a5-5a0a-4598-b39d-c4c0ac011547

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Toast · Software Engineer, Embedded Finance
 
 - Posting: https://careers.toasttab.com/jobs?gh_jid=8379498

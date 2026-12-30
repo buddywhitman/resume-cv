@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Microsoft FoSSE · Research Fellow · outreach
 Is outreach as important here as for Google Student Researcher? **No.** Google's programme is host-matched, so a host saying yes was the whole game. FoSSE runs one pipeline: CV plus a letter sent by your recommender, reviewed by the team. One well-aimed note after you apply can get your file read with attention; three cold emails would not help. Send **one** note, to the researcher whose track you pick, after the CV and at least one letter are in.
 

@@ -1,3 +1,8 @@
+---
+type: note
+title: "span"
+---
+
 # SPAN
 
 - Stage: Series C (startup) · source: https://canarymedia.com/articles/electrification/span-snags-96m-to-become-a-swiss-army-knife-for-electric-homes (checked 2026-12-06)

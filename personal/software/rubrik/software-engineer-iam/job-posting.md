@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer - IAM
 Rubrik · Pune
 https://www.rubrik.com/company/careers/departments/job.7956918?gh_jid=7956918

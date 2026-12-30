@@ -1,3 +1,8 @@
+---
+type: note
+title: "future plc"
+---
+
 # Future plc
 
 - Stage: not on file (?)

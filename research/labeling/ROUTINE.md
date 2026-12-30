@@ -1,3 +1,8 @@
+---
+type: note
+title: "ROUTINE"
+---
+
 # Weekly labelling routine (600 packets)
 
 What the scheduled Claude session does each week. The session is an **offline annotator**: it writes a

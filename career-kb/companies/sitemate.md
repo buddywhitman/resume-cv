@@ -1,3 +1,8 @@
+---
+type: note
+title: "sitemate"
+---
+
 # Sitemate
 
 - Stage: not on file (?)

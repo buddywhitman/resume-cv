@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Staff Software Engineer, Internal Products
 Anthropic · Remote-Friendly (Travel-Required) | San Francisco, CA | Seattle, WA | New York City, NY
 https://job-boards.greenhouse.io/anthropic/jobs/5481096008

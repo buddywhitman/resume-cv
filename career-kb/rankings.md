@@ -1,3 +1,8 @@
+---
+type: note
+title: "rankings"
+---
+
 # Rankings, by organization and by role track
 
 Source of truth is [`catalog.yaml`](catalog.yaml); this page is the human view. Scores are 1-5;

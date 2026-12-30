@@ -1,3 +1,8 @@
+---
+type: note
+title: "posthog"
+---
+
 # PostHog
 
 - Stage: Public (established) · source: posting text: "public company" (checked 2026-11-14)

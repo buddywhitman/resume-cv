@@ -1,3 +1,8 @@
+---
+type: note
+title: "databricks"
+---
+
 # Databricks
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "nebius"
+---
+
 # Nebius
 
 - Stage: Public (established) · source: posting text: "listed on nasdaq" (checked 2026-11-14)

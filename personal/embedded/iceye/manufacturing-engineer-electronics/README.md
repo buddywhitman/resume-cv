@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # ICEYE · Manufacturing Engineer (Electronics)
 
 - Posting: https://jobs.ashbyhq.com/iceye/cd035996-66ce-478b-beb9-d42a69293946

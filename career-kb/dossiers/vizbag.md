@@ -1,3 +1,8 @@
+---
+type: note
+title: "vizbag"
+---
+
 # VizBag.AI: AI Bag Design, Bill-of-Materials Costing and Depth-Guided Rendering (client work, Guaq AI)
 
 ```yaml

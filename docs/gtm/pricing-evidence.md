@@ -1,3 +1,8 @@
+---
+type: note
+title: "pricing evidence"
+---
+
 # Pricing evidence: B2B labour-market and job-postings data
 
 Date read for every source: 2026-11-16. Compiled from web search plus direct page fetches. Nothing here is invented; where a number came only from a search-result summary and was not opened on the source page, it says so.

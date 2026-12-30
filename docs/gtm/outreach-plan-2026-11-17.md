@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach plan 2026 11 17"
+---
+
 > Part of the GTM pack, issue #227. Index: [README](README.md). Packs: [outreach-packs/](outreach-packs/README.md). Leads: [leads/](leads/README.md).
 
 # Outreach plan by lead category (drafted 2026-11-17)

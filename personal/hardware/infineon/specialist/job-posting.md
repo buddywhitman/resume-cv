@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Specialist at Infineon Technologies — Bengaluru, Karnataka, India | LinkedIn Jobs
 Infineon Technologies · Bengaluru, Karnataka, India
 https://in.linkedin.com/jobs/view/specialist-at-infineon-technologies-4491070330

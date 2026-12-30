@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Qualcomm, SOC Design Implementation Engineer: outreach (DRAFT, nothing sent)
 
 Apply on Qualcomm careers first. No engineer name is public (see research.md); use the alumni route below.

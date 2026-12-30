@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Ultraviolette Automotive Private Limited - Project Engineer - Electronics Systems in Bangalore North
 Ultraviolette · Bangalore North, India
 https://ultraviolette.zohorecruit.in/jobs/Careers/89246000009914069/Project-Engineer-Electronics-Systems

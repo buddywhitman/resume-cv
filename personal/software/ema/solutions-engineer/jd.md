@@ -1,3 +1,8 @@
+---
+type: note
+title: "jd"
+---
+
 # Solutions Engineer
 Ema · India - Bengaluru
 https://jobs.ashbyhq.com/ema/5224df3c-9bef-406d-8b0c-381f2055c6c4

@@ -1,3 +1,8 @@
+---
+type: note
+title: "mendix"
+---
+
 # Mendix
 
 - Stage: not on file (?)

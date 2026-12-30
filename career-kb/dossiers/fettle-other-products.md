@@ -1,3 +1,8 @@
+---
+type: note
+title: "fettle other products"
+---
+
 # Fettle: Teledermatology, Team Thrive, Amor Diagnostics
 
 Three smaller Fettle products. They count toward the **20K+ users across Fettle products**

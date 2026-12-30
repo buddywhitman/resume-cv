@@ -1,3 +1,8 @@
+---
+type: note
+title: "hewlett packard enterprise"
+---
+
 # Hewlett Packard Enterprise
 
 - Stage: Public (established) · source: https://investors.hpe.com (checked 2026-11-16)

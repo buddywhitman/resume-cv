@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Bitgo · SOC Analyst
 
 - Posting: https://job-boards.greenhouse.io/bitgo/jobs/8527761002

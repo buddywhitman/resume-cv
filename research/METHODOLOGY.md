@@ -1,3 +1,8 @@
+---
+type: note
+title: "METHODOLOGY"
+---
+
 # Methodology
 
 The single reference for *how* every number in this program is produced. Studies cite this file by

@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Publicis Sapient: AI Engineer / Forward Deployed Engineer (Bangalore, hybrid), recruiter message
 
 Prepared 2026-12-06 at the owner's request (forced past the gate). Nothing sent. Source: a LinkedIn message from Kalyan Dasari, Senior Talent Acquisition at Publicis Sapient (ex-OLA Electric per the signature), with a publicissapient.com email address. No posting URL was given, so the role text in `jd.md` is the message itself.

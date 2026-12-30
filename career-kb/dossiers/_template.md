@@ -1,3 +1,8 @@
+---
+type: note
+title: "template"
+---
+
 # <Project name>
 
 ```yaml

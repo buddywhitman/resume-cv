@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Results and the ledger
 
 `ledger-YYYY-MM.jsonl` files here are exports of the `research_ledger` table, one JSON object per line,

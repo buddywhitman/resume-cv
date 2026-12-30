@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Enterprise AI Career & Job Openings| SambaNova
 SambaNova · Bengaluru, Karnataka, India
 https://sambanova.ai/sambanova-available-positions?gh_jid=6115612004

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # BackEnd Engineer: Experiments
 Constructor · Remote
 https://jobs.ashbyhq.com/constructor/4e7cfde4-c2ba-4251-b95f-7bcf9793984a

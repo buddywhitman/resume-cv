@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Ultraviolette: Power Electronics Engineer (UV-2026-266), Bangalore
 
 Prepared 2026-12-04. Nothing sent. Company, funding and people research is shared with the sibling role: see `../7bb0067693/research.md` (Electrical Engineer, Power Electronics, UV-2026-543) and `../84234ceefd/` (Project Engineer, Electronics Systems, the better fit).

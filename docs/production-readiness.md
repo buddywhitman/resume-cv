@@ -1,3 +1,8 @@
+---
+type: note
+title: "production readiness"
+---
+
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md) · pipeline overview: [docs/ARCHITECTURE.md](ARCHITECTURE.md) · deployment: [docs/deployment/edge_node.md](deployment/edge_node.md).
 
 # Production readiness - architecture, scale, portability, third-party config

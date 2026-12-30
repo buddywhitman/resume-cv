@@ -1,3 +1,8 @@
+---
+type: note
+title: "waabi"
+---
+
 # Waabi
 
 - Stage: not on file (?)

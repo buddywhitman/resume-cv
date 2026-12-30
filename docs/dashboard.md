@@ -1,3 +1,8 @@
+---
+type: note
+title: "dashboard"
+---
+
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md) · pipeline overview: [docs/ARCHITECTURE.md](ARCHITECTURE.md).
 
 # Dashboard (`dashboard.py` + `dashboard_template.html`)

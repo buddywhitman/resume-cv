@@ -1,3 +1,8 @@
+---
+type: note
+title: "beta"
+---
+
 > Part of scraper/ architecture. Index: [CLAUDE.md](../../CLAUDE.md).
 
 # Beta: the channel every change reaches first

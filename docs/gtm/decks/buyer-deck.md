@@ -1,3 +1,8 @@
+---
+type: note
+title: "buyer deck"
+---
+
 > Part of the GTM pack, issue #227. Index: [README](../README.md). Legend and rules there.
 
 # Buyer deck: hiring intelligence for investment teams (13 slides + appendix)

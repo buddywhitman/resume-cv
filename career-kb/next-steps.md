@@ -1,3 +1,8 @@
+---
+type: note
+title: "next steps"
+---
+
 # Next steps: from catalog to a complete career knowledge base
 
 The catalog says *what* exists and how good it is. The remaining work is turning each S/A project

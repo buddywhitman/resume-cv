@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Infrastructure Operations Engineer / SRE
 Tenstorrent · Austin, Texas, United States; Santa Clara, California, United States; Vancouver, British Columbia, Canada
 https://job-boards.greenhouse.io/tenstorrent/jobs/5283701007

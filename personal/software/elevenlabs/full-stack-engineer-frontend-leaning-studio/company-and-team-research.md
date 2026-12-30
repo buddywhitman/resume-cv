@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # ElevenLabs · Full-Stack Engineer (Frontend Leaning) - Studio · research (2026-11-14)
 
 ## Company

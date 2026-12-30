@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Applied Intuition · Firmware Engineer
 
 - Posting: https://jobs.ashbyhq.com/applied/4cee3e2f-3fec-42fd-a700-d570798d815a

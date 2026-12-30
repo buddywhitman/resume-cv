@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Stripe Careers | Backend Engineer, Developer & End-user Experience Platform
 Stripe · Toronto Canada, San Francisco, Remote in US, Remote in Canada
 https://stripe.com/jobs/search?gh_jid=7292520

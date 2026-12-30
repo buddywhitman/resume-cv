@@ -1,3 +1,8 @@
+---
+type: note
+title: "cloudflare"
+---
+
 # Cloudflare
 
 - Stage: not on file (?)

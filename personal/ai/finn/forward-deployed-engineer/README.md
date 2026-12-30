@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Finn · Forward Deployed Engineer
 
 - Posting: https://wellfound.com/jobs/4637063-forward-deployed-engineer

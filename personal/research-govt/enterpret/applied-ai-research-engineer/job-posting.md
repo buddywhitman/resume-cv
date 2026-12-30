@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Applied AI Research Engineer
 Enterpret · Bengaluru
 https://job-boards.greenhouse.io/enterpret/jobs/7580532003

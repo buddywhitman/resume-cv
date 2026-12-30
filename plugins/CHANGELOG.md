@@ -1,3 +1,8 @@
+---
+type: note
+title: "CHANGELOG"
+---
+
 # Changelog
 
 All notable changes to this plugin bundle. Versions follow semantic versioning; the version in every manifest is generated from one place (`scripts/build.py` in the source repository).

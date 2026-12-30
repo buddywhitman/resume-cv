@@ -1,3 +1,8 @@
+---
+type: note
+title: "medtronic"
+---
+
 # Medtronic
 
 - Stage: not on file (?)

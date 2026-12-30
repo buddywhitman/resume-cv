@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # SOC Design Implementation Engineer Job in Hyderabad at Qualcomm | Unstop
 Qualcomm · Hyderabad, India
 https://unstop.com/jobs/soc-design-implementation-engineer-qualcomm-1805734

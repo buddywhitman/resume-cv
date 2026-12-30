@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Careers
 Medtronic · Nanakramguda, Hyderabad, India
 https://medtronic.wd1.myworkdayjobs.com/en-US/MedtronicCareers/job/Nanakramguda-Hyderabad-India/IT-Developer---LLM-Engineer_R80661-1

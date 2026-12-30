@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Anthropic · Research Engineer / Scientist, Pre-training
 
 - Posting: https://job-boards.greenhouse.io/anthropic/jobs/5468947008

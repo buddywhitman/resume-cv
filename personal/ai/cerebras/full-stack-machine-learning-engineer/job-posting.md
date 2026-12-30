@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Full Stack Machine Learning Engineer
 Cerebras · Bengaluru, IND
 https://jobs.ashbyhq.com/cerebras/c2198d42-ccad-4bee-aa43-83027aa5e46e

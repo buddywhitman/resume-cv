@@ -1,3 +1,8 @@
+---
+type: note
+title: "calendar"
+---
+
 # Fixed-date programmes (research fellowships, pre-doc, student researcher)
 
 These open once a year on set dates and are the owner's first priority among research roles. The scout reads this file on every run:

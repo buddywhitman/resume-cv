@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Rescale, Intern Software Engineer Agent Platform: outreach (DRAFT, nothing sent)
 
 Apply on Ashby first, then one note.

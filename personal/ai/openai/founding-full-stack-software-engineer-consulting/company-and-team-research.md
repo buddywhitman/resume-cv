@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # OpenAI · Founding Full Stack Software Engineer, Consulting · research (2026-11-15)
 
 Eligibility: ok (listed San Francisco (Remote); remote and open to contractors or hires outside its home region; asks for 2 years or fewer). Stage: late stage.

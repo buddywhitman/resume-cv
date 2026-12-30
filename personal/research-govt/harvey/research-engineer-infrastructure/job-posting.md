@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Research Engineer, Infrastructure
 Harvey · Remote
 https://jobs.ashbyhq.com/harvey/9b63e15d-2d43-4c4a-94be-75908e942ea7

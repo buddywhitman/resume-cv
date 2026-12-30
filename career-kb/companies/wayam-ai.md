@@ -1,3 +1,8 @@
+---
+type: note
+title: "wayam ai"
+---
+
 # Wayam AI
 
 - Stage: not on file (?)

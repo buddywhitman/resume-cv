@@ -1,3 +1,8 @@
+---
+type: note
+title: "evidencerank"
+---
+
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md) · blueprint (visual, private to the owner until shared): https://claude.ai/artifact/J1UppBc91pni81TYYAU1ik
 
 # EvidenceRank

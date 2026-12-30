@@ -1,3 +1,8 @@
+---
+type: note
+title: "metrics ledger 2026 12 09"
+---
+
 # Metrics ledger
 
 Generated 2026-12-09 12:44 UTC, read-only, aggregates only.

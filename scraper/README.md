@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # job_scraper - Pulkit's career alert system
 
 Scrapes 90+ target companies every morning. No LLMs. Playwright + regex + Postgres.

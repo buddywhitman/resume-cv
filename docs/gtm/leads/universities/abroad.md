@@ -1,3 +1,8 @@
+---
+type: note
+title: "abroad"
+---
+
 > Part of the GTM pack, issue #227. Index: [README](README.md). Drafts, lists and schedules only: nothing here is sent without the founder's explicit approval in the session. Role mailboxes only; no named personal contacts and no Apollo without an explicit yes. Never give prospects e2e test accounts or sign-in links. MAHE and Amity campuses (including overseas) are on hold and are excluded from every list here.
 
 # Universities abroad: lists, hook and sequence (drafted 2026-12-07)

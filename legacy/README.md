@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # HR-OS Deployment Bundle
 
 This folder contains the complete "Autonomous Recruitment Engine" ready for deployment on your Ubuntu server.

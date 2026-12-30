@@ -1,3 +1,8 @@
+---
+type: note
+title: "mastra"
+---
+
 # Mastra
 
 - Stage: Raised $35M (startup) · source: posting text: "$35m raised" (checked 2026-12-11)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer – Cloud Services – Rust
 Tensordyne · Munich, Germany
 https://job-boards.greenhouse.io/tensordyne/jobs/8911761002

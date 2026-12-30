@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer Intern 2027 (USA)
 Pinterest · San Francisco, CA, US; Remote, US
 https://www.pinterestcareers.com/jobs?gh_jid=7838577

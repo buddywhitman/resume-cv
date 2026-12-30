@@ -1,3 +1,8 @@
+---
+type: note
+title: "Work"
+---
+
 # A Compilation of all my work so far
 
 ![image.png](image.png)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Ramp · Research Engineer, Agentic Systems
 
 - Posting: https://jobs.ashbyhq.com/ramp/f90d32c1-7c10-4161-8913-075e1b423697

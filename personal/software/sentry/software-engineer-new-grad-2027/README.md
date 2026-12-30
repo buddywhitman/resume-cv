@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Sentry · Software Engineer, New Grad (2027)
 
 - Posting: https://jobs.ashbyhq.com/sentry/f345b525-b2e9-4dc1-bec1-85fb4c3b3cf2

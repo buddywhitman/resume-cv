@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Forward Deployed Engineer (Bangalore)
 CrewAI · Bengaluru, Karnataka, India (remote)
 https://jobs.workable.com/view/58AJspntQVJmGJsxy1bfBP/remote-forward-deployed-engineer-(bangalore)-in-bengaluru-at-crewai

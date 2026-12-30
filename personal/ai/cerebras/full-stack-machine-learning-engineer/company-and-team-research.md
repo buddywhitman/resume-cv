@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Cerebras: Full Stack Machine Learning Engineer (Bengaluru)
 
 Prepared 2026-12-04. Nothing sent. Apply: https://jobs.ashbyhq.com/cerebras/c2198d42-ccad-4bee-aa43-83027aa5e46e

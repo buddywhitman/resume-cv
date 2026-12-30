@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Matrice AI · Full-Stack Engineer (React / Go - All Levels)
 
 - Posting: https://matrice.ai/careers/job?id=fullstack-engineer

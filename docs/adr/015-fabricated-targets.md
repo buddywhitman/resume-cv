@@ -1,3 +1,8 @@
+---
+type: note
+title: "015 fabricated targets"
+---
+
 # 015 - Most of the Target List Was Fabricated
 
 Date: 2026-08-22

@@ -1,3 +1,8 @@
+---
+type: note
+title: "harvey"
+---
+
 # Harvey
 
 - Stage: not on file (?)

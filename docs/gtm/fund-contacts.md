@@ -1,3 +1,8 @@
+---
+type: note
+title: "fund contacts"
+---
+
 > Part of the GTM pack, issue #228 (and #227 for distribution partners). Index: [README](README.md).
 
 # Fund and distribution contacts (public-source leads)

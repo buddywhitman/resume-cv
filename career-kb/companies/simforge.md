@@ -1,3 +1,8 @@
+---
+type: note
+title: "simforge"
+---
+
 # SimForge
 
 - Stage: not on file (startup) · source: owner: told ~50 LPA for mid-level roles in Goa (2026-11-27); no public funding round found (Tracxn none, F4 lists seed) (checked 2026-11-27)

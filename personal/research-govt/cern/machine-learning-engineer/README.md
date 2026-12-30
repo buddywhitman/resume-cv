@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # CERN · Machine Learning Engineer
 
 - Posting: https://news.ycombinator.com/item?id=50480454

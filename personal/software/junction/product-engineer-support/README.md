@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Junction · Product Engineer, Support
 
 - Posting: https://jobs.ashbyhq.com/Junction/e1fc1b0c-7e17-467c-977b-947c509debb0

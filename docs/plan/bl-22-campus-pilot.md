@@ -1,3 +1,8 @@
+---
+type: note
+title: "bl 22 campus pilot"
+---
+
 # BL-22: campus pilot kit, one-page spec (2026-12-16)
 
 From master plan section 3.1 (Lane 1, campus licences) and BL-22. The assistant drafts, the founder

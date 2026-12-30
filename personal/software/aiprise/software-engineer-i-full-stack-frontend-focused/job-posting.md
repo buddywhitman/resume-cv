@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer I, Full Stack (Frontend Focused) (Bangalore, India)
 AiPrise · Bengaluru
 https://jobs.ashbyhq.com/aiprise/41af4efa-a550-484e-afde-a9f5f3807eca

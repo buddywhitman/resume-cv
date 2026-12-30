@@ -1,3 +1,8 @@
+---
+type: note
+title: "CLAUDE"
+---
+
 # CLAUDE.md
 
 **Job hunt / career work:** start at `.agents/handoff/README.md` (state, handoff chain, where every packet lives).

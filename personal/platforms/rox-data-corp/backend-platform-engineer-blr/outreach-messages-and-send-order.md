@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Rox · Backend Platform Engineer (BLR) · outreach
 Send order: contact 1 (a Bengaluru platform engineer, once found via people_todo) → contact 2 (alumnus) → apply the day after the first note. Founders only if nobody on the BLR team is found, and only one of them.
 Nothing is sent automatically. No Gmail draft: this session has no Gmail draft tool.

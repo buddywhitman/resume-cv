@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # ION Group · Software Developer, 2027 Leadership Development Program, ION Group, India
 
 - Posting: https://jobs.lever.co/ion/6f66cbb4-c882-4234-b84e-68baea56e1ea

@@ -1,3 +1,8 @@
+---
+type: note
+title: "coverage and cases 2026 10 16"
+---
+
 # Coverage report and worked cases
 
 Generated 2026-10-15 14:58 UTC. Read-only. Tiers are defined in the script header.

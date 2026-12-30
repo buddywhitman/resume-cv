@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Research Engineer, Knowledge Team
 Anthropic · Remote-Friendly (Travel-Required) | San Francisco, CA | Seattle, WA | New York City, NY
 https://job-boards.greenhouse.io/anthropic/jobs/4017331008

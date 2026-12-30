@@ -1,3 +1,8 @@
+---
+type: note
+title: "tavus"
+---
+
 # Tavus
 
 - Stage: Series B (startup) · source: posting text: "nterface for ai. we're a series b company backed by sequoia, accel, lightspeed, index vent" (checked 2026-12-10)

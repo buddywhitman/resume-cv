@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Pure Storage · Systems Engineer
 
 - Posting: https://job-boards.greenhouse.io/purestorage/jobs/8172524

@@ -1,3 +1,8 @@
+---
+type: note
+title: "market strategy"
+---
+
 # Where to aim: the 2026-27 new-grad full-time market vs your proof of work
 
 Researched 2026-10-26 from web sources (listed at the end). Your profile: B.Tech EEE, MIT

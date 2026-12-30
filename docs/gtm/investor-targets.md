@@ -1,3 +1,8 @@
+---
+type: note
+title: "investor targets"
+---
+
 > Part of the GTM pack, issue #228. Index: [README](README.md).
 
 # Investor targeting: lanes, leads, scoring and process

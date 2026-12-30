@@ -1,3 +1,8 @@
+---
+type: note
+title: "028 ci cd parallelism caching and concurrency"
+---
+
 # ADR 028 - CI/CD Parallelism, Playwright Caching, and Concurrency Control
 
 Status: accepted

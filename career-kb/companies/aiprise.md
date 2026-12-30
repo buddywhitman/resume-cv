@@ -1,3 +1,8 @@
+---
+type: note
+title: "aiprise"
+---
+
 # AiPrise
 
 - Stage: Series A (startup) · source: https://www.biometricupdate.com/202510/aiprise-secures-12-5m-series-a-funding-for-its-kyc-and-kyb-streamlining-mission (checked 2026-11-15)

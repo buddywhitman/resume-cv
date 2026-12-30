@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Dscout · AI Research Engineer
 
 - Posting: https://job-boards.greenhouse.io/dscout/jobs/4472409009

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Rubrik · Software Engineer - Enterprise Apps
 
 - Posting: https://www.rubrik.com/company/careers/departments/job.8405589?gh_jid=8405589

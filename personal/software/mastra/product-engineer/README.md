@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Mastra · Product Engineer
 
 - Posting: https://jobs.ashbyhq.com/Mastra/3b06208b-34fe-4dda-b409-ee3fd9305cc3

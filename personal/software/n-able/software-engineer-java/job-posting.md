@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer (Java) in Bangalore, Karnataka | Careers at Bengaluru Hub
 N-able · Bengaluru, India
 https://globalcareers-n-able.icims.com/jobs/21090/job

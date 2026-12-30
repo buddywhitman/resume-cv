@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer - Platform [IC3]
 Sourcegraph · Remote
 https://job-boards.greenhouse.io/sourcegraph91/jobs/6103628004

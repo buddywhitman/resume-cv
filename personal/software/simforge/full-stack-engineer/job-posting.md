@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Full Stack Engineer — SimForge · freehire
 SimForge · Panaji, Goa, India
 https://freehire.me/jobs/full-stack-engineer-simforge-vvcbjv5b

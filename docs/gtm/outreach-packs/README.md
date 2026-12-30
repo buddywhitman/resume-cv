@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 > Part of the GTM pack, issues #227 and #228. Parent index: [../README.md](../README.md). Leads: [../leads/README.md](../leads/README.md). Pitches: [../segment-pitches.md](../segment-pitches.md). Pricing: [../pricing-strategy.md](../pricing-strategy.md). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). DDQ: [../ddq-answer-bank.md](../ddq-answer-bank.md).
 
 # Outreach packs

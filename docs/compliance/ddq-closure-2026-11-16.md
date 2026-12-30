@@ -1,3 +1,8 @@
+---
+type: note
+title: "ddq closure 2026 11 16"
+---
+
 > Part of the compliance pack, index: [README](README.md). Walks every open row of `docs/gtm/ddq-answer-bank.md` (46 lines, read 2026-11-16) against the evidence in this pack. Items marked **founder-reported** were stated on 2026-11-16 and are not independently verified.
 
 # DDQ closure

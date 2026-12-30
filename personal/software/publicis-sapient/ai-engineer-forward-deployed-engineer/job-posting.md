@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # AI Engineer / FDE
 Publicis Sapient · Bangalore (Hybrid)
 https://www.publicissapient.com/careers

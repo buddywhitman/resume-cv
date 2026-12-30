@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Security Software Engineer
 Tailscale · Remote (United States)
 https://job-boards.greenhouse.io/tailscale/jobs/4733115005

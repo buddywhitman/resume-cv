@@ -1,3 +1,8 @@
+---
+type: note
+title: "sezzle"
+---
+
 # Sezzle
 
 - Stage: not on file (?)

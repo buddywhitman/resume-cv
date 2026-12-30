@@ -1,3 +1,8 @@
+---
+type: note
+title: "research"
+---
+
 # Cerebras · ML Systems Performance Engineer (Bengaluru) · research
 Checked 2026-11-14. Sources are linked; anything not sourced is marked as inference.
 

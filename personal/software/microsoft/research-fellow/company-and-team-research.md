@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Microsoft CoreAI · FoSSE · Research Fellow (Bangalore)
 Job 200049575 (Eightfold 1970393556972317). Posted 18 Aug 2026, updated 10 Nov 2026, "applications considered on an ongoing basis".
 Apply: https://apply.careers.microsoft.com/careers/job/1970393556972317?domain=microsoft.com

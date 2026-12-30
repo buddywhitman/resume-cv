@@ -1,3 +1,8 @@
+---
+type: note
+title: "landing revamp 2026 12"
+---
+
 # Root landing page revamp: a platform with named products (proposal, 2026-12-11)
 
 Status: proposal. Several choices below are founder decisions and are marked **[DECISION]**; each should become a numbered decision issue like D1-D14 in [2026-12-roadmap.md](2026-12-roadmap.md). Related open decisions: D3 (#445, landing loudness / map-first hero), D5 (#447, sign-in providers), D6 (#448, where the sign-in gate sits), D7 (#449, Pro price). Nothing here changes copy that states a number: every count on the page keeps coming from `/api/stats/live` (`public_numbers.build()`), because a test forbids hardcoded counts in the template.

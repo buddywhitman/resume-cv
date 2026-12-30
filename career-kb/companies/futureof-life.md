@@ -1,3 +1,8 @@
+---
+type: note
+title: "futureof life"
+---
+
 # Futureof Life
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Google · Student Researcher, 2027
 
 - Posting: https://www.google.com/about/careers/applications/jobs/results/125423735539671750-student-researcher

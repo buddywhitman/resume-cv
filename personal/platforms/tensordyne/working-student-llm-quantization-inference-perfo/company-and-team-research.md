@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Tensordyne · Working Student, LLM Quantization & Inference Performance (Munich) · research (2026-12-09)
 Stage and pay: Tensordyne (formerly Recogni) is a funded hardware company; the posting states no pay. Working-student role in Munich; eligibility stretch (remote listed, contractor route).
 Team: Munich AI team, led per The Next Platform (Jun 2026) by VP of AI Gilles Backhus; chips and systems in Sunnyvale.

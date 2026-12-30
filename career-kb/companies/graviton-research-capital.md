@@ -1,3 +1,8 @@
+---
+type: note
+title: "graviton research capital"
+---
+
 # Graviton Research Capital
 
 - Stage: not on file (?)

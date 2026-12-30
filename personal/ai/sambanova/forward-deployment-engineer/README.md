@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # SambaNova · Forward Deployment Engineer
 
 - Posting: https://sambanova.ai/sambanova-available-positions?gh_jid=6115612004

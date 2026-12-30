@@ -1,3 +1,8 @@
+---
+type: note
+title: "ema"
+---
+
 # Ema
 
 - Stage: not on file (?)

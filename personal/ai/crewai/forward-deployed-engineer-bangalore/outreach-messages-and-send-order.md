@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Outreach · CrewAI · Forward Deployed Engineer (Bangalore) (`8ed560c06f`)
 Nothing here has been sent. Availability line: "I can start remotely right away."
 Send order: 1) the FDE / customer-success lead in India or APAC (name from people_todo), 2) a CrewAI engineer you can cite (merged work), apply the day after the first note. João Moura only if nobody on the India team can be found, and only one note.

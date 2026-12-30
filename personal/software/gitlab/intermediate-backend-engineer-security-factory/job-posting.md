@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Intermediate Backend Engineer , Security Factory
 GitLab · Bangalore, India
 https://job-boards.greenhouse.io/gitlab/jobs/8890971002

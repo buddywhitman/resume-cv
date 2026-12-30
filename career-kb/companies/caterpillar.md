@@ -1,3 +1,8 @@
+---
+type: note
+title: "caterpillar"
+---
+
 # Caterpillar
 
 - Stage: not on file (?)

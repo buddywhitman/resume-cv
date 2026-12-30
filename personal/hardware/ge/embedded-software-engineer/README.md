@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # GE Vernova · Embedded Software Engineer
 
 - Posting: https://gevernova.wd5.myworkdayjobs.com/en-US/only_confidential_executive_recruiting/job/Stafford/Embedded-Software-Engineer_R5058742-1

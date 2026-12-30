@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # SpruceID · Full-Stack Software Engineer (New Grad) – Remote
 
 - Posting: https://jobs.ashbyhq.com/spruceid/3d182b7f-482e-45b2-8668-f04f0b5fda8e

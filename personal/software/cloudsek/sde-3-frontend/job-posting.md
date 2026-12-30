@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # SDE - 3 - Frontend
 CloudSEK · Bengaluru, Karnataka, India
 https://job-boards.greenhouse.io/cloudsek/jobs/6139513004

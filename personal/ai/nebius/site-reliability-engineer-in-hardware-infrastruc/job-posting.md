@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Site Reliability Engineer in Hardware Infrastructure at Nebius
 Nebius · Amsterdam, Netherlands; Remote - Europe
 https://careers.nebius.com?gh_jid=4661466101

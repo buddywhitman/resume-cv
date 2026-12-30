@@ -1,3 +1,8 @@
+---
+type: note
+title: "07 build plan"
+---
+
 # 07: Build plan
 
 ## Slices (each shippable, each behind the existing test style: pure-function unit tests, 0 DB dependency)

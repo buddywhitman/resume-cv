@@ -1,3 +1,8 @@
+---
+type: note
+title: "mission"
+---
+
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md).
 
 # The platform's actual mission - read this before "improve coverage" work

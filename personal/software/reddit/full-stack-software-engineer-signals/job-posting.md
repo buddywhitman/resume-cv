@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Full-Stack Software Engineer, Signals
 Reddit · Remote - United States
 https://job-boards.greenhouse.io/reddit/jobs/8415139

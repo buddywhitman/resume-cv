@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach"
+---
+
 # Sarvam AI · Infrastructure Engineer · outreach
 Shared Sarvam budget: at most 3 people across the Infrastructure (`e8fbd6b900`) and DevOps (`b7008a2e7a`) packets; this message covers both (mention DevOps as the second option if they reply).
 Nothing is sent automatically; no Gmail draft tool in this session. Proof used: exp-guaq.42/.43, exp-fettle.12/.20, proj-homelab.01.

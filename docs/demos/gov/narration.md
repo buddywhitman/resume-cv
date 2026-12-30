@@ -1,3 +1,8 @@
+---
+type: note
+title: "narration"
+---
+
 # Government: narration script
 
 Hook: Most regional plans start from last year's survey. Which sectors are hiring in your region today, and who is coming next?

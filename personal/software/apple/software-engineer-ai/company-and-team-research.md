@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Apple: Software Engineer: AI (IS&T, AI & Data Platforms), Bengaluru or Hyderabad
 
 Prepared 2026-12-06 at the owner's request (forced past the gate; the intake rated it "skip" only because no JD was readable). Nothing sent. Apply: https://jobs.apple.com/en-us/details/200689026-0321/software-engineer-ai (job number 200689026-0321, posted 2026-10-15). I read the posting from Apple's own job API.

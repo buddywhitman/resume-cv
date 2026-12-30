@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Forward-Deployed Engineer
 Zeit AI · Munich
 https://jobs.ashbyhq.com/zeit-ai/66203527-9373-4664-93d0-fa3078d7ca92

@@ -1,3 +1,8 @@
+---
+type: note
+title: "cerebras"
+---
+
 # Cerebras
 
 - Stage: Public (established) · source: https://dealroom.co/news/128936-cerebras-raises-5-55b-in-biggest-us-ipo-of-2026/ (checked 2026-11-12)

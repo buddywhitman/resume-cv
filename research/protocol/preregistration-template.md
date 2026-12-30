@@ -1,3 +1,8 @@
+---
+type: note
+title: "preregistration template"
+---
+
 # Pre-registration: <short title>
 
 Copy this file to `research/protocol/prereg-YYYY-MM-DD-<slug>.md`, fill it in and **commit it before

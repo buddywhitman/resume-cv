@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Rescale · Software Engineer, Money Team (Remote, North America) · research (2026-12-10)
 Stage and pay: Series D, $115M announced 8 Apr 2025 (Applied Ventures, Foxconn, Hitachi Ventures, NVIDIA, Y Combinator, University of Michigan; over $260M total). Posting pay $135K-$200K plus equity (about 1.3-1.9 Cr INR). Remote (North America); eligibility stretch: contractor route through the Indian company.
 Work: platform for simulation workloads and financial management; billing and finance flows, compute economics, OPEX and margin, CSP cost tooling; Python, Django, React/TypeScript, SQL, ETL, AWS or Azure.

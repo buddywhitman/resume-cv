@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Apple, Software Engineer: AI (IS&T AiDP, Bengaluru/Hyderabad): outreach (DRAFT, nothing sent)
 
 Apply on the portal first (job 200689026-0321). No named contacts: fill `<first name>` from the LinkedIn searches in research.md; an MIT Manipal alumnus at Apple is the best first note because Apple referrals come from employees.

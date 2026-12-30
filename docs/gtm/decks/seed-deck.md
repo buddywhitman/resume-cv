@@ -1,3 +1,8 @@
+---
+type: note
+title: "seed deck"
+---
+
 > Part of the GTM pack, issue #228. Index: [README](../README.md). Legend and rules there.
 
 # Seed deck (13 slides + appendix)

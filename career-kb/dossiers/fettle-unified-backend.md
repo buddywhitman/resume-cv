@@ -1,3 +1,8 @@
+---
+type: note
+title: "fettle unified backend"
+---
+
 # Fettle: Unified Multi-Tenant Backend (FastAPI) + PWA Sync
 
 ```yaml

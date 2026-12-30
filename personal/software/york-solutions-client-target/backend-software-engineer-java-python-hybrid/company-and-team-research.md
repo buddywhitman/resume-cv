@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # York Solutions (client: Target) - Backend Software Engineer, Java / Python, hybrid Bengaluru
 
 Source: LinkedIn message from Vishwa Pranay (York Solutions), 2026-11-30 2:45 PM. No posting page, no salary, no deadline.

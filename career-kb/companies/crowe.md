@@ -1,3 +1,8 @@
+---
+type: note
+title: "crowe"
+---
+
 # Crowe
 
 - Stage: not on file (?)

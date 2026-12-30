@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Mercedes-Benz Group · AI Engineer- AI Native Engineering
 
 - Posting: https://tas-daimler.taleo.net/careersection/ex/jobdetail.ftl?job=MER0004AAR

@@ -1,3 +1,8 @@
+---
+type: note
+title: "fettle voice agent"
+---
+
 # Fettle: Hospital Voice AI + Outreach Platform
 
 ```yaml

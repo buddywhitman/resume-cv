@@ -1,3 +1,8 @@
+---
+type: note
+title: "narration"
+---
+
 # Public markets: narration script
 
 Hook: Earnings tell you what a company did. Hiring tells you what it plans to do, weeks earlier. But only if the data is honest about what it covers.

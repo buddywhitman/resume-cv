@@ -1,3 +1,8 @@
+---
+type: note
+title: "009 billing webhook sync and responsive header fixes"
+---
+
 # 009 - Clerk Billing Webhook Sync, Default Match-Sort, Responsive Header Fixes
 
 Date: 2026-08-21

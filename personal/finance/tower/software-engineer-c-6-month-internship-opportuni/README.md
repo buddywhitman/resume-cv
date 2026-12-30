@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Tower Research Capital · Software Engineer, C++ - 6 Month Internship Opportunity
 
 - Posting: https://boards.greenhouse.io/towerresearchcapital/jobs/8299894

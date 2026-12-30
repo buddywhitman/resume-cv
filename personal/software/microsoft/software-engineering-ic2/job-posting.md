@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineering IC2
 Microsoft · India, Telangana, Hyderabad
 https://apply.careers.microsoft.com/careers/job/1970393557069836?domain=microsoft.com&hl=en

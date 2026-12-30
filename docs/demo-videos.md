@@ -1,3 +1,8 @@
+---
+type: note
+title: "demo videos"
+---
+
 # Demo videos for the B2B audience pages
 
 Code: `scraper/demo_videos.py`, wired in `scraper/dashboard.py`. Tests: `scraper/tests/test_demo_videos.py`.

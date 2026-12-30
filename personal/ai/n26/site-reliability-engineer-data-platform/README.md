@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # N26 · Site Reliability Engineer - Data Platform
 
 - Posting: https://n26.com/en-eu/careers/positions/8378357?gh_jid=8378357

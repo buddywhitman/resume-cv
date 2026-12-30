@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # ElevenLabs · Full-Stack Engineer (Frontend Leaning) - Studio · outreach
 Send order: contact 1 (Studio engineer, once found) → contact 2 (alumni). One person per day; at most 3 people at ElevenLabs across both roles.
 Nothing here is sent automatically. No Gmail draft was created: this session has no Gmail draft tool.

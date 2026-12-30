@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Backend Engineer - API Team
 Sarvam AI · Bengaluru
 https://jobs.ashbyhq.com/sarvam/f46a00ea-a25b-478d-92b9-7a2deb129f5b

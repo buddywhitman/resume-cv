@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # ElevenLabs, Full-Stack Engineer Ads Engine: outreach (DRAFT, nothing sent)
 
 No contact names yet: fill `<first name>` from people_todo in research.md. Apply on the Ashby page first, then one note to someone on the team. If both ElevenLabs roles (ElevenAPI and Ads Engine) are applied for, name the same two facts in each note and say which role is first choice.

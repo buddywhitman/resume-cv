@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # StarTree · Software Engineer, Data Platform
 
 - Posting: https://job-boards.greenhouse.io/startree/jobs/6142775004

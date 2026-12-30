@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # CERN · Machine Learning Engineer (TE-DPS-AIM-2026-223-LD)
 
 - Posting: https://jobs.smartrecruiters.com/CERN/744000161227765

@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # SimForge · Full Stack Engineer · outreach
 Nothing here is sent. Company has 2-50 people, so the founder is the right first contact (jobhunt/outreach.md: founder-led). The application itself is an email to jobs@simforge.ai: send it first, then one note to a person the same or next day.
 Availability line: "I can start remotely now and be in Goa from May 2027."

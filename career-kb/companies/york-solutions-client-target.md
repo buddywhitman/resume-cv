@@ -1,3 +1,8 @@
+---
+type: note
+title: "york solutions client target"
+---
+
 # York Solutions (client: Target)
 
 - Stage: not on file (?)

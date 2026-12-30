@@ -1,3 +1,8 @@
+---
+type: note
+title: "p g procter gamble"
+---
+
 # P&G - Procter & Gamble
 
 - Stage: not on file (?)

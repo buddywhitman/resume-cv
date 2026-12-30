@@ -1,3 +1,8 @@
+---
+type: note
+title: "narration"
+---
+
 # Universities: narration script
 
 Hook: Your graduates will apply for the jobs that exist today. Does your syllabus teach for them?

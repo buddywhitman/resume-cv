@@ -1,3 +1,8 @@
+---
+type: note
+title: "smartsheet"
+---
+
 # Smartsheet
 
 - Stage: not on file (?)

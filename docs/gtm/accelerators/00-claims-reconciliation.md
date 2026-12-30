@@ -1,3 +1,8 @@
+---
+type: note
+title: "00 claims reconciliation"
+---
+
 > Part of the accelerator-application pack (issue #228). Index: [README](README.md). Evidence: [01-traction-evidence.md](01-traction-evidence.md).
 
 # Seed deck claims vs the billing and product record

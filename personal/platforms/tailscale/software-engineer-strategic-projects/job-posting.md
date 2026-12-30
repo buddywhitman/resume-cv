@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, Strategic Projects
 Tailscale · Remote (United States)
 https://job-boards.greenhouse.io/tailscale/jobs/4721714005

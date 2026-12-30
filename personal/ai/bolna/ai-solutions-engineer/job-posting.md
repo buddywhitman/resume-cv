@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # AI Solutions Engineer
 Bolna · Bengaluru
 https://jobs.ashbyhq.com/bolna/131e206f-3fd9-4905-9f4c-c3fdc4c32cc9

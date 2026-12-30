@@ -1,3 +1,8 @@
+---
+type: note
+title: "002 scraper target auto expansion"
+---
+
 # ADR 002: Scraper Target Auto-Expansion
 
 ## Status

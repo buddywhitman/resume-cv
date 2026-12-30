@@ -1,3 +1,8 @@
+---
+type: note
+title: "edge node"
+---
+
 # Edge Node Architecture & Deployment (100.109.10.43 / Tailscale)
 
 ## Overview

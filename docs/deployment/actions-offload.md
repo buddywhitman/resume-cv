@@ -1,3 +1,8 @@
+---
+type: note
+title: "actions offload"
+---
+
 > Part of [deploy-and-ci.md](deploy-and-ci.md). Index: [CLAUDE.md](../../CLAUDE.md).
 
 # Heavy work off the edge node, inside GitHub's Free plan

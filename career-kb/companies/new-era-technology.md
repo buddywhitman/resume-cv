@@ -1,3 +1,8 @@
+---
+type: note
+title: "new era technology"
+---
+
 # New Era Technology
 
 - Stage: not on file (?)

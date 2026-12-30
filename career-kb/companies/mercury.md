@@ -1,3 +1,8 @@
+---
+type: note
+title: "mercury"
+---
+
 # Mercury
 
 - Stage: not on file (?)

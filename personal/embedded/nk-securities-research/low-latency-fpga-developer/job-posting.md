@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Low Latency FPGA Developer 
 NK Securities Research · Gurugram, Haryana, India
 https://job-boards.eu.greenhouse.io/nksecuritiesresearch/jobs/4519817101

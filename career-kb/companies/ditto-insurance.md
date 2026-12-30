@@ -1,3 +1,8 @@
+---
+type: note
+title: "ditto insurance"
+---
+
 # Ditto Insurance
 
 - Stage: not on file (?)

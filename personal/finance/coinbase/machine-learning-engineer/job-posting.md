@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Machine Learning Engineer
 Coinbase · Remote - India
 https://www.coinbase.com/careers/positions/7985187?gh_jid=7985187

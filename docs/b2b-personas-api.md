@@ -1,3 +1,8 @@
+---
+type: note
+title: "b2b personas api"
+---
+
 # Persona analytics API: `/api/intel/lm_*` (labour_market.py)
 
 Contract for the four-audience workspace described in [b2b-personas.md](b2b-personas.md).

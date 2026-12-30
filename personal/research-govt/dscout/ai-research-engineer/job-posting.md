@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # AI Research Engineer
 Dscout · San Francisco, CA
 https://job-boards.greenhouse.io/dscout/jobs/4472409009

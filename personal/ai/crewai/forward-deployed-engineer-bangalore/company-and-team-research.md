@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # CrewAI · Forward Deployed Engineer (Bangalore, remote) · `8ed560c06f`
 
 Posting (published 2026-11-24, found 2026-11-25, so it is a day old): https://jobs.workable.com/view/58AJspntQVJmGJsxy1bfBP/remote-forward-deployed-engineer-(bangalore)-in-bengaluru-at-crewai

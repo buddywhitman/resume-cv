@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer (India)
 Commure · Bengaluru, India
 https://jobs.ashbyhq.com/Commure/b7f99d0b-e511-41ba-a585-ce636f454e99

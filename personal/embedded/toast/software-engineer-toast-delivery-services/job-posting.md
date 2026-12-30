@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, Toast Delivery Services - Remote, United States
 Toast · Remote, US
 https://careers.toasttab.com/jobs?gh_jid=8167216

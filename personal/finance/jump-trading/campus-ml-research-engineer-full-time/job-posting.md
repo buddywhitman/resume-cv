@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Campus ML Research Engineer (Full-Time) | Careers at Jump Trading
 Jump Trading · London
 https://www.jumptrading.com/hr/job?gh_jid=7977132

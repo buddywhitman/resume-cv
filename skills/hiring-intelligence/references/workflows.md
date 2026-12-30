@@ -1,3 +1,8 @@
+---
+type: note
+title: "workflows"
+---
+
 # Workflows per audience
 
 Run `GET /v1/intel` or `lm_meta` first: it shows what this seat may call and the presets and limits. Filters from `endpoints.md` narrow every step; keep them identical across steps so numbers reconcile.

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Junior Software Engineer with Accounting Experience (LATAM)
 Sezzle · Colombia, Remote
 https://job-boards.greenhouse.io/sezzle/jobs/6668068003

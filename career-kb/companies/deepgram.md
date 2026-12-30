@@ -1,3 +1,8 @@
+---
+type: note
+title: "deepgram"
+---
+
 # Deepgram
 
 - Stage: not on file (?)

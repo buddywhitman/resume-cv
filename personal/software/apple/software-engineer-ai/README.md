@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Apple · Software Engineer: AI
 
 - Posting: https://jobs.apple.com/en-us/details/200689026-0321/software-engineer-ai?board=17682

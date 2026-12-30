@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Anthropic, Staff Software Engineer, Internal Products: outreach (DRAFT, nothing sent)
 
 No contact names yet: fill <first name> from people_todo in research.md. Apply on Greenhouse first, then one note.

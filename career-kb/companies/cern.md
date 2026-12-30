@@ -1,3 +1,8 @@
+---
+type: note
+title: "cern"
+---
+
 # CERN
 
 - Stage: Public (established) · source: https://uia.org/s/or/en/1100039860 (checked 2026-11-15)

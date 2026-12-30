@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Field Deployment Engineer, Northern Europe
 Axon · Belgium-Remote
 https://job-boards.greenhouse.io/axon/jobs/8189009003

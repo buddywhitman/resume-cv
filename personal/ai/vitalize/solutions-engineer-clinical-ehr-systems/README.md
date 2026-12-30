@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Vitalize · Solutions Engineer, Clinical & EHR Systems
 
 - Posting: https://jobs.ashbyhq.com/vitalize/1566ac3d-894c-4eba-ab7b-d96c4bc682e1

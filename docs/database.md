@@ -1,3 +1,8 @@
+---
+type: note
+title: "database"
+---
+
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md) · pipeline overview: [docs/ARCHITECTURE.md](ARCHITECTURE.md).
 
 # Database (Postgres)

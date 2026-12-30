@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # SS&C Careers
 SS&C · Remote - Karnataka
 https://ssctech.wd1.myworkdayjobs.com/en-US/ssctechnologies/job/Remote---Karnataka/Generative-AI-Developer---Engineer-Analyst_R46242

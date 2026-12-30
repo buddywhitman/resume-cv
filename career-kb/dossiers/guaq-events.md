@@ -1,3 +1,8 @@
+---
+type: note
+title: "guaq events"
+---
+
 # Guaq AI Events: Ticketing Platform, Venue OS and the Prism Data Marketplace
 
 ```yaml

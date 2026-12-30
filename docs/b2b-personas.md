@@ -1,3 +1,8 @@
+---
+type: note
+title: "b2b personas"
+---
+
 # B2B workspaces for four audiences (spec, 2026-12-02)
 
 The hiring-intelligence workspace (`/app` -> Intelligence, `intelScreen` in

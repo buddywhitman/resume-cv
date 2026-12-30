@@ -1,3 +1,8 @@
+---
+type: note
+title: "cisco"
+---
+
 # Cisco
 
 - Stage: not on file (?)

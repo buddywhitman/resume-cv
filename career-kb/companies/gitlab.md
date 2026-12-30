@@ -1,3 +1,8 @@
+---
+type: note
+title: "gitlab"
+---
+
 # GitLab
 
 - Stage: not on file (?)

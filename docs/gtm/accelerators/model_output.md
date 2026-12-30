@@ -1,3 +1,8 @@
+---
+type: note
+title: "model output"
+---
+
 
 #### Slow scenario (raise INR 1.5 cr in month 4)
 

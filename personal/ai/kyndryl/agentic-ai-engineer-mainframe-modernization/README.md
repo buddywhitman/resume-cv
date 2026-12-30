@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Kyndryl · Agentic AI Engineer – Mainframe Modernization
 
 - Posting: https://kyndryl.wd5.myworkdayjobs.com/en-US/kyndrylprofessionalcareers/job/Bangalore-Karnataka-India/Agentic-AI-Engineer---Mainframe-Modernization_R-71697

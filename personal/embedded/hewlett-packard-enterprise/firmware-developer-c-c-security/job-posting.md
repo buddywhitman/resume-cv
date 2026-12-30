@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Firmware Developer (C/C++ - Security) - Logo
 Hewlett Packard Enterprise · Bengaluru, Karnātaka, India
 https://hpe.wd5.myworkdayjobs.com/en-US/jobsathpe/job/Bengaluru-Karntaka-India/Firmware-Developer--C-C-----Security-_1217550-3

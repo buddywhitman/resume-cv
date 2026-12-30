@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Harvey · Research Engineer, Infrastructure · outreach
 Send order across both Harvey roles: day 0 Niko Grupen (Data & Evals email, `applications/31f993889b/outreach.md`), day 1 Spencer Poff (this email), day 10 Gabe Pereyra only if neither replied.
 Spencer's LinkedIn note in the Data & Evals file is replaced by this email (same person, one message a week). Nothing is sent automatically; no Gmail draft tool in this session.

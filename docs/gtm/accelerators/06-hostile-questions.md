@@ -1,3 +1,8 @@
+---
+type: note
+title: "06 hostile questions"
+---
+
 > Part of the accelerator-application pack (issue #228). Index: [README](README.md).
 
 # Hard questions and the answers that survive diligence

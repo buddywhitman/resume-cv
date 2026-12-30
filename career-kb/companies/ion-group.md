@@ -1,3 +1,8 @@
+---
+type: note
+title: "ion group"
+---
+
 # ION Group
 
 - Stage: Established (established) · source: posting text: "10,000 professionals" (checked 2026-11-17)

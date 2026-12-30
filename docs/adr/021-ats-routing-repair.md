@@ -1,3 +1,8 @@
+---
+type: note
+title: "021 ats routing repair"
+---
+
 # 021 - Repairing Broken Targets by Routing Them to the Real ATS
 
 Date: 2026-08-23

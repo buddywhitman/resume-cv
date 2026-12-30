@@ -1,3 +1,8 @@
+---
+type: note
+title: "qualcomm"
+---
+
 # Qualcomm
 
 - Stage: not on file (?)

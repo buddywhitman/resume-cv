@@ -1,3 +1,8 @@
+---
+type: note
+title: "SUBMISSIONS"
+---
+
 # Submissions runbook (internal, not mirrored to the public repo)
 
 Public repo: https://github.com/Guaq-AI/employed-plugins (mirror of `plugins/`, via `scripts/sync_public_repo.py`). Plugin name `employed`, display name `Employed by Guaq AI`, version `1.4.0`, remote MCP `https://jobs.guaqai.me/mcp`.

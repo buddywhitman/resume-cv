@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # GitLab · Intermediate Backend Engineer , Security Factory
 
 - Posting: https://job-boards.greenhouse.io/gitlab/jobs/8890971002

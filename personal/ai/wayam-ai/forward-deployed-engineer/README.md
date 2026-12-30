@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Wayam AI · Forward Deployed Engineer
 
 - Posting: https://www.wayam.ai/careers/forward-deployed-engineer

@@ -1,3 +1,8 @@
+---
+type: note
+title: "corporate strategy and ci"
+---
+
 > Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/corporate-strategy-and-ci.csv](../leads/corporate-strategy-and-ci.csv). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). Pitch source: [../segment-pitches.md](../segment-pitches.md) section 10.
 
 # Outreach pack: corporate strategy and competitive intelligence

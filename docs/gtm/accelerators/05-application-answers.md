@@ -1,3 +1,8 @@
+---
+type: note
+title: "05 application answers"
+---
+
 > Part of the accelerator-application pack (issue #228). Index: [README](README.md). Facts: [01](01-traction-evidence.md); market: [02](02-market-sizing.md); plan: [04](04-financial-projections.md).
 
 # Application answers and programme fit

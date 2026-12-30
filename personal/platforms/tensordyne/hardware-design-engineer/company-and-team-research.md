@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Research: Tensordyne · Hardware Design Engineer (id 9f3ad8aed5)
 Posting: https://job-boards.greenhouse.io/tensordyne/jobs/8548933002 (Sunnyvale, CA). Verdict stretch (remote listed, contractor route; asks 2+ years of hardware engineering).
 

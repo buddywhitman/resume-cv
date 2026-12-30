@@ -1,3 +1,8 @@
+---
+type: note
+title: "keyrock"
+---
+
 # Keyrock
 
 - Stage: Series C (startup) · source: posting text: "- a position cemented by our series c, led by sc ventures. today we run a full spectrum o" (checked 2026-11-17)

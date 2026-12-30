@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # CloudSEK · SDE - 3 - Frontend
 
 - Posting: https://job-boards.greenhouse.io/cloudsek/jobs/6139513004

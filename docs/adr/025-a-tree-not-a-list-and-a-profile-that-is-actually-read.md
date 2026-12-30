@@ -1,3 +1,8 @@
+---
+type: note
+title: "025 a tree not a list and a profile that is actually read"
+---
+
 # ADR 025 - A tree, not a list; and a profile that is actually read
 
 Status: accepted

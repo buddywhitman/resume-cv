@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Site Reliability Engineer, Cells Infrastructure
 GitLab · Bangalore, India
 https://job-boards.greenhouse.io/gitlab/jobs/8867756002

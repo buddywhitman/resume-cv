@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Rox · Backend Platform Engineer (BLR) · research (2026-11-18)
 
 ## Company

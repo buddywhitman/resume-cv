@@ -1,3 +1,8 @@
+---
+type: note
+title: "jump trading"
+---
+
 # Jump Trading
 
 - Stage: not on file (?)

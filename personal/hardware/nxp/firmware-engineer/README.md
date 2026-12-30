@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # NXP Semiconductors India · Firmware Engineer
 
 - Posting: https://nxp.wd3.myworkdayjobs.com/en-US/careers/job/Pune/Firmware-Engineer_R-10066152

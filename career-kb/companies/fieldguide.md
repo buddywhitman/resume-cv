@@ -1,3 +1,8 @@
+---
+type: note
+title: "fieldguide"
+---
+
 # Fieldguide
 
 - Stage: not on file (?)

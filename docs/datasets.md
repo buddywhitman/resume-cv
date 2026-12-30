@@ -1,3 +1,8 @@
+---
+type: note
+title: "datasets"
+---
+
 # Bulk datasets (`datasets.py`, `/v1/datasets`, #78 item 8)
 
 Daily point-in-time Parquet panels for quant and research ingestion. They are built on the edge

@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach batch 2026 12 03"
+---
+
 > Part of the GTM pack, issue #227. Pack: [higher-education](outreach-packs/higher-education.md). Figures: [ledger](metrics-ledger-2026-12-03.md).
 
 # Outreach batch 1: higher education, touch 1 (drafted 2026-12-03)

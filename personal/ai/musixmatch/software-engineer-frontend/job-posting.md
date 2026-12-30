@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, Frontend
 Musixmatch · Bologna or Remote
 https://jobs.lever.co/musixmatch/c372f5da-da29-4ab8-9f4d-c4124734807e

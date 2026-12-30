@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Anthropic: Research Engineer, Knowledge Team
 
 Prepared 2026-12-06. Nothing sent. Apply: https://job-boards.greenhouse.io/anthropic/jobs/4017331008

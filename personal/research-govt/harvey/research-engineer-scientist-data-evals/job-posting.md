@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Research Engineer / Scientist, Data & Evals
 Harvey · Remote
 https://jobs.ashbyhq.com/harvey/6c87b165-99ad-484e-b34b-1cf2ab0c92d5

@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Microsoft · Software Engineering IC2 (Fabric Platform / Microsoft IQ, Hyderabad) · outreach
 Nothing here is sent. Send order: day 0 contact 1 (the hiring engineering manager or a senior engineer on Microsoft IQ, from people_todo); apply the same day or the next (Microsoft routes referrals through the employee's referral tool, so ask contact 2 for a referral before you apply if you find one); day 2 contact 2 (MIT Manipal alumnus at Microsoft Hyderabad, Azure Data); day 5 follow-ups.
 Availability line used: "I can start remotely now and be in Hyderabad from May 2027."

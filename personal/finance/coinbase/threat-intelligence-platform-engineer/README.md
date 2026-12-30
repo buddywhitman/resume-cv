@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Coinbase · Threat Intelligence Platform Engineer
 
 - Posting: https://www.coinbase.com/careers/positions/8177619?gh_jid=8177619

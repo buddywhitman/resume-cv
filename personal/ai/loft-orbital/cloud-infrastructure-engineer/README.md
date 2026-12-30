@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Loft Orbital · Cloud Infrastructure Engineer
 
 - Posting: https://jobs.lever.co/loftorbital/efdac766-7662-4760-8a46-265f076d9e01

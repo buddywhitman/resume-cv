@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer SRE
 StarTree · India
 https://job-boards.greenhouse.io/startree/jobs/6147925004

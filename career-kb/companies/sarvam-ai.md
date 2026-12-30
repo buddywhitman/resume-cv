@@ -1,3 +1,8 @@
+---
+type: note
+title: "sarvam ai"
+---
+
 # Sarvam AI
 
 - Stage: Series B (startup) · source: https://www.sarvam.ai/announcing-series-b (checked 2026-12-03)

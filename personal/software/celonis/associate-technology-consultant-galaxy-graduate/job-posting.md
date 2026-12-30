@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # LinkedIn: Log In or Sign Up
 Celonis · Greater Bengaluru Area
 https://in.linkedin.com/jobs/view/associate-technology-consultant-galaxy-graduate-program-at-celonis-4488923863

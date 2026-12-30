@@ -1,3 +1,8 @@
+---
+type: note
+title: "tensordyne"
+---
+
 # Tensordyne
 
 - Stage: not on file (?)

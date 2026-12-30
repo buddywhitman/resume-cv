@@ -1,3 +1,8 @@
+---
+type: note
+title: "axon"
+---
+
 # Axon
 
 - Stage: Public (established) · source: https://stockanalysis.com/stocks/axon/company/ (checked 2026-11-15)

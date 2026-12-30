@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Working Student - LLM Quantization & Inference Performance
 Tensordyne · Munich, Germany
 https://job-boards.greenhouse.io/tensordyne/jobs/8886436002

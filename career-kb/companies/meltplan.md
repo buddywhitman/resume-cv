@@ -1,3 +1,8 @@
+---
+type: note
+title: "meltplan"
+---
+
 # Meltplan
 
 - Stage: not on file (?)

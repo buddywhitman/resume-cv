@@ -1,3 +1,8 @@
+---
+type: note
+title: "subprocessors 2026 11 16"
+---
+
 > Part of the compliance pack, index: [README](README.md). Sources: code (`scraper/*.py`, `dashboard_template.html`), the privacy policy dated 13 October 2026, and read-only provider calls on 2026-11-16. Regions not shown by a provider call are marked unverified. No contracts or DPAs were seen.
 
 # Sub-processors and collection inventory

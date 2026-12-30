@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # CrewAI · Forward Deployed Engineer (Bangalore)
 
 - Posting: https://jobs.workable.com/view/58AJspntQVJmGJsxy1bfBP/remote-forward-deployed-engineer-(bangalore)-in-bengaluru-at-crewai

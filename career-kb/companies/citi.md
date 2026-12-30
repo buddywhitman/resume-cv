@@ -1,3 +1,8 @@
+---
+type: note
+title: "citi"
+---
+
 # Citi
 
 - Stage: Public (established) · source: https://stocklight.com/stocks/us/nyse-c/citigroup/annual-reports (checked 2026-11-15)

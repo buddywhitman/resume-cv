@@ -1,3 +1,8 @@
+---
+type: note
+title: "030 email dark mode landing theme decoupling and referral confirmation"
+---
+
 # ADR 030 - Email Dark Mode, Landing Theme Decoupling, and Onboarding Referral Flow
 
 Status: accepted

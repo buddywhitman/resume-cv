@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Wayam AI - Forward Deployed Engineer
 
 Source: https://www.wayam.ai/careers/forward-deployed-engineer, from the owner's phone screenshot (2026-11-30). The page is rendered in the browser and the scout's reader could not fetch it; the screenshot did not show the title block, location, pay or years of experience.

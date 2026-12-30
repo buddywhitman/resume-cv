@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Anyscale · Software Engineer, Ray Core · outreach
 Send order: a Ray Core engineer in Bengaluru (people_todo) → a recent committer to raylet/gcs → alumnus. One per day. Nothing is sent automatically.
 

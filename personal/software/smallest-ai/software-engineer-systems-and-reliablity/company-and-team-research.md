@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Smallest AI · Software Engineer - Systems and Reliability (Bengaluru) · `70fd055624`
 
 ## Company

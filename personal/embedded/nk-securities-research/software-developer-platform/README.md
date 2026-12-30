@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # NK Securities Research · Software Developer Platform
 
 - Posting: https://job-boards.eu.greenhouse.io/nksecuritiesresearch/jobs/4519747101

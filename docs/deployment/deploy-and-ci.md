@@ -1,3 +1,8 @@
+---
+type: note
+title: "deploy and ci"
+---
+
 > Part of scraper/ architecture. Index: [CLAUDE.md](../../CLAUDE.md).
 
 # Deploy & CI/CD

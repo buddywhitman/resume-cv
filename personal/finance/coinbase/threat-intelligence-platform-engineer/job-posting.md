@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Threat Intelligence Platform Engineer
 Coinbase · Remote - USA
 https://www.coinbase.com/careers/positions/8177619?gh_jid=8177619

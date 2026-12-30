@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Anthropic · Research Engineer / Scientist, Pre-training (research)
 Posting: US sites (SF, Seattle, NYC), remote-friendly with travel. Eligibility stretch: apply as a contractor through the Indian company, or visa support.
 Fit from KB (sweep read): oss.07/.06/.01 vLLM, SGLang, Anthropic SDK; exp-guaq.44 GRPO (stretch grade A, details pending from owner); res-or-dml papers; first-author causal paper (under review, no venue named).

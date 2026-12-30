@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Descript · Applied Research Scientist, AI Research
 
 - Posting: https://boards.greenhouse.io/descript/jobs/7967440003?gh_jid=7967440003

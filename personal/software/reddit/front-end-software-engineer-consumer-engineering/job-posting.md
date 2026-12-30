@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Front End Software Engineer, Consumer Engineering
 Reddit · Remote - United States
 https://job-boards.greenhouse.io/reddit/jobs/8147559

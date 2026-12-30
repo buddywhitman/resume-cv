@@ -1,3 +1,8 @@
+---
+type: note
+title: "rescale"
+---
+
 # Rescale
 
 - Stage: Series D (startup) · source: https://insidehpc.com/2025/04/rescale-secures-115m-series-d/ (checked 2026-12-10)

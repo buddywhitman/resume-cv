@@ -1,3 +1,8 @@
+---
+type: note
+title: "government"
+---
+
 # Government, economic development and skills bodies: users, stories, flows
 
 Sources: knowledge base (government row: policy and investment analysts use it; Managing Director or Secretary decides; buying through tender or GeM; judged on investment committed and jobs created; 12 to 24 months to buy), WIOA local-plan rules, UK LSIP guidance (compliance.md). Story ids G1 onward.

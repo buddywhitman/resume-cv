@@ -1,3 +1,8 @@
+---
+type: note
+title: "highradius"
+---
+
 # HighRadius
 
 - Stage: not on file (?)

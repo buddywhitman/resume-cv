@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Cerebras, Full Stack ML Engineer (Bengaluru): outreach (DRAFT, nothing sent)
 
 No contact names yet: fill `<first name>` from people_todo in research.md. Engineer on the team (referral) first, then the hiring manager; apply on Ashby the same day.

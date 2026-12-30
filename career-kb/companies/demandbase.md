@@ -1,3 +1,8 @@
+---
+type: note
+title: "demandbase"
+---
+
 # Demandbase
 
 - Stage: not on file (startup) · source: https://www.cmswire.com/digital-marketing/demandbase-secures-65-million-to-advance-abm/ (checked 2026-11-19)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Mercury · Software Engineer - Mercury Command
 
 - Posting: https://job-boards.greenhouse.io/mercury/jobs/6233238004

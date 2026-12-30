@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Sourcegraph · Software Engineer - Platform [IC3]
 
 - Posting: https://job-boards.greenhouse.io/sourcegraph91/jobs/6103628004

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # AI Research Scientist -Computer Vision
 Meltplan · Bengaluru, India
 https://job-boards.greenhouse.io/meltplan/jobs/4245005009

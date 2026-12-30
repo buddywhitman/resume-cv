@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Sia · Agentic AI Builder
 
 - Posting: https://jobs.smartrecruiters.com/Sia/744000161263709

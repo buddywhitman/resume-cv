@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Embedded SW Engineer- Algorithm Developer ADAS – Work Time - 6 PM to 3 AM - Logo
 Aptiv · Bangalore, India
 https://aptiv.wd5.myworkdayjobs.com/en-US/APTIV_CAREERS/job/Bangalore-India/Embedded-SW-Engineer--Algorithm-Developer-ADAS---Work-Time---6-PM-to-3-AM_J000706562

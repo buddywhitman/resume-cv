@@ -1,3 +1,8 @@
+---
+type: note
+title: "signals"
+---
+
 # Hiring signals (public markets, phase 2)
 
 `scraper/hiring_signals.py` turns the chained same-store series (`intel.series`, built from `company_daily`) into momentum and dated events. Pure functions, no I/O; `intel.signals` feeds it and `/api/intel/signals` + `/v1/intel/signals` serve it (`entity` required, `days`, default 180). Audience: public_markets. Cached 30 min through `intel_cached`.

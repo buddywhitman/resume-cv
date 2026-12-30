@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Unilever · Gemini Agent Platform AI Engineer
 
 - Posting: https://unilever.wd3.myworkdayjobs.com/en-US/Unilever_Experienced_Professionals/job/Uniops-Bangalore-Centre/Gemini-Agent-Platform-AI-Engineer_R-1190647-1

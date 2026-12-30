@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Wellborn Tech: Rust Developer, 3-month contract (WFH), recruiter message
 
 Prepared 2026-12-06 at the owner's request. Nothing sent. Source: a LinkedIn message from the recruiter on Saturday 2026-12-05 (screenshot). It is the only description of the role.

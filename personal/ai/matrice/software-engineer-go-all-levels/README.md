@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Matrice AI · Software Engineer (Go - All Levels)
 
 - Posting: https://matrice.ai/careers/job?id=go-engineer

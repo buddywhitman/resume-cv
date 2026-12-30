@@ -1,3 +1,8 @@
+---
+type: note
+title: "upstart"
+---
+
 # Upstart
 
 - Stage: not on file (?)

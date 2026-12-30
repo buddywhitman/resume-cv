@@ -1,3 +1,8 @@
+---
+type: note
+title: "higher education"
+---
+
 > Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/higher-education.csv](../leads/higher-education.csv). Figures: [../metrics-ledger-2026-12-03.md](../metrics-ledger-2026-12-03.md). Pitch source: [../segment-pitches.md](../segment-pitches.md) section 3.
 
 # Outreach pack: higher education

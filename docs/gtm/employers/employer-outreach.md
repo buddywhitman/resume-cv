@@ -1,3 +1,8 @@
+---
+type: note
+title: "employer outreach"
+---
+
 # Employer pilot outreach
 
 Drafts for founder review. **Start with Anyscale and Clay.** Run a parallel warm-intro search for Composio or Clerk. Cerebras is a strong evidence-workflow fit if a recruiting and hiring owner can sponsor a narrowly scoped pilot. Reopen the cited posting or careers page on send day. Replace bracketed fields and verify the owner and role before sending. Sources below drafts are for internal review.

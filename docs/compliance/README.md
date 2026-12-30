@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Compliance pack, 2026-11-16
 
 Evidence-backed review of crawling conduct, personal data held, sub-processors, DPDP Act and GDPR-lite posture, and the open DDQ rows. Produced from code read, read-only production SQL (aggregates only) and read-only provider checks. Not legal advice; legal conclusions are marked [COUNSEL TO CONFIRM].

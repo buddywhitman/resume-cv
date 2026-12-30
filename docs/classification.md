@@ -1,3 +1,8 @@
+---
+type: note
+title: "classification"
+---
+
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md) · pipeline overview: [docs/ARCHITECTURE.md](ARCHITECTURE.md).
 
 # Classification (no LLMs - everything is regex-based)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # SimForge · Full Stack Engineer (Panaji, Goa)
 Posting read 2026-11-27 (freehire listing; also on Indeed, Weekday). Valid through 2026-12-27. Apply: email jobs@simforge.ai (the Senior ML posting says "mail us your resume at jobs@simforge.ai"; confirm the address on simforge.ai or LinkedIn before sending).
 Gate: **stretch**, on two things: in-office role with no stated start date (you can be in Goa from May 2027, remote before), and funding/pay. The role states no years of experience, so the 3-year rule does not trigger.

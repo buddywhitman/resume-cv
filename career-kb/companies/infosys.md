@@ -1,3 +1,8 @@
+---
+type: note
+title: "infosys"
+---
+
 # Infosys
 
 - Stage: Public (established) · source: https://www.infosys.com/investors.html (checked 2026-11-16)

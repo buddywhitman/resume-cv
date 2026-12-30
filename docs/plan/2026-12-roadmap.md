@@ -1,3 +1,8 @@
+---
+type: note
+title: "2026 12 roadmap"
+---
+
 # Roadmap and decisions: December 2026 to March 2027
 
 Written 2026-12-08. This is the single plan that ties together:

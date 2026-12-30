@@ -1,3 +1,8 @@
+---
+type: note
+title: "financial model"
+---
+
 > Part of the GTM pack, issue #228. Index: [README](README.md).
 
 # Financial model: structure, inputs and what is already known

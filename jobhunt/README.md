@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Job-hunt machine
 
 Finds roles, checks you can actually take them, builds a tailored one-page résumé and answer sheet per role,

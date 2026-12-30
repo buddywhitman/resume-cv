@@ -1,3 +1,8 @@
+---
+type: note
+title: "repo split"
+---
+
 > Index: [CLAUDE.md](../../CLAUDE.md).
 
 # Moving Employed to Guaq-AI/employed

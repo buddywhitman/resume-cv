@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Associate Engineer - WLAN Firmware Job in Bangalore at Qualcomm India Private Limited | Unstop
 Qualcomm India Private Limited · Bangalore, India
 https://unstop.com/jobs/associate-engineer-wlan-firmware-qualcomm-india-private-limited-1793477

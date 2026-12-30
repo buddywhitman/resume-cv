@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Infineon · Young Graduate Trainee (Bangalore BTP) · HRC1902607
 Posted 24 Nov 2026, updated 25 Nov 2026. Apply: https://jobs.infineon.com/careers/job/563808972429077 (Infineon's portal: sign-in and résumé upload).
 Posting facts: department "ES ICW ENG WFS SW" (embedded software for Infineon's IoT / wireless line), Research & Development, **on-site**, **Duration: Temporary**, **Join as: Graduate**, total experience 0-2 years, ECE or CS/IT background.

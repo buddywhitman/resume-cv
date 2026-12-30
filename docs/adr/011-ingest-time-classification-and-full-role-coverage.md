@@ -1,3 +1,8 @@
+---
+type: note
+title: "011 ingest time classification and full role coverage"
+---
+
 # 011 - Ingest-Time Classification and Full-Role Coverage
 
 Date: 2026-08-22

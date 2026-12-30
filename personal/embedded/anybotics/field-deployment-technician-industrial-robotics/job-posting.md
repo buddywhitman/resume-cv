@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Field Deployment Technician, Industrial Robotics (Remote)
 Anybotics · San Francisco, California
 https://jobs.lever.co/anybotics/21610dea-72a2-4771-8fb9-0d9c00b7b3dd

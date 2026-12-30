@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Tailscale · Security Software Engineer (research)
 Stage and pay: stage not re-verified this run (eligibility passes on the stated pay); posting pay $163k-$226k. Remote (United States), eligibility ok.
 Team: product security. At least 50% of time writing software.

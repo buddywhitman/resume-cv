@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # York Solutions (client: Target) · Backend Software Engineer - Java / Python (Hybrid)
 
 - Posting: https://www.linkedin.com/messaging/thread/york-solutions-target-backend-java-python

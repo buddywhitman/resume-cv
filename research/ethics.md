@@ -1,3 +1,8 @@
+---
+type: note
+title: "ethics"
+---
+
 # Ethics and conduct
 
 Not legal advice. Items marked **[COUNSEL]** need a lawyer before publication.

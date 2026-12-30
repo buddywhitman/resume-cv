@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Work at Samsara: Apply to open roles today
 Samsara · Remote - Austin; Remote - Seattle; San Francisco, CA, United States
 https://www.samsara.com/company/careers/roles/8359978?gh_jid=8359978

@@ -1,3 +1,8 @@
+---
+type: note
+title: "edu"
+---
+
 # Live demo cheat sheet: Universities
 
 **Open with:** Does your syllabus teach for the jobs that exist today?

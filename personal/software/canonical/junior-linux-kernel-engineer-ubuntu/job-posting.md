@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Junior Linux Kernel Engineer - Ubuntu
 Canonical · Home based - Worldwide
 https://job-boards.greenhouse.io/canonical/jobs/5370815

@@ -1,3 +1,8 @@
+---
+type: note
+title: "legacy experience"
+---
+
 # Legacy experience: roles with no repo (from 48 past résumés, reconciled)
 
 Every entry here is **grade A** (attested by you, no artifact visible to this KB). Wording was

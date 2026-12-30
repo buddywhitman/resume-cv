@@ -1,3 +1,8 @@
+---
+type: note
+title: "utm links"
+---
+
 # Campaign and persona links (D3, #445)
 
 Every link we put in a reel, a DM, a story, a bio, a creator brief, an ad, a WhatsApp or Telegram

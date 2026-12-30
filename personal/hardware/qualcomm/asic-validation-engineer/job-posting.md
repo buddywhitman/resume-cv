@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # ASIC Validation Engineer Job in Bangalore at Qualcomm | Unstop
 Qualcomm · Bangalore, India
 https://unstop.com/jobs/asic-validation-engineer-qualcomm-1805897

@@ -1,3 +1,8 @@
+---
+type: note
+title: "jd"
+---
+
 # Agentic AI Builder
 Sia · Mumbai, Maharashtra, India
 https://jobs.smartrecruiters.com/Sia/744000161263709

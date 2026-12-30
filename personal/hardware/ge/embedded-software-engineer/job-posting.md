@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # GE Vernova Executive Careers
 GE Vernova · Stafford
 https://gevernova.wd5.myworkdayjobs.com/en-US/only_confidential_executive_recruiting/job/Stafford/Embedded-Software-Engineer_R5058742-1

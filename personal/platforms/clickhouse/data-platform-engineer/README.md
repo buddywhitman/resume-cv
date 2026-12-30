@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # ClickHouse · Data Platform Engineer
 
 - Posting: https://jobs.ashbyhq.com/clickhouse/6d2d05da-c1f4-4ff6-9d02-a30306940857

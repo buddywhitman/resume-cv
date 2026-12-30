@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Pinterest · Software Engineer Intern 2027 (USA)
 
 - Posting: https://www.pinterestcareers.com/jobs?gh_jid=7838577

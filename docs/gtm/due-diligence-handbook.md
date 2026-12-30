@@ -1,3 +1,8 @@
+---
+type: note
+title: "due diligence handbook"
+---
+
 > Part of the GTM pack, issues #227 and #228. Index: [README](README.md). Written 2026-12-11. Follows the pack's rule: no number is typed by hand. Every figure is from the [metrics ledger](metrics-ledger-2026-12-09.md), a cited public source with the date it was read, or marked `[FOUNDER]` / `[TO VERIFY]`. Anything marked **judgment** is my estimate, not a sourced fact.
 
 # Founder due-diligence handbook

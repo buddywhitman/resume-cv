@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Harvey · Research Engineer / Scientist, Reinforcement Learning
 
 - Posting: https://jobs.ashbyhq.com/harvey/30df72cf-ee68-4194-864e-47745ca8b6e0

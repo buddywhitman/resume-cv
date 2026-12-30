@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Vitalize · Solutions Engineer, UKG
 
 - Posting: https://jobs.ashbyhq.com/vitalize/e6ff80cf-2096-462a-a47d-4a6de616c1a6

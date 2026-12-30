@@ -1,3 +1,8 @@
+---
+type: note
+title: "constructor"
+---
+
 # Constructor
 
 - Stage: not on file (?)

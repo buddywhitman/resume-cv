@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Mistral AI, Research Engineer Inference Foundation (Munich): outreach (DRAFT, nothing sent)
 
 No contact names yet: fill `<first name>` from people_todo in research.md. Apply on Ashby the same day as the first note.

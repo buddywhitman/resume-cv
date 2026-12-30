@@ -1,3 +1,8 @@
+---
+type: note
+title: "vc"
+---
+
 # Live demo cheat sheet: Private markets
 
 **Open with:** How is each portfolio company hiring against its competitors?

@@ -1,3 +1,8 @@
+---
+type: note
+title: "001 task manager architecture"
+---
+
 # Architectural Decision Record
 
 ## Title: Task Manager Architecture and Tech Stack

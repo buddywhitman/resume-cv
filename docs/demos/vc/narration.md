@@ -1,3 +1,8 @@
+---
+type: note
+title: "narration"
+---
+
 # Private markets: narration script
 
 Hook: Your portfolio companies, a competitor and a breakout all show up first in hiring. But most funds only learn it at the next board meeting.

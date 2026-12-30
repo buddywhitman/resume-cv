@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Google · Student Researcher 2027 · outreach (research-lab template)
 Send order: apply first (so the application exists), then contact 1 the same day, contact 2 the next day, contact 3 on day 3. One person per day.
 Nothing here is sent automatically. No Gmail draft was created: this session has no Gmail draft tool.

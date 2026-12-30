@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Ultraviolette: Electrical Engineer, Power Electronics (UV-2026-543) and Project Engineer, Electronics Systems
 
 Two roles at the same company, shared research. Nothing sent. Prepared 2026-12-03.

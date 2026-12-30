@@ -1,3 +1,8 @@
+---
+type: note
+title: "027 test suite consolidation and ci simplification"
+---
+
 # ADR 027 - Test Suite Consolidation and CI/CD Simplification
 
 Status: accepted

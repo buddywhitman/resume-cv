@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # n8n · Forward Deployed Engineer - EMEA
 
 - Posting: https://jobs.ashbyhq.com/n8n/c9fc97fa-a473-4133-b3cb-502785649ecd

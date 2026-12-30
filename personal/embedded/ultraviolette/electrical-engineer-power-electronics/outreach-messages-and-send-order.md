@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Ultraviolette, Electrical Engineer Power Electronics (UV-2026-543): outreach (DRAFT, nothing sent)
 
 No contact names yet: fill `<first name>` from the people_todo searches in research.md. Order: engineer on the team (referral) first, then the hiring manager, then recruiter after you apply.

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Stripe Careers | Backend Engineer, Core Technology
 Stripe · US-Remote, Chicago, Seattle, San Francisco
 https://stripe.com/jobs/search?gh_jid=6042172

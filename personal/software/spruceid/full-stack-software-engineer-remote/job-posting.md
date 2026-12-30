@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Full-Stack Software Engineer – Remote
 SpruceID · United States
 https://jobs.ashbyhq.com/spruceid/491c3062-8aae-425f-bcc7-9451ff180997

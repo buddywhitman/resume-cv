@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Wayam AI - outreach (DRAFT, nothing sent)
 
 I found no names for founders or hiring staff. people_todo: open wayam.ai/about or the team page, and LinkedIn "Wayam AI" people. Pick one founder or the head of engineering.

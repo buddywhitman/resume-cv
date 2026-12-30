@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # BlackRock · Product Specialist / Platform Engineer, Atlassian Confluence Cloud, Tech & Ops, Associate
 
 - Posting: https://blackrock.wd1.myworkdayjobs.com/en-US/blackrock_professional/job/Bengaluru-India/Product-Specialist---Platform-Engineer--Atlassian-Confluence-Cloud--Tech---Ops--Associate_R267068-1

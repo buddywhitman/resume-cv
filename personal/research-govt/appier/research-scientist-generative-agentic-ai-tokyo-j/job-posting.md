@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Research Scientist (Generative & Agentic AI) - Tokyo,Japan.
 Appier · Tokyo, Japan
 https://job-boards.greenhouse.io/appier/jobs/8127251

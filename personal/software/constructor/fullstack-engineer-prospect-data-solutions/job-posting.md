@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # FullStack Engineer - Prospect Data Solutions
 Constructor · Remote
 https://jobs.ashbyhq.com/constructor/bdc3ed45-16f8-4e57-8d4c-a29a99729a4f

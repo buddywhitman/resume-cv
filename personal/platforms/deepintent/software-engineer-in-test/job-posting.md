@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer In Test
 DeepIntent · Pune, India 
 https://job-boards.greenhouse.io/deepintent/jobs/6241859004

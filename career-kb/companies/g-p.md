@@ -1,3 +1,8 @@
+---
+type: note
+title: "g p"
+---
+
 # G-P
 
 - Stage: not on file (?)

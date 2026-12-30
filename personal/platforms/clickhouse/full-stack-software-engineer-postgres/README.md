@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # ClickHouse · Full Stack Software Engineer - Postgres
 
 - Posting: https://jobs.ashbyhq.com/clickhouse/8d7ef0a5-5a0a-4598-b39d-c4c0ac011547

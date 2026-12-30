@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Elastic · Agentic AI Engineer
 
 - Posting: https://jobs.elastic.co/jobs?gh_jid=8247206&gh_jid=8247206

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # DeFi Quant Research Intern (Digital Assets Market Making) - Brussels  
 Keyrock · Brussels
 https://jobs.ashbyhq.com/Keyrock/4cae20e0-f315-4ccb-aa8e-df0e87969313

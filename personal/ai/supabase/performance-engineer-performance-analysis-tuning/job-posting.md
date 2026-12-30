@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Performance Engineer - Performance Analysis & Tuning
 Supabase · Remote, Global
 https://jobs.ashbyhq.com/supabase/98ef6a11-9898-4960-9931-1264285849f3

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 > Part of the GTM pack, issue #227. Index: [../README.md](../README.md). Drafts, lists and schedules only: nothing here is sent without the founder's explicit approval in the session. Role mailboxes only; named personal contacts and Apollo need an explicit yes. Never give prospects e2e test accounts or sign-in links.
 
 # University outreach scale-up (2026-12-06)

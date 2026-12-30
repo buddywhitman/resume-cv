@@ -1,3 +1,8 @@
+---
+type: note
+title: "tower research capital"
+---
+
 # Tower Research Capital
 
 - Stage: not on file (?)

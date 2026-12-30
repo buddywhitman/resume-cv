@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Research Fellow
 Microsoft · India, Karnataka, Bangalore
 https://apply.careers.microsoft.com/careers/job/1970393556972317?domain=microsoft.com

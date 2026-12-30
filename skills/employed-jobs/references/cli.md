@@ -1,3 +1,8 @@
+---
+type: note
+title: "cli"
+---
+
 # Command-line fallback
 
 When the MCP server is not connected, the same index is reachable with the open `employed-mcp` package (Node.js 16+ and Python 3.8+ on PATH). The version is pinned on purpose.

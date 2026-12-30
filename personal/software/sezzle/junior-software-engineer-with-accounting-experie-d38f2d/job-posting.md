@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Junior Software Engineer with Accounting Experience (Mexico)
 Sezzle · Mexico, Remote
 https://job-boards.greenhouse.io/sezzle/jobs/7598107003

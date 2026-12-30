@@ -1,3 +1,8 @@
+---
+type: note
+title: "consolidated skills"
+---
+
 # ASIC
 
 **ASIC Design Engineer, ASIC Design and Integration Engineer, Touch ASIC Architect, Mixed Signal/Analog Circuit Design, HSIO Validation, ASIC Floorplan Design, ASIC Design Efficiency**

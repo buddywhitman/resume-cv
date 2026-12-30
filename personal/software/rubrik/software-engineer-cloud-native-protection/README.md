@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Rubrik · Software Engineer - Cloud Native Protection
 
 - Posting: https://www.rubrik.com/company/careers/departments/job.8327940?gh_jid=8327940

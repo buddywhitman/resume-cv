@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach more hosts 2026 11 25"
+---
+
 # Google Student Researcher 2027: more hosts (2026-11-25)
 Nothing here has been sent. Netrapalli said his group has no slots, so these are different groups. Sources: Google Research India team page (research.google/teams/india-research-lab), each person's own homepage or Google Research profile, and Shanmugam's CV (owner upload). The team page can be out of date: Shenoy's own site now says Google DeepMind India; Nagaraj's profile still says Google AI.
 

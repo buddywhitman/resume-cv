@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Pluggable career-kb: deterministic résumé tailoring for every job seeker
 
 Status: design, not built. Written 2026-12-15 from the owner's own job-hunt machine (`jobhunt/`, `career-kb/`), which has produced and gated real packets since November 2026.

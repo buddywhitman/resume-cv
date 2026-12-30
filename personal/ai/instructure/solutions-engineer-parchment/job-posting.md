@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Solutions Engineer, Parchment
 Instructure · US-REMOTE
 https://jobs.ashbyhq.com/instructure/2a73ed4a-b512-496d-9bcb-0259565ae3e0

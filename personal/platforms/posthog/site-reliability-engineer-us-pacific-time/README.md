@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # PostHog · Site Reliability Engineer (US - Pacific time)
 
 - Posting: https://jobs.ashbyhq.com/PostHog/1464036f-94d5-4dbd-aef8-fe99246a26d4

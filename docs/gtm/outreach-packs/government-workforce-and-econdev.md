@@ -1,3 +1,8 @@
+---
+type: note
+title: "government workforce and econdev"
+---
+
 > Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/government-workforce-and-econdev.csv](../leads/government-workforce-and-econdev.csv). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). Pitch source: [../segment-pitches.md](../segment-pitches.md) section 2.
 
 # Outreach pack: government workforce and economic development

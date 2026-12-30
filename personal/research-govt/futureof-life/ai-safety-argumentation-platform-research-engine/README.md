@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Futureof Life · AI Safety Argumentation Platform Research Engineer
 
 - Posting: https://jobs.lever.co/futureof-life/916022e2-b817-4e70-b4c2-18cfb1660065

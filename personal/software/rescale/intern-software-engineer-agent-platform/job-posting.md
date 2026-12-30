@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Intern - Software Engineer, Agent Platform
 Rescale · Remote (United States)
 https://jobs.ashbyhq.com/rescale/e8cc3cce-efc0-4d25-82a1-da198842248f

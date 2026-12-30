@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Matrice AI · ML Engineer (Computer Vision - All Levels)
 
 - Posting: https://matrice.ai/careers/job?id=ml-engineer

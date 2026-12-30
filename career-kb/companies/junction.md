@@ -1,3 +1,8 @@
+---
+type: note
+title: "junction"
+---
+
 # Junction
 
 - Stage: not on file (?)

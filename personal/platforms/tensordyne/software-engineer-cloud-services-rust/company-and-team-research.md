@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Research: Tensordyne · Software Engineer – Cloud Services – Rust (id d7bce0b681)
 Posting: https://job-boards.greenhouse.io/tensordyne/jobs/8911761002 (Munich). Verdict stretch (remote listed for Munich, contractor route).
 

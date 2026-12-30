@@ -1,3 +1,8 @@
+---
+type: note
+title: "breach response runbook"
+---
+
 > Part of the compliance pack, index: [README](README.md). Draft runbook for a personal data breach. Deadlines and notice contents follow the DPDP Rules 2025 as the repository describes them; confirm exact periods with counsel before relying on them [COUNSEL TO CONFIRM]. Test it once with a tabletop run and record the date at the bottom.
 
 # Personal data breach runbook

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Hardware Design Engineer
 Tensordyne · Sunnyvale, CA
 https://job-boards.greenhouse.io/tensordyne/jobs/8548933002

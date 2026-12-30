@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach letters of recommendation"
+---
+
 # Letters of recommendation: Microsoft Research India FoSSE, Research Fellow (job 200049575)
 
 The letters are reusable and have no Microsoft-specific wording. They live in `career-kb/cv/letters/` (finished Word files, one per writer, with a README). Nothing is sent by me.

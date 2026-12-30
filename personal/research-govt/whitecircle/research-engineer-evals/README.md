@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Whitecircle · Research Engineer (Evals)
 
 - Posting: https://jobs.ashbyhq.com/whitecircle/07d24ec8-117f-4849-8dd5-2c2bc2cfbb40

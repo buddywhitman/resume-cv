@@ -1,3 +1,8 @@
+---
+type: note
+title: "realm"
+---
+
 # Realm
 
 - Stage: Public (established) · source: posting text: "publicly traded" (checked 2026-11-18)

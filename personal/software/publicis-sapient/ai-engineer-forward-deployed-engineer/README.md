@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Publicis Sapient · AI Engineer / Forward Deployed Engineer
 
 - Posting: https://www.publicissapient.com/careers

@@ -1,3 +1,8 @@
+---
+type: note
+title: "kyndryl"
+---
+
 # Kyndryl
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer
 SingleStore · India
 https://job-boards.greenhouse.io/singlestore/jobs/8212128

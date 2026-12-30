@@ -1,3 +1,8 @@
+---
+type: note
+title: "016 location accuracy and dns precheck"
+---
+
 # 016 - Location Classification Accuracy, and Not Timing Out on Domains That Don't Exist
 
 Date: 2026-08-23

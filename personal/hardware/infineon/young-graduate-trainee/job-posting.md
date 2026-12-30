@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Young Graduate Trainee
 Infineon · Bangalore BTP
 https://jobs.infineon.com/careers/job/563808972429077

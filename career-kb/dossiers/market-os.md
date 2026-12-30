@@ -1,3 +1,8 @@
+---
+type: note
+title: "market os"
+---
+
 # Market OS: Quant Research Platform with Enforced Anti-Leakage Principles
 
 ```yaml

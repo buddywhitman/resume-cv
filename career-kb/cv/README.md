@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Master CV (academic format)
 
 `master-cv.html` is the full academic CV for pre-doctoral, student-researcher and MS-by-research applications

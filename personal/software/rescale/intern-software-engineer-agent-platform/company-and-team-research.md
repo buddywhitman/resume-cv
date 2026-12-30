@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Rescale · Intern, Software Engineer, Agent Platform (Remote US, research, 2026-12-14)
 Stage and pay: Series D, $115M (Apr 2025); an internship, pay not stated. Remote (United States); eligibility stretch: part-time remote work from India, contractor route.
 Work: ship a feature in the Agent Platform team (orchestration, skills, core platform agents) used by customers running HPC simulations; at least 20 hours a week (up to 40) during North America working hours. Wants a May 2027 graduate, Go, Java or Python, AI-assisted development.

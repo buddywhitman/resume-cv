@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # ElevenLabs · Full-Stack Engineer (Backend Leaning) - Creative Agents 
 
 - Posting: https://jobs.ashbyhq.com/ElevenLabs/35813150-a851-4821-b732-a037b4e6c4fe

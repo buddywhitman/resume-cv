@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Apply as a IT Solutions Engineer - Google Cloud at N26
 N26 · Berlin, Vienna, Barcelona
 https://n26.com/en-eu/careers/positions/8138757?gh_jid=8138757

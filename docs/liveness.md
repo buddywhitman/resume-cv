@@ -1,3 +1,8 @@
+---
+type: note
+title: "liveness"
+---
+
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md).
 
 # Liveness: taking down what the employer took down

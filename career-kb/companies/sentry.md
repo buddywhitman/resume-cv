@@ -1,3 +1,8 @@
+---
+type: note
+title: "sentry"
+---
+
 # Sentry
 
 - Stage: not on file (?)

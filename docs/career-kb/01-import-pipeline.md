@@ -1,3 +1,8 @@
+---
+type: note
+title: "01 import pipeline"
+---
+
 # 01: Fresh, deterministic import
 
 Goal: from zero, build a usable career-kb in minutes with no model calls. Each source is a **reader** that emits `Observation` records; a deterministic **reconciler** merges them into entries, bullets and claims. Readers never write the KB directly.

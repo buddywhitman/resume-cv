@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Harvey · Research Engineer / Scientist, Data & Evals · research (2026-11-14)
 
 ## Company

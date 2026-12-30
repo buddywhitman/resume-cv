@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Rox-Data-Corp · Backend Platform Engineer (BLR)
 
 - Posting: https://jobs.ashbyhq.com/Rox-Data-Corp/6e6b44f9-8bc2-4dfa-9432-5a0d2931a113

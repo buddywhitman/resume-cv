@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Finni Health · Full-Stack Software Developer 2
 
 - Posting: https://jobs.ashbyhq.com/finni-health/0718d2d7-b3f6-4057-a053-459962ddf523

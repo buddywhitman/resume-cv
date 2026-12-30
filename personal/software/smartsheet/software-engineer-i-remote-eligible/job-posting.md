@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer I (Remote Eligible) 
 Smartsheet ·  -REMOTE, USA-
 https://job-boards.greenhouse.io/smartsheet/jobs/8347710

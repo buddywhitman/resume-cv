@@ -1,3 +1,8 @@
+---
+type: note
+title: "sourcegraph"
+---
+
 # Sourcegraph
 
 - Stage: not on file (?)

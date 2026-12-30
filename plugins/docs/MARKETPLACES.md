@@ -1,3 +1,8 @@
+---
+type: note
+title: "MARKETPLACES"
+---
+
 # Marketplace research
 
 What each platform requires, which file in this bundle satisfies it, and the source. All sources were read on **2026-10-11**. Validation status refers to the checks in `scripts/validate_all.py`.

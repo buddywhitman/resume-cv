@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Infineon · Young Graduate Trainee
 
 - Posting: https://jobs.infineon.com/careers/job/563808972429077

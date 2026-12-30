@@ -1,3 +1,8 @@
+---
+type: note
+title: "ats"
+---
+
 # ATS parsing rules (what the file must survive)
 
 Common systems by employer type:

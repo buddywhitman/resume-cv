@@ -1,3 +1,8 @@
+---
+type: note
+title: "reddit"
+---
+
 # Reddit
 
 - Stage: not on file (?)

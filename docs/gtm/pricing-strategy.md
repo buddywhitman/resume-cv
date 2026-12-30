@@ -1,3 +1,8 @@
+---
+type: note
+title: "pricing strategy"
+---
+
 > **Status: approved by the founder on 2026-11-16 (ladder, ranges, 30-day trial).** Tier entitlements and the 30-day trial clock are enforced in code (`scraper/organizations.py`, `scraper/api_keys.py`; tests in `scraper/tests/test_org_trial_and_tiers.py`). Billing stays manual by invoice. Public page: `/hiring-intelligence`.
 >
 > Part of the GTM pack, issues #227 and #228. Index: [README](README.md). Evidence: [pricing-evidence.md](pricing-evidence.md) (every figure there has a URL, a read date and an evidence grade). Entitlements: [metrics-ledger-2026-11-15.md](metrics-ledger-2026-11-15.md). **A recommendation for the founder to approve; no price here has been quoted to anyone.**

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Multimodal AI Model Optimization Research Engineer
 Tavus · Remote
 https://jobs.ashbyhq.com/tavus/08ba99c2-3cc2-4d7f-8c4c-b16a1900a88d

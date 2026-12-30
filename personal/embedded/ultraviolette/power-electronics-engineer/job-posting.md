@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Ultraviolette Automotive Private Limited - Power Electronics Engineer in Bangalore
 Ultraviolette · Bangalore, India
 https://ultraviolette.zohorecruit.in/jobs/Careers/89246000008222003/Power-Electronics-Engineer

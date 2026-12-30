@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # SOC Analyst
 Bitgo · India
 https://job-boards.greenhouse.io/bitgo/jobs/8527761002

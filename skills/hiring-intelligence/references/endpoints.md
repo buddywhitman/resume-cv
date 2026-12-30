@@ -1,3 +1,8 @@
+---
+type: note
+title: "endpoints"
+---
+
 # Endpoint reference
 
 Parameters are exactly those accepted by the `hiring_intel` tool and `/v1/intel/<name>`. Audience: S = every workspace, U = universities, G = government, PM = private markets, PU = public markets.

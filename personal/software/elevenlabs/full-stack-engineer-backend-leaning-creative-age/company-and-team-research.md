@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # ElevenLabs · Full-Stack Engineer (Backend Leaning), Creative Agents (research, 2026-12-14)
 Stage and pay: Series C (publicly stated); pay not stated in the posting. Remote and executable globally (offices in London, New York, Dublin, Amsterdam, Warsaw): eligibility ok.
 Work: build the next generation of creative agents in ElevenCreative: full-stack features, agent capabilities and integrations (model orchestration, creative tools, asynchronous workflows for audio, image and video generation), infrastructure, evaluations, monitoring and testing. Valued: production agents, evals, MCP integrations, creative editors or multimodal products.

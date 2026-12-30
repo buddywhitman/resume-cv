@@ -1,3 +1,8 @@
+---
+type: note
+title: "tailscale"
+---
+
 # Tailscale
 
 - Stage: not on file (?)

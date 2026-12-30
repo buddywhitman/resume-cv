@@ -1,3 +1,8 @@
+---
+type: note
+title: "shotlist"
+---
+
 # Private markets: shot list
 
 | # | Step | Caption | Screen | Zoom ring |

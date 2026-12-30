@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Backend Engineer – GTM Engineering (Fresh grad, India)
 Secfix · Remote - India
 https://jobs.ashbyhq.com/secfix/583140f4-b26c-47b4-a9be-c7a88dc3c0f5

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # CERN | Machine Learning Engineer | Geneva, Switzerland | HYBRID | Full-time, 3-y... | Hacker News
 CERN · Geneva, Switzerland
 https://news.ycombinator.com/item?id=50480454

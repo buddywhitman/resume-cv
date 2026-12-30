@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # CynLr · Solutions Engineering
 
 - Posting: https://jobs.ashbyhq.com/cynlr/691a208a-1c8d-43df-b29f-af86d8a1bce8

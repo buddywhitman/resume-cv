@@ -1,3 +1,8 @@
+---
+type: note
+title: "mistral ai"
+---
+
 # Mistral AI
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "compliance"
+---
+
 # Accreditation and compliance: what each regime asks, and what Employed can evidence
 
 Researched 14 December 2026. Each row names the regime, the evidence it asks for that touches employment or demand, what Employed can supply, and what it can never supply. Items marked **unverified** come from secondary sources only; check the primary document before quoting them to a customer.

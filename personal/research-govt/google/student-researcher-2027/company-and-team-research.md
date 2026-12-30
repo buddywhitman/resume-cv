@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Google · Student Researcher 2027 (India, remote) · research (2026-11-15)
 
 **Deadline: apply before 4 Dec 2026; reviewed on a rolling basis, so apply now.** Posting: https://www.google.com/about/careers/applications/jobs/results/125423735539671750-student-researcher

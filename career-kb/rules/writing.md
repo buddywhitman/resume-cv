@@ -1,3 +1,8 @@
+---
+type: note
+title: "writing"
+---
+
 # Writing rules: one page that passes the ATS and the 7-second human scan
 
 These rules are for whoever assembles a résumé from this KB. They're about content, not

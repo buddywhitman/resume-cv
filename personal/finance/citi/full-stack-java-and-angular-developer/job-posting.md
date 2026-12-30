@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Log In or Sign Up | LinkedIn
 Citi · Chennai, Tamil Nadu, India
 https://in.linkedin.com/jobs/view/full-stack-java-and-angular-developer-at-citi-4489580875

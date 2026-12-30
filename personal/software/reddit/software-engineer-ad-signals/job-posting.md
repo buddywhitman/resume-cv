@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, Ad Signals
 Reddit · Remote - United States
 https://job-boards.greenhouse.io/reddit/jobs/8319655

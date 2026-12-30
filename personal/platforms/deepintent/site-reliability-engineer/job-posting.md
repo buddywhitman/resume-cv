@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Site Reliability Engineer
 DeepIntent · Pune, India 
 https://job-boards.greenhouse.io/deepintent/jobs/6204899004

@@ -1,3 +1,8 @@
+---
+type: note
+title: "dcpr pdf pipeline"
+---
+
 # DCPR AI: Distributed OCR + Translation Pipeline (dist-gcs-pdf-processing)
 
 ```yaml

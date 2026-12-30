@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Project Context: Employed by GuaqAI / Universal 24/7 Off-Campus Job Ingestion Engine
 
 ## Overview

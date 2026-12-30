@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Deepgram: Research Engineer, Post-Training (USA remote)
 
 Prepared 2026-12-06. Nothing sent. Apply on the Deepgram careers page for job ceccf6c186.

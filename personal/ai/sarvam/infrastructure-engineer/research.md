@@ -1,3 +1,8 @@
+---
+type: note
+title: "research"
+---
+
 # Sarvam AI · Infrastructure Engineer (Bengaluru) · research (2026-11-16)
 
 Eligibility: stretch (in-office in Bengaluru from May 2027; remote before that). Posting asks 2–5 years. Sibling packets: DevOps Engineer (`b7008a2e7a`, 3+ years, same contacts), Strategic Deployment Engineer (`2a0afc5cf3`, Delhi, 3–6 years; not prepared).

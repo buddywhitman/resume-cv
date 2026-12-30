@@ -1,3 +1,8 @@
+---
+type: note
+title: "012 new grad tier and classification accuracy"
+---
+
 # 012 - A Real New-Grad Tier, and Classification Accuracy
 
 Date: 2026-08-22

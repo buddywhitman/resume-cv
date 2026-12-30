@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # ElevenLabs · Full-Stack Engineer (Backend Leaning) - Payments Engineering · outreach
 Send order: contact 1 (Payments engineer, once found). The alumni contact is shared with the Studio packet (9f7ae8eda3): send one note, naming whichever role is applied to first. At most 3 people at ElevenLabs in total.
 Nothing here is sent automatically. No Gmail draft was created: this session has no Gmail draft tool.

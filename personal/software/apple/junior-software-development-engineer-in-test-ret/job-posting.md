@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Junior Software Development Engineer in Test, Retail Engineering - IS&T - Jobs - Careers at Apple
 Apple · Bengaluru, India
 https://jobs.apple.com/en-us/details/200682312-0321

@@ -1,3 +1,8 @@
+---
+type: note
+title: "CHANGELOG"
+---
+
 # Changelog
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.

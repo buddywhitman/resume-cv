@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Dossiers: index
 
 Each dossier is self-contained: context, what was mine vs the team's, architecture, every

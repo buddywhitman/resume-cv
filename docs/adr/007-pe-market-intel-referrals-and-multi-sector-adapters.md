@@ -1,3 +1,8 @@
+---
+type: note
+title: "007 pe market intel referrals and multi sector adapters"
+---
+
 # ADR 007: PE Market Intelligence, Competitor Peer Benchmarking, Referral Tracking, and Multi-Sector Adapters
 
 ## Context

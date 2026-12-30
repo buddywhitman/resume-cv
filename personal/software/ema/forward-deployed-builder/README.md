@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Ema · Forward Deployed Builder
 
 - Posting: https://jobs.ashbyhq.com/ema/b6114740-f6a9-4d98-8d2c-6c6017ba9417

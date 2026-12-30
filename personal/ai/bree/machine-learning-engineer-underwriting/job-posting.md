@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Machine Learning Engineer, Underwriting
 Bree · Remote
 https://jobs.ashbyhq.com/bree/f33dd42a-6a68-495d-baa6-2830ca9e5834

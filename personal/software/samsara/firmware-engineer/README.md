@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Samsara · Firmware Engineer 
 
 - Posting: https://www.samsara.com/company/careers/roles/8359978?gh_jid=8359978

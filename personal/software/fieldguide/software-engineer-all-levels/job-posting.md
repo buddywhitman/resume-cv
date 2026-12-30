@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer (All Levels)
 Fieldguide · San Francisco, CA or Remote (USA)
 https://jobs.ashbyhq.com/fieldguide/47a2afc4-1075-4378-83bb-714543b6c272

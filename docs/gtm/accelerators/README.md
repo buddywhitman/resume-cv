@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 > Part of the go-to-market pack (issue #228). Parent index: [../README.md](../README.md).
 
 # Accelerator application pack

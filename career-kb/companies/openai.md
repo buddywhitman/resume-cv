@@ -1,3 +1,8 @@
+---
+type: note
+title: "openai"
+---
+
 # OpenAI
 
 - Stage: not on file (?)

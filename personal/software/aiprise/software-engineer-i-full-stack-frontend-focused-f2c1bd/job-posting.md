@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer I, Full Stack (Frontend Focused) Job in Bangalore at AiPrise | Unstop
 AiPrise · Bangalore, India
 https://unstop.com/jobs/software-engineer-i-full-stack-frontend-focused-aiprise-1807656

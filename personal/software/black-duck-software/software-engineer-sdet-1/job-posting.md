@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer- SDET 1
 Black Duck Software · Bangalore
 https://job-boards.greenhouse.io/blackduck/jobs/4965228008

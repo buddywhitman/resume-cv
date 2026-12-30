@@ -1,3 +1,8 @@
+---
+type: note
+title: "024 self healing ingestion"
+---
+
 # ADR 024 - Drift detection and unattended target repair
 
 Date: 2026-08-25

@@ -1,3 +1,8 @@
+---
+type: note
+title: "wipro"
+---
+
 # Wipro
 
 - Stage: Public (established) · source: posting text: "nyse: wit" (checked 2026-11-14)

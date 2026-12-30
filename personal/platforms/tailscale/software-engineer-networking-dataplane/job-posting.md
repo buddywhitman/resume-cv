@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, Networking (Dataplane)
 Tailscale · Remote (United States)
 https://job-boards.greenhouse.io/tailscale/jobs/4732897005

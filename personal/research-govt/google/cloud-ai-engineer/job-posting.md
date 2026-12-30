@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Cloud AI Engineer Job at Google | Multiple Locations
 Google · Bangalore, India, Gurgaon, India, Pune, India
 https://unstop.com/jobs/cloud-ai-engineer-google-1805714

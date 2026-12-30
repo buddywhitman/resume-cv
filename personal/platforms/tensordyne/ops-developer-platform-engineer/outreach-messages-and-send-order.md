@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Tensordyne, Ops/Developer Platform Engineer (Munich): outreach (DRAFT, nothing sent)
 
 No contact names yet: fill `<first name>` from people_todo in research.md. Apply on the careers page first, then one note to someone on the DevOps and MLOps team.

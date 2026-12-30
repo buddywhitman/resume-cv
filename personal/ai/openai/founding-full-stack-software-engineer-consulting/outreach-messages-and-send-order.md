@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # OpenAI · Founding Full Stack Software Engineer, Consulting · outreach
 Send order: contact 1 (engineer or lead on the Consulting team, name from people_todo) → contact 2 (alumnus). Apply the day after the first note unless a referral is offered.
 Nothing is sent automatically; no Gmail draft tool in this session. Proof used: exp-guaq.40, exp-teachafy.06, exp-guaq.09.

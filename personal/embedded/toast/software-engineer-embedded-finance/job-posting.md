@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, Embedded Finance - Canada
 Toast · Remote - Canada
 https://careers.toasttab.com/jobs?gh_jid=8379498

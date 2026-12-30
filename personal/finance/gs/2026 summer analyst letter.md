@@ -1,3 +1,8 @@
+---
+type: note
+title: "2026 summer analyst letter"
+---
+
 Pulkit Kumar  
 (+91) 9003037804 | [pulkit.talks@gmail.com](mailto:pulkit.talks@gmail.com) | [buddywhitman.tech](https://buddywhitman.tech/) | [in/buddywhitman](https://www.linkedin.com/in/buddywhitman/)
 

@@ -1,3 +1,8 @@
+---
+type: note
+title: "hedge funds quants hft"
+---
+
 > Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/hedge-funds-quants-hft.csv](../leads/hedge-funds-quants-hft.csv). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). Pitch source: [../segment-pitches.md](../segment-pitches.md) sections 4, 5 and 9. DDQ answers: [../ddq-answer-bank.md](../ddq-answer-bank.md).
 
 # Outreach pack: hedge funds, quants and HFT

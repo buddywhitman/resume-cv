@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Canonical · Junior Linux Kernel Engineer - Ubuntu (research, 2026-12-10)
 Posting: home-based kernel teams in every timezone; yearly junior intake (recent graduates or early-career). Eligibility ok: remote, open to hires outside its region; established employer so the funding rule does not apply. Pay not stated in the posting.
 Asks: C and/or Rust, git, OS kernel fundamentals, travel twice a year; nice to have Python/Bash, packaging, kernel patching and debugging, device drivers and BSPs.

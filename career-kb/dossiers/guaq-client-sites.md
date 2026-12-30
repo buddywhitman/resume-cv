@@ -1,3 +1,8 @@
+---
+type: note
+title: "guaq client sites"
+---
+
 # Guaq AI: client sites, vertical demo suite, marketing site
 
 ```yaml

@@ -1,3 +1,8 @@
+---
+type: note
+title: "solarmobil"
+---
+
 # Team SolarMobil, MIT Manipal (WORK EXPERIENCE): Electronics Head → GLV electronics, BMS, telemetry, race strategy · IEEE VTC 2026 · 2 patents from this work · 8 awards
 
 ```yaml

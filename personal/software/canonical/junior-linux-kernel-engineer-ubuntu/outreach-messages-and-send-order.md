@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Canonical, Junior Linux Kernel Engineer: outreach (DRAFT, nothing sent)
 
 Apply on the employer's board first, then one note.

@@ -1,3 +1,8 @@
+---
+type: note
+title: "ats terms review"
+---
+
 > Part of the go-to-market material for issue #227. Index: [CLAUDE.md](../../CLAUDE.md). Companion: [high-finance-research.md](high-finance-research.md).
 
 # ATS vendors: terms-of-use and robots.txt review

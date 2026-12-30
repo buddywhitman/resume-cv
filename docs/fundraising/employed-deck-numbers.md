@@ -1,3 +1,8 @@
+---
+type: note
+title: "employed deck numbers"
+---
+
 # Employed by Guaq AI: numbers for the fundraising deck
 
 Pulled 2026-10-26 from the live Employed API, PostHog, the repo and public market sources.

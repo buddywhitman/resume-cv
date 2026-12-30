@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, Data 
 StarTree · India (Remote)
 https://job-boards.greenhouse.io/startree/jobs/6182426004

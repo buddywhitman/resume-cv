@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Development Engineer (Build & DevOps) Job | Esri Career Opportunity
 Esri · New Delhi, Delhi, India
 https://www.esri.com/careers/5264798007?gh_jid=5264798007

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Supabase · Performance Engineer - Performance Analysis & Tuning
 
 - Posting: https://jobs.ashbyhq.com/supabase/98ef6a11-9898-4960-9931-1264285849f3

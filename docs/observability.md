@@ -1,3 +1,8 @@
+---
+type: note
+title: "observability"
+---
+
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md) · pipeline overview: [docs/ARCHITECTURE.md](ARCHITECTURE.md).
 
 # Observability and payments configuration

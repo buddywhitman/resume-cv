@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Anthropic · Staff Software Engineer, Internal Products (research)
 Posting: Staff+ full-stack, greenfield internal products with Claude-first agents; US sites, remote-friendly with travel. Eligibility stretch (contractor route).
 Fit from KB (sweep read): exp-guaq.09/.10/.13/.33 (OAuth 2.1 MCP server, consent-phishing fix, tests, ADRs), exp-dcpr.30 RAG with LangChain, oss.06 Anthropic SDK PR, Claude Certified Architect - Foundations badge (ledger).

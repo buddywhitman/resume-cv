@@ -1,3 +1,8 @@
+---
+type: note
+title: "bosch india rbei"
+---
+
 # Bosch India (RBEI)
 
 - Stage: not on file (?)

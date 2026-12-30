@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Fieldguide · Software Engineer (All Levels)
 
 - Posting: https://jobs.ashbyhq.com/fieldguide/47a2afc4-1075-4378-83bb-714543b6c272

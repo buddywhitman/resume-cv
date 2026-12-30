@@ -1,3 +1,8 @@
+---
+type: note
+title: "datasheet personabench"
+---
+
 # Datasheet: PersonaBench (draft, after Gebru et al., "Datasheets for Datasets")
 
 Status 2026-12-01: harness exists, **no gold labels yet**. Items that cannot be answered yet say so.

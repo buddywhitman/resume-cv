@@ -1,3 +1,8 @@
+---
+type: note
+title: "bolna"
+---
+
 # Bolna
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Harvey · Research Engineer, Infrastructure · research (2026-11-15)
 
 Company facts (stage, India office, pay band $230K-$450K, "hiring across multiple levels") are in the Data & Evals packet: `applications/31f993889b/research.md`

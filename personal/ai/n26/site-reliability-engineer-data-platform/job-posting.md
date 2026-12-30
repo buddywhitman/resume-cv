@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Apply as a Site Reliability Engineer - Data Platform at N26
 N26 · Barcelona, Berlin
 https://n26.com/en-eu/careers/positions/8378357?gh_jid=8378357

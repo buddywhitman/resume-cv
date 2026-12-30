@@ -1,3 +1,8 @@
+---
+type: note
+title: "gtm evidence"
+---
+
 # GTM films: where every figure comes from
 
 The films are built by `gtm.py`. Change a figure there and here together. Rules: no customer or prospect names, no

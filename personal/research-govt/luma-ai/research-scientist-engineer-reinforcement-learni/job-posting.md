@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Research Scientist / Engineer – Reinforcement Learning Infrastructure
 Luma AI · Remote, EU
 https://jobs.ashbyhq.com/lumaai/3abaffc4-01f1-4d72-b20d-4c8474d8cc80

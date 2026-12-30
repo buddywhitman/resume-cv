@@ -1,3 +1,8 @@
+---
+type: note
+title: "004 smartrecruiters api and frequency enhancements"
+---
+
 # ADR 004: SmartRecruiters API Integration and Scraper Frequency Enhancements
 
 ## Status

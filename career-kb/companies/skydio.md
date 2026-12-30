@@ -1,3 +1,8 @@
+---
+type: note
+title: "skydio"
+---
+
 # Skydio
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "cloudflare logs"
+---
+
 # Cloudflare request logs for auditing
 
 **State (2026-12-11):** the `cloudflare-logpush` dataset in Axiom has one field (`_time`) and no rows in the

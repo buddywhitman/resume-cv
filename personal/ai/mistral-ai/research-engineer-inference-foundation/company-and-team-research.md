@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Mistral AI: Research Engineer, Inference Foundation (Munich)
 
 Prepared 2026-12-05. Nothing sent. Apply: https://jobs.ashbyhq.com/mistral.ai/162e8d27-8a88-403e-9f35-2bf541b387d7

@@ -1,3 +1,8 @@
+---
+type: note
+title: "releasing"
+---
+
 # Releasing
 
 Production changes only by promotion: feature PRs merge into `beta`, and `main` takes a **release**

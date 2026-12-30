@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, Platform Access (L2)
 Twilio · Remote - US
 https://job-boards.greenhouse.io/twilio/jobs/8026211

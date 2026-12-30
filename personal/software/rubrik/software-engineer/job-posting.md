@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer 
 Rubrik · bangalore
 https://www.rubrik.com/company/careers/departments/job.8349847?gh_jid=8349847

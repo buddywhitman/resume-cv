@@ -1,3 +1,8 @@
+---
+type: note
+title: "remediation status 2026 11 16"
+---
+
 > Part of the compliance pack, index: [README](README.md). Tracks the code fixes for the findings in the crawling, PII and DPDP documents. Status is for the branch that adds this file; nothing here is live until it is merged and deployed.
 
 # Remediation status, 2026-11-16

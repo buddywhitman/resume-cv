@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Junior AI Platform Engineer at Crowe Capabilities Center – India — Greater Hyderabad Area | LinkedIn Jobs
 Crowe Capabilities Center – India · Greater Hyderabad Area
 https://in.linkedin.com/jobs/view/junior-ai-platform-engineer-at-crowe-capabilities-center-%E2%80%93-india-4490300205

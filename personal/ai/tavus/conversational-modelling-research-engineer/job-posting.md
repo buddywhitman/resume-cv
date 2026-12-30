@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Conversational Modelling Research Engineer 
 Tavus · Remote
 https://jobs.ashbyhq.com/tavus/c946e261-5180-4038-925f-9597def4a07c

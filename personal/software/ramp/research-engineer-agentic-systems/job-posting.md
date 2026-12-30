@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Research Engineer, Agentic Systems
 Ramp · Remote (US)
 https://jobs.ashbyhq.com/ramp/f90d32c1-7c10-4161-8913-075e1b423697

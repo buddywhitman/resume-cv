@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Sitemate · Junior Full Stack Engineer - Hybrid
 
 - Posting: https://jobs.ashbyhq.com/Sitemate/d108a38b-3454-4f92-ad9e-763d0e68d23f

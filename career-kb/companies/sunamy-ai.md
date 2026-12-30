@@ -1,3 +1,8 @@
+---
+type: note
+title: "sunamy ai"
+---
+
 # SUNAMY.AI
 
 - Stage: not on file (?)

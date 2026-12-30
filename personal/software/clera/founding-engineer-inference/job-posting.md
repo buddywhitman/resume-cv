@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Founding Engineer, Inference
 Clera · remote
 https://jobs.ashbyhq.com/Clera/e184cb2e-8a13-4335-a948-e9bbe6e8d78f

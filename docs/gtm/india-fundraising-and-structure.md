@@ -1,3 +1,8 @@
+---
+type: note
+title: "india fundraising and structure"
+---
+
 > Part of the GTM pack, issue #228 (and #227 for DPDP). Index: [README](README.md).
 
 # Raising and selling from India: structure, instruments and compliance

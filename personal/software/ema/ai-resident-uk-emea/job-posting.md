@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # AI Resident UK/EMEA
 Ema · United Kingdom (Remote)
 https://jobs.ashbyhq.com/ema/c6ec72b0-dce1-422c-895f-9f22c4762a76

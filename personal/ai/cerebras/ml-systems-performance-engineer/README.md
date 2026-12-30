@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Cerebras · ML Systems Performance Engineer
 
 - Posting: https://jobs.ashbyhq.com/cerebras/474768a4-7e4f-43c9-a9d3-f23dfe6be406

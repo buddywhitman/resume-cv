@@ -1,3 +1,8 @@
+---
+type: note
+title: "features"
+---
+
 # Master list of features shown
 
 Generated from the chapter scripts. Every chapter and tab shown in each video.

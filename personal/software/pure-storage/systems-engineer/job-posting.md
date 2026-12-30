@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Systems Engineer
 Pure Storage · Remote, Malaysia
 https://job-boards.greenhouse.io/purestorage/jobs/8172524

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Mistral AI · Applied AI, Forward Deployed Engineer - CyberSecurity (Europe)
 
 - Posting: https://jobs.ashbyhq.com/mistral.ai/647be1ec-19d1-421c-9c49-6bbf12c0c93a

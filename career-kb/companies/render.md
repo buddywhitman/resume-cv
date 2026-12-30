@@ -1,3 +1,8 @@
+---
+type: note
+title: "render"
+---
+
 # Render
 
 - Stage: Series C (startup) · source: posting text: "raised an additional $100m in series c financing, bringing our total funding to $260m, to" (checked 2026-11-14)

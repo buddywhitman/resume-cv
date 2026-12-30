@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # OpenAI · Founding Full Stack Software Engineer, Consulting
 
 - Posting: https://jobs.ashbyhq.com/openai/80c40695-5cd7-4206-96b6-873158a8e696

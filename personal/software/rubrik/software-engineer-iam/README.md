@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Rubrik · Software Engineer - IAM
 
 - Posting: https://www.rubrik.com/company/careers/departments/job.7956918?gh_jid=7956918

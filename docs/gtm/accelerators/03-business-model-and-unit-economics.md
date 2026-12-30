@@ -1,3 +1,8 @@
+---
+type: note
+title: "03 business model and unit economics"
+---
+
 > Part of the accelerator-application pack (issue #228). Index: [README](README.md). Figures from `model/model.py` and [01](01-traction-evidence.md).
 
 # Business model and unit economics

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Reusable letters of recommendation
 
 Three finished letters for the writers to sign, with no application-specific wording: use them for corporate roles, pre-doctoral fellowships and MS-by-research applications.

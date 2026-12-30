@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Platform Engineer - Commercial Services Tools
 Veeva Systems · Massachusetts - Boston
 https://jobs.lever.co/veeva/47279623-8cbf-42f9-8f41-461c25af2edf

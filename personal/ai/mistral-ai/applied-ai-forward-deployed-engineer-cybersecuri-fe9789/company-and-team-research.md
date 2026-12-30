@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Mistral AI: Applied AI, Forward Deployed Engineer - CyberSecurity (Europe)
 
 Prepared 2026-12-06. Nothing sent. Apply on Mistral's Ashby listing for job fe97895c61. Company: €3B Series D in September 2026 at above €21B valuation (Euronews; see the Inference Foundation packet `e17728bd07`); the startup funding rule passes.

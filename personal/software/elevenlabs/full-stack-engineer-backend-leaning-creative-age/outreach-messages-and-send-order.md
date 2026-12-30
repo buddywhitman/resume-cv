@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # ElevenLabs, Full-Stack Engineer Creative Agents: outreach (DRAFT, nothing sent)
 
 Apply on Ashby first, then one note.

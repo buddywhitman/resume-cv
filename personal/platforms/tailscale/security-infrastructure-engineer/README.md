@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Tailscale · Security Infrastructure Engineer
 
 - Posting: https://job-boards.greenhouse.io/tailscale/jobs/4726152005

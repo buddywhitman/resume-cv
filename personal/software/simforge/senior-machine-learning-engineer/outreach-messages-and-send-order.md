@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # SimForge · ML work · email to Anika Naik
 Nothing here is sent. Address: anika.naik@simforge.ai (supplied by the owner; her role is unverified). Attach the résumé from this packet. Send the Full Stack application email to jobs@simforge.ai first (packet `1a5f8176cb`).
 

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Canonical · Junior Ubuntu Software Engineer
 
 - Posting: https://job-boards.greenhouse.io/canonical/jobs/6707669

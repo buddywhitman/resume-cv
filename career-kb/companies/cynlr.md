@@ -1,3 +1,8 @@
+---
+type: note
+title: "cynlr"
+---
+
 # CynLr
 
 - Stage: not on file (?)

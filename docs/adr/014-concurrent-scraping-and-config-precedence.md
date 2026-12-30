@@ -1,3 +1,8 @@
+---
+type: note
+title: "014 concurrent scraping and config precedence"
+---
+
 # 014 - Concurrent Scraping, and the Config That Silently Undid ADR 011
 
 Date: 2026-08-22

@@ -1,3 +1,8 @@
+---
+type: note
+title: "llms install"
+---
+
 # Install Employed by Guaq AI (instructions for AI agents such as Cline)
 
 Employed by Guaq AI is a **remote** MCP server. There is nothing to clone, build or run locally.

@@ -1,3 +1,8 @@
+---
+type: note
+title: "universities"
+---
+
 # Universities and the wider education segment: users, stories, flows
 
 Sources: the product knowledge base (buyer table for universities), the design brief (3 December 2026), compliance.md in this folder, and the demo-video visual QA (docs/demos/ux-flows.md). Story ids (U1, U2, ...) are used by index.md, the build backlog and the demo scripts.

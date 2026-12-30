@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Machine Learning Engineer (TE-DPS-AIM-2026-223-LD)
 CERN · Geneva, GENEVA, Switzerland
 https://jobs.smartrecruiters.com/CERN/744000161227765

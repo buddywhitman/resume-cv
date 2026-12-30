@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, C++ - 6 Month Internship Opportunity
 Tower Research Capital · Singapore
 https://boards.greenhouse.io/towerresearchcapital/jobs/8299894

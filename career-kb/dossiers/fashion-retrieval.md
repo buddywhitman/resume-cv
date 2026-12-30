@@ -1,3 +1,8 @@
+---
+type: note
+title: "fashion retrieval"
+---
+
 # glance: Compositional Multimodal Fashion Retrieval (client work, Guaq AI)
 
 ```yaml

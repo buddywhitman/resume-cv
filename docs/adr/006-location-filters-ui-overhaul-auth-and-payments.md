@@ -1,3 +1,8 @@
+---
+type: note
+title: "006 location filters ui overhaul auth and payments"
+---
+
 # ADR 006: Location Scope Filters, Mobbin-Grade UI/UX, Clerk Auth, Razorpay Paywall & Dev Bypasses
 
 ## Context

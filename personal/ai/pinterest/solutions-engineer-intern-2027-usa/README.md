@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Pinterest · Solutions Engineer Intern 2027 (USA)
 
 - Posting: https://www.pinterestcareers.com/jobs?gh_jid=8214788

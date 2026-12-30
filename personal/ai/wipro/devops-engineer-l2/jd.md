@@ -1,3 +1,8 @@
+---
+type: note
+title: "jd"
+---
+
 # DEVOPS ENGINEER L2 Job Details | Wipro Limited
 Wipro · Hyderabad, Telangana, India
 https://careers.wipro.com/job/DEVOPS-ENGINEER-L2/213261-en_US

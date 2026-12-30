@@ -1,3 +1,8 @@
+---
+type: note
+title: "cover letter"
+---
+
 Dear Googler,
 
 I would like to join the Student Researcher programme from December 2026 to April 2027, remotely from Bengaluru, ahead of finishing my B.Tech in Electrical and Electronics Engineering (with a Data Science minor, MAHE x Johns Hopkins) in July 2027. I want to work on one of two problems where I already have measured results: faster LLM inference, or reliable causal estimation when a regime is hidden.

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Crowe Careers
 Crowe · Hyderabad, India
 https://crowe.wd12.myworkdayjobs.com/en-US/external_careers/job/Hyderabad-Telangana-India/Junior-Software-Engineer-1_R-52653

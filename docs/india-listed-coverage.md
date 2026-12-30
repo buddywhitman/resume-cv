@@ -1,3 +1,8 @@
+---
+type: note
+title: "india listed coverage"
+---
+
 # Indian listed-equity coverage (public markets)
 
 Goal: every NSE-listed issuer maps to its own ticker, and every index issuer has its hiring read from a verified source. Mapping is sourced, never merged by similarity (`scraper/entities.py` rule).

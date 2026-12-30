@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Musixmatch · Software Engineer, Frontend
 
 - Posting: https://jobs.lever.co/musixmatch/c372f5da-da29-4ab8-9f4d-c4124734807e

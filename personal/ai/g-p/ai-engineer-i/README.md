@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # G-P ·  AI Engineer I
 
 - Posting: https://job-boards.greenhouse.io/globalizationpartners/jobs/8034413003

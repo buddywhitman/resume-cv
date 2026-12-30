@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer | Database Engine
 SingleStore · India 
 https://job-boards.greenhouse.io/singlestore/jobs/8000966

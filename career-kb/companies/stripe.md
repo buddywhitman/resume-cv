@@ -1,3 +1,8 @@
+---
+type: note
+title: "stripe"
+---
+
 # Stripe
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # ML Research Engineer
 Whitecircle · Paris
 https://jobs.ashbyhq.com/whitecircle/49c8b015-2d99-4173-b9a7-b4a0a0316eff

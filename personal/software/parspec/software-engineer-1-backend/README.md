@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Parspec · Software Engineer - 1 (Backend)
 
 - Posting: https://jobs.ashbyhq.com/parspec/33854703-7d89-4bf1-9a08-9555f22cd21b

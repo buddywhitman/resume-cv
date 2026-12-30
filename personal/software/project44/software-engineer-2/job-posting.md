@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer 2
 Project44 · Bangalore
 https://job-boards.greenhouse.io/project44/jobs/7771208

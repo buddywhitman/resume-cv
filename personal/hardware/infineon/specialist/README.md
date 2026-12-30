@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Infineon Technologies · Specialist
 
 - Posting: https://in.linkedin.com/jobs/view/specialist-at-infineon-technologies-4491070330

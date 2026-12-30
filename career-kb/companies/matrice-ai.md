@@ -1,3 +1,8 @@
+---
+type: note
+title: "matrice ai"
+---
+
 # Matrice AI
 
 - Stage: Seed (startup) · source: owner: told 15 LPA+ (2026-11-23), not stated in the posting (checked 2026-11-23)

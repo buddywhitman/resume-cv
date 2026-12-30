@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Fullstack Engineer, Source Code: Repository Services (Ruby) 
 GitLab · Remote, Canada
 https://job-boards.greenhouse.io/gitlab/jobs/8922427002

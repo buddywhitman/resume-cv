@@ -1,3 +1,8 @@
+---
+type: note
+title: "02 kb schema"
+---
+
 # 02: KB schema
 
 Directory (mirrors the owner's `career-kb/`, which is the working reference):

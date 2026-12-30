@@ -1,3 +1,8 @@
+---
+type: note
+title: "high finance research"
+---
+
 > Part of the go-to-market material for issue #227. Index: [CLAUDE.md](../../CLAUDE.md).
 
 # High-finance buyers: research findings and what they require of us

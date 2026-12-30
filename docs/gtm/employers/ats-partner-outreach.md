@@ -1,3 +1,8 @@
+---
+type: note
+title: "ats partner outreach"
+---
+
 # ATS partner sequencing and drafts
 
 **Start with employers and contact Ashby in parallel for technical discovery.** An employer design partner gives us an actual workflow, a test requisition, authority to evaluate access and a buyer for the workspace. Ask Ashby to validate the narrow integration path before using live applicant data. Take a marketplace request forward once a mutual customer can sponsor it and we can show repeat use, scoped data access and a clean application-to-start reconciliation. Use employer-approved links or minimal role-scoped reporting in the interim if a live connector is blocked.

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Full Stack Application/Software Engineer - True Vet Solutions - Career Page
 True Vet Solutions · Remote
 https://truevetsolutions.applytojob.com/apply/xXfmez8MJ5/Full-Stack-ApplicationSoftware-Engineer

@@ -1,3 +1,8 @@
+---
+type: note
+title: "03 staleness measurement"
+---
+
 # Study 3: How long do filled jobs stay up?
 
 **Working title:** How Long Do Filled Jobs Stay Up? Posting Liveness Across Employer ATSs and Aggregators

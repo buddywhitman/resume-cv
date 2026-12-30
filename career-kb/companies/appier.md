@@ -1,3 +1,8 @@
+---
+type: note
+title: "appier"
+---
+
 # Appier
 
 - Stage: Established (established) · source: posting text: "founded in 2012" (checked 2026-11-17)

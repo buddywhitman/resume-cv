@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Applied AI Engineer, Internal Automation
 OpenSesame · Remote
 https://boards.greenhouse.io/opensesame/jobs/8435728?gh_jid=8435728

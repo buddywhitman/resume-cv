@@ -1,3 +1,8 @@
+---
+type: note
+title: "biomedical research"
+---
+
 # Biomedical Signal Processing Research: Multimodal Emotion-Adaptive Biofeedback (Scientific Reports 2026) + ESP32 / SciChart.js Vital-Signs Platform
 
 ```yaml

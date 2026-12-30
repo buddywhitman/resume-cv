@@ -1,3 +1,8 @@
+---
+type: note
+title: "clera"
+---
+
 # Clera
 
 - Stage: Seed (startup) · source: posting text: "seed-stage" (checked 2026-11-14)

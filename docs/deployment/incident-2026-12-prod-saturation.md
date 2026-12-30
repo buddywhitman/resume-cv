@@ -1,3 +1,8 @@
+---
+type: note
+title: "incident 2026 12 prod saturation"
+---
+
 # Incident: production saturation and 502s after restarts (2026-12-08 to 2026-12-11)
 
 Status: mitigated. Reconstructed from the merged fixes (#541, #552, #558, #560, #563) and their commit

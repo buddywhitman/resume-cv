@@ -1,3 +1,8 @@
+---
+type: note
+title: "infineon"
+---
+
 # Infineon
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "infineon technologies"
+---
+
 # Infineon Technologies
 
 - Stage: not on file (?)

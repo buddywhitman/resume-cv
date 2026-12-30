@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Rubrik · Software Engineer 
 
 - Posting: https://www.rubrik.com/company/careers/departments/job.8349847?gh_jid=8349847

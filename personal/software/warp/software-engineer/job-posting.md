@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer
 Warp · Remote within US and Canada
 https://job-boards.greenhouse.io/warp/jobs/4324888004

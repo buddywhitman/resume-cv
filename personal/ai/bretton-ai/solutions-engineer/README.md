@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Bretton AI · Solutions Engineer
 
 - Posting: https://jobs.ashbyhq.com/brettonai/7ce44efa-553c-4f30-99f7-ffce02725290

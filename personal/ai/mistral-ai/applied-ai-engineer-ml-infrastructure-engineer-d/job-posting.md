@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Applied AI Engineer, ML Infrastructure Engineer / Devops - EMEA
 Mistral AI · Paris
 https://jobs.ashbyhq.com/mistral.ai/0b0c3fab-5c79-43e7-b66c-de7fef7d28b7

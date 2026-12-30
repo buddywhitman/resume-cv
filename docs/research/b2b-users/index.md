@@ -1,3 +1,8 @@
+---
+type: note
+title: "b2b users"
+---
+
 # B2B user research: index
 
 Who uses the hiring-intelligence workspace, what each of them needs to decide, and the screens that answer it. Written 14 December 2026 from the product knowledge base, the design brief, primary regulatory sources and a visual QA of the demo videos.

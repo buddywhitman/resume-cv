@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # SingleStore · Software Engineer
 
 - Posting: https://job-boards.greenhouse.io/singlestore/jobs/8212128

@@ -1,3 +1,8 @@
+---
+type: note
+title: "one page note speculative decoding"
+---
+
 # Parallel tandem drafters for speculative decoding
 
 *One-page research note · Pulkit Kumar · pulkit.talks@gmail.com · buddywhitman.vercel.app*

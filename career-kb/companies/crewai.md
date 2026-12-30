@@ -1,3 +1,8 @@
+---
+type: note
+title: "crewai"
+---
+
 # CrewAI
 
 - Stage: Series A (startup) · source: https://www.insightpartners.com/ideas/behind-the-investment-crewai/ (Series A led by Insight Partners, Oct 2024; about $18M total) (checked 2026-11-25)

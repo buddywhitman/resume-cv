@@ -1,3 +1,8 @@
+---
+type: note
+title: "singlestore"
+---
+
 # SingleStore
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "read cadence"
+---
+
 > Part of [deploy-and-ci.md](deploy-and-ci.md). Index: [CLAUDE.md](../../CLAUDE.md).
 
 # How often each board is read, and how to see it

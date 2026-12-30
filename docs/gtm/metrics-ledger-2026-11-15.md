@@ -1,3 +1,8 @@
+---
+type: note
+title: "metrics ledger 2026 11 15"
+---
+
 > Part of the GTM pack, issues #227 and #228. Index: [README](README.md). Supersedes [metrics-ledger-2026-10-16.md](metrics-ledger-2026-10-16.md) for the B2B assets.
 
 # Metrics ledger, 2026-11-15

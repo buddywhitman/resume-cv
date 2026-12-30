@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Cloud Infrastructure Engineer
 Loft Orbital · Toulouse, Occitanie
 https://jobs.lever.co/loftorbital/efdac766-7662-4760-8a46-265f076d9e01

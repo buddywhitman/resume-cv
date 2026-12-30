@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Stripe · Backend Engineer, Developer & End-user Experience Platform
 
 - Posting: https://stripe.com/jobs/search?gh_jid=7292520

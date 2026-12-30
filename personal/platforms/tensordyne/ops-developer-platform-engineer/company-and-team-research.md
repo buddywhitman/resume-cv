@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Tensordyne: Ops/Developer Platform Engineer (Munich)
 
 Prepared 2026-12-05. Nothing sent. Apply on the Tensordyne careers page for job d4e6b844a4.

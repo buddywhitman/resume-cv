@@ -1,3 +1,8 @@
+---
+type: note
+title: "open source"
+---
+
 # Open-source contributions: every PR, honestly graded
 
 ```yaml

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 #  AI Engineer I
 G-P · United Kingdom (Remote-First)
 https://job-boards.greenhouse.io/globalizationpartners/jobs/8034413003

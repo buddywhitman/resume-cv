@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Tailscale · Security Software Engineer
 
 - Posting: https://job-boards.greenhouse.io/tailscale/jobs/4733115005

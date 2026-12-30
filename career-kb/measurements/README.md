@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Measurement harnesses
 
 The scripts behind the V-grade benchmarks in `claims/derived.yaml`, so every number can be

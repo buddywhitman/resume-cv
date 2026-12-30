@@ -1,3 +1,8 @@
+---
+type: note
+title: "progression"
+---
+
 # Progression: how each system improved from first commit to last
 
 Measured 2026-10-26 from the repos' own git history (`git show <rev>:<file>` at sampled

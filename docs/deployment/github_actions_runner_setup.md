@@ -1,3 +1,8 @@
+---
+type: note
+title: "github actions runner setup"
+---
+
 # Registering the self-hosted GitHub Actions runner (one-time)
 
 The `deploy` job in `.github/workflows/scraper-ci.yml` runs on a self-hosted runner

@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # ElevenLabs · Full-Stack Engineer - Ads Engine
 
 - Posting: https://jobs.ashbyhq.com/ElevenLabs/3abf96ca-2937-4290-9d23-5208aece08b2

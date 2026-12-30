@@ -1,3 +1,8 @@
+---
+type: note
+title: "nxp semiconductors india"
+---
+
 # NXP Semiconductors India
 
 - Stage: not on file (?)

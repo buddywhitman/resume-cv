@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Reddit · Front End Software Engineer, Consumer Engineering
 
 - Posting: https://job-boards.greenhouse.io/reddit/jobs/8147559

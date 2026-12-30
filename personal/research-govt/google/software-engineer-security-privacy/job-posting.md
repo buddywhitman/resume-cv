@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer, Security/Privacy — Google (Hyderabad, Telangana, India)
 Source: https://www.google.com/about/careers/applications/jobs/results/142947946210435782
 Level: Early. In most instances, this position requires in-person interviews.

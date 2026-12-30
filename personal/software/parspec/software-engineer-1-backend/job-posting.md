@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer - 1 (Backend)
 Parspec · Hybrid - Bangalore, India
 https://jobs.ashbyhq.com/parspec/33854703-7d89-4bf1-9a08-9555f22cd21b

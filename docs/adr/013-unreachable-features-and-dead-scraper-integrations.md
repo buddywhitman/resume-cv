@@ -1,3 +1,8 @@
+---
+type: note
+title: "013 unreachable features and dead scraper integrations"
+---
+
 # 013 - Unreachable Features and Dead Scraper Integrations
 
 Date: 2026-08-22

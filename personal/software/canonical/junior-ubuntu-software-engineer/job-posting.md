@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Junior Ubuntu Software Engineer
 Canonical · Home based - Worldwide
 https://job-boards.greenhouse.io/canonical/jobs/6707669

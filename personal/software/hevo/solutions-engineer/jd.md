@@ -1,3 +1,8 @@
+---
+type: note
+title: "jd"
+---
+
 # Solutions Engineer
 Hevo Data · Bangalore, India
 https://jobs.lever.co/hevodata/ee02ca24-94ec-415b-ab36-7dec4d62099b

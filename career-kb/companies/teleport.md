@@ -1,3 +1,8 @@
+---
+type: note
+title: "teleport"
+---
+
 # Teleport
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer
 Greenhouse · Argentina
 https://job-boards.greenhouse.io/greenhouse/jobs/8357016?gh_jid=8357016

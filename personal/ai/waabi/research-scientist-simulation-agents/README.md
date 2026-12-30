@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Waabi · Research Scientist, Simulation Agents
 
 - Posting: https://jobs.lever.co/waabi/48a13158-5489-4fac-8643-2d4e2fdc410e

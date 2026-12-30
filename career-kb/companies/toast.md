@@ -1,3 +1,8 @@
+---
+type: note
+title: "toast"
+---
+
 # Toast
 
 - Stage: not on file (?)

@@ -1,3 +1,8 @@
+---
+type: note
+title: "03 tailoring engine"
+---
+
 # 03: Tailoring engine
 
 Reference implementation: `jobhunt/tailor.py`, `jobhunt/kb_sweep.py`, `jobhunt/kb.py`. Input: KB + posting text (+ optional per-role `overrides.yaml`). Output: one-page PDF/HTML/TXT, `report.json`, `kb_sweep.md`.

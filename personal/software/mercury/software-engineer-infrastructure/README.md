@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Mercury · Software Engineer - Infrastructure
 
 - Posting: https://job-boards.greenhouse.io/mercury/jobs/6150432004

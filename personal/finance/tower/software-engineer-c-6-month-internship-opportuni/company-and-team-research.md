@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # Tower Research Capital: Software Engineer, C++, 6-month internship (Singapore)
 
 Prepared 2026-12-06 at the owner's request (forced past the gate). Nothing sent. Apply: https://boards.greenhouse.io/towerresearchcapital/jobs/8299894 (the page at tower-research.com/open-positions/?gh_jid=8299894 is the same posting).

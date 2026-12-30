@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Software Engineer - Mercury Command
 Mercury · San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States
 https://job-boards.greenhouse.io/mercury/jobs/6233238004

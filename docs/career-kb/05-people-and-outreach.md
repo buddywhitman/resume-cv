@@ -1,3 +1,8 @@
+---
+type: note
+title: "05 people and outreach"
+---
+
 # 05: Named contacts and outreach
 
 Reference: `jobhunt/people.py`, `jobhunt/outreach.md`, `.claude/skills/jobhunt-deep`.

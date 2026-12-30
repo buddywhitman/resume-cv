@@ -1,3 +1,8 @@
+---
+type: note
+title: "outreach messages and send order"
+---
+
 # Infineon · Young Graduate Trainee (Bangalore) · outreach
 Nothing here is sent. Order: **1. Swati Gupta (recruiter)** first, as you asked; apply on the portal the same day; then one engineer, then an alumnus.
 Availability line: "I graduate in July 2027 and can join in Bengaluru after that."

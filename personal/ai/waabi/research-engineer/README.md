@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Waabi · Research Engineer
 
 - Posting: https://jobs.lever.co/waabi/b8498714-0bac-43bc-9483-f2e280547ebe

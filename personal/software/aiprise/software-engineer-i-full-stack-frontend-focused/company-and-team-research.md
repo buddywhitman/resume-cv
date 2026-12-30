@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # AiPrise · Software Engineer I, Full Stack (Frontend Focused), Bangalore (research, 2026-12-10)
 Stage and pay: YC S22; $12.5M Series A (Headline), October 2025 (fintech.global). Pay not stated. In office in Bengaluru; eligibility stretch: in office from May 2027, remote before; 0-2 years asked.
 Work: KYC and KYB onboarding flows (forms, document upload, ID capture, selfie and liveness), SDKs for customer apps, TypeScript and React, REST APIs in Python or Node, relational databases.

@@ -1,3 +1,8 @@
+---
+type: note
+title: "ddq answer bank"
+---
+
 > Part of the GTM pack, issues #227 and #228. Index: [README](README.md). Template: FISD Alternative Data Council DDQ (2024).
 
 # DDQ answer bank (draft, counsel review required before any send)

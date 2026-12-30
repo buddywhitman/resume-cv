@@ -1,3 +1,8 @@
+---
+type: note
+title: "company and team research"
+---
+
 # ElevenLabs: Full-Stack Engineer, ElevenAPI (Developer Growth). Remote, global
 
 Prepared 2026-12-04. Nothing sent. Apply at https://jobs.ashbyhq.com/ElevenLabs/108c99e6-ba2b-44a0-b830-7d535e14a152

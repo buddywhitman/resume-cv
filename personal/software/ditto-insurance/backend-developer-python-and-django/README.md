@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # Ditto Insurance · Backend Developer (Python and Django)
 
 - Posting: https://in.linkedin.com/jobs/view/backend-developer-python-and-django-at-ditto-insurance-4489891446

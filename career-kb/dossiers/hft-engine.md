@@ -1,3 +1,8 @@
+---
+type: note
+title: "hft engine"
+---
+
 # HFT Engine: Lock-Free Matching, Kernel-Bypass FIX Ingress, FPGA FIX Parser
 
 ```yaml

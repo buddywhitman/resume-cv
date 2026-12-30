@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Applied AI Engineer
 Future plc · Remote 
 https://job-boards.greenhouse.io/future/jobs/4745515005

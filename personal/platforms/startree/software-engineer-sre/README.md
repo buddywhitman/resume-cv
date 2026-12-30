@@ -1,3 +1,8 @@
+---
+type: note
+title: "README"
+---
+
 # StarTree · Software Engineer SRE
 
 - Posting: https://job-boards.greenhouse.io/startree/jobs/6147925004

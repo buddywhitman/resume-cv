@@ -1,3 +1,8 @@
+---
+type: note
+title: "job posting"
+---
+
 # Backend Platform Engineer (BLR)
 Rox-Data-Corp · Bengaluru
 https://jobs.ashbyhq.com/Rox-Data-Corp/6e6b44f9-8bc2-4dfa-9432-5a0d2931a113

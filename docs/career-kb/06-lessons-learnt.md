@@ -1,3 +1,8 @@
+---
+type: note
+title: "06 lessons learnt"
+---
+
 # 06: Lessons learnt (each is a rule in the system now)
 
 | Failure in the owner's machine | Rule it produced |
