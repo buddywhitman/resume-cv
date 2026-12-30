@@ -1,19 +1,13 @@
 name: Publish scheduled blog posts
 
-# Second chance for ops/edge-node/bin/blog_tick.sh, which the edge node's own cron runs every 10
-# minutes: GitHub starts this schedule a median 4 hours apart (up to 11), so it cannot keep a
-# post's time. Same script, so there is one way to publish: it replaces blog_data.py on the live
-# site with the posts that are due, and the server reloads it. This run is also the alarm: it opens
-# an issue when publishing fails, which a cron job cannot. It never pushes and never deploys.
+# Second chance for ops/edge-node/bin/blog_tick.sh, which the edge node's own cron runs once a day.
+# Same script, so there is one way to publish: it replaces blog_data.py on the live site with the
+# posts that are due, and the server reloads it. This run is also the alarm: it opens an issue when
+# publishing fails, which a cron job cannot. It never pushes and never deploys.
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "40 16 * * *"   # after the edge node's own run at 15:10 UTC
   workflow_dispatch:
-  # A deploy of main carries main's committed blog_data.py, which can be behind the due posts.
-  workflow_run:
-    workflows: ["Scraper CI"]
-    types: [completed]
-    branches: [main]
 
 permissions:
   contents: read

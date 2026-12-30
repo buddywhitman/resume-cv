@@ -536,13 +536,13 @@ def page_data(cur, spec: dict, index: dict, ix) -> dict:
     """What a map page says and lists, from the live roles (live_query), as job_hubs.page_data does for /jobs."""
     import live_query
     sc, f, k = spec["scope"], spec.get("field"), spec["kind"]
-    out = live_query.summary(ix, live_query.map_mask(ix, sc, locations(spec, index), f, k), job_hubs.LISTING_SIZE)
+    out = live_query.summary(ix, live_query.map_rows(ix, sc, locations(spec, index), f, k), job_hubs.LISTING_SIZE)
     out["rows"] = job_hubs.read_rows(cur, out.pop("ids"))
     if spec.get("city") and 0 < out["n"] < THIN:
         close = [slug for km, slug, _n in nearest(spec, index) if km <= NEAR_KM]
         if close:
             locs = tuple(x for slug in close for x in index["cities"][(sc, slug)]["locs"])
-            ids = live_query.newest(ix, live_query.map_mask(ix, sc, locs, f, k), 12)
+            ids = live_query.newest_of(ix, live_query.map_rows(ix, sc, locs, f, k), 12)
             out["near"] = job_hubs.read_rows(cur, ids)
     return out
 
@@ -865,7 +865,9 @@ def map_png(dots: list, focus=None) -> bytes:
 
 
 def og_path(spec: dict) -> str:
-    return "/og" + url_for(spec) + ".png"
+    """The share image: the country's map, for all its pages. One each took 0.85 s to draw, and a
+    crawler fetched 22,000 of them in an evening (29 Dec 2026)."""
+    return "/og" + url_for({"kind": "country", "scope": spec["scope"]} if spec.get("scope") else {"kind": "root"}) + ".png"
 
 
 def render_png(path: str, index: dict) -> bytes | None:

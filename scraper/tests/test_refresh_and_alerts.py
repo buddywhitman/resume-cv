@@ -105,7 +105,7 @@ class Alerts(unittest.TestCase):
         conn = mock.MagicMock()
         conn.cursor.return_value = cur
         sent = {"email": [], "telegram": []}
-        with mock.patch("company_alerts.sync_notifications"),              mock.patch.object(ra, "pending", return_value=list(self.ROLES)),              mock.patch("notification_prefs.is_enabled", return_value=True):
+        with mock.patch("company_alerts.sync_notifications"),              mock.patch.object(ra, "pending", return_value=list(self.ROLES)),              mock.patch("notification_prefs.is_enabled", return_value=True), mock.patch("notification_prefs.may_email", return_value=True):
             report = ra.run(conn, lambda *a: sent["email"].append(a),
                             lambda tok, chat, text: sent["telegram"].append(text) or True, now=now)
         return report, sent, now

@@ -513,7 +513,7 @@ jobs:
           #    restart costs a feed-index load and an intel warm-up; on 2026-12-10 there
           #    were about 15. A commit that changes no deployed file (docs, tests, blog
           #    markdown) or only targets.json (read by the scrape, which opens it fresh
-          #    every run) or blog_data.py (the server reloads it within a minute) needs no restart. See docs/deployment/edge_node.md, "CPU budget".
+          #    every run) or blog_data.py (the server reloads it on the next blog page view) needs no restart. See docs/deployment/edge_node.md, "CPU budget".
           RESTART=0
           HANDOFF_CHANGED=0
           cmp -s "$NEW/handoff.py" "$DEST/handoff.py" || HANDOFF_CHANGED=1

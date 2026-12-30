@@ -64,7 +64,7 @@ class Send(unittest.TestCase):
     def test_sends_tracked_matches_once_and_records_it(self):
         conn, cur = self._conn([("u1", "a@example.com", 0, None, None, NOW - 5 * DAY, NOW - 9 * DAY, 0, None, None)])
         send = mock.MagicMock()
-        with mock.patch.object(A.notification_prefs, "is_enabled", return_value=True), \
+        with mock.patch.object(A.notification_prefs, "may_email", return_value=True), \
                 mock.patch.object(A, "budget", return_value=5), mock.patch.object(A.analytics, "capture") as cap:
             report = A.run(conn, lambda c, n: self.ROLES, now=NOW, send=send, sleep=lambda s: None)
         self.assertEqual(report["sent"], 1)
@@ -81,7 +81,7 @@ class Send(unittest.TestCase):
         for feed, left, key in ((lambda c, n: [], 5, "no_matches"), (lambda c, n: self.ROLES, 0, "deferred")):
             conn, _ = self._conn(person)
             send = mock.MagicMock()
-            with mock.patch.object(A.notification_prefs, "is_enabled", return_value=True), \
+            with mock.patch.object(A.notification_prefs, "may_email", return_value=True), \
                     mock.patch.object(A, "budget", return_value=left):
                 report = A.run(conn, feed, now=NOW, send=send, sleep=lambda s: None)
             self.assertEqual(report[key], 1)

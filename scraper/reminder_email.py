@@ -143,7 +143,7 @@ def run(conn, now: datetime | None = None, dry_run: bool = False, fetch=None, se
         people.sort(key=lambda p: (p[3] == "free", -len(items[p[0]])))
         sent_in_batch = 0
         for uid, clerk, email, _tier, _last in people:
-            if not notification_prefs.is_enabled(cur, clerk, "email", "reminders", email=email):
+            if not notification_prefs.may_email(cur, clerk, "reminders", email):
                 continue
             report["candidates"] += 1
             if left <= 0:

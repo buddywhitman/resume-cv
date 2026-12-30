@@ -16,7 +16,12 @@ set -euo pipefail
 IF_MISSING=0
 [ "${1:-}" = "--if-missing" ] && IF_MISSING=1
 
-DATA_TABLES="jobs job_descriptions job_liveness target_health target_repairs source_windows company_daily company_entities panel_versions panel_coverage intel_news_cache skill_candidates schema_meta"
+DATA_TABLES="target_health target_repairs source_windows company_daily company_entities panel_versions panel_coverage intel_news_cache skill_candidates schema_meta"
+# One employer in ten, each with all its roles (1 = everyone). Beta's container has 384 MB, and with
+# all 806,000 rows its feed index lived in swap: a build took 15 minutes and most analyses timed out
+# (29 Dec 2026). Speed at full size is measured on a full-size copy, not here.
+SAMPLE="${BETA_SAMPLE:-10}"
+case "$SAMPLE" in ''|*[!0-9]*|0) echo "BETA_SAMPLE must be a whole number of 1 or more" >&2; exit 1 ;; esac
 
 BETA_HOME="${BETA_HOME:-$HOME/guaq-ai/beta}"
 PROD_ENV="${PROD_ENV:-$HOME/guaq-ai/employed/scraper/.env}"
@@ -82,6 +87,29 @@ for t in $DATA_TABLES; do TARGS="$TARGS -t public.$t"; done
 # shellcheck disable=SC2086
 pgtool pg_dump -Fc --data-only --no-owner --no-privileges $TARGS -d "$SRC_URL" -f "$WORK/data.dump"
 
+# The roles, by employer, with the two tables that hang off them.
+echo "copying the roles of 1 employer in $SAMPLE"
+PICK="FROM public.jobs WHERE abs(hashtext(lower(COALESCE(company, ''))) % $SAMPLE) = 0"
+cols() {   # the columns a COPY can write: a generated one cannot
+  pgtool psql -tAc "SELECT string_agg(quote_ident(column_name), ', ' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = '$1' AND is_generated = 'NEVER'" -d "$SRC_URL"
+}
+JOB_COLS=$(cols jobs); DESC_COLS=$(cols job_descriptions); LIVE_COLS=$(cols job_liveness)
+{
+  echo "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;"
+  echo "\\copy (SELECT $JOB_COLS $PICK) TO '$WORK/jobs.copy'"
+  echo "\\copy (SELECT $DESC_COLS FROM public.job_descriptions WHERE fingerprint IN (SELECT fingerprint $PICK)) TO '$WORK/job_descriptions.copy'"
+  echo "\\copy (SELECT $LIVE_COLS FROM public.job_liveness WHERE job_id IN (SELECT id $PICK)) TO '$WORK/job_liveness.copy'"
+  echo "COMMIT;"
+} > "$WORK/out.sql"
+{
+  echo "\\copy public.jobs ($JOB_COLS) FROM '$WORK/jobs.copy'"
+  echo "\\copy public.job_descriptions ($DESC_COLS) FROM '$WORK/job_descriptions.copy'"
+  echo "\\copy public.job_liveness ($LIVE_COLS) FROM '$WORK/job_liveness.copy'"
+  echo "SELECT setval(pg_get_serial_sequence('public.jobs', 'id'), (SELECT COALESCE(MAX(id), 1) FROM public.jobs));"
+} > "$WORK/in.sql"
+chmod 644 "$WORK/out.sql" "$WORK/in.sql"
+pgtool psql -q -v ON_ERROR_STOP=1 -d "$SRC_URL" -f "$WORK/out.sql"
+
 # Demo links made on beta (demo_links.py) live only there: keep them across a rebuild. The copy
 # stays in $BETA_HOME, because a run that failed after dropping the database lost every link.
 KEPT="$BETA_HOME/demo_links.dump"
@@ -120,6 +148,7 @@ pgtool pg_restore --exit-on-error --no-owner --no-privileges --section=pre-data 
 # the copy gets there (25 Dec 2026: duplicate key, and every table after it stayed empty).
 pgtool psql -v ON_ERROR_STOP=1 -d "$DST_URL" -c "TRUNCATE public.schema_meta;"
 pgtool pg_restore --exit-on-error --no-owner --no-privileges -d "$DST_URL" "$WORK/data.dump"
+pgtool psql -q -v ON_ERROR_STOP=1 -d "$DST_URL" -f "$WORK/in.sql" >/dev/null
 pgtool pg_restore --exit-on-error --no-owner --no-privileges --section=post-data -L "$WORK/schema.list" -d "$DST_URL" "$WORK/schema.dump"
 
 # The copied days carry production's version numbers: a day changed on beta must get a higher one.
@@ -137,4 +166,5 @@ fi
 
 pgtool psql -v ON_ERROR_STOP=1 -d "$ADMIN_URL" \
   -c "COMMENT ON DATABASE \"$DST_DB\" IS '$CLONE_MARK: $(date -u +%Y-%m-%dT%H:%MZ) from $SRC_DB';"
-echo "done: $DST_DB holds the public index of $SRC_DB, nothing else"
+pgtool psql -d "$DST_URL" -c "ANALYZE;" >/dev/null
+echo "done: $DST_DB holds $(pgtool psql -tAc 'SELECT COUNT(*) FROM public.jobs' -d "$DST_URL") roles of the public index of $SRC_DB, nothing else"

@@ -74,7 +74,14 @@ class CloneAllowlist(unittest.TestCase):
         self.assertEqual(self.tables & PRIVATE, set())
 
     def test_the_job_index_is_copied(self):
-        self.assertTrue({"jobs", "job_descriptions", "target_health"} <= self.tables)
+        self.assertTrue({"company_daily", "target_health"} <= self.tables)
+
+    def test_beta_gets_a_part_of_the_roles_and_nothing_else_by_copy(self):
+        # Its container has 384 MB: all 806,000 roles put it in swap (29 Dec 2026).
+        self.assertRegex(self.script, r'SAMPLE="\$\{BETA_SAMPLE:-10\}"')
+        copied = set(re.findall(r"copy public\.(\w+)", self.script))
+        self.assertEqual(copied, {"jobs", "job_descriptions", "job_liveness"})
+        self.assertEqual(copied & (self.tables | PRIVATE), set())
 
     def test_data_is_dumped_only_for_the_allowlist(self):
         # The one dump without --schema-only must name its tables with -t.
