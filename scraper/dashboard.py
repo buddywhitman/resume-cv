@@ -9039,7 +9039,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         elif path == "/robots.txt":
             self.send_text("User-agent: *\nDisallow: /\n" if IS_BETA else ROBOTS_TXT,
-                           "text/plain; charset=utf-8", max_age=0 if IS_BETA else 3600)
+                           "text/plain; charset=utf-8", max_age=0 if IS_BETA else 600)
             return
 
         elif path == "/sitemap.xml":

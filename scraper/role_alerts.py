@@ -158,7 +158,7 @@ def run(conn, send_email, send_telegram, now: datetime | None = None, dry_run: b
                 report["nothing_new"] += 1
                 continue
             to_email = email if (email and "@" in email and not email.endswith(".local")
-                                 and notification_prefs.is_enabled(cur, clerk_id, "email", "role_alerts", email=email)) else None
+                                 and notification_prefs.may_email(cur, clerk_id, "role_alerts", email)) else None
             to_chat = chat if (chat and tg_on and notification_prefs.is_enabled(cur, clerk_id, "telegram", "role_alerts")) else None
             if to_email:
                 cur.execute("SELECT emailed_at FROM role_alert_state WHERE clerk_id = %s;", (clerk_id,))

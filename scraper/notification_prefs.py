@@ -45,6 +45,18 @@ def is_enabled(cur, clerk_id: str, channel: str, category: str, email: str = "")
     return True if row is None else bool(row[0])
 
 
+def may_email(cur, clerk_id: str, category: str, email: str) -> bool:
+    """Whether to send this person this kind of email now: they have not turned it off, and the
+    address has not bounced or complained. Kept apart from is_enabled, which the settings page shows:
+    a bounced address is not a choice they made."""
+    if not email or not is_enabled(cur, clerk_id, "email", category, email=email):
+        return False
+    import email_alerts
+    cur.execute("SELECT 1 FROM email_suppressions WHERE address_hash = %s AND removed_at IS NULL;",
+                (email_alerts.address_hash(email),))
+    return cur.fetchone() is None
+
+
 def set_enabled(cur, clerk_id: str, channel: str, category: str, enabled: bool, email: str = "") -> None:
     if channel not in CHANNELS or category not in CATEGORIES:
         raise ValueError(f"unknown channel/category: {channel}/{category}")

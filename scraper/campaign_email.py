@@ -117,7 +117,7 @@ def run_campaign(conn, campaign_id: str, recipients: list[dict], sender=None, se
                 report["skipped"] += 1
                 continue
             email = r.get("email")
-            if email and not notification_prefs.is_enabled(cur, r["clerk_id"], "email", "campaign", email=email):
+            if email and not notification_prefs.may_email(cur, r["clerk_id"], "campaign", email):
                 email = None
             telegram_chat = r.get("telegram_chat")
             if telegram_chat and not notification_prefs.is_enabled(cur, r["clerk_id"], "telegram", "campaign"):

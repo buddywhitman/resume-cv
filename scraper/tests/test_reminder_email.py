@@ -60,7 +60,7 @@ class Run(unittest.TestCase):
             def cursor(s): return Cur()
             def commit(s): pass
         sent, pauses = [], []
-        with mock.patch.object(R.notification_prefs, "is_enabled", return_value=True),                 mock.patch.object(R, "DAILY_CAP", 3), mock.patch.object(R, "BATCH", 2):
+        with mock.patch.object(R.notification_prefs, "may_email", return_value=True),                 mock.patch.object(R, "DAILY_CAP", 3), mock.patch.object(R, "BATCH", 2):
             rep = R.run(Conn(), NOW, fetch=usage(0), send=lambda *a, **k: sent.append(a[0]), sleep=pauses.append)
         self.assertEqual((rep["sent"], rep["deferred"]), (3, 2))
         self.assertEqual(len(sent), 3)

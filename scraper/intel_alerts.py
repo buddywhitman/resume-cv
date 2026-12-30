@@ -38,6 +38,7 @@ from typing import Any, Optional
 
 import hiring_signals
 import intel
+import notification_prefs
 
 log = logging.getLogger("job_scraper.intel_alerts")
 
@@ -272,7 +273,7 @@ def deliver(conn, now: Optional[datetime] = None, send: bool = False, sender=Non
             if not email:
                 counts["skipped_no_email"] += 1
                 continue
-            if email_unsubscribe.is_unsubscribed(cur, email, SCOPE):
+            if not notification_prefs.may_email(cur, clerk_id, SCOPE, email):
                 counts["skipped_unsubscribed"] += 1
                 continue
             cur.execute("SELECT entity, sent_at > %s FROM intel_alert_sent WHERE clerk_id = %s AND sent_at > %s;",
