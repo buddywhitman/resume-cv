@@ -2,6 +2,32 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.9.2",
+   "date": "2026-12-30",
+   "title": "Map: roles in 150,000 smaller towns are on the map",
+   "summary": "Released 2026-12-30. 3 new feature(s), 1 bug fix(es).",
+   "features": [
+    {
+     "t": "Map: roles in 150,000 smaller towns are on the map",
+     "d": ""
+    },
+    {
+     "t": "Ops: make and end demo links from the ops console",
+     "d": ""
+    },
+    {
+     "t": "Demo: demo links on production, walled off from customer workspaces",
+     "d": ""
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Map: employer pins open their roles, and every filter works on a computer",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.9.1",
    "date": "2026-12-29",
    "title": "Swipe up and the employer's page opens",

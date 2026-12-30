@@ -2,6 +2,22 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.9.2] - 2026-12-30
+
+**Map: roles in 150,000 smaller towns are on the map**
+
+Released 2026-12-30. 3 new feature(s), 1 bug fix(es).
+
+### Features
+
+- **Map: roles in 150,000 smaller towns are on the map**
+- **Ops: make and end demo links from the ops console**
+- **Demo: demo links on production, walled off from customer workspaces**
+
+### Bug fixes
+
+- **Map: employer pins open their roles, and every filter works on a computer**
+
 ## [1.9.1] - 2026-12-29
 
 **Swipe up and the employer's page opens**
