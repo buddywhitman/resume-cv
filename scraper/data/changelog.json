@@ -2,6 +2,32 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.9.3",
+   "date": "2026-12-30",
+   "title": "Db: reads can go to a replica, the feed index is built once, caches dr",
+   "summary": "Released 2026-12-30. 2 new feature(s), 2 bug fix(es).",
+   "features": [
+    {
+     "t": "Db: reads can go to a replica, the feed index is built once, caches drop what changed",
+     "d": ""
+    },
+    {
+     "t": "Db: a board read writes one row, a role is stored once, migrations run once per deploy",
+     "d": ""
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Ops: no profile in the logs, no jobs beside the web server, no scans at start",
+     "d": ""
+    },
+    {
+     "t": "Db: a release no longer stops the site while it waits for a table lock",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.9.2",
    "date": "2026-12-30",
    "title": "The map tells the truth, and the site stays up when crawlers come",

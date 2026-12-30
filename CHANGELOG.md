@@ -2,6 +2,22 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.9.3] - 2026-12-30
+
+**Db: reads can go to a replica, the feed index is built once, caches dr**
+
+Released 2026-12-30. 2 new feature(s), 2 bug fix(es).
+
+### Features
+
+- **Db: reads can go to a replica, the feed index is built once, caches drop what changed**
+- **Db: a board read writes one row, a role is stored once, migrations run once per deploy**
+
+### Bug fixes
+
+- **Ops: no profile in the logs, no jobs beside the web server, no scans at start**
+- **Db: a release no longer stops the site while it waits for a table lock**
+
 ## [1.9.2] - 2026-12-30
 
 **The map tells the truth, and the site stays up when crawlers come**
