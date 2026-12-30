@@ -2138,13 +2138,13 @@ _read_pool = None
 
 
 def read_db():
-    """The pool for reads that may be a few seconds old: the replica when there is one and it keeps up (read_pool.py), else
-    the primary. Never for what a person has just changed."""
+    """The pool for reads that may be a little old: the main database, or the spare while the main one is slow or locked
+    (read_pool.py). Never for what a person has just changed."""
     global _read_pool
     if not read_pool.DSN or db_pool is None:
         return db_pool
     if _read_pool is None or _read_pool.primary is not db_pool:
-        _read_pool = read_pool.ReadPool(db_pool, read_pool.DSN, db_timing.TimedConnection)
+        _read_pool = read_pool.ReadPool(db_pool, read_pool.DSN, db_timing.TimedConnection, DB_DSN)
     return _read_pool
 
 
@@ -8183,7 +8183,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if etag.removeprefix("W/") in sent:
                 self.send_response(304)
                 self.send_header("ETag", etag)
-                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Cache-Control", "no-cache, no-transform")
                 self.send_header("Content-Length", "0")
                 self.send_header("Connection", "close")
                 self.close_connection = True
@@ -8207,13 +8207,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_header("Pragma", "no-cache")
             self.send_header("Expires", "0")
         else:
+            # no-transform: Cloudflare drops the ETag of any HTML it may rewrite, so every repeat visit
+            # downloaded the whole page again (30 Dec 2026). It also keeps scripts it adds out of the page.
             # no-cache, not no-store: the browser keeps it but asks first (ETag above), and
             # the page becomes eligible for the back/forward cache, which no-store forbids.
             # Public pages that are the same for everyone (job hubs) may be cached outright.
             public = getattr(self, "_cache_public", 0)
             self.send_header("Cache-Control",
                              f"public, max-age={public}, stale-while-revalidate=3600"
-                             if public and status == 200 else "no-cache")
+                             if public and status == 200 else "no-cache, no-transform")
             self.send_header("ETag", etag)
             preload = getattr(self, "_preload", None)
             if preload:
@@ -8470,8 +8472,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         """200 while the server can reach its database. Its own connection, so a full pool or a crowd
         does not read as an outage: autoheal restarts the container after five failures."""
         ok, detail = _health.check()
-        reads = {"reads": {k: _read_pool.state[k] for k in ("used", "lag_s")}} if _read_pool is not None else {}
-        self.send_json({"ok": ok, "db": detail, **reads, "billing": dodo_payments.is_configured(),
+        spare = {"spare_db": dict(_read_pool.state)} if _read_pool is not None else {}
+        self.send_json({"ok": ok, "db": detail, **spare, "billing": dodo_payments.is_configured(),
                         "gen": handoff.worker_env()["gen"], "supervised": handoff.worker_env()["fd"] is not None},
                        200 if ok else 503)
 

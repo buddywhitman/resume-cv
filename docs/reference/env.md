@@ -175,7 +175,7 @@ Every variable the code reads (210; 73 explained nowhere else yet). Defaults are
 | `REMINDER_FOLLOWUP_DAYS` | "10" | reminder_email.py | - |
 | `REMINDER_MIN_GAP_DAYS` | "7" | reminder_email.py | - |
 | `REMINDER_RESERVE` | "55" | reminder_email.py | docs/dashboard.md |
-| `REPLICA_MAX_LAG_S` | "60" | read_pool.py | docs/database.md, scraper/env.example |
+| `REPLICA_MAX_LAG_S` | "3600" | read_pool.py | docs/database.md, scraper/env.example |
 | `REPLICA_POOL_MAX` | "20" | read_pool.py | scraper/env.example |
 | `RESEARCH_LEDGER_FILE` | (none) | research_ledger.py | - |
 | `RESEND_API_KEY` | "" | email_alerts.py | docs/deployment/edge_node.md |

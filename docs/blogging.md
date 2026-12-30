@@ -41,3 +41,9 @@ ai_crawler, ai_search, ai_assistant, other_bot), `referrer_host` / `referrer_sou
 `blog-anonymous` and `$process_person_profile` is false, so it counts requests, not people.
 Human readers: `agent_type = 'browser'`. GEO signal: `agent_type` in the `ai_*` types, and
 `referrer_source` in chatgpt, perplexity, claude, gemini, copilot.
+
+## Sources a writer may use (owner, 30 December 2026)
+
+Any public source, quoted or cited, without asking: statutes and government text (indiacode.gov.in, official gazettes), court decisions, statistics
+offices, company career pages and filings, news, research, and our own data. Three things still hold for every post: the quotation is exact and the
+source is linked; a figure is one the writer has read, not one it remembers; and a post about law says it is information, not advice.
