@@ -30,6 +30,14 @@ class CaptureSignature(unittest.TestCase):
         self.assertEqual(kwargs["properties"]["event"], "payment.failed")
         self.assertEqual(kwargs["distinct_id"], "user_1")
 
+    def test_work_permission_goes_to_analytics_and_not_to_the_server_logs(self):
+        logs, client = mock.Mock(), mock.Mock()
+        with mock.patch.dict(sys.modules, {"axiom_sink": logs}), mock.patch.object(analytics, "_initialised", True), \
+                mock.patch.object(analytics, "_client", client), mock.patch.object(analytics, "_send") as sent:
+            analytics.identify("user_1", plan_tier="pro", us_work_status="opt", permission_end="2027-06", permission_months_left=6)
+        self.assertEqual(logs.send_event.call_args[0][1]["set"], {"plan_tier": "pro"})
+        self.assertEqual(sent.call_args[0][2]["$set"]["us_work_status"], "opt")
+
     def test_axiom_mirror_keeps_the_event_name(self):
         sent = {}
         fake = mock.Mock(send_event=lambda kind, payload: sent.update(payload))
