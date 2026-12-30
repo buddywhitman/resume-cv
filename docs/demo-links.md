@@ -4,9 +4,14 @@ A demo link opens the B2B workspaces for a prospect without a sign-in, on produc
 (`scraper/demo_links.py`). It is made for one audience (`university`, `government`, `private_markets`,
 `public_markets`) or for all, opens on a prepared view, and expires (30 days by default, 90 at most).
 
+**In the ops console:** Pipelines, "Demo links": name, workspace, region (or companies), days. The list shows how often
+each link was opened, and "End" stops one at once. It uses `/api/admin/demo`, open to a console session only.
+
+**On the server:**
+
 ```bash
 docker exec job-scraper-dashboard python demo_links.py create --label "Example University" \
-    --audience university --start "#intel/edu_home?f.region=country:my" --days 45
+    --audience university --region country:my --days 45     # --start "#intel/..." picks any other view
 docker exec job-scraper-dashboard python demo_links.py list
 docker exec job-scraper-dashboard python demo_links.py expire 3f2a9c01     # an id from the list, or: all
 ```

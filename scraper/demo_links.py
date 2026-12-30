@@ -20,7 +20,7 @@ They share a server and nothing else (docs/demo-links.md):
   postings) and never writes one the live side would serve.
 
     docker exec job-scraper-dashboard python demo_links.py create --label "Example University" \\
-        --audience university --start "#intel/edu_home?f.region=country:my"
+        --audience university --region country:my
     docker exec job-scraper-dashboard python demo_links.py list
     docker exec job-scraper-dashboard python demo_links.py expire 3f2a9c01        # an id from the list, or: all
 """
@@ -186,6 +186,53 @@ def create(conn, label: str, audience: str | None = None, start_hash: str = "", 
     return token
 
 
+HOME = {"university": "edu_home", "government": "gov_home", "private_markets": "vc_home", "public_markets": "overview"}
+
+
+def start_for(audience: str | None, region: str = "") -> str:
+    """The `#intel/...` view a link opens on: its audience's first tab, in a region when that tab has
+    one. `region` is what the region picker writes (country:my, state:in-ka, city:bengaluru); a bare
+    word is a country. A place we cannot read is an error here, not an empty page for the prospect."""
+    tab = HOME.get(audience or "")
+    region = (region or "").strip()
+    if not region:
+        return f"#intel/{tab}" if tab else ""
+    if audience not in ("university", "government"):
+        raise ValueError("Only university and government links open on a region.")
+    import urllib.parse
+
+    import labour_market
+    places = labour_market._region_list([r if ":" in r else "country:" + r for r in (x.strip() for x in region.split(",")) if r])
+    return f"#intel/{tab}?f.region=" + urllib.parse.quote(",".join(f"{k}:{v}" for k, v in places), safe="")
+
+
+def listing(conn) -> list:
+    """The links that still open, newest first. Never the token: only its hash is stored."""
+    with conn.cursor() as cur:
+        cur.execute(SCHEMA_SQL)
+        cur.execute("SELECT left(token_hash, 12), label, audience, start_hash, created_at::date, expires_at::date, opened, "
+                    "last_opened_at FROM demo_links WHERE expires_at > NOW() ORDER BY created_at DESC LIMIT 200")
+        rows = cur.fetchall()
+    conn.commit()
+    return [{"id": r[0], "label": r[1], "audience": r[2] or "all", "start": r[3], "created": r[4].isoformat(),
+             "expires": r[5].isoformat(), "opened": r[6], "last_opened": r[7].isoformat(timespec="minutes") if r[7] else None}
+            for r in rows]
+
+
+def expire(conn, link_id: str) -> int:
+    """End the link whose id starts with `link_id` (or `all`), at once. Returns how many ended."""
+    if link_id != "all" and not re.fullmatch(r"[0-9a-f]{8,64}", link_id or ""):
+        raise ValueError("Give the link's id from the list, or all.")
+    with conn.cursor() as cur:
+        cur.execute("UPDATE demo_links SET expires_at = NOW() WHERE expires_at > NOW() AND (%s = 'all' OR token_hash LIKE %s)",
+                    (link_id, link_id + "%"))
+        n = cur.rowcount
+    conn.commit()
+    with _known_lock:
+        _known.clear()
+    return n
+
+
 _known: dict = {}            # token hash -> (link, read at): one indexed read a minute per link, not per card
 _known_lock = threading.Lock()
 KNOWN_S = 60
@@ -302,7 +349,8 @@ def main(argv=None) -> int:
     c = does.add_parser("create")
     c.add_argument("--label", required=True, help="who it is for: shown on the page")
     c.add_argument("--audience", default="all", help=f"{', '.join(orgs.AUDIENCE_PERSONA)} or all")
-    c.add_argument("--start", default="", help="#intel/<tab>?f.region=country:my, state:..., city:... as the region picker writes it")
+    c.add_argument("--region", default="", help="where a university or government link opens: country:my, state:in-ka, city:bengaluru")
+    c.add_argument("--start", default="", help="any other view, as #intel/... from the workspace's address")
     c.add_argument("--settings", default="{}", help="workspace settings as JSON, e.g. a portfolio")
     c.add_argument("--days", type=int, default=30)
     does.add_parser("list")
@@ -311,22 +359,14 @@ def main(argv=None) -> int:
     conn = psycopg2.connect(os.environ["DATABASE_URL"])
     try:
         if a.do == "create":
-            token = create(conn, a.label, a.audience, a.start, json.loads(a.settings), a.days)
+            token = create(conn, a.label, a.audience, a.start or start_for(a.audience, a.region), json.loads(a.settings), a.days)
             print(f"{(os.getenv('PUBLIC_BASE_URL') or 'https://jobs.guaqai.me').rstrip('/')}/demo/{token}")
             return 0
-        with conn.cursor() as cur:
-            if a.do == "list":
-                cur.execute("SELECT left(token_hash, 8), label, COALESCE(audience, 'all'), expires_at::date, opened, "
-                            "last_opened_at::timestamp(0) FROM demo_links WHERE expires_at > NOW() ORDER BY created_at")
-                for row in cur.fetchall():
-                    print("  ".join(str(x) for x in row))
-            else:
-                if a.id != "all" and not re.fullmatch(r"[0-9a-f]{6,64}", a.id):
-                    raise SystemExit("give at least 6 characters of an id from the list, or all")
-                cur.execute("UPDATE demo_links SET expires_at = NOW() WHERE expires_at > NOW() AND (%s = 'all' OR token_hash LIKE %s)",
-                            (a.id, a.id + "%"))
-                print(f"ended {cur.rowcount}")
-        conn.commit()
+        if a.do == "list":
+            for r in listing(conn):
+                print("  ".join(str(r[k]) for k in ("id", "label", "audience", "expires", "opened", "last_opened")))
+        else:
+            print(f"ended {expire(conn, a.id)}")
     finally:
         conn.close()
     return 0
