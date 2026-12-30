@@ -73,10 +73,11 @@ Checked in `tests/test_market_export.py`: a signal equal to the return between t
 
 These weeks are optimistic: hiring and returns are correlated within sectors.
 
-**Runs.** The method above has not been run on production yet; the table is filled from the runner's output.
+**Runs.** Filled from the script's output on production.
 
 | Date | Tests | Smallest corrected p | Back-filled rows left out | Detectable IC, 5 sessions | Effects |
 |---|---|---|---|---|---|
+| 2026-12-30 | 2 (of 6; the rest had no dates yet) | 0.036, on 3 dates where 20 are needed | 24,152 | none yet: no 5-session dates | none |
 | 2026-12-10 (old method, superseded) | 12 | not corrected | kept, not counted | not computed | none |
 
 The run of 2026-12-10 entered on the as-of day, kept back-filled rows and did not correct its 12 estimates. It found nothing, and the sample (12 priced US names) could only have found a very large effect. The conclusion stands: no link between these signals and prices can be distinguished from zero, and none is claimed. There are no NSE or BSE prices in the store, so there is no evidence on India at all.

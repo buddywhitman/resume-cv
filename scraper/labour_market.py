@@ -29,7 +29,9 @@ from typing import Optional
 import numpy as np
 
 import city_resolver
+import geo
 import lm_jd
+import sector_adapters
 import feed_index
 import state_regions
 
@@ -272,7 +274,8 @@ def label_of(dim: str, key: str) -> str:
         return {"unknown": "Not stated", "0-1": "0-1 years", "2-4": "2-4 years", "5-9": "5-9 years",
                 "10+": "10+ years"}.get(key, key)
     if dim == "city":
-        return key.title()
+        name, _, where = key.partition(" (")
+        return name.title() + (f" ({where[:-1].upper() if len(where) == 3 else where[:-1].title()})" if where else "")
     if dim == "skill":
         return key if any(c in key for c in "+#./") or len(key) <= 3 else key[:1].upper() + key[1:]
     return key
@@ -311,6 +314,46 @@ _CITY_MEMO: dict = {}
 _JUNK_CITY = city_resolver.NOT_A_PLACE
 
 
+def _town_key(loc: str) -> Optional[str]:
+    """A place the 788 city cards do not have, from the towns the map uses: "middlesbrough", "darlington (sc)". Only where the
+    posting's own text says which country it is in. A US town always carries its state, and a name that another country or a
+    city card has too carries its country, so two places never share a key. No comma: region= is split on them."""
+    try:
+        if not re.search(r"[,;/|(]|\s-\s", loc):
+            return None                 # a bare name says no country
+        card, scope = city_resolver.resolve(loc), sector_adapters.classify_market_location_scope(loc)
+        p = geo.job_place(loc, scope)
+        if card["kind"] != "unresolved":
+            # The card is right, unless the text says another country ("London, Ontario, Canada") or another state ("Portland, ME").
+            # A suburb filed under its metro ("Cambridge, MA" under Boston) stays there.
+            elsewhere = scope in COUNTRY_NAMES and scope != card.get("country")
+            state = False
+            if scope == "us" and p and p[2]:
+                lab = city_resolver.label(loc) or ""
+                at = geo.job_place(lab, "us")
+                state = geo.town_key(lab) == geo.town_key(p[1]) or bool(
+                    at and p[3] and max(abs(at[3][0] - p[3][0]), abs(at[3][1] - p[3][1])) > 2)      # "Arlington, TX" is not DC's
+            if card["kind"] != "city" or card.get("multi") or not card.get("country") or not (elsewhere or state):
+                return None
+        if not p and card["kind"] == "city" and scope != "us":      # the map leaves "London" alone when the country is Canada
+            first = loc.split(",")[0].strip()
+            p = (scope, first, None, None) if geo.town(scope, first) else None
+        if not p:
+            return None
+        name, same = geo.town_key(p[1]), city_resolver.resolve(p[1])
+        # "St. Louis, MO" is the card's own St. Louis; "Portland, ME" is not the card's Portland. The point tells.
+        card_at = geo.job_place(p[1], p[0]) if same["kind"] == "city" and same.get("country") == p[0] else None
+        if card_at and (not p[3] or max(abs(card_at[3][0] - p[3][0]), abs(card_at[3][1] - p[3][1])) < 0.3):
+            return city_resolver.label(p[1])
+        if p[2]:
+            return f"{name} ({p[2]})"
+        if name in geo.shared_town_names() or same["kind"] != "unresolved":
+            return f"{name} ({COUNTRY_NAMES.get(p[0], p[0]).lower()})"      # in full: "(ca)" is California
+        return name
+    except Exception:
+        return None
+
+
 def _city_key(loc: str) -> Optional[str]:
     if loc in _CITY_MEMO:
         return _CITY_MEMO[loc]
@@ -321,7 +364,8 @@ def _city_key(loc: str) -> Optional[str]:
             lab = city_resolver.label(loc) if r["kind"] in ("city", "region") else None   # never guess a place
         except Exception:
             lab = None
-        if lab and not _JUNK_CITY.match(lab):
+        out = None if _JUNK_CITY.match(loc.strip()) else _town_key(loc)
+        if out is None and lab and not _JUNK_CITY.match(lab):
             out = lab
     if len(_CITY_MEMO) > 400000:
         _CITY_MEMO.clear()
@@ -576,6 +620,27 @@ class Ctx:
                 hit = self._d[k] = {v.lower(): i for i, v in enumerate(self.dim(name)[1])}
             return hit
 
+    def codes_for(self, name: str, value: str) -> list:
+        """The codes a filter value stands for. "portland" is every Portland, so a view saved before they were told apart, or a
+        name typed without its state, keeps working; "portland (me)" is one of them."""
+        idx = self.key_index(name)
+        out = [idx[value]] if value in idx else []
+        if name == "city" and not value.endswith(")"):
+            k = "same:city"
+            with self._lock:
+                same = self._d.get(k)
+            if same is None:
+                same = {}
+                for key, i in idx.items():
+                    if key.endswith(")") and " (" in key:
+                        same.setdefault(key.rsplit(" (", 1)[0], []).append(i)
+                with self._lock:
+                    self._d[k] = same
+            out += same.get(value, []) or (same.get(geo.town_key(value), []) if not out else [])
+            if not out and geo.town_key(value) in idx:          # "stockton-on-tees"
+                out = [idx[geo.town_key(value)]]
+        return out
+
     def skills(self):
         """(sk_rows, bounds): rows naming each skill, concatenated in skill-code order."""
         with self._lock:
@@ -737,11 +802,11 @@ def parse_filters(ctx, conn, query: dict, defaults: Optional[dict] = None, skip=
             continue
         leaves = [v for v in vals if v.count("/") >= 2] if dim == "category" else []
         idx = ctx.key_index(dim)
-        hit = [idx[v] for v in vals if v in idx]
+        hit = [i for v in vals for i in ctx.codes_for(dim, v)]
         none = dim in UNKNOWN_DIMS and "unknown" in vals and "unknown" not in idx      # "no value on record"
         # A value of a fixed enum that no live row carries today is valid, not a typo: it
         # matches nothing rather than being reported as ignored.
-        miss = [v for v in vals if v not in idx and v not in FIXED_VALUES.get(dim, ())
+        miss = [v for v in vals if not ctx.codes_for(dim, v) and v not in FIXED_VALUES.get(dim, ())
                 and not (leaves and v in _category_paths()) and not (none and v == "unknown")]
         applied[dim] = vals
         if miss:
@@ -757,11 +822,11 @@ def parse_filters(ctx, conn, query: dict, defaults: Optional[dict] = None, skip=
     if (regs or miss) and "region" not in skip:
         m = np.zeros(ctx.n, dtype=bool)
         for kind, key in regs:                 # any of these places; a role in two of them counts once
-            i = ctx.key_index(kind).get(key)
-            if i is None:
-                miss.append(f"{kind}:{key}")
+            hit = ctx.codes_for(kind, key)
+            if hit:
+                m |= np.isin(ctx.dim(kind)[0], hit)
             else:
-                m |= ctx.dim(kind)[0] == i
+                miss.append(f"{kind}:{key}")
         mask &= m
         applied["region"] = [f"{k}:{v}" for k, v in regs]
         if miss:

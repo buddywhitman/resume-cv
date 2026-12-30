@@ -420,6 +420,9 @@ def _ranks(xs: list) -> list:
     return out
 
 
+MIN_FOR_INTERVAL = 8          # dates
+
+
 def block_bootstrap(vals: list, block: int = 2, n_boot: int = 2000, seed: int = 7) -> dict:
     """Mean of a dated series with a studentised circular block bootstrap: {"mean", "ci95", "p"}.
 
@@ -439,7 +442,9 @@ def block_bootstrap(vals: list, block: int = 2, n_boot: int = 2000, seed: int = 
     sd = pick.std(axis=1, ddof=1)
     t = (pick.mean(axis=1) - m) / (np.where(sd > 0, sd, np.inf) / n ** 0.5)
     lo, hi = np.quantile(t, [0.025, 0.975])
-    return {"mean": m, "ci95": [m - float(hi) * se, m - float(lo) * se],
+    # With a handful of dates some draws have no spread at all, and an interval built on them says nothing (the first run,
+    # on 3 dates, printed trillions for a correlation).
+    return {"mean": m, "ci95": [m - float(hi) * se, m - float(lo) * se] if n >= MIN_FOR_INTERVAL else [None, None],
             "p": float((1 + np.sum(np.abs(t) >= abs(m / se))) / (n_boot + 1))}
 
 

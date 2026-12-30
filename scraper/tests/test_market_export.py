@@ -395,6 +395,13 @@ class TestPriceTests(unittest.TestCase):
         self.assertTrue(0.06 < t["effect"] < 0.14)
         self.assertEqual(t["detectable"], 0.032)
 
+    def test_a_few_dates_give_no_interval(self):
+        self.assertEqual(M.block_bootstrap([-0.42, -0.41, -0.43])["ci95"], [None, None])
+        import random
+        r = random.Random(1)
+        lo, hi = M.block_bootstrap([r.gauss(0, 0.3) for _ in range(26)])["ci95"]
+        self.assertTrue(-1 < lo < hi < 1)
+
     def test_noise_rarely_reports_an_effect(self):
         """1,000 runs of two signals and two horizons on names that go nowhere."""
         import random
