@@ -81,3 +81,46 @@ no row. Two openings with the same title stay two roles.
 `company_daily` is partitioned by month. The rows written before the split are its first partition, `company_daily_first`.
 `migrate.ensure_months` adds the coming months before each daily snapshot. Dumping it needs `-t 'company_daily_*'`: the parent holds no rows.
 
+## The replica
+
+`DATABASE_REPLICA_URL` names a streaming copy of the database (set one up with `ops/replica/`). `read_pool.ReadPool` then sends it the reads
+that may be a few seconds old: the feed index, the lists of `/jobs` and `/map` pages, the pages themselves, the map and the hiring-intelligence
+answers. Accounts, applications, billing and anything a person has just changed stay on the primary, and so do demos, behind their own role.
+
+- **It is used only while it is worth using.** Every 10 seconds one connection asks how far behind it is. Past `REPLICA_MAX_LAG_S` (60), or
+  without an answer, reads go to the primary until it recovers. Tested by killing one under load: no request failed.
+- **A new place that reads from it** calls `dashboard.read_db()` and goes on the list in `tests/test_read_pool.py`, on purpose.
+- `/healthz` shows `"reads": {"used": ..., "lag_s": ...}` when one is set. Unset, nothing changes.
+- A connection goes back with `readonly="DEFAULT"`. `False` means "read write", which a replica refuses.
+
+## The index is built once
+
+The feed answers from an index in memory (`feed_index.py`). Building one inside the web server held two at once and got it killed for memory,
+so `build_index.py` builds it in the worker after each scrape and writes a snapshot with its warm tables. The server sees the newer file
+within `FEED_INDEX_DELTA_S`, loads it and switches (`LiveIndex.adopt`). It builds one itself only when none has come for `FEED_INDEX_FULL_S`
+(26 h). With 884,000 roles and six crawlers at work the server peaked at 1.8 GB while switching; production had reached 2.9 GB building its own.
+Its tables were warm 2.5 s after loading, where making them took 41.
+
+- **Between builds** it adds and drops roles, and only when there are any: the triggers `jobs_changed_*` move the sequence `jobs_change_seq` when
+  a role opens, closes or goes, and the server reads that one number. The number moves before its transaction commits, so after a move the server
+  looks once more when it stands still, and every sixth time whatever it says.
+- **On more than one machine** the snapshot goes through the private R2 bucket (`blobs.py`), when `INDEX_SIGNING_KEY` is set. It is a pickle, and
+  opening one runs what is in it, so a file whose HMAC does not match that key is never opened.
+
+## Caches drop what changed
+
+A cached answer can carry tags for what it is about: `co:<employer>`, `city:<country>/<city>`. When the index sees roles open or close it calls
+`dashboard.drop_changed_pages`, which forgets the pages with those tags and no others. So an employer's or a city's page keeps for 12 hours when
+nothing happened there, where every page used to be made again each hour. The last copy still goes to the next visitor while the new one is made.
+Country pages change with every board read and keep their hour.
+
+## What leaves
+
+`retention.py --closed-roles --apply` runs every night after the archive:
+
+| What | When | Condition |
+|---|---|---|
+| A posting's text (`job_descriptions`) | 60 days after the role closed (`RETENTION_CLOSED_TEXT_DAYS`) | the archive file with that text is in the private bucket at its full size, and nobody applied to, saved or reported the role |
+| Page checks (`job_liveness`) | the same 60 days, or the role is gone | none |
+
+The `jobs` row stays, because the hiring history is made of it. Without `R2_PRIVATE_BUCKET` no text leaves. Without `--apply` it only counts.

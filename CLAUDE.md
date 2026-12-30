@@ -128,7 +128,9 @@ Each doc below is scoped to one area and self-contained - open only the one you 
 - **[docs/adr/031-database-and-app-ready-for-more-than-one-machine.md](docs/adr/031-database-and-app-ready-for-more-than-one-machine.md)** - the ordered plan for the database and a stateless web app before any move to AWS or Kubernetes, and why not to shard.
 - **[docs/database.md](docs/database.md)** - Postgres schema rules: `db_schema.py` is the
   single source of truth for `jobs`, and every `user_preferences` column needs an explicit
-  `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` migration, not just the `CREATE TABLE` block.
+  `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` migration, not just the `CREATE TABLE` block. Also: `migrate.py`,
+  `jobs_now` and `board_seen` (read last-seen times from the view), one role one row, the read replica
+  (`read_db()`), the index built once by `build_index.py`, cache tags, and what leaves after 60 days.
 - **[docs/data-quality.md](docs/data-quality.md)** - the `JobPosting.__post_init__` choke
   point every scraper funnels through (title cleaning, URL validation, two-tier role-noun
   check), `purge_junk_listings.py` retro-apply, no fabricated per-job metadata, plus the

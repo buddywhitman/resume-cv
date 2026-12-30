@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (204; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (205; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -85,8 +85,8 @@ Every variable the code reads (204; 73 explained nowhere else yet). Defaults are
 | `FEED_INDEX` | "1" | dashboard.py | docs/b2b-personas.md |
 | `FEED_INDEX_CACHE_MB` | "32" | feed_index.py | - |
 | `FEED_INDEX_CONCURRENCY` | "3" | dashboard.py | - |
-| `FEED_INDEX_DELTA_S` | "600" | dashboard.py | docs/dashboard.md, docs/deployment/edge_node.md |
-| `FEED_INDEX_FULL_S` | str(12 * 3600 | dashboard.py | docs/dashboard.md, docs/deployment/edge_node.md |
+| `FEED_INDEX_DELTA_S` | "600" | dashboard.py | docs/dashboard.md, docs/database.md, docs/deployment/edge_node.md |
+| `FEED_INDEX_FULL_S` | str(26 * 3600 | dashboard.py | docs/database.md |
 | `FEED_INDEX_SNAPSHOT` | os.path.join(os.path.dirname(os.path.abspath(__file__ | dashboard.py | docs/dashboard.md |
 | `FEED_INDEX_SNAPSHOT_MAX_AGE_S` | str(24 * 3600 | dashboard.py | docs/dashboard.md |
 | `FEED_INDEX_TABLE_MB` | "48" | feed_index.py | - |
@@ -162,7 +162,7 @@ Every variable the code reads (204; 73 explained nowhere else yet). Defaults are
 | `QUERY_CAPTURE` | "" | db_timing.py | docs/deployment/deploy-and-ci.md, docs/observability.md |
 | `R2_BUCKET` | "" | corpus_archive.py | docs/datasets.md, scraper/env.example |
 | `R2_PREFIX` | "v1" | datasets.py | docs/datasets.md |
-| `R2_PRIVATE_BUCKET` | "" | corpus_archive.py | docs/corpus.md, scraper/env.example |
+| `R2_PRIVATE_BUCKET` | "" | corpus_archive.py | docs/corpus.md, docs/database.md, scraper/env.example |
 | `RECONCILE_EXCLUDE_CLERK_IDS` | "" | reconcile_subscriptions.py | - |
 | `REDDIT_CLIENT_ID` | "" | scraper.py | - |
 | `REDDIT_CLIENT_SECRET` | "" | scraper.py | - |
@@ -179,6 +179,7 @@ Every variable the code reads (204; 73 explained nowhere else yet). Defaults are
 | `RESPONSE_CACHE_INTEL_MAX` | "1200" | dashboard.py | docs/deployment/edge_node.md |
 | `RESPONSE_CACHE_MAX` | "256" | dashboard.py | docs/dashboard.md, docs/deployment/edge_node.md |
 | `RETENTION_AUDIT_DAYS` | "90" | retention.py | - |
+| `RETENTION_CLOSED_TEXT_DAYS` | "60" | retention.py | docs/database.md |
 | `RETENTION_DEVICE_DAYS` | "180" | retention.py | - |
 | `RETENTION_IP_LOG_DAYS` | "90" | retention.py | - |
 | `RISK_HASH_SALT` | "" | risk_engine.py | docs/adr/023-composite-risk-scoring-replaces-the-two-device-rule.md, docs/dashboard.md, scraper/env.example |

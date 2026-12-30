@@ -1,0 +1,19 @@
+# A streaming copy of the database on a second machine (README.md).  PRIMARY_URL=... docker compose up -d
+services:
+  replica:
+    image: postgres:${PG_MAJOR:?the major version of the primary}
+    restart: unless-stopped
+    user: postgres
+    entrypoint: ["/start.sh"]
+    environment:
+      PRIMARY_URL: ${PRIMARY_URL:?postgresql://replicator:...@primary:5432/}
+      SLOT: ${SLOT:-replica1}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ./start.sh:/start.sh:ro
+      - replica:/var/lib/postgresql/data
+    ports:
+      - "${REPLICA_BIND:-127.0.0.1}:5432:5432"      # a private address (Tailscale, VPC), never a public one
+    shm_size: 256m
+volumes:
+  replica:

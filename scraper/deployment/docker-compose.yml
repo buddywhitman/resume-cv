@@ -36,6 +36,8 @@ services:
         max-file: "5"
     environment:
       - DATABASE_URL=${DATABASE_URL:-postgresql://admin:admin@localhost/job_alerts}
+      - DATABASE_REPLICA_URL=${DATABASE_REPLICA_URL:-}
+      - INDEX_SIGNING_KEY=${INDEX_SIGNING_KEY:-}
       - SCRAPE_ROLE_TYPE=${SCRAPE_ROLE_TYPE:-all}
       # Secure-by-default - do not set this to true here. Only for local dev/CI.
       - ENABLE_DEV_BYPASS=${ENABLE_DEV_BYPASS:-false}
@@ -266,6 +268,8 @@ services:
       - AXIOM_DATASET=${AXIOM_DATASET:-employed-server}
       - AXIOM_SERVICE=employed-worker
       - DATABASE_URL=${DATABASE_URL:-postgresql://admin:admin@localhost/job_alerts}
+      - DATABASE_REPLICA_URL=${DATABASE_REPLICA_URL:-}
+      - INDEX_SIGNING_KEY=${INDEX_SIGNING_KEY:-}
       - SCRAPE_ROLE_TYPE=${SCRAPE_ROLE_TYPE:-all}
       - GITHUB_TOKEN=${GITHUB_TOKEN:-}
       - USAJOBS_API_KEY=${USAJOBS_API_KEY:-}
