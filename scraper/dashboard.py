@@ -10326,6 +10326,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             self.send_text(adopters.to_csv(res), "text/csv; charset=utf-8")
             return
+        elif path == "/api/admin/demo":
+            if not self.require_admin_auth():
+                return
+            self.send_json({"on": demo_links.enabled(), "rows": self._demo_db(demo_links.listing) or [],
+                            "audiences": list(orgs.AUDIENCE_PERSONA)}, cache_control="no-store")
+            return
         elif path in ("/api/admin/crm", "/api/admin/crm.csv"):
             if not self.require_admin_auth():
                 return
@@ -14234,12 +14240,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # record of why. Update only touches coins_granted (the field an admin would
         # actually be correcting); id, referrer and referred stay fixed to keep the
         # ledger's identity intact.
-        elif path in ("/api/admin/crm", "/api/admin/link"):
+        elif path in ("/api/admin/crm", "/api/admin/link", "/api/admin/demo"):
             if not self.require_admin_auth():
                 return
             # JSON only: a form on a sibling subdomain can send the cookie but not this type.
             if not (self.headers.get("Content-Type", "") or "").startswith("application/json"):
                 self.send_json({"error": "send JSON"}, 415)
+                return
+            if path == "/api/admin/demo":
+                try:
+                    if body.get("action") == "expire":
+                        out = {"ended": self._demo_db(demo_links.expire, str(body.get("id") or ""))}
+                    else:
+                        if not demo_links.enabled():
+                            raise ValueError("Demo links are off on this server. The log says why.")
+                        aud = str(body.get("audience") or "")
+                        names = [n.strip()[:120] for n in str(body.get("companies") or "").splitlines() if n.strip()][:200]
+                        if names and aud != "private_markets":
+                            raise ValueError("Only a private markets link opens on a list of companies.")
+                        token = self._demo_db(demo_links.create, str(body.get("label") or ""), aud,
+                                              demo_links.start_for(aud, str(body.get("region") or "")),
+                                              {"persona_prefs": {"vc": {"portfolio": names}}} if names else None, int(body.get("days") or 30))
+                        out = {"url": f"{PUBLIC_BASE_URL}/demo/{token}"}
+                except (ValueError, TypeError) as e:
+                    self.send_json({"error": str(e)}, 400)
+                    return
+                self.send_json(out, cache_control="no-store")
                 return
             if path == "/api/admin/link":
                 utm = {f"utm_{k}": str(body[k]).strip() for k in ("source", "medium", "campaign", "content", "term")
@@ -18835,6 +18861,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       var res = await fetch("/api/admin/crm?pipeline=" + CRM.pipeline);
       CRM.data = await res.json();
       if (CRM.data.error) throw new Error(CRM.data.error);
+      CRM.demo = await (await fetch("/api/admin/demo")).json().catch(function(){ return {rows: []}; });
       renderCrm();
     }catch(e){ pane.innerHTML = '<div class="empty">Could not load the pipeline: ' + esc(e.message) + '</div>'; }
   }
@@ -18878,7 +18905,25 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       [["source","Source (e.g. ig_bio)"],["medium","Medium (e.g. reel)"],["campaign","Campaign (l2_batch_2612)"],["content","Content id (R001)"],
        ["place","Country slug (india)"],["city","City slug"],["field","Field slug"],["level","Level (entry)"],["company","Company"],["view","View (map)"]]
       .map(function(f){ return '<label>' + f[1] + '<input name="' + f[0] + '"></label>'; }).join("") +
-      '<div class="crm-actions"><button class="btn" type="submit">Build link</button></div></form><p id="linkOut" class="mono" role="status"></p></div></details>';
+      '<div class="crm-actions"><button class="btn" type="submit">Build link</button></div></form><p id="linkOut" class="mono" role="status"></p></div></details>' + demoPanel();
+  }
+  // Read-only demo workspaces for prospects (docs/demo-links.md). The address is shown once.
+  function demoPanel(){
+    var d = CRM.demo || {}, names = {university: "University", government: "Government", private_markets: "Private markets", public_markets: "Public markets"};
+    var rows = table(["Prepared for","Workspace","Opened","Ends",""], d.rows || [], function(r){
+      return ['<td><strong>' + esc(r.label) + '</strong><br><span class="hint">made ' + esc(r.created) + '</span></td>',
+        '<td>' + esc(names[r.audience] || "All") + '<br><span class="hint">' + esc(decodeURIComponent((r.start.split("f.region=")[1] || ""))) + '</span></td>',
+        '<td>' + (r.opened ? r.opened + ' times<br><span class="hint">last ' + esc((r.last_opened || "").replace("T", " ")) + '</span>' : "not yet") + '</td>',
+        '<td>' + esc(r.expires) + '</td><td><button class="btn" data-demo-end="' + esc(r.id) + '" data-demo-label="' + esc(r.label) + '">End</button></td>'];
+    });
+    return '<details class="panel" id="demoPanel"' + (CRM.demoOpen ? " open" : "") + '><summary>Demo links <span class="hint">a read-only workspace for a prospect, no sign-in</span></summary><div class="body">' +
+      (d.on === false ? '<p class="hint">Off on this server: the database role for demos could not be checked. See the log.</p>' : "") +
+      '<form id="demoForm" class="crm-form"><label>Prepared for (shown on the page)<input name="label" required maxlength="120"></label>' +
+      '<label>Workspace<select name="audience">' + (d.audiences || []).map(function(a){ return '<option value="' + a + '">' + (names[a] || a) + '</option>'; }).join("") + '</select></label>' +
+      '<label>Region, for University and Government (country:my, state:in-ka, city:bengaluru)<input name="region"></label>' +
+      '<label>Companies, for Private markets (one a line)<textarea name="companies" rows="3"></textarea></label>' +
+      '<label>Days it works<input name="days" type="number" min="1" max="90" value="30"></label>' +
+      '<div class="crm-actions"><button class="btn" type="submit">Make demo link</button></div></form><p id="demoOut" class="mono" role="status" style="margin:12px 0;overflow-wrap:anywhere">' + esc(CRM.demoSaid || "") + '</p>' + rows + '</div></details>';
   }
   document.getElementById("crmPane").addEventListener("click", async function(e){
     var b = e.target.closest("button"); if (!b) return;
@@ -18887,6 +18932,9 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       if (b.dataset.crmPipeline){ CRM.pipeline = b.dataset.crmPipeline; CRM.edit = null; return loadCrm(); }
       if (b.dataset.crmEdit){ CRM.edit = CRM.data.rows.filter(function(r){ return String(r.id) === b.dataset.crmEdit; })[0]; return renderCrm(); }
       if (b.id === "crmCancel"){ CRM.edit = null; return renderCrm(); }
+      if (b.dataset.demoEnd){
+        if (!window.confirm("End the demo for " + b.dataset.demoLabel + "? Its link stops working now.")) return;
+        await crmPost("/api/admin/demo", {action:"expire", id: b.dataset.demoEnd}); CRM.demoOpen = true; CRM.demoSaid = "Ended."; return loadCrm(); }
       if (b.id === "crmDelete" && window.confirm("Delete " + CRM.edit.org + " from " + CRM.pipeline + "?")){
         await crmPost("/api/admin/crm", {action:"delete", id: CRM.edit.id}); CRM.edit = null; return loadCrm(); }
       if (b.id === "crmImport"){
@@ -18901,13 +18949,17 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         var data = {}; new FormData(e.target).forEach(function(v, k){ data[k] = v; });
         var out = await crmPost("/api/admin/link", data);
         document.getElementById("linkOut").textContent = out.url; return; }
+      if (e.target.id === "demoForm"){
+        var ask = {action:"create"}; new FormData(e.target).forEach(function(v, k){ ask[k] = v; });
+        var made = await crmPost("/api/admin/demo", ask);
+        CRM.demoOpen = true; CRM.demoSaid = made.url + "  (copy it now: it is not shown again)"; return loadCrm(); }
       var row = {pipeline: CRM.pipeline};
       CRM_COLS.forEach(function(c){ row[c[0]] = document.getElementById("crm_" + c[0]).value; });
       if (CRM.edit) row.id = CRM.edit.id;
       await crmPost("/api/admin/crm", {action:"save", row: row});
       CRM.edit = null; loadCrm();
     }catch(err){
-      var target = document.getElementById(e.target.id === "linkForm" ? "linkOut" : "crmMsg");
+      var target = document.getElementById(e.target.id === "linkForm" ? "linkOut" : e.target.id === "demoForm" ? "demoOut" : "crmMsg");
       target.textContent = err.message;
     }
   });

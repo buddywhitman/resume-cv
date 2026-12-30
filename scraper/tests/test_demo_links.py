@@ -49,6 +49,15 @@ class Rules(unittest.TestCase):
         self.assertEqual((e["seat_role"], e["all_audiences"], e["intel_history_days"]), ("viewer", True, None))
         self.assertFalse(demo_links.entitlements({"audience": "government"})["all_audiences"])
 
+    def test_a_link_opens_on_its_first_tab_and_a_place_it_can_read(self):
+        f = demo_links.start_for
+        self.assertEqual(f("university", "my"), "#intel/edu_home?f.region=country%3Amy")
+        self.assertEqual(f("government", "state:in-ka, city:bengaluru"), "#intel/gov_home?f.region=state%3Ain-ka%2Ccity%3Abengaluru")
+        self.assertEqual((f("public_markets"), f(None)), ("#intel/overview", ""))
+        for aud, region in (("university", "planet:mars"), ("private_markets", "my"), ("", "my")):
+            with self.assertRaises(ValueError):
+                f(aud, region)
+
     def test_no_readable_table_is_private(self):
         self.assertEqual(set(demo_links.READABLE) & set(demo_links.NEVER), set())
 
@@ -90,7 +99,8 @@ class Server(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import psycopg2
-        env = dict(os.environ, ENABLE_DEV_BYPASS="false", FEED_INDEX_SNAPSHOT="")
+        env = dict(os.environ, ENABLE_DEV_BYPASS="false", FEED_INDEX_SNAPSHOT="", ADMIN_EMAIL="ops@example.test",
+                   ADMIN_PASSWORD="test-admin-password")
         env.pop("APP_CHANNEL", None)                    # production, not beta
         cls.proc = subprocess.Popen([sys.executable, str(HERE.parent / "dashboard.py"), "--port", str(PORT)], env=env,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -176,6 +186,32 @@ class Server(unittest.TestCase):
     def test_the_pages_under_demo_are_not_taken_for_links(self):
         self.assertEqual(req("GET", "/demo/assistant")[0], 200)
         self.assertEqual(req("GET", "/demo/" + "x" * 32)[0], 404)
+
+    def test_staff_make_and_end_a_link_in_the_ops_console(self):
+        new = {"action": "create", "label": "Example Authority", "audience": "government", "region": "us", "days": "7"}
+        for cookie in ("", self.cookie(self.all), "adm_session=forged"):
+            self.assertEqual(req("POST", "/api/admin/demo", cookie, new)[0], 401)
+            self.assertEqual(req("GET", "/api/admin/demo", cookie)[0], 401)
+        c = http.client.HTTPConnection("127.0.0.1", PORT, timeout=30)
+        c.request("POST", "/admin/login", body="email=ops%40example.test&password=test-admin-password",
+                  headers={"Content-Type": "application/x-www-form-urlencoded"})
+        r = c.getresponse()
+        r.read()
+        adm = (r.getheader("Set-Cookie") or "").split(";")[0]
+        self.assertTrue(adm.startswith("adm_session="), r.status)
+        for bad in ({**new, "region": "planet:mars"}, {**new, "label": " "}, {**new, "companies": "Acme"}, {"action": "expire", "id": "%"}):
+            self.assertEqual(req("POST", "/api/admin/demo", adm, bad)[0], 400, bad)
+        st, _, data = req("POST", "/api/admin/demo", adm, new)
+        self.assertEqual(st, 200, data)
+        token = json.loads(data)["url"].rsplit("/", 1)[1]
+        ck = self.cookie(token)
+        self.assertEqual(req("GET", "/demo/api/intel/settings", ck)[0], 200)
+        body = json.loads(req("GET", "/api/admin/demo", adm)[2])
+        mine = [x for x in body["rows"] if x["start"] == "#intel/gov_home?f.region=country%3Aus"][0]
+        self.assertEqual((body["on"], mine["opened"]), (True, 1))
+        self.assertNotIn(token, json.dumps(body))
+        self.assertEqual(json.loads(req("POST", "/api/admin/demo", adm, {"action": "expire", "id": mine["id"]})[2]), {"ended": 1})
+        self.assertEqual(req("GET", "/demo/api/intel/settings", ck)[0], 403)      # at once, not when a cache runs out
 
     def test_a_visitor_cannot_change_anything(self):
         ck = self.cookie(self.all)
