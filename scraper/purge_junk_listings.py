@@ -43,7 +43,7 @@ def classify(title, url):
 
 STALE_SQL = """
     SELECT j.id
-    FROM jobs j
+    FROM jobs_now j
     JOIN target_health h ON h.target_id = j.target_id
     WHERE j.is_active
       -- The board was read AFTER we last saw this row, and did not list it.
@@ -78,7 +78,7 @@ STALE_SQL = """
       -- regressed) and we cannot tell "closed" from "never re-stamped" - so we leave it
       -- alone. A few stale rows cost a click; deleting live employers is unrecoverable.
       AND EXISTS (
-            SELECT 1 FROM jobs f
+            SELECT 1 FROM jobs_now f
             WHERE f.target_id = j.target_id
               AND f.last_seen_at >= h.last_run_at - INTERVAL '24 hours'
       )

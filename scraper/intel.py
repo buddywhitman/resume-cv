@@ -1138,7 +1138,7 @@ def _distinct_titles(conn, companies: list, ev: dict) -> int:
         cur.execute("""
             SELECT DISTINCT lower(trim(title)), LOWER(TRIM(split_part(COALESCE(location, ''), ',', 1))),
                    COALESCE(NULLIF(location_scope, ''), 'unspecified'), company
-            FROM jobs WHERE company = ANY(%s) AND scraped_at < %s::date + 1
+            FROM jobs_now WHERE company = ANY(%s) AND scraped_at < %s::date + 1
               AND (is_active OR closed_at >= %s::date OR (closed_at IS NULL AND last_seen_at >= %s::date - 3));
         """, (companies, day, day, day))
         rows = cur.fetchall()
@@ -1280,7 +1280,7 @@ def lifecycle(conn, companies: list, days: int = 90) -> dict:
                 -- never the 1.2M-row table (a correlated lookup per closed row took > 60 s).
                 SELECT id, company, lower(title) AS t, lower(COALESCE(location, '')) AS l,
                        scraped_at, last_seen_at, is_active
-                FROM jobs
+                FROM jobs_now
                 WHERE company = ANY(%(cos)s)
                   AND (last_seen_at >= NOW() - (%(d)s + 30) * INTERVAL '1 day' OR is_active)),
             c AS (

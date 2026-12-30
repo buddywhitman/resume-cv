@@ -157,9 +157,9 @@ def postings(ctx, conn, names: list, codes: list, query: dict) -> dict:
             args.append(q1(key).lower())
     w = " AND ".join(where)
     with conn.cursor() as cur:
-        cur.execute(f"SELECT COUNT(*), COUNT(*) FILTER (WHERE is_active) FROM jobs WHERE {w}", args)
+        cur.execute(f"SELECT COUNT(*), COUNT(*) FILTER (WHERE is_active) FROM jobs_now WHERE {w}", args)
         total, opn = cur.fetchone()
-        cur.execute(f"SELECT {_COLS} FROM jobs WHERE {w} ORDER BY {order} LIMIT %s OFFSET %s", args + [limit, offset])
+        cur.execute(f"SELECT {_COLS} FROM jobs_now WHERE {w} ORDER BY {order} LIMIT %s OFFSET %s", args + [limit, offset])
         rows = [_posting(r) for r in cur.fetchall()]
     conn.commit()
     return {"set": which, "total": int(total), "open": int(opn), "closed": int(total - opn), "offset": offset, "limit": limit,
@@ -171,7 +171,7 @@ def reposts(conn, names: list, days: int = 90, limit: int = 10) -> list:
     with conn.cursor() as cur:
         cur.execute("""
             WITH j AS (SELECT id, title, location, lower(title) AS t, lower(COALESCE(location, '')) AS l, scraped_at, last_seen_at, is_active
-                       FROM jobs WHERE company = ANY(%s) AND (is_active OR last_seen_at >= NOW() - (%s + 30) * INTERVAL '1 day'))
+                       FROM jobs_now WHERE company = ANY(%s) AND (is_active OR last_seen_at >= NOW() - (%s + 30) * INTERVAL '1 day'))
             SELECT MIN(a.title), MIN(a.location), COUNT(DISTINCT b.id), MAX(b.scraped_at)::date, BOOL_OR(b.is_active)
             FROM j a JOIN j b ON b.t = a.t AND b.l = a.l AND b.id <> a.id AND b.scraped_at > a.last_seen_at
                  AND b.scraped_at <= a.last_seen_at + INTERVAL '30 days'

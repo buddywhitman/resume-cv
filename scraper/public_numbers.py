@@ -79,7 +79,7 @@ def build(cur, ix=None) -> dict:
         # boards = employer boards (target_id, aggregators excluded) that hold a live posting;
         # a board that was read but has no live role is not a "career page" we index.
         "       COUNT(DISTINCT target_id) FILTER (WHERE is_aggregator IS NOT TRUE) "
-        "FROM jobs WHERE is_active = TRUE")
+        "FROM jobs_now WHERE is_active = TRUE")
     out["live_postings"], out["employers"], out["checked_24h"], out["boards_live"] = cur.fetchone()
     cur.execute(
         "SELECT COUNT(DISTINCT scrape_method) FROM target_health "

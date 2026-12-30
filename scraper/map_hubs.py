@@ -53,7 +53,7 @@ SELECT location, location_scope, split_part(category_path, '/', 1), company,
        COUNT(*) FILTER (WHERE visa_supported IS TRUE),
        COUNT(*) FILTER (WHERE role_type IN ('internship', 'new_grad')),
        MAX(COALESCE(last_seen_at, scraped_at))
-FROM jobs
+FROM jobs_now
 WHERE {LIVE_DIRECT} AND location IS NOT NULL AND location <> ''
 GROUP BY 1, 2, 3, 4
 """

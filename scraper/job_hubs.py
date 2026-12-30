@@ -168,7 +168,7 @@ SELECT sc, split_part(category_path, '/', 1),
        COUNT(*) FILTER (WHERE visa_supported IS TRUE),
        COUNT(*) FILTER (WHERE role_type IN ('internship', 'new_grad')),
        MAX(COALESCE(last_seen_at, scraped_at))
-FROM jobs, unnest(CASE WHEN cardinality(location_scopes) > 0 THEN location_scopes
+FROM jobs_now, unnest(CASE WHEN cardinality(location_scopes) > 0 THEN location_scopes
                        ELSE ARRAY[location_scope] END) AS sc
 WHERE {LIVE_DIRECT} AND category_path IS NOT NULL
   AND sc IS NOT NULL AND sc NOT IN ('unspecified', 'multiple', '')
@@ -220,7 +220,7 @@ def build_index(cur) -> dict:
                 cell[(sc, path)] = k
     # Employers (/jobs/at/<slug>): "<employer> jobs" is the commonest job search there is, and
     # the answer is the employer's own board, which is exactly what we hold.
-    cur.execute(f"""SELECT company, COUNT(*), MAX(COALESCE(last_seen_at, scraped_at)) FROM jobs
+    cur.execute(f"""SELECT company, COUNT(*), MAX(COALESCE(last_seen_at, scraped_at)) FROM jobs_now
                     WHERE {LIVE_DIRECT} AND company IS NOT NULL AND company <> ''
                     GROUP BY 1 HAVING COUNT(*) >= %s""", (HUB_MIN,))
     company = {}
@@ -517,7 +517,7 @@ def page_data(cur, spec: dict, ix=None) -> dict:
                COUNT(*) FILTER (WHERE role_type IN ('internship', 'new_grad')),
                COUNT(*) FILTER (WHERE salary_min IS NOT NULL OR salary_max IS NOT NULL),
                MAX(COALESCE(last_seen_at, scraped_at))
-        FROM jobs WHERE {where}""", params)
+        FROM jobs_now WHERE {where}""", params)
     (n, companies, visa_yes, visa_no, remote, hybrid, entry, paid, seen) = cur.fetchone()
     cur.execute(f"SELECT company, COUNT(*) FROM jobs WHERE {where} GROUP BY 1 ORDER BY 2 DESC LIMIT 8", params)
     top = cur.fetchall()

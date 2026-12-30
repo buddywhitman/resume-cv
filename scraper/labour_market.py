@@ -3186,7 +3186,7 @@ def lm_market_map(ctx, conn, query):
                    "growth_30d is the employer's same-store change (growth_basis says of which roles), not the theme's.")
 
 
-_ENTRANT_TITLE_SQL = """SELECT DISTINCT company FROM jobs WHERE company = ANY(%s) AND scraped_at < %s
+_ENTRANT_TITLE_SQL = """SELECT DISTINCT company FROM jobs_now WHERE company = ANY(%s) AND scraped_at < %s
     AND last_seen_at >= %s AND lower(title) ~ %s"""
 
 

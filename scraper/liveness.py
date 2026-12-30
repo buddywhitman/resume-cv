@@ -273,7 +273,7 @@ WITH clicked AS (
 )
 SELECT j.id, j.url, j.target_id, l.state, EXTRACT(EPOCH FROM l.checked_at)::bigint,
        (c.job_id IS NOT NULL) AS clicked
-FROM jobs j
+FROM jobs_now j
 LEFT JOIN target_health h ON h.target_id = j.target_id
 LEFT JOIN job_liveness l ON l.job_id = j.id
 LEFT JOIN clicked c ON c.job_id = j.id

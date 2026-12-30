@@ -177,23 +177,7 @@ class _Vocab:
 _TABLE_BUDGET = int(os.environ.get("FEED_INDEX_TABLE_MB", "48")) << 20
 
 
-_CO_SUFFIX = re.compile(r"\b(inc|incorporated|ltd|limited|pvt|private|llc|llp|plc|corp|corporation|co|"
-                        r"company|gmbh|ag|sa|bv|nv|pte|pty|srl|sas|oy|ab|as)\b")
-_NON_ALNUM = re.compile(r"[^a-z0-9]+")
-_TITLE_NOISE = re.compile(r"\([^)]*\)|\[[^\]]*\]|\b(?:req(?:uisition)?|job|ref)\s*(?:id|no|number)?\s*[#:.]?\s*"
-                          r"[a-z0-9-]*\d[a-z0-9-]*|\b(?:id)\s*[#:]?\s*\d+|\b[a-z]?-?\d{4,}\b")
-
-
-def _norm_company(name: str) -> str:
-    """'Acme Technologies Pvt. Ltd.' and 'ACME TECHNOLOGIES' read as one employer."""
-    s = _NON_ALNUM.sub(" ", (name or "").lower())
-    return " ".join(_CO_SUFFIX.sub(" ", s).split())
-
-
-def _norm_title(title: str) -> str:
-    """'Data Engineer (Remote) - R12345' and 'data engineer' read as one title."""
-    s = _TITLE_NOISE.sub(" ", (title or "").lower())
-    return " ".join(_NON_ALNUM.sub(" ", s).split())
+from role_identity import norm_company as _norm_company, norm_title as _norm_title  # noqa: E402  (one rule, shared with ingest)
 
 
 def _nbytes(v) -> int:
@@ -283,7 +267,7 @@ SELECT id, company, LOWER(title), LOWER(COALESCE(location, '')), LOWER(url),
        visa_supported, visa_likelihood, requires_local_residence, hires_globally, category_path,
        LOWER(COALESCE(org_type, '')), pay_kind IS NOT NULL, tech_stack,
        LOWER(COALESCE(industry_domain, '')), (salary_min IS NOT NULL OR salary_max IS NOT NULL)
-FROM jobs WHERE is_active AND id > %s ORDER BY id
+FROM jobs_now WHERE is_active AND id > %s ORDER BY id
 """
 
 
@@ -322,7 +306,7 @@ SELECT id, COALESCE(company, ''), LOWER(COALESCE(title, '')), LOWER(COALESCE(loc
          + 2 * (COALESCE(title, '') ~* '__SENIOR__')::int
          + 4 * (COALESCE(title, '') ~* '__MANAGER__')::int,
        (salary_min IS NOT NULL OR salary_max IS NOT NULL)::int
-FROM jobs WHERE is_active
+FROM jobs_now WHERE is_active
 """
 _FAST_COLS = ("id", "company", "title", "loc", "host", "agg", "seen", "scraped", "posted", "rt", "emp",
               "edu", "yoe", "inf", "scope", "scopes", "arr", "visa", "vlik", "rloc", "hglob", "cat",

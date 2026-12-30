@@ -125,7 +125,7 @@ def fetch(cur, scope: str | None, city: str | None, field: str, early: bool) -> 
         if total >= WANT_ROLES or (not always and total >= MIN_ROLES):
             break
         where = " AND ".join([job_hubs.LIVE_DIRECT] + conds)
-        cur.execute(f"SELECT {_COLS} FROM jobs WHERE {where} ORDER BY scraped_at DESC, id DESC LIMIT 120",
+        cur.execute(f"SELECT {_COLS} FROM jobs_now WHERE {where} ORDER BY scraped_at DESC, id DESC LIMIT 120",
                     prm)
         picked = []
         for row in cur.fetchall():

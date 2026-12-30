@@ -156,7 +156,7 @@ class TestPartialReadsDoNotPurge(unittest.TestCase):
 
     def test_an_incomplete_read_becomes_degraded_before_the_purge_guard(self):
         i = SRC.index('if target_status == "ok" and incomplete:')
-        j = SRC.index("db.purge_stale_target_listings(")
+        j = SRC.index("db.confirm_board(")
         self.assertLess(i, j)
         self.assertIn('"degraded"', SRC[i:i + 200])
 
