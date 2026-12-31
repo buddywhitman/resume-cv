@@ -1,0 +1,34 @@
+name: Persona matrix
+
+# Weekly: 210 production feeds of people outside tech (14 fields x 5 places x 3 levels, #83). Fails if a software
+# job is in anyone's first 15 roles, or a core market runs short. Reads the public site like a browser; standard
+# library only, about 2 hosted minutes a week.
+
+on:
+  schedule:
+    - cron: "43 3 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: persona-matrix
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scraper
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Audit the feeds
+        working-directory: scraper
+        env:
+          TEST_BASE_URL: https://jobs.guaqai.me
+        run: python -m unittest -v tests.test_persona_coverage_matrix_e2e

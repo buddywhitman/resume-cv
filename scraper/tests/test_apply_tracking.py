@@ -201,12 +201,12 @@ class Wiring(unittest.TestCase):
 
     def test_tracker_sends_a_source_for_every_status_write(self):
         tpl = (self.ROOT / "dashboard_template.html").read_text(encoding="utf-8")
-        for src in ('"apply_click"', '"tracker_dropdown"', '"why_dialog"', '"apply_prompt"'):
+        for src in ('"apply_click"', '"tracker_dropdown"', '"why_dialog"', '"apply_prompt"', '"apply_return"'):
             self.assertIn(src, tpl)
         import importlib
         os.environ.setdefault("SKIP_DB_POOL", "1")
         dash = importlib.import_module("dashboard")
-        for s in ("apply_click", "tracker_dropdown", "why_dialog", "apply_prompt"):
+        for s in ("apply_click", "tracker_dropdown", "why_dialog", "apply_prompt", "apply_return"):
             self.assertIn(s, dash.APPLICATION_SOURCES)
 
 
