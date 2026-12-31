@@ -18229,7 +18229,7 @@ function iaShow(tab, opt){
   var pp = iaPersonaOf(tab);
   if (pp && pp !== IA.persona) { IA.persona = pp; IA.f = iaLoadFilters(pp); iaBuildChrome(); }
   if (IA.evd) iaEvHide();
-  var changed = tab !== IA.tab;
+  var changed = tab !== IA.tab, y = window.scrollY;      // read before the next tab shows: a shorter one clamps it
   IA.tab = tab;
   if (opt.tp) IA.tp = opt.tp; else if (changed && !opt.keepTp) IA.tp = {};
   if (opt.fresh && IA_EXT[tab]) { var fs = iaSec(tab); if (fs) { fs._load = null; fs.innerHTML = ""; } }
@@ -18240,7 +18240,7 @@ function iaShow(tab, opt){
   document.querySelectorAll("#intelScreen > section[data-itab]").forEach(function(s){ s.hidden = s.getAttribute("data-itab") !== tab; });
   try { sessionStorage.setItem("guaq.itab", tab); } catch (e) {}
   iaBuildFilters();
-  iaHashWrite(!opt.nopush && changed);
+  iaHashWrite(!opt.nopush && changed, y);
   workspaceAnalytics();
   if (changed || !IA._counted) { IA._counted = true; iaCount("open"); }
   var fn = IA_EXT[tab] || { overview: iaRenderOverview, watchlist: iaRenderWatchlist, compare: iaRenderCompare, movers: iaRenderMovers, sectors: iaRenderSectors, skills: iaRenderSkills, data: iaRenderData,
@@ -19385,7 +19385,7 @@ function iaHashRead(){
   return out;
 }
 function iaHashBase(h){ var i = String(h).indexOf("?"); if (i < 0) return h; var q = new URLSearchParams(h.slice(i + 1)); q.delete("d"); q = q.toString(); return h.slice(0, i) + (q ? "?" + q : ""); }
-function iaHashWrite(push){
+function iaHashWrite(push, y){
   var q = new URLSearchParams(), vis = iaTabFilters(IA.tab);
   vis.forEach(function(k){ if ((IA.f[k] || []).length) q.set("f." + k, (k === "prog" ? IA.f[k].map(eduProgWrite) : IA.f[k]).join("|")); });
   Object.keys(IA.tp).forEach(function(k){ if (IA.tp[k] !== "" && IA.tp[k] != null) q.set("t." + k, IA.tp[k]); });
@@ -19395,7 +19395,7 @@ function iaHashWrite(push){
   IA.hashBase = iaHashBase(h);
   if (location.hash === h) return;
   try {
-    if (push) history.replaceState(Object.assign({}, history.state, { iaY: Math.round(window.scrollY) }), "");     // Back returns to this height
+    if (push) history.replaceState(Object.assign({}, history.state, { iaY: Math.round(y == null ? window.scrollY : y) }), "");     // Back returns to this height
     history[push ? "pushState" : "replaceState"]({ ia: 1 }, "", location.pathname + location.search + h);
   } catch (e) {}
 }
