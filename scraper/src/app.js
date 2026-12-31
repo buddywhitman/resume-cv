@@ -13889,7 +13889,7 @@ function iaShow(tab, opt){
   var pp = iaPersonaOf(tab);
   if (pp && pp !== IA.persona) { IA.persona = pp; IA.f = iaLoadFilters(pp); iaBuildChrome(); }
   if (IA.evd) iaEvHide();
-  var changed = tab !== IA.tab;
+  var changed = tab !== IA.tab, y = window.scrollY;      // read before the next tab shows: a shorter one clamps it
   IA.tab = tab;
   if (opt.tp) IA.tp = opt.tp; else if (changed && !opt.keepTp) IA.tp = {};
   if (opt.fresh && IA_EXT[tab]) { var fs = iaSec(tab); if (fs) { fs._load = null; fs.innerHTML = ""; } }
@@ -13900,7 +13900,7 @@ function iaShow(tab, opt){
   document.querySelectorAll("#intelScreen > section[data-itab]").forEach(function(s){ s.hidden = s.getAttribute("data-itab") !== tab; });
   try { sessionStorage.setItem("guaq.itab", tab); } catch (e) {}
   iaBuildFilters();
-  iaHashWrite(!opt.nopush && changed);
+  iaHashWrite(!opt.nopush && changed, y);
   workspaceAnalytics();
   if (changed || !IA._counted) { IA._counted = true; iaCount("open"); }
   var fn = IA_EXT[tab] || { overview: iaRenderOverview, watchlist: iaRenderWatchlist, compare: iaRenderCompare, movers: iaRenderMovers, sectors: iaRenderSectors, skills: iaRenderSkills, data: iaRenderData,
@@ -14388,8 +14388,8 @@ function iaRenderData(){
     python: "# pip not needed: download guaq_client.py from " + base + "/docs\nfrom guaq_client import Guaq\n\ng = Guaq(api_key=\"guaq_sk_...\")\nnvda = g.intel(\"series\", entity=\"T:NVDA\", days=90)\nmovers = g.intel(\"movers\", kind=\"country\", group=\"sector\", days=7)\nskills = g.intel(\"skill_trends\", days=30)\n\n# Mirror a dataset (skips files whose sha256 already matches)\ng.download_dataset(\"company_daily\", dest=\"./employed\", since=\"2026-10-01\")",
     cli: "export GUAQ_API_KEY=guaq_sk_...\nguaq intel series --entity T:NVDA --days 90\nguaq intel sectors --level industry --days 30\nguaq intel skill_trends --days 30\nguaq datasets\nguaq datasets company_daily --download ./employed --since 2026-10-01",
     polars: "import polars as pl\n\n# After g.download_dataset(\"company_daily\", dest=\"./employed\")\ndf = pl.scan_parquet(\"./employed/company_daily/**/*.parquet\", hive_partitioning=True)\n(df.filter(pl.col(\"ticker\") == \"NVDA\")\n   .select(\"date\", \"company\", \"open_roles\", \"coverage_step\")\n   .sort(\"date\")\n   .collect())",
-    duckdb: "-- After downloading company_daily and entity_map\nSELECT date, sector, SUM(open_roles) AS roles\nFROM read_parquet('employed/company_daily/**/*.parquet', hive_partitioning = true)\nWHERE sector IS NOT NULL AND NOT coverage_step\nGROUP BY ALL\nORDER BY date, sector;",
-    pandas: "import pandas as pd\n\n# pyarrow reads the Hive tree as one table; date comes from the folder names\ndf = pd.read_parquet(\"./employed/ticker_features\")\ndf[df[\"symbol\"] == \"MSFT\"].sort_values(\"date\").tail()"
+    duckdb: "-- After downloading company_daily. Same employers on both days, so a board we added is not counted as hiring.\nWITH d AS (\n  SELECT * FROM read_parquet('employed/company_daily/**/*.parquet', hive_partitioning = true)\n), ours AS (\n  SELECT DISTINCT company FROM d\n  WHERE (coverage_step OR first_seen) AND date > (SELECT MAX(date) FROM d) - 28\n)\nSELECT n.sector, SUM(w.open_roles) AS roles_before, SUM(n.open_roles) AS roles_now,\n       ROUND(100.0 * SUM(n.open_roles) / NULLIF(SUM(w.open_roles), 0) - 100, 1) AS change_pct\nFROM d n JOIN d w ON w.company = n.company AND w.date = n.date - 28\nWHERE n.date = (SELECT MAX(date) FROM d) AND n.observed AND w.observed\n  AND n.sector IS NOT NULL AND n.company NOT IN (SELECT company FROM ours)\nGROUP BY ALL\nORDER BY change_pct DESC;",
+    pandas: "import pandas as pd\n\n# After g.download_dataset(\"ticker_features\", dest=\"./employed\"). date comes from the folder names.\ndf = pd.read_parquet(\"./employed/ticker_features\")\n\n# Only what was known at a moment: join prices to rows on or before it\nknown = df[df[\"knowledge_ts\"] <= pd.Timestamp(\"2026-12-15\", tz=\"UTC\")]\nprint(known[known[\"symbol\"] == \"MSFT\"].sort_values(\"date\").tail())"
   };
   var langs = [["curl", "curl"], ["python", "Python client"], ["cli", "CLI"], ["polars", "polars"], ["duckdb", "DuckDB"], ["pandas", "pandas"]];
   function showLang(l){
@@ -14433,7 +14433,7 @@ function iaRenderData(){
       { key: "bytes", label: "Size", num: true, fmt: function(r){ return r.bytes == null ? "–" : (r.bytes / 1048576).toFixed(1) + " MB"; } }
     ], rows, { empty: "No dataset has been built on this server yet." });
     $("iaDaSetsNote").textContent = "Hive layout: <dataset>/date=YYYY-MM-DD/part-0.parquet, zstd, one file per day; the date lives in the folder name, not in the file. " +
-      "Every file has a sha256 in the catalog, so a mirror only fetches what changed. " +
+      "Every file has a sha256 in the catalog, so a mirror only fetches what changed. A finished day is never rewritten: a correction is a separate file under revisions, and knowledge_ts on each row says when we knew it. " +
       (d.r2 ? "Downloads are served from object storage through short-lived signed links." : "Files are served directly by this server.") +
       (d.generated ? " Catalog built " + d.generated + "." : "");
     var epRows = Object.keys(d.endpoints || {}).map(function(n){ return { name: n, desc: d.endpoints[n] }; });
@@ -15045,7 +15045,7 @@ function iaHashRead(){
   return out;
 }
 function iaHashBase(h){ var i = String(h).indexOf("?"); if (i < 0) return h; var q = new URLSearchParams(h.slice(i + 1)); q.delete("d"); q = q.toString(); return h.slice(0, i) + (q ? "?" + q : ""); }
-function iaHashWrite(push){
+function iaHashWrite(push, y){
   var q = new URLSearchParams(), vis = iaTabFilters(IA.tab);
   vis.forEach(function(k){ if ((IA.f[k] || []).length) q.set("f." + k, (k === "prog" ? IA.f[k].map(eduProgWrite) : IA.f[k]).join("|")); });
   Object.keys(IA.tp).forEach(function(k){ if (IA.tp[k] !== "" && IA.tp[k] != null) q.set("t." + k, IA.tp[k]); });
@@ -15055,7 +15055,7 @@ function iaHashWrite(push){
   IA.hashBase = iaHashBase(h);
   if (location.hash === h) return;
   try {
-    if (push) history.replaceState(Object.assign({}, history.state, { iaY: Math.round(window.scrollY) }), "");     // Back returns to this height
+    if (push) history.replaceState(Object.assign({}, history.state, { iaY: Math.round(y == null ? window.scrollY : y) }), "");     // Back returns to this height
     history[push ? "pushState" : "replaceState"]({ ia: 1 }, "", location.pathname + location.search + h);
   } catch (e) {}
 }

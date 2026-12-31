@@ -130,7 +130,7 @@ case "$PROFILE" in
     # who have not unsubscribed from intel_alerts, at most one email a day each.
     run intel_alerts        10 intel_alerts.py --send
     # Bulk daily Parquet panels for /v1/datasets (and the R2 mirror when R2_* is set).
-    # Rewrites the newest two panel days; read-only against both databases. See docs/datasets.md.
+    # Finishes any of the last 14 panel days; read-only against both databases. See docs/datasets.md.
     run datasets            90 datasets.py
     # Posting descriptions (and the nameless résumé copies) as compact parquet; R2 when
     # R2_PRIVATE_BUCKET is set. docs/corpus.md.

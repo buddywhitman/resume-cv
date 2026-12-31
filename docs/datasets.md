@@ -11,10 +11,12 @@ node by the daily maintenance step `run datasets` (`ops/edge-node/bin/maintenanc
 | `company_daily` | employer x day | open roles, opened, closed, median age, issuer/ticker mapping, sector/industry/sector_source, market_cap_usd/cap_band/employees/employee_band/founded_year, funding_stage/funding_last_round/funding_last_round_on/funding_total_usd/funding_source/funding_as_of (private employers), `read_state`, `prev_open_roles`, `coverage_step`, `first_seen` |
 | `company_breakdown` | employer x day x dimension x key | roles by function, seniority, country, city, skill (roles mentioning it), visa (stated), country_visa_stated_yes |
 | `market_breakdown` | day x dimension x key | market totals, raw and `roles_ex_coverage` (that day's coverage steps and first-seen boards removed), companies |
-| `entity_map` | raw employer x day | security master as of each day: canonical, ticker, exchange, country, parent, sector, industry, sector_source (GICS/ICB/NSE/index, parent:*, inferred:*), market_cap_usd, cap_band, employees, employee_band, founded_year, size_as_of, funding_stage, funding_last_round, funding_last_round_on, funding_total_usd, funding_source, funding_as_of, method, reviewed |
+| `entity_map` | raw employer x day | security master as we held it that day (`mapping_known_ts`, `reconstructed`): canonical, ticker, exchange, country, parent, sector, industry, sector_source (GICS/ICB/NSE/index, parent:*, inferred:*), market_cap_usd, cap_band, employees, employee_band, founded_year, size_as_of, funding_stage, funding_last_round, funding_last_round_on, funding_total_usd, funding_source, funding_as_of, method, reviewed. `postings` is the employer's open roles that day |
 | `ticker_signals` | ticker x day | 7d/28d change and `z_7d` against the ticker's own earlier weeks: 12 weeks that do not overlap are needed, so it is null with `z_blank_reason` and `z_possible_from` until then. Only rows written under the current rule (`change_rule` in `ticker_features`) count towards it |
-| `ticker_features` | ticker x day | the market-os `employed_hiring` row: chained same-store index, 7d/28d change, coverage events, `knowledge_ts` |
+| `ticker_features` | ticker x day | the market-os `employed_hiring` row: chained same-store index, 7d/28d change, coverage events, `knowledge_ts`. `below_floor` rows (under 10 roles) carry the count and no percentage |
 | `earnings_events` | report (snapshot) | hiring before each earnings report next to the share move |
+| `universe` | ticker (snapshot) | every ticker ever published: first and last day, days, last open roles, status `active`, `below_floor` or `ended` (no row on the newest day; we do not know why) |
+| `method_changes` | change (snapshot) | our own changes in reading, tagging and mapping, by day: `intel.METHOD_CHANGES` plus the first day of each stored fact |
 
 Funding columns are filled only for private employers matched by `scripts/audits/ticker_registry/build_funding.py`
 (own-domain AND name match; null otherwise). Funding data: Crunchbase (`funding_source`), as of `funding_as_of`;
@@ -25,6 +27,27 @@ Counts in `company_*` and `market_breakdown` are raw, not same-store. Use `cover
 `intel.BIG_STEP_MIN`, so the result agrees with the workspace's chained indices.
 `ticker_features.idx_same_store` is chain-linked across days (see docs/dashboard.md,
 "market-os export").
+
+## What was known when
+
+- **A finished day never changes.** A partition is `final` once it was written after its day ended (the
+  next morning's run). Later runs, `--backfill` included, skip it. Today's partition may still change.
+- **`knowledge_ts`** is on every row: when we computed it. For what was known at T, keep
+  `knowledge_ts <= T`. The catalog gives its span per file and `first_knowledge_date` per dataset.
+- **The mapping has its own history.** `entities.refresh` appends to `company_entity_versions` when an
+  employer's ticker, sector, size or funding changes, and never updates a row; `company_entity_history`
+  adds `valid_from` and `valid_to`. A partition joins the newest version stored by the morning after
+  its day. Where none existed yet it uses the first one and sets `reconstructed`.
+- **A correction is a second file.** `python datasets.py --date D --revise "why"` writes
+  `_revisions/<dataset>/date=D/part-0.rN.parquet` with its own sha256, listed in the catalog under
+  `revisions` with the reason. It sits outside the dataset's folder, so a glob never reads a day twice.
+- **Ticker rows** in market-os settle the same way: after the morning after its day, `write_features`
+  leaves a row alone. `market_export.py --backfill --revise` replaces it, raises `revision` and keeps
+  `first_knowledge_ts`. The published partition stays as it was.
+- **Files from before this (2026-12)** got `knowledge_ts` from the time they were written, once, and
+  `reconstructed` where that was later than the morning after their day. No value was changed.
+- A change of ours that moves numbers gets a row in `intel.METHOD_CHANGES`; the charts take their
+  re-tag days from the same list.
 
 ## Layout
 
@@ -40,9 +63,10 @@ the files, because a copy inside makes Hive readers refuse to merge the two.
   well under a GB.
 
 Build commands:
-- Daily: `python datasets.py` rewrites the newest two panel days, because the newest may still be filling.
+- Daily: `python datasets.py` writes the newest panel day and finishes any of the last 14 that are not final.
 - One day: `python datasets.py --date 2026-11-12`.
-- Every day, idempotent: `python datasets.py --backfill`.
+- Every day without a finished file: `python datasets.py --backfill`.
+- A corrected copy of a finished day: `python datasets.py --date 2026-11-12 --revise "why"`.
 - Some datasets only: `--only company_daily,entity_map`.
 - Both databases are opened read-only.
 

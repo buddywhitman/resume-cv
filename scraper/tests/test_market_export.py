@@ -21,7 +21,7 @@ def _series(n=40, start=100.0, step=0.5, level=200, end=dt.date(2026, 10, 15), *
 
 
 class FakeCursor:
-    rowcount = 0
+    rowcount = 1
 
     def __init__(self, log):
         self.log = log

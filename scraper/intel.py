@@ -61,14 +61,31 @@ DIM_COLUMNS = {
     "country_visa": "by_country_visa",
 }
 MAX_DAYS = 180
-# Days on which a bulk re-tag changed what the tags say about existing roles (the workspace
-# draws the same days as annotations). Skill, function and seniority series jump on them
-# without any hiring change.
-RETAG_DAYS = ("2026-10-13", "2026-10-14")
-# Days the visa tagging itself changed. 2026-12-09 is the first snapshot after the refusal-detection
-# fix (#392) was re-tagged on prod: stated sponsorship fell from about 3.3% to 0.7% of roles overnight
-# at full coverage. That is our tagging, not employers, so charts start after it.
-VISA_RETAG_DAYS = ("2026-12-09",)
+# Every dated change in how we read, tag or map (the `method_changes` dataset): a jump on one of
+# these days is ours, not hiring. (first day affected, kind, what it affects, what changed). Add a
+# row here when a change moves numbers; the charts and the mix events take their days from it.
+METHOD_CHANGES = (
+    ("2026-10-13", "retag", "function, seniority and skill counts",
+     "Every live role was tagged again under new rules, first pass."),
+    ("2026-10-14", "retag", "function, seniority and skill counts",
+     "Every live role was tagged again under new rules, second pass."),
+    # Stated sponsorship fell from about 3.3% to 0.7% of roles overnight at full coverage (#392).
+    ("2026-12-09", "visa_retag", "stated visa counts",
+     "Postings that refuse sponsorship are no longer counted as offering it. Earlier days are not comparable."),
+    ("2026-12-09", "mapping", "tickers on Indian exchanges",
+     "A name with 5 or more live roles and under 10% of them in India no longer maps to an Indian ticker "
+     "unless its board was checked to be the issuer's own."),
+)
+
+
+def method_days(kind: str) -> tuple:
+    return tuple(d for d, k, *_ in METHOD_CHANGES if k == kind)
+
+
+# Skill, function and seniority series jump on these days without any hiring change.
+RETAG_DAYS = method_days("retag")
+# Stated sponsorship before these days used other rules, so visa charts start after them.
+VISA_RETAG_DAYS = method_days("visa_retag")
 MAX_ENTITIES = 8          # series on one chart; more folds into small multiples client-side
 
 

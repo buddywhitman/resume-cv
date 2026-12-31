@@ -11,7 +11,10 @@ POINT-IN-TIME HONESTY
 ---------------------
 `asof_ts` is the snapshot day (end of day UTC). `knowledge_ts` is when WE computed the row,
 never the asof day, because a backtest that sees a number before it existed is worthless.
-Rows computed for days that already passed carry `"backfilled": true`.
+Rows computed for days that already passed carry `"backfilled": true`. A row is settled the
+morning after its day: later runs leave it alone, and a deliberate rewrite (`--backfill --revise`)
+raises its `revision` and keeps `first_knowledge_ts`. A ticker that shrinks under MIN_ROLES keeps
+its row (`below_floor`, no percentages), so the panel is not made of survivors.
 
 SCOPE OF THE WRITE
 ------------------
@@ -121,6 +124,17 @@ def build_feature_row(series: list[dict], shares: Optional[dict] = None,
     return f
 
 
+def floor_row(series: list[dict], n_companies: int = 0) -> Optional[dict]:
+    """The row of a published ticker whose last observed day is under MIN_ROLES: the count, and no
+    percentage. None when it is not under the floor."""
+    seen = [r for r in series if r.get("level") is not None]
+    if not seen or seen[-1]["level"] >= MIN_ROLES:
+        return None
+    idx = seen[-1].get("index")
+    return {"open_roles": int(seen[-1]["level"]), "below_floor": True, "idx_same_store": idx if idx and idx > 1 else None,
+            "chg_7d_pct": None, "chg_28d_pct": None, "n_companies": int(n_companies), "history_days": len(seen)}
+
+
 def changes_for(conn, panel, companies: list, day: _dt.date) -> dict:
     import hiring_signals
     import intel
@@ -146,12 +160,17 @@ def to_rows(symbol: str, asof: _dt.date, features: dict, knowledge_ts: _dt.datet
             "family": FAMILY, "features": f}
 
 
-_UPSERT = """
+# A day's row may be replaced until the day after it is over; from then on only on purpose.
+_OPEN = "EXCLUDED.knowledge_ts < features.asof_ts + interval '1 day 1 second'"
+_UPSERT = f"""
 INSERT INTO features (symbol, asof_ts, knowledge_ts, family, features)
 VALUES (%s, %s, %s, %s, %s::jsonb)
 ON CONFLICT (symbol, asof_ts, family) DO UPDATE
-   SET features = EXCLUDED.features, knowledge_ts = EXCLUDED.knowledge_ts
- WHERE features.family = %s;
+   SET knowledge_ts = EXCLUDED.knowledge_ts,
+       features = CASE WHEN {_OPEN} THEN EXCLUDED.features ELSE EXCLUDED.features || jsonb_build_object(
+           'revision', COALESCE((features.features ->> 'revision')::int, 1) + 1,
+           'first_knowledge_ts', COALESCE(features.features ->> 'first_knowledge_ts', features.knowledge_ts::text)) END
+ WHERE ({_OPEN} OR %s) AND features.family = %s;
 """
 
 
@@ -165,8 +184,9 @@ def delete_stale(conn, asof_ts, keep_symbols: list, schema: str = "marketos") ->
         return cur.rowcount
 
 
-def write_features(conn, rows: Iterable[dict], schema: str = "marketos") -> int:
-    """Upsert rows into `<schema>.features`. Refuses any family but `employed_hiring`."""
+def write_features(conn, rows: Iterable[dict], schema: str = "marketos", revise: bool = False) -> int:
+    """Upsert rows into `<schema>.features`. Refuses any family but `employed_hiring`. A settled
+    row is replaced only with `revise`."""
     n = 0
     with conn.cursor() as cur:
         cur.execute(f"SET LOCAL search_path TO {schema}, public;")
@@ -174,8 +194,8 @@ def write_features(conn, rows: Iterable[dict], schema: str = "marketos") -> int:
             if r["family"] != FAMILY:
                 raise ValueError(f"market_export only writes family {FAMILY!r}, got {r['family']!r}")
             cur.execute(_UPSERT, (r["symbol"], r["asof_ts"], r["knowledge_ts"], r["family"],
-                                  json.dumps(r["features"], sort_keys=True), FAMILY))
-            n += 1
+                                  json.dumps(r["features"], sort_keys=True), revise, FAMILY))
+            n += cur.rowcount
     return n
 
 
@@ -226,6 +246,13 @@ def previous_rows(dst_conn, days: int = 45, schema: str = "marketos") -> dict:
     return out
 
 
+def published_symbols(dst_conn, schema: str = "marketos") -> set:
+    """Every symbol that ever had a row of ours."""
+    with dst_conn.cursor() as cur:
+        cur.execute(f"SELECT DISTINCT symbol FROM {schema}.features WHERE family = %s", (FAMILY,))
+        return {s for (s,) in cur.fetchall()}
+
+
 def link_rows(rows: list[dict], series_of: dict, prev: dict) -> int:
     """Rewrite each row's index keys (`series_of[symbol]` = {feature key: chain}) onto the
     base of that symbol's newest earlier stored row. Returns how many keys were linked."""
@@ -233,11 +260,10 @@ def link_rows(rows: list[dict], series_of: dict, prev: dict) -> int:
     for r in rows:
         day = r["asof_ts"].date()
         hist = prev.get(r["symbol"], {})
-        earlier = [d for d in hist if d < day]
-        if not earlier:
-            continue
-        pd = max(earlier)
         for key, ser in series_of.get(r["symbol"], {}).items():
+            pd = max((d for d in hist if d < day and hist[d].get(key) is not None), default=None)
+            if pd is None:
+                continue
             v = link_index(hist[pd].get(key), pd, ser, day)
             if v is not None and key in r["features"]:
                 r["features"][key] = v
@@ -246,7 +272,7 @@ def link_rows(rows: list[dict], series_of: dict, prev: dict) -> int:
 
 
 def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] = None,
-               dry_run: bool = True, history: bool = False) -> dict:
+               dry_run: bool = True, history: bool = False, revise: bool = False) -> dict:
     """Build one row per exportable ticker for the latest snapshot and (optionally) write it.
 
     `src_conn` is the job_alerts database, `dst_conn` the marketos one. dry_run defaults to
@@ -258,6 +284,7 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
     now = now or _dt.datetime.now(_dt.timezone.utc)
     listing = intel.tickers(src_conn, 7)
     out, skipped, series_of = [], [], {}
+    published = published_symbols(dst_conn) if dst_conn is not None else set()
     for t in listing.get("tickers", []):
         sym = to_market_symbol(t["ticker"])
         if not sym:
@@ -273,12 +300,18 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
         panel = intel.load_panel(src_conn, ent["companies"], intel.MAX_DAYS if history else _MONTH, day)
         feat = build_feature_row(ser, function_shares(mix.get("function", {}), mix["open_roles"]),
                                  t.get("companies", 0), changes_for(src_conn, panel, ent["companies"], day))
+        if feat is None and (sym in published or history):
+            feat = floor_row(ser, t.get("companies", 0))
         if feat is None:
             continue
         if history:
+            started = sym in published
             for i in range(len(observed)):
                 hist = build_feature_row(observed[:i + 1], None, t.get("companies", 0),
                                          changes_for(src_conn, panel, ent["companies"], _dt.date.fromisoformat(observed[i]["d"])))
+                started = started or hist is not None
+                if hist is None and started:
+                    hist = floor_row(observed[:i + 1], t.get("companies", 0))
                 if hist is not None:
                     out.append(to_rows(sym, _dt.date.fromisoformat(observed[i]["d"]), hist, now))
             continue
@@ -301,7 +334,7 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
             link_rows(out, series_of, previous_rows(dst_conn))
     written = removed = 0
     if not dry_run:
-        written = write_features(dst_conn, out)
+        written = write_features(dst_conn, out, revise=revise)
         # Only the NEWEST exported day can be stale: a straggler whose last observation was
         # earlier writes that earlier day, and pruning there would delete other tickers'
         # (backfilled) history for that day.
@@ -730,17 +763,18 @@ def main() -> None:
     """Daily job. DATABASE_URL is the source. The target is MARKETOS_DATABASE_URL, else the
     same instance's `marketos` database. MARKETOS_EXPORT=0 turns the write off (dry-run)."""
     import os
+    import sys
     import psycopg2
     db = os.getenv("DATABASE_URL")
     src = psycopg2.connect(db)
     src.autocommit = True
-    history = "--backfill" in __import__("sys").argv
+    history, revise = ("--backfill" in sys.argv), ("--revise" in sys.argv)
     if os.getenv("MARKETOS_EXPORT", "1") == "0":
         print(export_all(src, None, dry_run=True, history=history))
         return
     dst = psycopg2.connect(marketos_url(db, os.getenv("MARKETOS_DATABASE_URL")))
     try:
-        print(export_all(src, dst, dry_run=False, history=history))
+        print(export_all(src, dst, dry_run=False, history=history, revise=revise))
         dst.commit()
     finally:
         dst.close()
