@@ -106,6 +106,8 @@ case "$PROFILE" in
     # later looks like a market event. Idempotent: re-running ORs `observed`, never
     # downgrades it.
     run panel_snapshot      15 -c "import psycopg2,os;from market_panel import write_daily_snapshot;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(write_daily_snapshot(c,notes='maintenance backstop'))"
+    # Roles that say only "Remote": read the country their page names, 500 a day, each once.
+    run remote_countries    15 refresh_postings.py --bare-remote --limit 500 --concurrency 3 --apply
     # Overnight halvings and doublings are held back until somebody looks: ask 40 of the pages
     # behind each fall whether they are gone, and put the confirmed ones back (market_panel.py).
     run panel_steps         10 market_panel.py --adjudicate

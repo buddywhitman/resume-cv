@@ -3,6 +3,7 @@ import unittest
 
 import inference
 import retag_jobs
+import taxonomy
 from hierarchical_tagger import classify_clearance, classify_work_arrangement, reconcile_domain, tag_job_hierarchical
 from scraper import JobPosting
 from taxonomy import classify_category
@@ -102,6 +103,30 @@ class Clearance(unittest.TestCase):
     def test_a_right_or_stated_row_is_left(self):
         self.assertIsNone(retag_jobs.clearance_row(self.row(visa_basis="blocked", visa_likelihood=0.0), None))
         self.assertIsNone(retag_jobs.clearance_row(self.row(visa_supported=True, visa_likelihood=1.0, visa_basis="explicit_yes"), None))
+
+
+
+class FieldFromTheDescription(unittest.TestCase):
+    """At a data or AI company every description says data and AI. The title has to agree."""
+    ABOUT = ("Our data platform uses machine learning, data analysis, data science and AI software engineering. "
+             "SQL, dashboards, analytics, data warehouse.")
+
+    def test_a_title_with_its_own_subject(self):
+        for title, path in {"Client Manager": "business/customer", "Associate Client Manager - Retail": "business/customer",
+                            "Commission Analyst": "business/sales/sales_ops", "APAC Tax Lead": "finance/tax",
+                            "Biosecurity Policy Lead": "public/policy", "Head of APAC Recruiting": "people/recruiting",
+                            "Safeguards Enforcement Analyst, Elections": "operations", "Leak Division Manager": "",
+                            "Marketplaces Assistant": "", "Project Management Intern": ""}.items():
+            self.assertEqual(taxonomy.classify_category(title, self.ABOUT), path, title)
+
+    def test_a_data_warehouse_is_not_a_building(self):
+        for title in ("Data Warehouse Developer", "Senior Data Warehouse Engineer", "Data Warehousing Specialist"):
+            self.assertEqual(taxonomy.classify_category(title), "data_ai/data/data_eng", title)
+        self.assertEqual(taxonomy.classify_category("Warehouse Associate"), "operations/supply_chain/warehouse")
+
+    def test_a_technical_or_empty_title_still_takes_it(self):
+        for title in ("Intern", "Analyst II", "Senior Manager, Insights & Planning", "\u30c7\u30fc\u30bf\u30a2\u30ca\u30ea\u30b9\u30c8"):
+            self.assertTrue(taxonomy.classify_category(title, self.ABOUT).startswith("data_ai"), title)
 
 
 if __name__ == "__main__":

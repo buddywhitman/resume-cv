@@ -836,3 +836,18 @@ Next sources, in order (none of these are in yet):
 
 The older Overpass tech-park fetch (`fetch_osm_techparks.py`, `techparks-fetch.yml`, output
 `data/techparks_osm.json`) is superseded by the park list above for any country with an extract.
+
+## "Remote", but only for one country (2026-12-31)
+
+Many boards say just "Remote" while the posting's page names whose residents may apply, in its JSON-LD
+`applicantLocationRequirements`. We ignored it, so roles open only to the Philippines, Mexico or the US were
+shown to everyone. Now:
+
+* `custom_site.remote_places` reads it (codes and names; more than eight countries, or a name we cannot place,
+  says nothing) and the location becomes "Remote (Philippines)".
+* `backfill_descriptions` reads the page of a new "Remote" role even on the bulk vendors (JazzHR, HiringThing),
+  `BULK_REMOTE_READS` per board and one at a time.
+* `refresh_postings.py --bare-remote` does the same for stored rows, 500 a day in the nightly maintenance. Each
+  row is read once: step 3 of `migrate.py` records the date from which pages are read this way.
+* `title_country_scope` also takes a country at the end of a title ("Drug Screening Specialist - Philippines"),
+  and `clearance_country_scope` one named by a clearance (TS/SCI and SkillBridge are the US, SC and DV the UK).

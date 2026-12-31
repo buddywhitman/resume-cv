@@ -126,9 +126,15 @@ def every_place_read(conn) -> None:
     counts that day."""
 
 
+def remote_countries_read(conn) -> None:
+    """Nothing to change: the date from which a posting's page is read for the country a "Remote" role is open to.
+    refresh_postings --bare-remote re-reads the rows last read before it, once."""
+
+
 STEPS = (
     (1, "company_daily by month", partition_company_daily),
     (2, "every place read", every_place_read),
+    (3, "remote countries read", remote_countries_read),
 )
 
 

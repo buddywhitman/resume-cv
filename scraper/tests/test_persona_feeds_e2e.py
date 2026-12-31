@@ -254,7 +254,8 @@ PERSONAS = [
             "location_countries": ["in", "us"], "exp": [1, 4],
         },
         "params": {"auth": "international"},
-        "expect": {"category_prefix": "finance", "max_yoe": 4,
+        "expect": {"category_prefix": "finance", "max_yoe": 5,  # the profile's 4 and the feed's one-year stretch
+                   
                    "requires_visa": True,
                    "forbid_location_scope": {"india"}},
     },

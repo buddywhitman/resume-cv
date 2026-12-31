@@ -248,6 +248,7 @@ _T = [
     "data|data professional",
     [
      ("data_eng", "Data Engineering", "data engineer|etl developer|elt|data pipeline|"
+      "data warehouse|data warehousing|data warehouse developer|data warehouse engineer|"
       "big data engineer|spark engineer|databricks|snowflake engineer|"
       "streaming engineer|kafka engineer", []),
      ("data_sci", "Data Science", "data scientist|data science|statistical modeling|"
@@ -1433,6 +1434,41 @@ _GENERIC_ROLES = frozenset(
     "steward counsel".split())
 
 
+# Words that name the field in a title and mean little in a description ("tax-free", "privacy
+# policy"), so they are read in titles only, and only when no phrase above matched.
+_TITLE_ONLY = tuple((re.compile(rf"\b(?:{words})\b", re.I), path) for words, path in (
+    (r"tax(?:es)?", "finance/tax"),
+    (r"commissions?\s+(?:analyst|specialist|accountant|manager)", "business/sales/sales_ops"),
+    (r"(?:policy|external affairs|geopolitics|public affairs)", "public/policy"),
+    (r"trust\s*(?:&|and)\s*safety|safeguards?\s+enforcement|content\s+moderat\w*", "operations"),
+    (r"recruiting|internal mobility", "people/recruiting"),
+    (r"(?:gtm|sales|revenue|field)\s+enablement|gtm\s+(?:support|operations|ops|systems)", "business/sales/sales_ops"),
+    (r"partnerships?|partner\s+(?:community|manager|lead|success)", "business/sales/channel"),
+    (r"(?:client|customer)\s+(?:manager|lead|partner|director|executive|specialist|relations)", "business/customer"),
+))
+# A title that names a subject we do not know ("Leak Division Manager") used to take its field
+# from the description alone, and at a data or AI company every description says data and AI:
+# client managers were filed under data and tax leads under AI. Without one of these words in
+# the title, a description may not make a role a data, AI or software one.
+_TECHNICAL_TITLE_RE = re.compile(
+    r"\b(?:data|analytics?|ai|ml|nlp|llms?|genai|machine|deep|model(?:s|ling|ing)?|algorithms?|quant\w*|statistic\w*|"
+    r"insights?|intelligence|bi|software|technical|technology|tech|it|ict|digital|web|cloud|systems?|platform|sde|swe|"
+    r"engineer\w*|ingenieur\w*|ingénieur\w*|ingenier\w*|develop(?:er|ers|eur|euse)|entwickl\w*|desarrollad\w*|"
+    r"desenvolvedor\w*|programm(?:er|ers|ierer\w*|eur|euse)|scientist\w*|research\w*|architect\w*|cyber\w*|security|"
+    r"computer|computing|informati\w*|automation|robotics?|devops|sre|r&d)\b|[^\x00-\u024f]", re.I)
+_LEVEL_WORDS = frozenset(
+    "intern interns internship trainee graduate grad fresher apprentice junior jr senior sr staff principal lead head chief "
+    "vp avp mid level entry i ii iii iv v 1 2 3 4 the a an of and for in at to with or m f d w x h all gender new program "
+    "programme summer winter fall spring 2025 2026 2027 2028 part full time remote hybrid contract student working".split())
+
+
+def _not_a_technical_title(title: str) -> bool:
+    """True for a title that names some subject, and no technical one. "Intern" and "Analyst II" name no
+    subject at all, so there the description is the only evidence and is believed."""
+    words = [w for w in _TOKEN_RE.findall(_fold(title)) if w not in _LEVEL_WORDS and w not in _GENERIC_ROLES]
+    return bool(words) and not _TECHNICAL_TITLE_RE.search(title)
+
+
 def _is_role_phrase(toks: list) -> bool:
     return toks[-1] in _ROLE_NOUNS and (len(toks) > 1 or toks[-1] not in _GENERIC_ROLES)
 _BARE_TITLES = {"server": "hospitality/fnb", "servers": "hospitality/fnb", "host": "hospitality/fnb",
@@ -1585,6 +1621,16 @@ def _classify_category(title: str, description: str = "", _ranked: list | None =
         bare = re.sub(r"^(?:lead|head|senior|part time|full time|ft|pt|seasonal)\s+", "", bare)
         if bare in _BARE_TITLES:
             return _BARE_TITLES[bare]
+        for pattern, path in _TITLE_ONLY:
+            if pattern.search(title or ""):
+                if _ranked is not None:
+                    _ranked.append((path, float(_W_TITLE)))
+                return path
+        if _not_a_technical_title(title or ""):
+            scores = {p: v for p, v in scores.items() if not p.startswith(("data_ai", "engineering/software"))}
+            # What is left of the parents of dropped leaves says nothing by itself.
+            if set(scores) == {"engineering"}:
+                scores = {}
     if not scores:
         return ""
     if roots:
@@ -2371,6 +2417,11 @@ VISA_LABEL = {
 
 # code -> the location_scope value the index stores, so a country card can be pushed
 # straight into SQL. They agree for almost everything; the exceptions are here.
+def country_names() -> dict[str, str]:
+    """{"ph": "Philippines"} for every country the product offers."""
+    return {c["code"]: c["name"] for r in REGIONS for c in r["countries"]}
+
+
 COUNTRY_TO_SCOPE = {c["code"]: c["code"]
                     for r in REGIONS for c in r["countries"]}
 COUNTRY_TO_SCOPE["in"] = "india"
