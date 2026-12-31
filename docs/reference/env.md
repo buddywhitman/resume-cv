@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (210; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (211; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -131,6 +131,7 @@ Every variable the code reads (210; 73 explained nowhere else yet). Defaults are
 | `INTEL_SEAT_MAX` | "6" | dashboard.py | docs/dashboard.md |
 | `JAZZHR_CONCURRENCY` | str(SCRAPE_CONCURRENCY | scraper.py | docs/ARCHITECTURE.md, docs/ingestion.md |
 | `JAZZHR_DELAY` | "0.3" | scraper.py | docs/ARCHITECTURE.md, docs/ingestion.md |
+| `LAG_CREDIT_MAX_SECONDS` | "3600" | scraper.py | docs/ingestion.md |
 | `LAUNCH_WEEK_START` | "2026-08-21" | security_engine.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md |
 | `LINKEDIN_TARGET_BUDGET_SECONDS` | "2700" | scraper.py | - |
 | `LISTED_ISSUERS_FILE` | (none); (required) | entities.py, scripts/audits/nse_collision_audit.py, scripts/audits/nse_coverage.py | - |
