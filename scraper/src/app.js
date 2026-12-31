@@ -4349,6 +4349,9 @@ var UI_PHRASES = {"We keep a copy of the text with your name and contact details
   "Removed.":["Retiré.", "Entfernt.", "Eliminado.", "Removido.", "Rimosso.", "Verwijderd.", "削除しました。", "已移除。", "삭제했습니다.", "Удалено.", "تمت الإزالة.", "Dihapus.", "Đã xóa.", "Kaldırıldı.", "Usunięto."],
   "Removed from saved":["Retiré des enregistrés", "Aus Gespeichertem entfernt", "Eliminado de guardados", "Removido dos salvos", "Rimosso dai salvati", "Verwijderd uit opgeslagen", "保存済みから削除しました", "已从收藏中移除", "저장 목록에서 삭제했습니다", "Удалено из сохранённых", "تمت الإزالة من المحفوظات", "Dihapus dari tersimpan", "Đã xóa khỏi mục đã lưu", "Kayıtlılardan kaldırıldı", "Usunięto z zapisanych"],
   "Status updated.":["Statut mis à jour.", "Status aktualisiert.", "Estado actualizado.", "Status atualizado.", "Stato aggiornato.", "Status bijgewerkt.", "ステータスを更新しました。", "状态已更新。", "상태를 업데이트했습니다.", "Статус обновлён.", "تم تحديث الحالة.", "Status diperbarui.", "Đã cập nhật trạng thái.", "Durum güncellendi.", "Status zaktualizowany."],
+  "Yes":["Oui", "Ja", "Sí", "Sim", "Sì", "Ja", "はい", "是", "예", "Да", "نعم", "Ya", "Có", "Evet", "Tak"],
+  "No":["Non", "Nein", "No", "Não", "No", "Nee", "いいえ", "否", "아니요", "Нет", "لا", "Tidak", "Không", "Hayır", "Nie"],
+  "Did you apply to {co}?":["Avez-vous postulé chez {co} ?", "Haben Sie sich bei {co} beworben?", "¿Has solicitado el puesto en {co}?", "Candidatou-se à {co}?", "Ti sei candidato presso {co}?", "Heb je gesolliciteerd bij {co}?", "{co}に応募しましたか？", "您申请了 {co} 吗？", "{co}에 지원했나요?", "Вы откликнулись в {co}?", "هل تقدمت إلى {co}؟", "Apakah Anda sudah melamar ke {co}?", "Bạn đã ứng tuyển vào {co} chưa?", "{co} şirketine başvurdunuz mu?", "Czy aplikowano do {co}?"],
   "Marked as applied.":["Marqué comme postulé.", "Als beworben markiert.", "Marcado como solicitado.", "Marcado como candidatura enviada.", "Segnato come candidato.", "Gemarkeerd als gesolliciteerd.", "応募済みにしました。", "已标记为已申请。", "지원 완료로 표시했습니다.", "Отмечено как «откликнулся».", "تم وضع علامة تم التقديم.", "Ditandai sudah dilamar.", "Đã đánh dấu là đã ứng tuyển.", "Başvuruldu olarak işaretlendi.", "Oznaczono jako aplikowano."],
   "Sign in to get your referral link.":["Connectez-vous pour obtenir votre lien de parrainage.", "Melden Sie sich an, um Ihren Empfehlungslink zu erhalten.", "Inicia sesión para obtener tu enlace de referido.", "Entre para obter seu link de indicação.", "Accedi per ottenere il tuo link di invito.", "Log in om je verwijzingslink te krijgen.", "紹介リンクを取得するにはサインインしてください。", "请登录以获取你的推荐链接。", "추천 링크를 받으려면 로그인하세요.", "Войдите, чтобы получить реферальную ссылку.", "سجّل الدخول للحصول على رابط الإحالة.", "Masuk untuk mendapatkan tautan referral Anda.", "Hãy đăng nhập để nhận liên kết giới thiệu.", "Davet bağlantınızı almak için giriş yapın.", "Zaloguj się, aby otrzymać link polecający."],
   "Your code is not ready yet. Try again in a moment.":["Votre code n'est pas encore prêt. Réessayez dans un instant.", "Ihr Code ist noch nicht bereit. Versuchen Sie es gleich erneut.", "Tu código aún no está listo. Inténtalo de nuevo en un momento.", "Seu código ainda não está pronto. Tente novamente em instantes.", "Il tuo codice non è ancora pronto. Riprova tra poco.", "Je code is nog niet klaar. Probeer het zo opnieuw.", "コードの準備がまだできていません。しばらくしてからお試しください。", "你的代码尚未就绪，请稍后再试。", "코드가 아직 준비되지 않았습니다. 잠시 후 다시 시도하세요.", "Ваш код ещё не готов. Повторите чуть позже.", "رمزك ليس جاهزًا بعد. حاول مرة أخرى بعد قليل.", "Kode Anda belum siap. Coba lagi sebentar lagi.", "Mã của bạn chưa sẵn sàng. Hãy thử lại sau giây lát.", "Kodunuz henüz hazır değil. Birazdan tekrar deneyin.", "Twój kod nie jest jeszcze gotowy. Spróbuj za chwilę."],
@@ -9609,6 +9612,7 @@ function applyOpened(j, surface){
   // was. Fire-and-forget - a failed tracking call must never stand between someone and
   // the career page tab that already opened.
   var kept = trackApplication(id, "visited", "", "apply_click");
+  lsSet(ASK_APPLIED.key, JSON.stringify({ id: id, co: j.co, at: Date.now() }));
   state.seen++;
   // No paywall on an Apply that is allowed: interrupting someone on their way to an
   // employer's page is the worst moment to sell. The plans sheet opens only at the free limit.
@@ -10108,9 +10112,50 @@ function fetchApplications(){
       (res.applications || []).forEach(function(a){ state.applications[a.job_id] = a; });
       state.applicationStatuses = res.statuses || [];
       if (state.screen === "saved") renderSaved();
+      askApplied();
     })
     .catch(function(err){ console.warn("loading applications failed:", err); });
 }
+// "Did you apply?", asked when someone comes back from the employer's page. It was only on the Saved tab, and
+// about 1 opened role in 20 got an answer (Dec 2026). One role, once, in the bar at the bottom: no button
+// is covered, it leaves by itself, and the question stays on the Saved tab. Three left unanswered in a row and it
+// rests for a week. The role is kept in localStorage because an iPhone goes to the employer in this same tab.
+var ASK_APPLIED = { key: "guaq.askApplied", quiet: "guaq.askAppliedQuiet", after: 25e3, until: 12 * 36e5, shown: 12e3 };
+function askApplied(){
+  var p = null, q = null, now = Date.now();
+  try { p = JSON.parse(lsGet(ASK_APPLIED.key) || "null"); q = JSON.parse(lsGet(ASK_APPLIED.quiet) || "null"); } catch (e) {}
+  q = q || { n: 0, at: 0 };
+  if (!p || document.visibilityState === "hidden" || now - p.at < ASK_APPLIED.after) return;
+  function done(){ try { localStorage.removeItem(ASK_APPLIED.key); } catch (e) {} }
+  var a = state.applications[p.id];
+  if (!a) return;                       // the tracker has not loaded yet; it calls this again
+  if (now - p.at > ASK_APPLIED.until || a.status !== "visited" || (q.n >= 3 && now - q.at < 7 * 864e5)) { done(); return; }
+  if (document.querySelector(".sheet.on")) return;
+  var el = $("toast");
+  if (el.classList.contains("on")) { clearTimeout(askApplied._t); askApplied._t = setTimeout(askApplied, 3000); return; }
+  done();
+  lsSet(ASK_APPLIED.quiet, JSON.stringify({ n: q.n >= 3 ? 1 : q.n + 1, at: now }));
+  el.onclick = null;
+  el.innerHTML = esc(tl("Did you apply to {co}?").replace("{co}", p.co)) +
+    '<button type="button" data-ask-applied="yes">' + esc(tl("Yes")) + '</button><button type="button" data-ask-applied="no">' + esc(tl("No")) + "</button>";
+  el.classList.add("on", "act");
+  function hide(){ el.classList.remove("on", "act"); }
+  Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){
+    b.onclick = function(e){
+      e.stopPropagation(); hide(); clearTimeout(toast._t);
+      lsSet(ASK_APPLIED.quiet, JSON.stringify({ n: 0, at: 0 }));
+      if (b.dataset.askApplied === "no") { openWhy(p.id); return; }
+      trackApplication(p.id, "applied", "", "apply_return").then(function(res){
+        toast(res && res.success ? tl("Marked as applied.") : (res && res.error) || "Couldn't save that - check your connection and try again.");
+      });
+    };
+  });
+  clearTimeout(toast._t);
+  toast._t = setTimeout(hide, ASK_APPLIED.shown);
+  track("apply_asked", { job_id: p.id, minutes: Math.round((now - p.at) / 6e4) });
+}
+document.addEventListener("visibilitychange", askApplied);
+window.addEventListener("pageshow", function(e){ if (e.persisted) askApplied(); });
 
 function untrackApplication(jobId){
   return authFetch("/api/user/applications/remove", {

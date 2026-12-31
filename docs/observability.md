@@ -169,7 +169,8 @@ here no longer exists in the code.
 | `role_shared` | browser | a role is shared |
 | `apply_clicked` | browser | Apply was pressed or a card swiped up, and the employer's application page opened |
 | `apply_tab` | browser | where that page opened: `outcome` (`front`: a new tab in front; `behind`: a new tab while ours stayed in front; `same_tab`: the browser refused a tab, as an iPhone does after a swipe, so this one went there), `surface` |
-| `apply_confirmed` | browser | the person says they applied (prompt or tracker) (BL-13) |
+| `apply_asked` | browser | "Did you apply to X?" was shown on coming back from the employer's page: `job_id`, `minutes` since the click |
+| `apply_confirmed` | browser | the person says they applied: `source` is `apply_return` (that question), `apply_prompt` (Saved tab) or `tracker_dropdown` (BL-13) |
 | `apply_skipped` | browser | the person says they did not apply (BL-13) |
 | `plan_viewed` | browser | the Weekly Hunt Plan at the top of the tracker is on screen, once per ISO week per browser: `week`, `steps`, `locked` (steps a free account does not see), `plan_tier` (BL-16) |
 | `plan_step_done` | browser | a plan step is complete, once per step per week: `step` (`apply` when this week's applications reach the target, `confirm`, `follow_up`, `resume`), `week`, `plan_tier` (BL-16) |

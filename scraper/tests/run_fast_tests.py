@@ -98,6 +98,7 @@ EXCLUDED_FROM_FAST_UNIT = {
 
     # Live production persona audit (needs production database/URL)
     "test_persona_feeds_e2e",
+    "test_persona_coverage_matrix_e2e",
 }
 
 

@@ -54,6 +54,7 @@ python scripts/hosted_budget.py --need 8     # JSON; exit 1 = "do not start a ho
 |---|---|---|
 | `liveness-sweep.yml` | 06:17 and 18:17 UTC | `plan` (edge, free): export candidates + budget check → `probe-hosted` **or** `probe-edge` (low concurrency, when the budget is spent) → `apply` (edge, free) |
 | `description-refresh.yml` | manual only | export (edge) → one hosted fetch job, 15-minute cap → ingest (edge) |
+| `persona-matrix.yml` | Mondays 03:43 UTC | one hosted job, about 2 minutes: 210 feeds of people outside tech, read from production like a browser does |
 | `personabench.yml` | manual only | edge runner, read-only, nice'd |
 
 All are gated on `vars.EDGE_RUNNER_ONLINE == 'true'`. **With the edge node offline nothing starts**, which is

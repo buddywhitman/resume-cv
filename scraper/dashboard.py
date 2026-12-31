@@ -4367,7 +4367,7 @@ APPLICATION_STATUS_LABEL = {
 # apply_tracking.py): the row an Apply click creates, the tracker's own status dropdown,
 # the "why didn't you apply" dialog, the feed's Save button, the "did you apply?" prompt.
 APPLICATION_SOURCES = ("apply_click", "tracker_dropdown", "why_dialog", "save_button",
-                       "apply_prompt", "connector", "other")
+                       "apply_prompt", "apply_return", "connector", "other")
 # The legacy `?auth=` values, which still arrive from saved links and the E2E suites.
 LEGACY_AUTH_MODES = {
     "all": ("authorized", "sponsored", "borderless"),

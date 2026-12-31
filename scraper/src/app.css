@@ -1965,7 +1965,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .plan ul{list-style:none;margin-top:14px}
 .plan li{display:flex;gap:9px;font-size:var(--fs-14);padding:6px 0;font-weight:600}
 .plan li .m{width:18px;height:18px;flex:none;background:var(--turq);border:2px solid var(--ink);display:grid;place-items:center;font-size:var(--fs-11);color:var(--ink);font-weight:700}
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:100;background:var(--lime);color:var(--ink);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:13px 18px;font-weight:800;font-size:var(--fs-14);opacity:0;pointer-events:none;transition:all .22s ease}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:100;background:var(--lime);color:var(--ink);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:13px 18px;font-weight:800;font-size:var(--fs-14);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* Intelligence workspace: label left, figure right, digits aligned so a column of
@@ -2786,9 +2786,10 @@ button.gov-hb[aria-pressed=true] .l{font-weight:700}
 .auth-slow button{font:inherit;font-weight:700;text-decoration:underline;color:inherit;
   background:none;border:0;padding:0 2px;cursor:pointer}
 /* A toast that carries an action has to be clickable and stay long enough to use. */
-.toast.act{pointer-events:auto}
-.toast.act button{margin-left:10px;font:inherit;font-weight:800;text-decoration:underline;
-  background:none;border:0;color:inherit;cursor:pointer}
+.toast.act{pointer-events:auto;width:max-content;max-width:calc(100vw - 32px)}
+@media (max-width:760px){.toast.act{bottom:104px}}      /* clear of the swipe deck's Apply button */
+.toast.act button{margin:-12px -4px -12px 4px;padding:12px 8px;font:inherit;font-weight:800;text-decoration:underline;
+  background:none;border:0;color:inherit;cursor:pointer;touch-action:manipulation}
 .feed-error{border-style:solid}
 /* Onboarding's escape to the feed is a real (secondary) button, not a second tiny
    underlined link beside "Skip this question" that read as "quit setup". */
