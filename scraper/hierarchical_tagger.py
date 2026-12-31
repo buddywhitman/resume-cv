@@ -1026,6 +1026,8 @@ def reconcile_domain(domain: str, title: str, category_path: str) -> str:
         work = tag_job_hierarchical(_BUSINESS_SOFTWARE_RE.sub(" ", title))["primary_domain"]
         if work != "tech":
             return work if work != "unspecified" else DOMAIN_CATEGORY_HOME[category_path.split("/")[0]]
+    if domain == "unspecified" and category_path:
+        return DOMAIN_CATEGORY_HOME.get(category_path.split("/")[0], domain)
     allowed = DOMAIN_CLAIM_CATEGORIES.get(domain)
     if not allowed or not category_path or _category_in(category_path, allowed):
         return domain

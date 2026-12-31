@@ -1315,3 +1315,13 @@ A `/jobs` page with no saved copy is built on request, `HUB_COLD_RENDERS` at a t
 Search Console counted 43 server errors and Bing reported limited crawl capacity. `prewarm_hubs()` builds every
 listed page that has no saved copy, one every `HUB_PREWARM_PAUSE_S` seconds, never waiting for a render slot, at
 start-up plus ten minutes and every six hours after.
+
+## Stand-in fonts and the old `auth` parameter
+
+`src/app.css` names a resized Arial after each web font (`Bricolage Fallback`, `Hanken Fallback`). Without them the
+landing headline is first set in Windows' wide weight-800 face: two lines, then one, and the buttons move 86px. Desktop
+layout shift was 0.37 at the 75th percentile in December 2026; reproduced at 0.23 to 0.44 and 0.005 with the stand-ins.
+A new `font-family` that names a web font needs its stand-in too (`tests/test_landing_paper.py` checks).
+
+`/api/jobs?auth=national|international` is turned into `routes` on arrival, so the in-memory index answers it. It used
+to fall through to the SQL feed, up to 28 s on 810,000 rows.

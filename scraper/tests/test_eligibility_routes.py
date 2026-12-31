@@ -75,6 +75,14 @@ class TestLegacyAuthParamStillWorks(unittest.TestCase):
         self.assertIn("<> ALL(%s)", sql)
 
 
+    def test_index_answers_it(self):
+        """The request handler turns the old form into routes; left as it was, it fell to the SQL feed (28 s)."""
+        src = open(D.__file__, encoding="utf-8").read()
+        start = src.index('auth_mode = (query.get("auth"')
+        self.assertIn("sel_routes = sel_routes or list(LEGACY_AUTH_MODES[auth_mode])", src[start:start + 1200])
+        self.assertLess(src.index("sel_routes or list(LEGACY_AUTH_MODES", start), src.index("use_index = (FEED_INDEX", start))
+
+
 class TestItIsPersistedNotRederived(unittest.TestCase):
     """Re-deriving the answer from location_countries on every page load would be the
     original inference wearing a different hat. It is a column."""

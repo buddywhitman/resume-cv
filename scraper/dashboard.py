@@ -9887,6 +9887,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 auth_mode = "all"
             sel_routes = [r for r in _csv(query.get("routes", []))
                           if r in ELIGIBILITY_ROUTES]
+            # Said as routes, the retired form is one the index can answer. It used to send the request to the
+            # SQL feed, which took up to 28 s on 810,000 rows, and had the persona audits test that path.
+            if auth_mode != "all":
+                sel_routes = sel_routes or list(LEGACY_AUTH_MODES[auth_mode])
+                auth_mode = "all"
             # Relevance by default: the free tier is the first FREE_TIER_ROWS of this order, and
             # the upgrade prompt promises those are the best matches, not the newest.
             sort_by = query.get("sort_by", ["match"])[0].lower()

@@ -1621,6 +1621,11 @@ def _classify_category(title: str, description: str = "", _ranked: list | None =
         bare = re.sub(r"^(?:lead|head|senior|part time|full time|ft|pt|seasonal)\s+", "", bare)
         if bare in _BARE_TITLES:
             return _BARE_TITLES[bare]
+        # "IHOP Server - Hixson": the restaurant's name in front of the same word.
+        if re.search(r" servers?$", bare) \
+                and not re.search(r"\b(?:process|linux|unix|windows|sql|exchange|network|game|proxy|file|mail)\b", bare) \
+                and not _TECHNICAL_TITLE_RE.search(title or ""):
+            return "hospitality/fnb"
         for pattern, path in _TITLE_ONLY:
             if pattern.search(title or ""):
                 if _ranked is not None:
