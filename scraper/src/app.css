@@ -2128,7 +2128,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .ia-ed{width:min(440px,100vw)}
 .ia-morenav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 18px}
 .ia-moreblk{margin:0 0 20px}.ia-moreblk>summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:24px}
-.ia-start h4{margin:0 0 4px;font-size:var(--fs-18,18px)}.ia-start p{margin:0 0 12px}
+.ia-start h4{margin:0 0 4px;font-size:var(--fs-18)}.ia-start p{margin:0 0 12px}
 .ia-back{display:inline-block;margin:0 0 6px}
 .ia-pft{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-height:34px}.ia-pft .sec-h{margin:0}
 .ia-tick{display:inline-grid;vertical-align:middle;margin-right:6px;place-items:center;width:28px;height:28px;cursor:pointer}.ia-tick input{width:18px;height:18px}
@@ -2296,6 +2296,15 @@ button.gov-hb[aria-pressed=true] .l{font-weight:700}
 .ia-grid{stroke:var(--ia-grid);stroke-width:1}
 .ia-base{stroke:var(--ia-axis);stroke-width:1}
 .ia-annot{stroke:var(--ia-axis);stroke-width:1;stroke-dasharray:4 4}
+.ia-annot.m-event{stroke:var(--ia-s2);stroke-dasharray:none}.ia-annot.m-report{stroke:var(--ia-s4);stroke-dasharray:1 3;stroke-width:2}
+.ia-gap{fill:var(--ia-axis);opacity:.16}
+#view-org .nm-marks i{width:0;height:14px;border-radius:0;background:none;border-left:2px dashed var(--ia-axis)}#view-org .nm-marks i.m-event{border-left:2px solid var(--ia-s2)}#view-org .nm-marks i.m-report{border-left:2px dotted var(--ia-s4)}
+#view-org .nm-marks i.m-gap{width:12px;border:0;background:var(--ia-axis);opacity:.3}
+.ia-fam{margin:0 0 16px;display:flex}#evR .ia-seg{margin-top:16px}
+.nm-id h4{margin:0 0 2px;font-size:var(--fs-18,18px)}.nm-warn{margin:12px 0;padding:10px 12px;border:1px solid var(--ia-warn);border-radius:8px;font-size:var(--fs-14)}
+.nm-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 12px}.nm-two b{display:block;font-size:var(--fs-24);font-variant-numeric:tabular-nums}.nm-two b .ia-ev{font:inherit}.nm-two span{color:var(--muted);font-size:var(--fs-13)}
+.nm-pv,.nm-hyp{margin:0 0 12px;padding-left:18px}.nm-pv li{margin:0 0 10px;overflow-wrap:anywhere}.nm-pv code{font-size:var(--fs-12);overflow-wrap:anywhere}.nm-pv summary{cursor:pointer}
+.nm-v{margin:0;white-space:nowrap}.nm-b{display:block}
 .ia-ax{fill:var(--ia-axis);font-size:var(--fs-11);font-variant-numeric:tabular-nums}
 .ia-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .ia-dot{stroke:var(--surface);stroke-width:2}
@@ -2317,9 +2326,9 @@ button.gov-hb[aria-pressed=true] .l{font-weight:700}
 .ia-tipnote{color:var(--muted);font-size:var(--fs-12);margin-top:4px}
 .ia-spark{width:80px;height:22px;display:block}
 .ia-spark path{fill:none;stroke:var(--ia-s1);stroke-width:1.6}
-.ia-sortbar{display:none;align-items:center;gap:8px;margin:0 0 8px;font-size:var(--fs-13)}
+.ia-sortbar{display:none;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 8px;font-size:var(--fs-13)}
 .ia-sortbar select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-16)}
-.ia-sortbar .ia-btn{min-height:44px}
+.ia-sortbar .ia-btn{min-height:44px;flex:none}.ia-sortbar label{min-width:0}.ia-sortbar select{max-width:100%}
 @media (max-width:640px){.ia-sortbar{display:flex}}
 .ia-tablewrap{overflow-x:auto;max-width:100%}
 .ia-table{width:100%;min-width:0;border-collapse:collapse;font-size:var(--fs-13);color:var(--text)}

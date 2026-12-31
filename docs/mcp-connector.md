@@ -200,6 +200,9 @@ Web-only, on purpose: syllabus upload and coverage requests.
 | `intel_ticker_screener` | `/v1/intel/screener` |
 | `intel_brief` | `/v1/intel/brief` |
 | `intel_brief_roles` | `/v1/intel/brief_roles` |
+| `intel_name` | `/v1/intel/name` |
+| `intel_evidence` | `/v1/intel/evidence` |
+| `intel_check_names` | `/v1/intel/check_names` |
 | `intel_hiring_signals` | `/v1/intel/signals` |
 | `intel_earnings_study` | `/v1/intel/earnings` |
 | `intel_workforce_news` | `/v1/intel/news` |

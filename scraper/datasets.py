@@ -267,23 +267,8 @@ def build_universe(src, day, mkt=None):
 
 
 def build_method_changes(src, day, mkt=None):
-    """intel.METHOD_CHANGES, plus the days new facts began to be stored, read from the data."""
     import intel
-    out = [(_dt.date.fromisoformat(d), kind, scope, what) for d, kind, scope, what in intel.METHOD_CHANGES]
-    for sql, conn, kind, scope, what in (
-            ("SELECT MIN(snapshot_date) FROM panel_coverage WHERE read_states IS NOT NULL", src, "read_state",
-             "closed", "How completely each board was read is stored from this day. `closed` counts every role that "
-             "left from here on and used to miss some, so do not compare it across this day."),
-            ("SELECT (MIN(knowledge_ts) AT TIME ZONE 'UTC')::date FROM company_entity_versions", src, "mapping_history",
-             "ticker, sector and size", "Every change to an employer's mapping is stored with its date from this day. "
-             "Files finished before it used the mapping of the day they were written."),
-            ("SELECT (MIN(knowledge_ts) AT TIME ZONE 'UTC')::date FROM marketos.features "
-             "WHERE family = 'employed_hiring'", mkt, "backfill", "ticker_features",
-             "The first ticker rows were computed on this day, the ones for earlier days included (`backfilled`).")):
-        first = _q(conn, sql, {})[1] if conn is not None else []
-        if first and first[0][0]:
-            out.append((first[0][0], kind, scope, what))
-    return ["change_date", "kind", "affects", "what_changed"], sorted(out)
+    return ["change_date", "kind", "affects", "what_changed"], intel.change_log(src, mkt)
 
 
 # name -> (kind, builder, description). kind "daily" = one partition per panel day;
