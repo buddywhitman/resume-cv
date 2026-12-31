@@ -10,6 +10,30 @@ import dashboard  # noqa: E402
 import organizations  # noqa: E402
 
 
+class TestDataNote(unittest.TestCase):
+    """Every number says what it is (#78): the note is on both families and never written into the shared cache."""
+
+    def get(self, path, tier="team", **patches):
+        h = mock.MagicMock()
+        caller = {"entitlements": dict(organizations.TIERS[tier], signals=True), "calls_today": 1, "quota": 10}
+        with mock.patch.object(dashboard, "db_pool", mock.MagicMock()), \
+                mock.patch.object(dashboard.api_keys, "verify", return_value=caller), \
+                mock.patch.object(dashboard, "intel_cached", return_value=patches.get("cached", (200, {}))):
+            h.v1_signals = lambda *a: patches.get("signal")
+            dashboard.DashboardHandler.handle_v1(h, path, {})
+        return h.send_json.call_args
+
+    def test_both_families_carry_it(self):
+        cached = {"rows": [1]}
+        sent = self.get("/v1/intel/series", cached=(200, cached)).args[0]
+        self.assertEqual(sent, {"rows": [1], "data_note": dashboard.DATA_NOTE})
+        self.assertEqual(cached, {"rows": [1]})
+        self.assertEqual(self.get("/v1/signals/flow", signal={"weeks": []}).args[0]["data_note"], dashboard.DATA_NOTE)
+
+    def test_an_error_does_not(self):
+        self.assertNotIn("data_note", self.get("/v1/intel/series", cached=(400, {"error": "x"})).args[0])
+
+
 class TestIntelApi(unittest.TestCase):
     def _call(self, name, params, tier, **over):
         ent = dict(organizations.TIERS[tier], **over)

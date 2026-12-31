@@ -303,7 +303,7 @@
       "get": {
         "summary": "Hiring intelligence and persona analytics",
         "operationId": "getIntel",
-        "description": "Organisation seats only. Same-store hiring trends, and the lm_* persona analytics from the live index (docs at /docs#ep-intel; GET /v1/intel lists parameters per endpoint).",
+        "description": "Organisation seats only. Same-store hiring trends, and the lm_* persona analytics from the live index (docs at /docs#ep-intel; GET /v1/intel lists parameters per endpoint). Every answer carries data_note: what the counts do and do not show.",
         "parameters": [
           {
             "name": "name",
@@ -538,7 +538,7 @@
       "get": {
         "summary": "Market signals over the live index",
         "operationId": "getSignal",
-        "description": "Organisation seats only; an individual Pro or Ultimate key gets 403 upgrade_required.",
+        "description": "Organisation seats only; an individual Pro or Ultimate key gets 403 upgrade_required. Every answer carries data_note: what the counts do and do not show.",
         "parameters": [
           {
             "name": "name",
