@@ -118,6 +118,9 @@ _BLOCKS_SPONSORSHIP_RE = re.compile(
     r"|\bnational of the\b.{0,30}\bonly\b",
     re.I)
 
+_NO_CLEARANCE_RE = re.compile(
+    r"\bno\s+(?:security\s+)?clearance\b|\bsecurity clearance (?:is )?not (?:required|needed)\b", re.I)
+
 # A role explicitly aimed at local/domestic candidates.
 _LOCAL_ONLY_RE = re.compile(
     r"\bmust (?:already )?(?:have|possess) (?:the )?(?:legal )?right to work\b"
@@ -185,7 +188,7 @@ _INFORMAL_TYPES = {"contract", "contractor", "freelance"}
 
 def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
                            org_type="", company="", employment_type="",
-                           work_arrangement="", hires_globally=None) -> tuple[float, str]:
+                           work_arrangement="", hires_globally=None, clearance_req="none") -> tuple[float, str]:
     """(probability 0..1, basis key) that a foreign candidate could be sponsored.
 
     `explicit` is the tri-state the extractor produced: True/False when the posting says
@@ -209,8 +212,9 @@ def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
         return 0.0, "explicit_no"
 
     blob = text or ""
-    # Hard blockers first: a clearance requirement is not a probability.
-    if _BLOCKS_SPONSORSHIP_RE.search(blob):
+    # Hard blockers first: a clearance requirement is not a probability. `clearance_req` is the
+    # tagger's reading, which knows every scheme's wording and that "no clearance needed" is not one.
+    if clearance_req not in (None, "", "none") or _BLOCKS_SPONSORSHIP_RE.search(_NO_CLEARANCE_RE.sub(" ", blob)):
         return 0.0, "blocked"
     if _LOCAL_ONLY_RE.search(blob):
         return 0.05, "local_only"
@@ -416,13 +420,18 @@ _REMOTE_CAPABLE_RE = re.compile(
     r"call\s+cent(?:er|re)|online\s+tutor\w*|e-?learning)\b", re.I)
 
 
+# Repairing things at the customer's: on the road, so never remote.
+_ON_THE_ROAD_RE = re.compile(r"\b(?:field\s+(?:service|technician)|service\s+technician|install(?:ation|er)\s+technician)\b", re.I)
+
+
 def work_arrangement_default(stated, category_path="", text=""):
     """(arrangement, inferred?) - the stated value when there is one, else on_site for
     physically-bound fields, else unspecified."""
     if stated in ("remote", "hybrid", "on_site"):
         return stated, False
     cat = category_path or ""
-    if cat.startswith(_ON_SITE_FIELDS) and not _REMOTE_CAPABLE_RE.search(text or ""):
+    on_the_road = _ON_THE_ROAD_RE.search((text or "").split("\n", 1)[0])
+    if (cat.startswith(_ON_SITE_FIELDS) or on_the_road) and not _REMOTE_CAPABLE_RE.search(text or ""):
         return "on_site", True
     return "unspecified", False
 

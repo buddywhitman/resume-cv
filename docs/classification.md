@@ -161,6 +161,19 @@
   (`hierarchical_tagger._SKILL_SKIP_ACRONYMS`).
 
 
+
+## A clearance, and what is not one (2026-12-31)
+
+`hierarchical_tagger.classify_clearance` is the one reader of clearances (US levels, DOE Q and L, UK SC and DV,
+Australia's Baseline and NV). A police, DBS, medical, customs, child-safety or BPSS check shares the word and is open
+to anybody, so none of them counts. `inference.sponsorship_likelihood` takes that reading (`clearance_req`): any level
+means 0, "requires clearance or citizenship". It used to look for a few phrases of its own and gave roles asking for
+DOE Q, SC or DV a small chance.
+
+A changed rule reaches new postings only, because the scrape never re-reads one it holds. The weekly maintenance
+stores what a fresh read would: `retag_jobs.py --categories --recategorize`, `--domains` and `--clearance`, each with an
+undo file. `tests/test_issue_examples.py` holds the example titles from the tagging issues.
+
 ## Job taxonomy, seniority and profile matching (`taxonomy.py`)
 `industry_domain`'s 18 buckets stay - right granularity for a coarse Field chip, and the
 whole index is tagged with them - but they cannot express what people search on: Anthropic

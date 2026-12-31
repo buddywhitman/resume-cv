@@ -161,6 +161,11 @@ case "$PROFILE" in
     run dedupe_urls         20 dedupe_by_url.py --apply
     # One role, one row: re-posts and second copies of a live role (role_identity.py).
     run dedupe_roles        20 dedupe_roles.py --apply
+    # A rule fixed in the tagger reaches new postings only: the scrape never re-reads one it holds. These
+    # three store what a fresh read of the title (or the stored text) would, each with an undo file.
+    run retag_categories    20 retag_jobs.py --categories --recategorize --apply
+    run retag_domains       20 retag_jobs.py --domains --apply
+    run retag_clearance     20 retag_jobs.py --clearance --apply
     # Vacancy figures from statistical offices, shown beside ours. The offices publish monthly or quarterly.
     run official_stats      10 official_stats.py --apply
     ;;
