@@ -369,6 +369,13 @@ def get_cached_response(key: str, ttl_seconds: int = 30):
         return val
 
 
+def cached_feed(key: str, use_index: bool):
+    """The feed page we hold, unless SQL made it before the index was built and the index can answer now. A signed-out feed is
+    kept for ten minutes, so one visitor in the first second after a deploy left everybody without counts for that long."""
+    hit = get_cached_response(key, ttl_seconds=20)
+    return None if use_index and getattr(hit, "without_index", False) else hit
+
+
 # What an answer is about ("co:acme", "city:us/austin-tx") -> the keys of the answers about it, so that a change
 # drops those and nothing else (drop_changed_pages). A page can then live for hours instead of being rebuilt every
 # hour in case something had changed.
@@ -5153,6 +5160,7 @@ class ScoredJobs(list):
     match_total = 0
     exact_total = None
     window_saturated = False
+    without_index = False       # made by SQL because the index was not there to ask
 
 
 def _diagnose_feed_verdict(ob_done: bool, stages: list) -> str:
@@ -10003,7 +10011,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         _feed_id = f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}:{tracked}:{query.get('exact')}:{query.get('engine')}:{posted_within_hours}:{' '.join(search_query.split())}"
                         cache_key = "jobs_scored:" + hashlib.sha1(
                             f"{_feed_id}:{sort_by}:{page_no}:{page_size}".encode("utf-8")).hexdigest()
-                        scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
                         anonymous = (user_clerk_id in ("", "dev_admin")
                                      and not resume_text and not user_prefs_str)
 
@@ -10015,6 +10022,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                      and location_scope == "all" and work_mode == "all"
                                      and not visa_required and not sel_domains and auth_mode == "all"
                                      and (query.get("exact", ["0"])[0] or "0") != "1")
+                        scored_jobs = cached_feed(cache_key, use_index)
                         # Misspelt words in the search box get the closest common word ("enginer",
                         # "analist"); the response says so and the box offers the original.
                         search_for, search_corrected = search_query, None
@@ -10095,6 +10103,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                             set_cached_response(count_key, (scored_jobs.match_total,
                                                                             list(scored_jobs.relaxed),
                                                                             scored_jobs.exact_total), ttl_seconds=300)
+                                    scored_jobs.without_index = not use_index
                                     if cache_key:
                                         # A signed-out feed with no profile is the same for every
                                         # visitor and only changes when a scrape or refresh lands, so
