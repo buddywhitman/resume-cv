@@ -98,6 +98,18 @@ Filters: `sector`, `country`, `index`, `min_roles` (default 10), `q`. The univer
 
 Lists shared by an organisation live in `intel_lists` (`/api/markets/lists`, scope from the seat, never from the request). The page's address holds a list's id, not its names; someone outside the organisation, or a colleague opening a personal list, is told it is private.
 
+## Name (`/v1/intel/name`)
+`market_name.build` puts one company on one screen. The line is the same chained index as everywhere else, one point a day, and each point says how the day was read (`all`, `part`, `none`); a day nobody read has no value and is drawn as a band. The sector line is the median of the other listed names in the sector with at least 30 roles when the window opened, and is left out below five of them, with the reason in `sector_line.why`. `change_log` is `intel.change_log`, the same list the `method_changes` dataset is built from, so a date cannot be in one and not in the other. A shift in share is withheld when our own tagging changed inside the weeks it compares.
+
+`growth` splits the roles opened in 28 days. A role is a replacement when the same employer closed one with the same title and place in the 60 days before; everything else is a new seat. This is our proxy, the answer says so (`proxy`), and both counts open their postings (`brief_roles` with `kind`). `entities` lists every employer behind the ticker with its boards and share; `mostly_not_issuer` is true when more than half the roles are not the issuer's own.
+
+Every figure opens through `brief_roles` with one of `function`, `country`, `city`, `skill` or `kind`. A list narrowed that way does not add up to a change, and `tie.text` says so. Over 700,000 postings and a name with 11,700 of them the answer takes 0.9 s; it is cached for half an hour.
+
+## Evidence (`/v1/intel/evidence`, `/v1/intel/check_names`)
+`market_evidence.build` gives read quality by day, our own changes, coverage by index, the datasets with the first day each was known, and every price test in the ledger, whatever it found. `provenance` holds the statements we make about collection. Each names the setting it is read from or the test that proves it, and `tests/test_market_evidence.py` fails when a setting or a test is gone: add no statement without one. Change `reviewed` only after reading them all again; the page says a review is due after 120 days.
+
+`market_evidence.check` answers for up to 1,000 names in one call (the page sends 200 at a time). A symbol listed in both the United States and India is `ambiguous` unless the line says which.
+
 ## Mix shift
 `signals` also returns `mix_shift` for `by_function`, `by_skill` and `by_country`: share of the entity's roles in each key over the last 7 observed days against the 28 days before, as percentage-point shifts (top 5; keys under 5% in both windows ignored; a window with fewer than 4 observed days gives no shift and a `history_short` reason). Skill shares count roles mentioning a skill, so they do not sum to 100.
 

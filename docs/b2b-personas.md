@@ -278,6 +278,9 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 | `screener` | Every ticker's change over 7 days and N days with before and after counts, the reason a change is withheld, and z and q from a test over all listed names; percentiles need a group of 8. `days`, `min_roles`, `sector`, `country`, `index` (exact tag, e.g. `Nifty 50`), `sort`, `limit` |
 | `brief` | One week (or 28 or 90 days) for up to 50 names: four numbers, a row per name with unusual ones first, `not_measured` with a reason each, dated events, reports due in 45 days, headlines already held, and `quiet` |
 | `brief_roles` | The postings behind one row: `state` opened, closed or open over the same two reads as the change, with first seen, last seen, reason and link, the reads by day, and `tie`, the sentence that adds them up |
+| `name` | One name in full: same-store line with the state of each day's read, sector median, our own dated changes, events, report dates, mix of functions, places and skills, growth against replacement (our proxy, with its rule and both counts), and the employers and boards behind the ticker |
+| `evidence` | Read quality by day, our own changes, coverage by index, datasets with the first day each was known, every price test run, and provenance statements with the setting or test each rests on |
+| `check_names` | A verdict for each of up to 1,000 pasted names: read completely, partly read, no board, not listed, ambiguous |
 | `movers` | Largest same-store changes |
 | `signals` | Per ticker: change, dated events that survived the week's test, and how the mix moved (hiring signals, not price predictions) |
 | `series` | Daily same-store index for an entity, a dimension or the market |

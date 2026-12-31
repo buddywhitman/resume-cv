@@ -29,7 +29,10 @@ Each view is its own MCP tool (first column); the second column is the name of t
 | `market_overview`, `company_profile`, `market_vendors`, `market_technologies`, `market_posting_flow`, `company_profile`, `intel_workforce_news`, `intel_resolve_entity` | `overview`, `company` (`name`), `vendors` (`category`), `technologies`, `flow` (`company`, `weeks`), `news` (`entity` or `name`, `topic`) | S | context views |
 | `intel_ticker_screener` | `screener` | PU | `days`, `min_roles`, `sector`, `country`, `index`, `sort`, `limit`: tickers ranked by same-store change with universe and sector percentiles |
 | `intel_brief` | `brief` | PU | `entity` (up to 50), `days` (7, 28, 90): one week for a list of names, unusual first, with `not_measured` and why, `events`, `reports`; `quiet` is true when nothing stood out |
-| `intel_brief_roles` | `brief_roles` | PU | `entity` (one), `days`, `state` (opened, closed, open), `limit`, `offset`: the postings behind that change; `tie` says how opened less closed adds up to it |
+| `intel_brief_roles` | `brief_roles` | PU | `entity` (one), `days`, `state` (opened, closed, open), `function`, `country`, `city`, `skill` or `kind` (growth, replacement) to narrow, `limit`, `offset`: the postings behind that change; `tie` says how opened less closed adds up to it |
+| `intel_name` | `name` | PU | `entity` (one), `days` (30, 90, 180): one name in full: line and sector median, our own changes, events, mix, `growth` (our proxy, quote its `rule`), `entities`; say so when `mostly_not_issuer` is true |
+| `intel_evidence` | `evidence` | PU | `days`: read quality by day, our own changes, coverage by index, datasets, every price test, provenance |
+| `intel_check_names` | `check_names` | PU | `names` (up to 1,000, one per line or separated by commas): a verdict for each |
 
 ## Persona analytics
 

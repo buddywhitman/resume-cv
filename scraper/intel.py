@@ -82,6 +82,31 @@ def method_days(kind: str) -> tuple:
     return tuple(d for d, k, *_ in METHOD_CHANGES if k == kind)
 
 
+def change_log(conn, mkt=None) -> list[tuple]:
+    """METHOD_CHANGES plus the days a new fact began to be stored, read from the data: (day, kind,
+    what it affects, what changed), oldest first. The one list behind the `method_changes` dataset,
+    the Name chart and the Evidence page. `mkt` is a marketos connection, or None."""
+    out = [(_dt.date.fromisoformat(d), kind, scope, what) for d, kind, scope, what in METHOD_CHANGES]
+    for sql, c, kind, scope, what in (
+            ("SELECT MIN(snapshot_date) FROM panel_coverage WHERE read_states IS NOT NULL", conn, "read_state",
+             "closed", "How completely each board was read is stored from this day. The closed count takes in every role that "
+             "left from here on and used to miss some, so do not compare it across this day."),
+            ("SELECT (MIN(knowledge_ts) AT TIME ZONE 'UTC')::date FROM company_entity_versions", conn, "mapping_history",
+             "ticker, sector and size", "Every change to an employer's mapping is stored with its date from this day. "
+             "Files finished before it used the mapping of the day they were written."),
+            ("SELECT (MIN(knowledge_ts) AT TIME ZONE 'UTC')::date FROM marketos.features "
+             "WHERE family = 'employed_hiring'", mkt, "backfill", "ticker_features",
+             "The first ticker rows were computed on this day, the ones for earlier days included (marked backfilled).")):
+        if c is None:
+            continue
+        with c.cursor() as cur:
+            cur.execute(sql)
+            first = [r[0] for r in cur.fetchall() if r[0]]
+        if first:
+            out.append((first[0], kind, scope, what))
+    return sorted(out)
+
+
 # Skill, function and seniority series jump on these days without any hiring change.
 RETAG_DAYS = method_days("retag")
 # Stated sponsorship before these days used other rules, so visa charts start after them.
@@ -1164,18 +1189,9 @@ def _distinct_titles(conn, companies: list, ev: dict) -> int:
     return len({t for t, c, _s, co in rows if c and city_resolver.label(c, co) == b["place"]})
 
 
-def signals(conn, companies: list, days: int = 180, ticker: Optional[str] = None) -> dict:
-    """Changes, tested weekly events and mix for one entity (hiring_signals.py).
-
-    A listed name (`ticker`) carries the rises, falls and stopped openings that survived the test
-    against every other listed name that week. Places are resolved before they are compared, so an
-    office typed ten ways is one city."""
-    import hiring_signals as hs
-    days = max(_days(days), 60)
-    u = universe(conn) if ticker else {"day": latest_day(conn)}
-    day = u["day"]
-    listed = bool(ticker and u.get("groups", {}).get(ticker))
-    panel = u["panel"] if listed else load_panel(conn, companies, MAX_DAYS, day)
+def mix_rows(conn, companies: list, days: int) -> list[dict]:
+    """The mix of open roles on each day these employers were read, summed over them, oldest first.
+    Places are resolved, so an office typed ten ways is one city."""
     mix: dict = {}
     with conn.cursor() as cur:
         cur.execute("""SELECT snapshot_date, company, by_country, by_city, by_seniority, by_function, by_skill FROM company_daily
@@ -1190,8 +1206,24 @@ def signals(conn, companies: list, days: int = 180, ticker: Optional[str] = None
                     if name == "by_city":
                         k = city_resolver.label(k, co)
                     row[name][k] = row[name].get(k, 0) + int(n or 0)
+    return sorted(mix.values(), key=lambda r: r["d"])
+
+
+def signals(conn, companies: list, days: int = 180, ticker: Optional[str] = None) -> dict:
+    """Changes, tested weekly events and mix for one entity (hiring_signals.py).
+
+    A listed name (`ticker`) carries the rises, falls and stopped openings that survived the test
+    against every other listed name that week. Places are resolved before they are compared, so an
+    office typed ten ways is one city."""
+    import hiring_signals as hs
+    days = max(_days(days), 60)
+    u = universe(conn) if ticker else {"day": latest_day(conn)}
+    day = u["day"]
+    listed = bool(ticker and u.get("groups", {}).get(ticker))
+    panel = u["panel"] if listed else load_panel(conn, companies, MAX_DAYS, day)
+    mix = mix_rows(conn, companies, days)
     ev = u["weekly"]["events"].get(ticker, []) if listed else []
-    out = hs.signals(panel, companies, day, ev, sorted(mix.values(), key=lambda r: r["d"]),
+    out = hs.signals(panel, companies, day, ev, mix,
                      _ours(conn, companies, panel), tested=listed,
                      shared=lambda end, n: shared_moves(conn, end, n)["ratios"])
     kept = []
@@ -2245,7 +2277,7 @@ PERSONA_TAB_IDS = ("edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "e
                    "edu_compare", "edu_outreach", "edu_report",
                    "gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_skills", "gov_forecast", "gov_evidence",
                    "vc_home", "vc_companies", "vc_company", "vc_peers", "vc_screener", "vc_map", "vc_radar")   # = labour_market.PERSONA_TABS
-TABS = ("brief", "overview", "watchlist", "screener", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "data",
+TABS = ("brief", "overview", "watchlist", "screener", "name", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "evidence", "data",
         "settings") + PERSONA_TAB_IDS
 PERSONAS = ("edu", "gov", "vc", "quant")
 PREF_KEYS = ("regions", "programmes", "sectors", "functions", "portfolio", "competitors", "thesis", "outreach",

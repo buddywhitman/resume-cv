@@ -710,6 +710,15 @@ def next_reports(dst_conn, symbols: list, days: int, today: Optional[_dt.date] =
     return sorted(out, key=lambda r: (r["report_date"], r["symbol"]))
 
 
+def report_dates(dst_conn, symbol: str) -> list[str]:
+    """Every report date we hold for one symbol, oldest first, the next one included."""
+    with dst_conn.cursor() as cur:
+        cur.execute("SELECT symbol, (asof_ts AT TIME ZONE 'UTC')::date, (features ->> 'report_date')::date FROM marketos.features "
+                    "WHERE family = 'earnings_calendar' AND symbol = %s", (to_market_symbol(symbol),))
+        cal = report_events(cur.fetchall())
+    return [d.isoformat() for ds in cal.values() for d in ds]
+
+
 def earnings_study(dst_conn, today: Optional[_dt.date] = None) -> dict:
     """Hiring momentum before every report market-os knows about that falls inside our
     panel, with the price reaction next to it, plus upcoming reports with momentum to date.

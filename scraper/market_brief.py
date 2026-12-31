@@ -246,8 +246,80 @@ def reason(code: Optional[str]) -> Optional[str]:
     return "the employer's system says it is closed"
 
 
-def postings(conn, key: str, days=7, state: str = "opened", limit=25, offset=0, history_days: Optional[int] = None) -> dict:
-    """The postings and the reads behind one row of the brief, over the same employers and the same two reads."""
+def _spans(panel, cos: list, day: _dt.date, days: int) -> tuple[dict, dict]:
+    """({employer: the two reads its change rests on}, the same with the plain window for one that was left out)."""
+    wins = {co: w for co in cos for w in [_window(panel, co, day, days)] if w}
+    return wins, {co: wins.get(co) or {"from": day - _dt.timedelta(days=days), "to": day} for co in cos}
+
+
+_FROM = "FROM unnest(%(cos)s::text[], %(lo)s::date[], %(hi)s::date[]) AS w(company, lo, hi) JOIN jobs_now j ON j.company = w.company"
+
+
+def _args(use: dict) -> dict:
+    return {"cos": list(use), "lo": [w["from"] for w in use.values()], "hi": [w["to"] for w in use.values()], "ours": list(OUR_CLOSE_REASONS)}
+
+
+# ---- Growth against replacement: our proxy, and the only place its rule is written.
+AGAIN_DAYS = 60
+KINDS = {"replacement": f"The same employer closed a posting with the same title and place in the {AGAIN_DAYS} days before",
+         "growth": f"No posting with that title and place had closed at that employer in the {AGAIN_DAYS} days before"}
+
+
+def split_opened(conn, use: dict) -> dict:
+    """The postings opened in each employer's window, as {"replacement": [ids], "growth": [ids]}. One we removed
+    ourselves is in neither."""
+    with conn.cursor() as cur:
+        # One pass over these employers' rows; a lookup per posting took minutes on a large name (intel.lifecycle).
+        cur.execute("""
+            WITH x AS MATERIALIZED (
+                SELECT j.id, j.company, lower(trim(j.title)) AS t, lower(trim(COALESCE(j.location, ''))) AS l, j.scraped_at,
+                       CASE WHEN NOT j.is_active THEN COALESCE(j.closed_at, j.last_seen_at) END AS gone,
+                       (""" + _IN["opened"] + """) AS fresh
+                """ + _FROM + """
+                WHERE COALESCE(j.closed_reason, '') NOT LIKE ALL(%(ours)s)
+                  AND (""" + _IN["opened"] + """ OR (NOT j.is_active AND COALESCE(j.closed_at, j.last_seen_at) >= w.lo + 1 - %(again)s)))
+            SELECT n.id, EXISTS (SELECT 1 FROM x p WHERE p.company = n.company AND p.t = n.t AND p.l = n.l AND p.id <> n.id
+                                 AND p.gone <= n.scraped_at AND p.gone >= n.scraped_at - %(again)s * INTERVAL '1 day')
+            FROM x n WHERE n.fresh""", dict(_args(use), again=AGAIN_DAYS))
+        out: dict = {"replacement": [], "growth": []}
+        for i, again in cur.fetchall():
+            out["replacement" if again else "growth"].append(i)
+    return out
+
+
+FIELDS = {"function": "split_part(j.category_path, '/', 1) = %(function)s",
+          "country": "COALESCE(NULLIF(j.location_scope, ''), 'unspecified') = %(country)s",
+          "skill": "%(skill)s = ANY(j.tech_stack)"}
+_CITY = "LOWER(TRIM(split_part(COALESCE(j.location, ''), ',', 1)))"
+
+
+def _narrow(conn, use: dict, only: dict) -> tuple[str, dict]:
+    """SQL and arguments for a card's own postings: function, country, city, skill, or a side of the proxy (kind)."""
+    sql, args = [], {}
+    for k, v in only.items():
+        if k in FIELDS:
+            sql.append(FIELDS[k])
+            args[k] = v
+        elif k == "city":                       # as the panel names it: every spelling that resolves to this city
+            with conn.cursor() as cur:
+                cur.execute(f"SELECT DISTINCT j.company, {_CITY} FROM jobs_now j WHERE j.company = ANY(%s) AND COALESCE(j.location, '') <> ''", (list(use),))
+                hits = [(co, c) for co, c in cur.fetchall() if city_resolver.label(c, co) == v]
+            sql.append(f"(j.company, {_CITY}) IN (SELECT * FROM unnest(%(city_co)s::text[], %(city)s::text[]))")
+            args.update(city_co=[h[0] for h in hits], city=[h[1] for h in hits])
+        elif k == "kind":
+            if v not in KINDS:
+                raise ValueError("kind must be growth or replacement.")
+            sql.append("j.id = ANY(%(ids)s)")
+            args["ids"] = split_opened(conn, use)[v]
+        else:
+            raise ValueError(f"Unknown filter {k}.")
+    return "".join(" AND " + x for x in sql), args
+
+
+def postings(conn, key: str, days=7, state: str = "opened", limit=25, offset=0, history_days: Optional[int] = None,
+             only: Optional[dict] = None) -> dict:
+    """The postings and the reads behind one row of the brief, over the same employers and the same two reads.
+    `only` keeps the ones behind one figure of the Name page: {function, country, city, skill, kind: value}."""
     if state not in STATES:
         raise ValueError("state must be opened, closed or open.")
     try:
@@ -264,12 +336,14 @@ def postings(conn, key: str, days=7, state: str = "opened", limit=25, offset=0, 
     e = ents[0]
     panel = u["panel"] if e["ticker"] else intel.load_panel(conn, e["companies"], days, day)
     c = hs.change(panel, e["companies"], day, days, shared=_shared(conn)(day, days))
-    wins = {co: w for co in e["companies"] for w in [_window(panel, co, day, days)] if w}
     # An employer that was left out has no pair of reads: it is listed over the plain window, and said so.
-    every = {co: wins.get(co) or {"from": day - _dt.timedelta(days=days), "to": day} for co in e["companies"]}
-    use = wins if state != "open" and wins else every
-    args = {"cos": list(use), "lo": [w["from"] for w in use.values()], "hi": [w["to"] for w in use.values()], "ours": list(OUR_CLOSE_REASONS)}
-    frm = "FROM unnest(%(cos)s::text[], %(lo)s::date[], %(hi)s::date[]) AS w(company, lo, hi) JOIN jobs_now j ON j.company = w.company"
+    wins, every = _spans(panel, e["companies"], day, days)
+    only = {k: v for k, v in (only or {}).items() if v}
+    if "kind" in only:
+        state = "opened"
+    use = wins if state != "open" and wins and "kind" not in only else every
+    more, extra = _narrow(conn, use, only)
+    args, frm = {**_args(use), **extra}, _FROM + more
     with conn.cursor() as cur:
         cur.execute("SELECT " + ", ".join(f"COUNT(*) FILTER (WHERE {_IN[s]})" for s in ("opened", "closed", "ours", "open")) + " " + frm, args)
         n = dict(zip(("opened", "closed", "ours", "open"), cur.fetchone()))
@@ -288,10 +362,19 @@ def postings(conn, key: str, days=7, state: str = "opened", limit=25, offset=0, 
         reads = [{"date": d.isoformat(), "complete": full, "partial": part, "employers": tot} for d, full, part, tot in cur.fetchall()]
     total = int(n[state])
     return {"key": e["key"], "name": e["name"], "ticker": e["ticker"], "as_of": day.isoformat(), "days": days, "state": state, "change": c,
-            "counts": {k: int(v) for k, v in n.items()}, "tie": tie(c, n), "total": total, "offset": offset,
+            "counts": {k: int(v) for k, v in n.items()}, "only": only, "tie": part(only, n[state], state) if only else tie(c, n), "total": total, "offset": offset,
             "has_more": offset + len(rows) < total, "roles": rows, "reads": reads,
             "employers": [{"company": co, "from": w["from"].isoformat(), "to": w["to"].isoformat(), "compared": co in wins,
                            "before": w.get("before"), "after": w.get("after")} for co, w in every.items()]}
+
+
+def part(only: dict, n: int, state: str) -> dict:
+    """What a list narrowed to one figure holds. It is a part of the name's roles, so it is never tied to the change."""
+    if "kind" in only:
+        text = f"{KINDS[only['kind']]}. This is our proxy, not something the employer states."
+    else:
+        text = f"Roles in this group {'open now' if state == 'open' else state + ' in the window'}: {n:,}."
+    return {"net": None, "listed": None, "gap": None, "text": text}
 
 
 def tie(c: dict, n: dict) -> dict:

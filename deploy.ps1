@@ -96,7 +96,7 @@ $Files = @(
     "state_regions.py",
     "signals.py", "intel.py", "labour_market.py", "labour_market_edu.py",
     "labour_market_gov.py", "programmes.py", "syllabus_parser.py",
-    "lm_jd.py", "lm_roles.py", "edu_employers.py", "market_brief.py", "edu_shared.py", "lm_search.py", "lm_pf.py", "memos.py", "lm_company.py", "company_events.py", "coverage_requests.py", "campus.py", "briefs.py", "reel_pack.py", "adopters.py", "campus_seats.py", "links.py", "coverage_worker.py", "targets_edit.py", "discover_site_boards.py",
+    "lm_jd.py", "lm_roles.py", "edu_employers.py", "market_brief.py", "market_name.py", "market_evidence.py", "edu_shared.py", "lm_search.py", "lm_pf.py", "memos.py", "lm_company.py", "company_events.py", "coverage_requests.py", "campus.py", "briefs.py", "reel_pack.py", "adopters.py", "campus_seats.py", "links.py", "coverage_worker.py", "targets_edit.py", "discover_site_boards.py",
     "device_manager.py",
     "entities.py",
     "organizations.py",

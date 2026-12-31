@@ -36,7 +36,7 @@ class TestWorkspaceSwitcher(unittest.TestCase):
         self.assertNotIn('grp("Tools", IA_TOOLS)', chrome)
 
     def test_current_tool_unfolds_more_tools(self):
-        self.assertIn('IA_TOOLS.indexOf(tab) >= 0) document.querySelectorAll("#iaNav .ia-side-more, #iaDrawerNav .ia-side-more")', _fn("iaCurTab"))
+        self.assertIn('iaOwnTools().indexOf(tab) >= 0) document.querySelectorAll("#iaNav .ia-side-more, #iaDrawerNav .ia-side-more")', _fn("iaCurTab"))
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_tour_order(self):
