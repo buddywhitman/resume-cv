@@ -270,9 +270,34 @@ def extract_links(html: str, base: str, pattern: re.Pattern) -> list[str]:
     return out
 
 
+def remote_places(jp: dict) -> list[str]:
+    """["Remote (Philippines)"] for a remote posting whose markup names whose residents may apply, else [].
+
+    Google asks for `applicantLocationRequirements` on every remote role, and the page beside it often says
+    only "Remote". Codes and names both occur ("PH", "Philippines"). A name we cannot place, or a list long
+    enough to mean "nearly anywhere", says nothing."""
+    from sector_adapters import classify_market_location_scope
+    from taxonomy import COUNTRY_TO_SCOPE, country_names
+    if str(jp.get("jobLocationType") or "").upper() != "TELECOMMUTE":
+        return []
+    need = jp.get("applicantLocationRequirements") or []
+    out = []
+    for place in need if isinstance(need, list) else [need]:
+        name = str((place.get("name") if isinstance(place, dict) else place) or "").strip()
+        code = {"GB": "uk"}.get(name.upper(), name.lower())
+        if len(name) == 2 and code in COUNTRY_TO_SCOPE:
+            text, scope = f"Remote ({country_names()[code]})", COUNTRY_TO_SCOPE[code]
+        else:
+            text, scope = f"Remote ({name})", None
+        got = classify_market_location_scope(text) if name else ""
+        if got not in ("", "remote", "unspecified", "multiple") and scope in (None, got):
+            out.append(text)
+    return list(dict.fromkeys(out)) if len(out) <= 8 else []
+
+
 def jsonld_location(jp: dict) -> str:
     if str(jp.get("jobLocationType") or "").upper() == "TELECOMMUTE":
-        return "Remote"
+        return "; ".join(remote_places(jp)) or "Remote"
     locs = jp.get("jobLocation") or []
     out = []
     for loc in locs if isinstance(locs, list) else [locs]:

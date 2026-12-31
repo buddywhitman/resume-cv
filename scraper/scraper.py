@@ -23,6 +23,7 @@ from crawl_policy import BOT_UA
 import asyncio
 import base64
 import hashlib
+import functools
 import html
 import itertools
 import json
@@ -168,6 +169,7 @@ MAX_DESCRIPTION_FETCHES_PER_TARGET = int(os.getenv("MAX_DESCRIPTION_FETCHES_PER_
 # description cap is meaningless because the *number of targets* is the large number. Their
 # descriptions come from `backfill_descriptions.py` out of band. See backfill_descriptions().
 BULK_VENDOR_METHODS = {"jazzhr_api", "hiringthing_html"}
+BULK_REMOTE_READS = 10
 # Retiring a listing because a successful scrape stopped returning it. ON by default,
 # validated on production - but the flag stays as a kill switch, because this is the one
 # mechanism here that removes rows from the feed.
@@ -553,6 +555,22 @@ def workday_detail_url(job_url: str, scrape_url: str) -> str:
     return f"{m.group(1)}{jm.group(1)}" if jm else ""
 
 
+_LD_JSON_RE = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.S | re.I)
+
+
+def page_remote_places(page: str) -> list:
+    """The countries a remote posting's own page says may apply (custom_site.remote_places)."""
+    for block in _LD_JSON_RE.findall(page) if "applicantLocationRequirements" in page else ():
+        try:
+            node = json.loads(block, strict=False)
+        except ValueError:
+            continue
+        for jp in node if isinstance(node, list) else [node]:
+            if isinstance(jp, dict) and jp.get("@type") == "JobPosting":
+                return custom_site_reader.remote_places(jp)
+    return []
+
+
 async def fetch_posting(client: httpx.AsyncClient, job: "JobPosting",
                         target: dict = None) -> tuple[str, list]:
     """Best-effort (description, locations) for one posting. Never raises.
@@ -589,7 +607,7 @@ async def fetch_posting(client: httpx.AsyncClient, job: "JobPosting",
         r = await client.get(url, timeout=DESCRIPTION_FETCH_TIMEOUT)
         _status(r.status_code, r)
         if r.status_code == 200 and "html" in r.headers.get("content-type", "").lower():
-            return html_to_text(r.text)[:60000], []
+            return html_to_text(r.text)[:60000], page_remote_places(r.text)
     except Exception:
         _status(0)
         return "", []
@@ -613,10 +631,19 @@ def join_places(places: list, remote: bool = False, limit: int = 500) -> str:
     return out
 
 
+BARE_REMOTE_RE = re.compile(r"^\W*(?:100%\s*|fully\s+)?remote\W*$", re.I)
+
+
 def apply_locations(job: "JobPosting", places: list) -> bool:
-    """Replace a placeholder location ("5 Locations") with the places the posting lists.
-    A real location is never overwritten; nothing found leaves the row as it was."""
-    if not places or not is_location_placeholder(job.location or ""):
+    """Replace a placeholder location ("5 Locations"), or a "Remote" that names no country, with the
+    places the posting lists. A real location is never overwritten; nothing found leaves the row as it was."""
+    if not places:
+        return False
+    where = job.location or ""
+    if BARE_REMOTE_RE.match(where):
+        if not all(p.startswith("Remote (") for p in places):
+            return False
+    elif not is_location_placeholder(where) or places[0].startswith("Remote ("):
         return False
     job.location = "; ".join(places)[:500]
     return True
@@ -650,15 +677,19 @@ async def backfill_descriptions(client: httpx.AsyncClient, jobs: list,
     # TARGET_TIMEOUT_SECONDS and record healthy employers as timeouts. The standalone
     # script is resumable, chunked and rate-controllable, which is what a one-time
     # six-figure backfill actually needs - see CLAUDE.md.
-    if target.get("scrape_method") in BULK_VENDOR_METHODS:
-        return 0
+    #
+    # Except a new role that says only "Remote": the board does not say which country's residents may
+    # apply, and the posting's page does. A few per board.
+    bulk = target.get("scrape_method") in BULK_VENDOR_METHODS
     todo = [j for j in jobs
             if not (j.description or "").strip()
-            and j.fingerprint not in existing_fingerprints][:MAX_DESCRIPTION_FETCHES_PER_TARGET]
+            and j.fingerprint not in existing_fingerprints
+            and (not bulk or BARE_REMOTE_RE.match(j.location or ""))
+            ][:BULK_REMOTE_READS if bulk else MAX_DESCRIPTION_FETCHES_PER_TARGET]
     if not todo:
         return 0
 
-    gate = asyncio.Semaphore(DESCRIPTION_FETCH_CONCURRENCY)
+    gate = asyncio.Semaphore(1 if bulk else DESCRIPTION_FETCH_CONCURRENCY)
     filled = 0
 
     async def one(job):
@@ -1836,7 +1867,8 @@ class JobPosting:
         # seeker's remote feed as if it were open to them.
         if self.location_scope == "remote" or (self.location_scope == "unspecified"
                                                 and not (self.location or "").strip()):
-            hint = title_country_scope(self.title or "")
+            hint = title_country_scope(self.title or "") or clearance_country_scope(
+                f"{self.title or ''}\n{self.description or ''}")
             if hint:
                 self.location_scope, self.location_scopes = hint, [hint]
         # Several countries: no single one describes it; location_scopes holds them all.
@@ -2055,7 +2087,35 @@ def title_country_scope(title: str) -> str:
             found.add(sc)
     if len(found) == 1:
         return found.pop()
+    # "Drug Screening Specialist - Philippines": only a country's own name counts, so that
+    # "- Java" and "- Jordan Brand" stay what they are.
+    tail = re.split(r"\s[-–—|]\s", title or "")[-1] if not found else ""
+    tail = re.sub(r"\bremote\b|[^\w\s.]", " ", tail, flags=re.I).strip()
+    if tail and tail != (title or "").strip() and tail.lower() in _country_words():
+        got = classify_market_location_scope(tail)
+        return got if got not in ("unspecified", "multiple", "remote") else ""
     return ""
+
+
+@functools.lru_cache(maxsize=1)
+def _country_words() -> frozenset:
+    return frozenset(n.lower() for n in taxonomy.country_names().values()) | {"usa", "us", "u.s.", "uk", "u.k.", "uae"}
+
+
+# A security clearance names its own country.
+_CLEARANCE_COUNTRY = (
+    ("us", re.compile(r"\bskill\s?bridge\b|\bts\s*/\s*sci\b|\btop\s+secret\b|\bpublic\s+trust\b|\bdoe\s+[ql]\b|"
+                      r"\b(?:must\s+be|only|requires?)\s+(?:an?\s+)?u\.?s\.?\s+(?:citizens?|persons?)\b|"
+                      r"\bu\.?s\.?\s+citizenship\s+(?:is\s+)?required\b", re.I)),
+    ("uk", re.compile(r"\b(?:sc|dv)\s+(?:clearance|cleared)\b|\bdeveloped\s+vetting\b", re.I)),
+    ("au", re.compile(r"\bnv[12]\b|\bagsva\b", re.I)),
+)
+
+
+def clearance_country_scope(text: str) -> str:
+    """The one country a "Remote" role is for when it asks for that country's clearance or citizenship."""
+    found = {scope for scope, pat in _CLEARANCE_COUNTRY if pat.search(text or "")}
+    return found.pop() if len(found) == 1 else ""
 
 
 # A row closed because another one stands for the same role stays closed while that one is live, although its own
@@ -7650,24 +7710,6 @@ _READ_JSONLD_JS = """() => Array.from(document.querySelectorAll('script[type="ap
     .filter(x => x)"""
 
 
-def _jsonld_location(jp: dict) -> str:
-    if str(jp.get("jobLocationType") or "").upper() == "TELECOMMUTE":
-        return "Remote"
-    locs = jp.get("jobLocation") or []
-    out = []
-    for loc in locs if isinstance(locs, list) else [locs]:
-        addr = (loc or {}).get("address") if isinstance(loc, dict) else None
-        if isinstance(addr, str):
-            out.append(addr)
-        elif isinstance(addr, dict):
-            country = addr.get("addressCountry")
-            if isinstance(country, dict):
-                country = country.get("name")
-            parts = [addr.get("addressLocality"), addr.get("addressRegion"), country]
-            out.append(", ".join(str(p) for p in parts if p))
-    return "; ".join(p for p in out if p)
-
-
 def jsonld_job_postings(blobs: list, target: dict, page_url: str) -> list["JobPosting"]:
     """Rows from schema.org JobPosting markup on a careers page (however nested: @graph,
     ItemList, a bare list). Employers publish this for Google's job search, so when it is
@@ -7693,7 +7735,7 @@ def jsonld_job_postings(blobs: list, target: dict, page_url: str) -> list["JobPo
         if not title or not url or url.rstrip("/") == page_url.rstrip("/") or url in seen:
             continue
         description = html_to_text(str(jp.get("description") or ""))
-        location = _jsonld_location(jp)
+        location = custom_site_reader.jsonld_location(jp)
         if not is_eligible(title, location, description):
             continue
         org = jp.get("hiringOrganization")

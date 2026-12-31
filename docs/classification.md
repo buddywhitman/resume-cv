@@ -317,3 +317,16 @@ statement showed a candidate **three roles**; the same feed on inferred likeliho
 `suitability_scorer._full_time_for`: for a profile past its first job, `full_time` expands without
 `senior`/`lead_exec` up to 3 years and without `lead_exec` up to 5. A `leadership_track` or unstated
 experience keeps the whole ladder. Those roles stay in the feed below the exact set.
+
+## A description cannot make a role a data or AI one by itself (2026-12-31)
+
+When a title names no field, the field comes from the description. At a data or AI company every description
+says data and AI, so "Client Manager" was filed under data and "APAC Tax Lead" under AI, and both led those
+feeds. Two rules in `taxonomy.py`:
+
+* `_TITLE_ONLY`: words that name the field in a title and mean little in a description (tax, policy,
+  recruiting, partnerships, client manager, trust and safety).
+* `_not_a_technical_title`: a title that names a subject, none of it technical, never takes `data_ai` or
+  `engineering/software` from its description. "Intern" and "Analyst II" name no subject, so they still do.
+
+On one 735-role AI company board 29 roles moved. The weekly `retag_categories` step re-files stored rows.
