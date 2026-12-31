@@ -131,6 +131,7 @@ _T = [
       "timing closure|analog design|analog designer|analog ic|mixed signal|"
       "layout engineer|layout designer|layout design|ic designer|ic design|"
       "circuit design|circuit designer|rfic|fpga|verilog|vhdl|systemverilog|"
+      "silicon packaging|semiconductor packaging|advanced packaging|chip packaging|ic packaging|"
       "wafer|fab engineer|process integration|tapeout|standard cell", []),
      ("compute", "GPU & Compute Architecture", "gpu architect|compute architecture|"
       "cpu architect|accelerator|hpc engineer|cuda engineer|kernel engineer|"
@@ -153,7 +154,7 @@ _T = [
     "design engineer|design engineering|product design engineer|"
     "systems design engineer|design and analysis engineer|design validation",
     [
-     ("mechanical", "Mechanical", "mechanical engineer|mechanical design|cad engineer|"
+     ("mechanical", "Mechanical", "packaging engineer|packaging design engineer|mechanical engineer|mechanical design|cad engineer|"
       "solidworks|thermal engineer|hvac engineer|tooling engineer|cae|fea engineer|"
       "mechanical engineering|mechanical technician|mechanical technologist|mechanical designer|"
       "mechanical draftsperson|mechanical maintenance|mechanical install|mechanical project|"
@@ -408,7 +409,7 @@ _T = [
     [
      ("ae", "Account Executive & Field Sales", "account executive|enterprise sales|"
       "field sales|territory manager|regional sales manager|"
-      "key account manager|strategic account", []),
+      "key account manager|strategic account|account technology executive|technology account executive", []),
      ("sdr", "SDR / BDR & Inside Sales", "sales development representative|sdr|bdr|"
       "business development representative|inside sales|lead generation|"
       "demand generation rep|telecaller|telesales", []),

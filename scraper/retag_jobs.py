@@ -886,6 +886,67 @@ def visa_row(r, text):
     return stated, p, basis, signals
 
 
+def clearance_row(r, text):
+    """New (clearance_req, visa_supported, visa_likelihood, visa_basis, inferred_signals) for a
+    stored row that asks for a clearance, or None to leave it. The text is read again when we hold
+    it (a police or medical clearance used to count as a security one); without it the stored
+    level stands."""
+    import inference
+    from hierarchical_tagger import classify_clearance
+    blob = f"{r['title'] or ''}\n{r['location'] or ''}\n{text or ''}"
+    level = classify_clearance(blob) if text else r["clearance_req"]
+    signals = list(r["inferred_signals"] or [])
+    p, basis = _f(r["visa_likelihood"]), r["visa_basis"]
+    if r["visa_supported"] is None:
+        p, basis = inference.sponsorship_likelihood(
+            None, r["location_scope"], blob, role_type=r["role_type"] or "", org_type=r["org_type"] or "",
+            company=r["company"] or "", employment_type=r["employment_type"] or "",
+            work_arrangement="" if "work_arrangement" in signals else (r["work_arrangement"] or ""),
+            hires_globally=r["hires_globally"], clearance_req=level)
+        signals = [s for s in signals if s != "visa"] + ([] if basis == "blocked" else ["visa"])
+    new = (level, r["visa_supported"], _f(p), basis, signals)
+    old = (r["clearance_req"], r["visa_supported"], _f(r["visa_likelihood"]), r["visa_basis"])
+    return None if new[:4] == old else new
+
+
+def clearance_pass(conn, apply_changes):
+    """A role that needs a security clearance cannot sponsor: put that on stored rows whose clearance
+    was read in words the sponsorship estimate did not know (DOE Q, SC, DV, NV1)."""
+    todo, undo, moves, scanned = [], [], Counter(), 0
+    with conn.cursor(name="clearance_retag", cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute(
+            "SELECT j.id, j.title, j.location, j.company, j.location_scope, j.role_type, j.org_type,"
+            " j.employment_type, j.work_arrangement, j.hires_globally, j.clearance_req, j.visa_supported,"
+            " j.visa_likelihood::float AS visa_likelihood, j.visa_basis, j.inferred_signals, d.description"
+            " FROM jobs j LEFT JOIN job_descriptions d ON d.fingerprint = j.fingerprint"
+            " WHERE j.is_active AND j.clearance_req IN ('secret', 'ts', 'ts_sci')")
+        for r in cur:
+            scanned += 1
+            new = clearance_row(r, r.pop("description"))
+            if new is None:
+                continue
+            moves[f"{r['clearance_req']}, {r['visa_basis']} -> {new[0]}, {new[3]}"] += 1
+            todo.append(new + (r["id"],))
+            undo.append({"id": r["id"], "clearance_req": r["clearance_req"], **{c: r[c] for c in VISA_COLS}})
+    conn.commit()
+    print(f"scanned {scanned} active rows that ask for a clearance; {len(todo)} change")
+    for k, n in moves.most_common(20):
+        print(f"    {k:50} {n}")
+    if not todo or not apply_changes:
+        print("(dry run - pass --apply to write)" if todo else "nothing to do")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / "undo" / f"clearance_undo_{stamp}.json"
+    undo_path.parent.mkdir(exist_ok=True)
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, VISA_SQL.replace("SET ", "SET clearance_req = %s, ", 1), todo[i:i + 2000])
+            conn.commit()
+    print("done")
+
+
 async def _fetch_texts(rows, concurrency=6):
     """{id: description} read from the employer's page, for rows with none stored."""
     import httpx
@@ -1013,6 +1074,8 @@ def main():
                     help="only re-apply inference defaults + title skills (see inference_pass)")
     ap.add_argument("--visa", action="store_true",
                     help="only re-read stated sponsorship from the posting text (see visa_pass)")
+    ap.add_argument("--clearance", action="store_true",
+                    help="a role that needs a security clearance cannot sponsor: correct stored rows")
     ap.add_argument("--restore-visa", metavar="UNDO_JSON", default="",
                     help="write back the values a --visa --apply run replaced")
     ap.add_argument("--dsn", default=DB_DSN)
@@ -1020,6 +1083,9 @@ def main():
 
     if args.visa:
         visa_pass(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.clearance:
+        clearance_pass(psycopg2.connect(args.dsn), args.apply)
         return
     if args.restore_visa:
         restore_visa(psycopg2.connect(args.dsn), args.restore_visa, args.apply)

@@ -159,6 +159,11 @@ _WORK_DESC = {
         r"\b[1-4]\s*(?:(?:-|to|or)\s*[1-4]\s*)?days?\s+(?:a|per|each)\s+week\s+(?:in|at|from)\s+"
         r"(?:the\s+|our\s+)?(?:office|site|studio|hub)\b|"
         r"\b[1-4]\s*(?:(?:-|to|or)\s*[1-4]\s*)?days?\s+(?:in|at|from)\s+(?:the\s+|our\s+)?office\b|"
+        # "three days a week in the office", "in-office 3 days per week", "3 days a week on site"
+        r"\b(?:one|two|three|four)\s+(?:\([1-4]\)\s+)?days?\s+(?:(?:a|per|each)\s+week\s+)?(?:in|at|from)\s+"
+        r"(?:the\s+|our\s+)?office\b|"
+        r"\b(?:in[\s-]office|on[\s-]?site|in\s+the\s+office)\s+(?:[1-4]|one|two|three|four)\s+days?\s+(?:a|per|each)\s+week\b|"
+        r"\b(?:[1-4]|one|two|three|four)\s+days?\s+(?:a|per|each)\s+week\s+(?:in[\s-]office|on[\s-]?site)\b|"
         r"\b(?:split|mix|combination|balance)\s+(?:of\s+)?(?:time\s+)?(?:between\s+)?(?:working\s+)?"
         r"(?:from\s+)?(?:home|remote(?:ly)?)\s+and\s+(?:in[\s-]office|on[\s-]?site|(?:the\s+)?office)\b|"
         r"\bpart(?:ly|ially)\s+remote\b|\bmobiles\s+arbeiten\b", re.I),
@@ -178,6 +183,8 @@ _WORK_DESC = {
         r"(?:on[\s-]?site|in[\s-]office|in[\s-]person|office[\s-]based)\b|"
         r"\bwork(?:ing)?\s+from\s+(?:the\s+|our\s+)?office\b|\bwfo\b|"
         r"\b(?:5|five)\s+days\s+(?:a|per)\s+week\s+(?:in|at|from)\s+(?:the\s+|our\s+)?office\b|"
+        r"\b(?:in[\s-]office|on[\s-]?site|in\s+the\s+office)\s+(?:5|five)\s+days\s+(?:a|per)\s+week\b|"
+        r"\b(?:5|five)\s+days\s+(?:a|per)\s+week\s+(?:in[\s-]office|on[\s-]?site)\b|"
         r"\bmust\s+(?:be\s+able\s+to\s+)?(?:work|report)\s+(?:on[\s-]?site|in[\s-]person|in\s+(?:the|our)\s+office)\b|"
         r"\b(?:vor\s+ort|presencial)\b", re.I),
 }
@@ -937,7 +944,23 @@ CLEARANCE_PATTERNS = {
 _CLEARANCE_NEGATED = re.compile(
     r"\bno\s+(?:security\s+)?clearance\s+(?:is\s+)?(?:required|needed)\b"
     r"|\b(?:does\s+not|doesn't|will\s+not|won't)\s+require\s+(?:a|an|any)?\s*(?:security\s+)?clearance\b"
-    r"|\b(?:security\s+)?clearance\s+(?:is\s+)?not\s+(?:required|needed)\b", re.I)
+    r"|\b(?:security\s+)?clearance\s+(?:is\s+)?not\s+(?:required|needed)\b"
+    # Checks that share the word and are open to anybody: police and child-safety records, a
+    # medical, customs paperwork, and the UK's BPSS identity check.
+    r"|\b(?:dbs|crb|bpss|baseline\s+personnel\s+security\s+standard|police|criminal(?:\s+(?:record|history|background))?|"
+    r"background(?:\s+check)?|fingerprint|child\s+(?:abuse|protection)|working\s+with\s+children|medical|health|"
+    r"customs|site)\s+(?:check\s+)?clearances?\b", re.I)
+
+
+def classify_clearance(text: str) -> str:
+    """The security clearance `text` asks for: ts_sci, ts, secret or none."""
+    low = (text or "").lower()
+    if _has_any(low, ("secret", "clearance", "sci", "nv1", "nv2", "public trust", "vetting", "cleared", "polygraph")):
+        low = _CLEARANCE_NEGATED.sub(" ", low)
+        for level, pat in CLEARANCE_PATTERNS.items():
+            if pat.search(low):
+                return level
+    return "none"
 
 
 # A domain that only the DESCRIPTION supports is boilerplate in some categories: a restaurant
@@ -989,11 +1012,20 @@ def _category_in(category_path: str, allowed) -> bool:
     return parts[0] in allowed or "/".join(parts[:2]) in allowed
 
 
+# "SAP Buyer" buys and "Salesforce Account Manager" sells: the product is the tool, not the work.
+_BUSINESS_SOFTWARE_RE = re.compile(r"\b(?:salesforce|sap|erp|oracle|netsuite|workday|dynamics\s+365)\b", re.I)
+_USES_SOFTWARE = ("finance", "operations", "people", "business/sales", "business/customer", "business/marketing")
+
+
 def reconcile_domain(domain: str, title: str, category_path: str) -> str:
     """The domain a posting should carry given its title and its (title-derived) category.
 
     Returns `domain` unchanged unless it is a description-only claim in a category where such
     claims are boilerplate (DOMAIN_CLAIM_CATEGORIES). See the note above that table."""
+    if domain == "tech" and _BUSINESS_SOFTWARE_RE.search(title or "") and _category_in(category_path, _USES_SOFTWARE):
+        work = tag_job_hierarchical(_BUSINESS_SOFTWARE_RE.sub(" ", title))["primary_domain"]
+        if work != "tech":
+            return work if work != "unspecified" else DOMAIN_CATEGORY_HOME[category_path.split("/")[0]]
     allowed = DOMAIN_CLAIM_CATEGORIES.get(domain)
     if not allowed or not category_path or _category_in(category_path, allowed):
         return domain
@@ -1410,7 +1442,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                               r"|\bpost[\s-]?graduate\s+(?:degree|diploma)\b"
                               # es/pt/fr/de/it and CJK equivalents
                               r"|\bmaestr[íi]a\b|\bmestrado\b|\bma[îi]trise\b"
-                              r"|\bmagister\b|\blaurea\s+magistrale\b|\bdiplom\b"
+                              r"|\bmagister\b|\blaurea\s+magistrale\b|\bdiplom\b|\bbac\s*\+\s*5\b"
                               r"|修士|석사|硕士", re.I),
         "bachelors": re.compile(r"\bbachelor'?s?\b|\bb\.?sc\b|\bb\.?\s?tech\b|\bll\.?b\b"
                                 r"|\bundergraduate\s+degree\b|\bb\.?e\.?\s+degree\b|\bbaccalaureate\s+degree\b"
@@ -1426,7 +1458,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                                 r"pharmacy|biology|chemistry|commerce|information)\b"
                                 r"|\b(?:any\s+graduate|graduate\s+in\s+any\s+(?:discipline|stream))\b"
                                 r"|\blicenciatura\b|\bgraduaç[ãa]o\b|\blicence\b"
-                                r"|\blaurea\s+triennale\b|\bbakkalaureus\b"
+                                r"|\blaurea\s+triennale\b|\bbakkalaureus\b|\bbac\s*\+\s*[34]\b"
                                 r"|学士|학사|学士学位", re.I),
         # Vocational routes: ITI/NCVT (India), NVQ/BTEC/City & Guilds (UK), Cert III/IV
         # and TAFE (Australia), trade school (US).
@@ -1437,7 +1469,11 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                               r"|\btrade\s+(?:school|certificate|qualification|certification)\b"
                               r"|\bnvq\s+(?:level\s*)?[2-5]\b|\bcity\s*(?:&|and)\s*guilds\b|\bbtec\b"
                               r"|\bcert(?:ificate)?\s+(?:iii|iv|3|4)\b|\btafe\b"
-                              r"|\bpost[\s-]?secondary\s+(?:education|diploma|certificate|qualification)\b", re.I),
+                              r"|\bpost[\s-]?secondary\s+(?:education|diploma|certificate|qualification)\b"
+                              # A finished trade training: journeyman papers, German Ausbildung, French bac+2.
+                              r"|\bjourney(?:man|person|worker)(?:['’]s)?\s+(?:licen[cs]e|card|certificate|certification|papers)\b"
+                              r"|\b(?:completed|finished|served)\s+(?:an?\s+|your\s+)?apprenticeship\b|\btime[\s-]served\b"
+                              r"|\babgeschlossene[rn]?\s+(?:\S+\s+){0,2}\w*ausbildung\b|\bbac\s*\+\s*2\b", re.I),
         # Requirement phrasing only: a bare "high school" is as often the subject of the
         # job ("High School Maths Teacher", "work with high school students").
         "high_school": re.compile(r"\bhigh\s+school\s+(?:diploma|graduate|education|degree|equivalent|"
@@ -1465,6 +1501,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                            "llb", "ll.b", "llm", "ll.m", "mca", "m.com", "b.com", "bcom",
                            "bba", "bca", "mbbs", "pgdm", "graduate", "iti", "ncvt", "scvt",
                            "vocational", "trade ", "nvq", "guilds", "btec", "cert", "tafe",
+                           "journey", "apprenticeship", "time-served", "time served", "ausbildung", "bac+", "bac +",
                            "secondary", "10th", "12th", "tenth", "twelfth", "matricul",
                            "gcse", "b.s", "bs ", "bs/", "b.a", "ba ", "ba/", "m.s", "ms ",
                            "ms/", "b.e", "be/", "m.e", "me/", "m.d", "md ", "jd ",
@@ -1480,14 +1517,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # 9. Clearance Requirement
     # "none" unless the posting names one: silence about clearance means none is needed,
     # so this is a decided value on every row, not an unknown.
-    clearance_req = "none"
-    if _has_any(text_all, ("secret", "clearance", "sci", "nv1", "nv2", "public trust",
-                           "vetting", "cleared", "polygraph")):
-        clr_text = _CLEARANCE_NEGATED.sub(" ", text_all)
-        for clr_lvl, pat in CLEARANCE_PATTERNS.items():
-            if pat.search(clr_text):
-                clearance_req = clr_lvl
-                break
+    clearance_req = classify_clearance(text_all)
 
     # 10. Employment Type
     # The vocabulary lives in taxonomy.py, because the onboarding offers these as choices
