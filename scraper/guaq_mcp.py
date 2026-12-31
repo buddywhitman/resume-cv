@@ -439,6 +439,8 @@ _INTEL = [
     ("intel_skill_trends", "skill_trends", "Emerging and declining skills", "Emerging, declining and new skills by share of all mentions; with a vendor category, vendor share within it.", ("days", "limit", "min_mentions", "entity", "category"), ()),
     ("intel_lifecycle", "lifecycle", "Posting lifecycle", "Days open, same-day closes and repost rate for an entity.", ("entity", "days"), ("entity",)),
     ("intel_ticker_screener", "screener", "Ticker hiring screener", "Tickers ranked by same-store hiring change, with universe and sector percentiles.", ("days", "min_roles", "sector", "country", "index", "sort", "limit"), ()),
+    ("intel_brief", "brief", "The week for a list of names", "One week for up to 50 tickers or companies: change on the same employers, what is unusual, what could not be measured and why, events, coming reports.", ("entity", "days"), ("entity",)),
+    ("intel_brief_roles", "brief_roles", "Postings behind a change", "The postings opened, closed or open behind one name's change, with first and last seen, the closing reason, and how they add up to the change.", ("entity", "days", "state", "limit", "offset"), ("entity",)),
     ("intel_hiring_signals", "signals", "Hiring momentum and events", "Hiring momentum (7, 28 and 90 day change, z-score) and dated events such as surge, freeze or mass removal for an entity.", ("entity", "days"), ("entity",)),
     ("intel_earnings_study", "earnings", "Hiring before earnings", "Hiring before each earnings report next to the share move. Descriptive only.", (), ()),
     ("intel_workforce_news", "news", "Workforce news", "Recent workforce news headlines for an entity, from a public news feed.", ("entity", "name", "topic"), ()),
@@ -484,6 +486,9 @@ _PARAM_OVERRIDES = {
                      "group": _s("What to rank.", enum=["company", "ticker", "sector", "industry", "cap_band", "employee_band", "funding_stage", "market"]),
                      "include_coverage": {"type": "boolean", "description": "Include changes that come from our own coverage."}},
     "intel_visa": {"group": _s("Grouping.", enum=["country", "company", "ticker", "function"])},
+    "intel_brief": {"entity": _s("Up to 50 names: T:<ticker> or an employer name, comma-separated."), "days": _i("Window: 7, 28 or 90 days.")},
+    "intel_brief_roles": {"entity": _s("One name: T:<ticker> or an employer name."), "days": _i("Window: 7, 28 or 90 days."),
+                          "state": _s("Which postings.", enum=["opened", "closed", "open"]), "offset": _i("First posting of the page.")},
     "intel_search_entities": {"kind": _s("What to search.", enum=["company", "location", "city", "country", "skill", "sector"])},
 }
 _PARAMS_EXTRA = {

@@ -71,7 +71,7 @@ READABLE = ("jobs", "jobs_now", "board_seen", "job_descriptions", "job_liveness"
             "panel_steps", "market_series_daily", "adopters_cache", "intel_news_cache", "skill_candidates")
 # Checked before demos are switched on: the role must not be able to read any of these.
 NEVER = ("users", "user_preferences", "user_job_applications", "organizations", "organization_members",
-         "intel_user_settings", "edu_programmes", "edu_employers", "campus_cohorts", "campus_seats", "memos",
+         "intel_user_settings", "intel_lists", "edu_programmes", "edu_employers", "campus_cohorts", "campus_seats", "memos",
          "briefs", "api_keys", "resume_corpus", "email_deliveries", "demo_links", "intel_snapshots")
 CONNECTIONS = 4
 STATEMENT_TIMEOUT_MS = 60_000
@@ -186,7 +186,7 @@ def create(conn, label: str, audience: str | None = None, start_hash: str = "", 
     return token
 
 
-HOME = {"university": "edu_home", "government": "gov_home", "private_markets": "vc_home", "public_markets": "overview"}
+HOME = {"university": "edu_home", "government": "gov_home", "private_markets": "vc_home", "public_markets": "brief"}
 
 
 def start_for(audience: str | None, region: str = "") -> str:

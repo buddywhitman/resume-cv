@@ -55,7 +55,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(f("government", "state:in-ka, city:bengaluru"), "#intel/gov_home?f.region=state%3Ain-ka%7Ccity%3Abengaluru")
         # The page splits a filter on "|". Joined with commas, five towns were one place nobody knows (30 Dec 2026).
         self.assertIn('v.split("|")', (HERE.parent / "src" / "app.js").read_text(encoding="utf-8"))
-        self.assertEqual((f("public_markets"), f(None)), ("#intel/overview", ""))
+        self.assertEqual((f("public_markets"), f(None)), ("#intel/brief", ""))
         for aud, region in (("university", "planet:mars"), ("private_markets", "my"), ("", "my")):
             with self.assertRaises(ValueError):
                 f(aud, region)
@@ -65,7 +65,7 @@ class Rules(unittest.TestCase):
 
     def test_every_table_the_workspaces_read_is_on_the_list_or_left_out_on_purpose(self):
         # A missing one breaks a card in demos only, or quietly shows less (29 Dec 2026: panel_steps).
-        private = {"coverage_requests", "edu_employers", "intel_user_settings", "organization_members"}
+        private = {"coverage_requests", "edu_employers", "intel_lists", "intel_user_settings", "organization_members"}
         not_asked = {"target_reads", "company_entity_versions"}     # daily jobs (market_panel, datasets), not an answer
         src = {f.name: f.read_text(encoding="utf-8") for f in HERE.parent.glob("*.py")}
         made = set(re.findall(r"CREATE (?:UNLOGGED )?TABLE IF NOT EXISTS (?:public\.)?([a-z_]+)", "\n".join(src.values())))

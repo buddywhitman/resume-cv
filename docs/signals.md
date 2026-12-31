@@ -91,6 +91,13 @@ Index tags (`entities.INDEX_TAGS`) come from the registry's dated source line an
 
 Filters: `sector`, `country`, `index`, `min_roles` (default 10), `q`. The universe is computed once per panel version (`intel.universe`), so a filter costs nothing.
 
+## Brief (`/v1/intel/brief`, `/v1/intel/brief_roles`)
+`market_brief.build` answers for up to 50 names from the same universe as the Screener, so a name has one number wherever it is read. Rows are in order of evidence. A name that is not listed gets the same change from a panel of its own and is never tested (`untested`). `numbers.change` is the whole list on the same employers at both dates, an employer in two names counted once. `quiet` is true when nothing was flagged and no event fell in the last seven days. Headlines come only from what the News tab already fetched: the brief never waits for a news site. Warm answer for 50 names over 700,000 postings: 88 ms.
+
+`market_brief.postings` lists what is behind a row. Each employer is counted between its own two reads, the ones its change rests on. A posting we removed ourselves (`cleanup:%`, `unconfirmed_%`) is counted apart, never as closed by the employer. `tie` states opened less closed next to the change shown, or the difference and why: a role that closed and came back keeps one entry, and a count is taken at the hour a board was read.
+
+Lists shared by an organisation live in `intel_lists` (`/api/markets/lists`, scope from the seat, never from the request). The page's address holds a list's id, not its names; someone outside the organisation, or a colleague opening a personal list, is told it is private.
+
 ## Mix shift
 `signals` also returns `mix_shift` for `by_function`, `by_skill` and `by_country`: share of the entity's roles in each key over the last 7 observed days against the 28 days before, as percentage-point shifts (top 5; keys under 5% in both windows ignored; a window with fewer than 4 observed days gives no shift and a `history_short` reason). Skill shares count roles mentioning a skill, so they do not sum to 100.
 

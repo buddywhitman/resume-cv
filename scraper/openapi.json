@@ -327,6 +327,8 @@
                 "lifecycle",
                 "signals",
                 "screener",
+                "brief",
+                "brief_roles",
                 "earnings",
                 "roles",
                 "facets",

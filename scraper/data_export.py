@@ -59,6 +59,9 @@ def collect(cur, user_id: int, clerk_id: str) -> dict:
     if "edu_employers" in have:
         import edu_employers
         data["edu_employers"] = edu_employers.export(cur, clerk_id, data["account"].get("email") or "")
+    if "intel_lists" in have:
+        import market_brief
+        data["intel_lists"] = market_brief.export(cur, clerk_id)
     if "edu_programme_versions" in have:
         import edu_shared
         data["edu_programme_versions"] = edu_shared.export(cur, clerk_id)

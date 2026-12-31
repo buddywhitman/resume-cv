@@ -18,7 +18,7 @@ class TestSettingsValidation(unittest.TestCase):
     def test_defaults_and_unknown_keys(self):
         out = intel.clean_settings({"evil": 1, "default_tab": "nope"})
         self.assertNotIn("evil", out)
-        self.assertEqual(out["default_tab"], "overview")
+        self.assertEqual(out["default_tab"], "brief")
         self.assertEqual(out["watchlists"][0]["id"], "default")
 
     def test_numbers_are_clamped_and_enums_checked(self):
