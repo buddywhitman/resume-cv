@@ -893,6 +893,7 @@
           "visa_supported": { "type": ["boolean", "null"], "description": "Explicit sponsorship statement" },
           "visa_likelihood": { "type": ["number", "null"], "description": "Inferred sponsorship probability (0-1)" },
           "visa_basis": { "type": ["string", "null"], "description": "Reasoning for visa likelihood" },
+          "visa_quote": { "type": ["string", "null"], "description": "The posting's own sentence on sponsorship. One posting (/v1/jobs/{id}) only; null when the posting says nothing or the answer came from a form field" },
           "relocation_supported": { "type": "boolean", "description": "Whether relocation assistance is offered" },
           "tech_stack": { "type": "array", "items": { "type": "string" }, "description": "Technology skill tokens" },
           "org_type": { "type": ["string", "null"], "description": "startup, midsize, or mnc" },

@@ -1,5 +1,5 @@
 import re
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List, Optional, Tuple
 
 from sector_adapters import (
     DOMAIN_MATCHERS as _SHARED_DOMAIN_MATCHERS,
@@ -593,7 +593,7 @@ _WILL_SPONSOR_RE = re.compile(
 
 
 def _visa_segments(text: str):
-    """Sentences and bullets, lower-cased. A line that only continues the one before
+    """Sentences and bullets, as written. A line that only continues the one before
     ("Visa Sponsorship:" then "No") is joined back on first."""
     text = text.replace("\u2019", "'").replace("\xa0", " ").replace("\u200b", "")
     text = re.sub(r"\bun-(?=able|willing)", "un", text, flags=re.I)
@@ -603,7 +603,7 @@ def _visa_segments(text: str):
     text = re.sub(r"([:,/])[ \t]*\n\s*|[ \t]*\n[ \t]*(?=[a-z(])", lambda m: (m.group(1) or "") + " ", text)
     text = _FORM_WIDGET_RE.sub("\n", text)
     for seg in re.split(r"(?<=[.!?])\s+|[\n;•●▪◦|]+", text):
-        seg = " ".join(seg.split()).lower()
+        seg = " ".join(seg.split())
         if seg:
             yield seg
 
@@ -619,21 +619,51 @@ def detect_visa_support(text: str):
     A refusal anywhere wins over an offer anywhere. Questions are skipped for both: they
     state nothing.
     """
-    offered = False
-    for seg in _visa_segments(text or ""):
+    return _visa_statement(text)[0]
+
+
+VISA_QUOTE_MAX = 300
+
+
+def visa_quote(text: str, supported) -> Optional[str]:
+    """The sentence the posting's visa tag rests on, in the employer's words, or None when the
+    text no longer says what the tag says (the tag may come from a form field, not the text)."""
+    verdict, said = _visa_statement(text)
+    if supported is None or verdict is not supported or not said:
+        return None
+    if len(said) <= VISA_QUOTE_MAX:
+        return said
+    # A page with no punctuation is one long "sentence": keep the words around the statement.
+    m = re.search(r"sponsor|visa|citizen|authori[sz]", said, re.I)
+    start = max(0, (m.start() if m else 0) - VISA_QUOTE_MAX // 2)
+    end = start + VISA_QUOTE_MAX
+    cut = said[start:end]
+    if start:
+        cut = "… " + cut.partition(" ")[2]
+    if end < len(said):
+        cut = cut.rpartition(" ")[0] + " …"
+    return cut
+
+
+def _visa_statement(text: str):
+    """(verdict, the sentence that decided it)."""
+    offer = None
+    for said in _visa_segments(text or ""):
+        seg = said.lower()
         if not _has_any(seg, _VISA_HINTS) or _QUESTION_RE.search(seg):
             continue
         hedged = _HEDGE_RE.search(seg)
         fixed = NO_VISA_KEYWORDS.search(seg)
         if fixed and not (hedged and "sponsor" in fixed.group(0)):
-            return False
+            return False, said
         seg = _NOT_VISA_SPONSOR_RE.sub(" ", seg)
         claim = _APPLICANT_NOT_RE.sub(" ", seg)
         refusal = _NEGATED_SPONSOR_RE.search(claim)
         if refusal and not hedged and not _about_something_else(claim, refusal):
-            return False
-        offered = offered or _states_offer(claim)
-    return True if offered else None
+            return False, said
+        if offer is None and _states_offer(claim):
+            offer = said
+    return (True, offer) if offer is not None else (None, None)
 
 
 def _about_something_else(claim: str, m) -> bool:

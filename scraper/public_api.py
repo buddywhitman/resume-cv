@@ -319,9 +319,17 @@ def get_job(conn, job_id: int) -> dict:
     with conn.cursor() as cur:
         cur.execute(f"SELECT {_SELECT} FROM jobs_now j WHERE j.id = %s;", (job_id,))
         rows = _rows(cur)
-    if not rows:
-        raise ApiError(f"No job with id {job_id}", 404)
-    return rows[0]
+        if not rows:
+            raise ApiError(f"No job with id {job_id}", 404)
+        job, text = rows[0], None
+        if job.get("visa_supported") is not None:
+            cur.execute("SELECT d.description FROM job_descriptions d JOIN jobs j ON j.fingerprint = d.fingerprint "
+                        "WHERE j.id = %s;", (job_id,))
+            text = (cur.fetchone() or [None])[0]
+    # One sentence, so a reader can check the tag; the full text stays on the employer's page (`url`).
+    from hierarchical_tagger import visa_quote
+    job["visa_quote"] = visa_quote(text, job["visa_supported"]) if text else None
+    return job
 
 
 def companies(conn, params: dict, ix=None) -> dict:

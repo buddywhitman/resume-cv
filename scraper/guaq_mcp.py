@@ -150,8 +150,10 @@ TOOLS = [
         "name": "get_job",
         "title": "Get one job posting",
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
-        "description": "Use this to read one posting in full by its numeric id (the id "
-                       "field of a search_jobs row).",
+        "description": "Use this to read every field of one posting by its numeric id (the "
+                       "id field of a search_jobs row). visa_quote is the employer's own "
+                       "sentence on sponsorship when the posting has one. The full description "
+                       "is on the employer's page, at url.",
         "inputSchema": {"type": "object",
                         "properties": {"id": {"type": "integer"}},
                         "required": ["id"]},
@@ -594,7 +596,7 @@ _OUTPUT_SCHEMAS = {
         "required": ["showing", "jobs"]},
     "count_jobs": {"type": "object", "properties": {"count": {"type": "integer"}},
                    "required": ["count"]},
-    "get_job": _JOB_ROW_SCHEMA,
+    "get_job": {"type": "object", "properties": {**_JOB_ROW_SCHEMA["properties"], "visa_quote": {"type": "string"}}},
     "list_companies": {"type": "object", "properties": {"companies": {"type": "array", "items": {
         "type": "object", "properties": {"company": {"type": "string"},
                                          "open_roles": {"type": "integer"}}}}},
@@ -881,6 +883,12 @@ def handle(g: Guaq, msg: dict):
             # reply. The account page is where the person manages their own plan.
             if e.payload.get("trial_exhausted") or e.payload.get("tier") == "free":
                 hint = " Account details: https://jobs.guaqai.me/profile"
+                per_day = e.payload.get("account_calls_per_day")
+                if per_day and name not in ACCOUNT_TOOLS:
+                    # What does work here, or the assistant stops at "not included".
+                    hint = (" get_my_feed works on this account: it lists live roles that match the saved "
+                            "profile, and update_my_profile changes what it matches. The profile, feed, "
+                            f"tracker and alert tools share {per_day} requests a day.") + hint
             elif e.payload.get("reconnect"):
                 hint = (" The search and job tools still work on this connection. To use the profile, "
                         "feed, tracker and alert tools, disconnect Employed in your assistant's "

@@ -172,6 +172,53 @@ class TestParquetExport(unittest.TestCase):
         self.assertEqual(pq.read_table(io.BytesIO(blob)).num_rows, 0)
 
 
+class TestVisaQuote(unittest.TestCase):
+    """One posting carries the employer's own sentence on sponsorship, so a reader can check the tag."""
+    TEXT = ("Agave builds software.\nBenefits:\n• Visa sponsorship: We're able to sponsor visas for this role "
+            "(H-1B, O-1).\n• Unlimited PTO.")
+
+    def read(self, supported, text):
+        asked = []
+
+        class Cur(_Cur):
+            def execute(self, sql, params=()):
+                asked.append(sql)
+                if "job_descriptions" in sql:
+                    self._res = [(text,)] if text else []
+                else:
+                    row = {c: None for c in public_api.JOB_FIELDS}
+                    row.update(id=7, visa_supported=supported)
+                    self.description = [(c,) for c in public_api.JOB_FIELDS]
+                    self._res = [tuple(row[c] for c in public_api.JOB_FIELDS)]
+        conn = _Conn({})
+        conn.cursor = lambda: Cur({})
+        return public_api.get_job(conn, 7)["visa_quote"], asked
+
+    def test_the_sentence_behind_an_offer(self):
+        said, _ = self.read(True, self.TEXT)
+        self.assertEqual(said, "Visa sponsorship: We're able to sponsor visas for this role (H-1B, O-1).")
+
+    def test_the_sentence_behind_a_refusal(self):
+        said, _ = self.read(False, "Great team. We are unable to sponsor visas at this time. Apply now.")
+        self.assertEqual(said, "We are unable to sponsor visas at this time.")
+
+    def test_nothing_is_quoted_when_the_text_disagrees_or_is_missing(self):
+        self.assertIsNone(self.read(False, self.TEXT)[0])
+        self.assertIsNone(self.read(True, "Great team. Apply now.")[0])
+        self.assertIsNone(self.read(True, None)[0])
+
+    def test_a_posting_that_says_nothing_costs_no_second_read(self):
+        said, asked = self.read(None, self.TEXT)
+        self.assertIsNone(said)
+        self.assertEqual(len(asked), 1)
+
+    def test_a_page_without_punctuation_is_cut_around_the_statement(self):
+        said, _ = self.read(True, "work with product teams " * 60 + "we will sponsor visas for this role " + "and more " * 80)
+        self.assertIn("we will sponsor visas", said)
+        self.assertLess(len(said), 310)
+        self.assertRegex(said, r"^… (work|with|product|teams) .* (and|more) …$")
+
+
 class TestCompanies(unittest.TestCase):
     def test_a_negative_limit_is_a_400_not_a_postgres_500(self):
         for bad in ("-5", "0"):
