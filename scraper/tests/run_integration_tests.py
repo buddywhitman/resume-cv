@@ -33,6 +33,7 @@ INTEGRATION_MODULES = [
     "test_one_change",
     "test_dataset_vintages",
     "test_market_series_store",
+    "test_market_brief",
     "test_risk_gate_e2e",
     "test_admin_issue_api_key",
     "test_admin_session_and_suspension",

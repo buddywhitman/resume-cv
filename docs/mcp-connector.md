@@ -198,6 +198,8 @@ Web-only, on purpose: syllabus upload and coverage requests.
 | `intel_skill_trends` | `/v1/intel/skill_trends` |
 | `intel_lifecycle` | `/v1/intel/lifecycle` |
 | `intel_ticker_screener` | `/v1/intel/screener` |
+| `intel_brief` | `/v1/intel/brief` |
+| `intel_brief_roles` | `/v1/intel/brief_roles` |
 | `intel_hiring_signals` | `/v1/intel/signals` |
 | `intel_earnings_study` | `/v1/intel/earnings` |
 | `intel_workforce_news` | `/v1/intel/news` |

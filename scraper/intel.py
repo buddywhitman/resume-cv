@@ -2049,9 +2049,42 @@ def _expand_entity_params(conn, params: dict) -> dict:
     return params
 
 
+def _role_window(p: dict, where: str, args: list) -> tuple[str, list]:
+    """state=opened|closed with since= and until= (dates, both included): the postings first seen, or closed by
+    the employer, between them. Without a state the list is what is open now."""
+    state = (p.get("state") or ["open"])[0] or "open"
+    if state not in ("open", "opened", "closed"):
+        raise ValueError("state must be open, opened or closed.")
+    try:
+        since, until = ((_dt.date.fromisoformat(v) if v else None) for v in ((p.get(k) or [""])[0] for k in ("since", "until")))
+    except ValueError:
+        raise ValueError("since and until must be dates, YYYY-MM-DD.") from None
+    cap = (p.get("_hist") or [""])[0]          # a trial's window (dashboard.cap_intel_query)
+    if cap and since:
+        since = max(since, _dt.date.today() - _dt.timedelta(days=int(cap)))
+    if state != "open" and not since:
+        raise ValueError(f"state={state} needs since=YYYY-MM-DD.")
+    col = "j.scraped_at"
+    if state != "open":
+        # build_where starts with the open-roles rule; these two states replace it.
+        first, _, rest = where.partition(" AND ")
+        assert first == "j.is_active = %s", first
+        where, args = rest or "TRUE", args[1:]
+    if state == "closed":
+        from market_panel import OUR_CLOSE_REASONS
+        col = "j.closed_at"
+        where += " AND NOT j.is_active AND j.closed_reason IS NOT NULL AND j.closed_reason NOT LIKE ALL(%s)"
+        args = args + [list(OUR_CLOSE_REASONS)]
+    if since:
+        where, args = where + f" AND {col} >= %s", args + [since]
+    if until:
+        where, args = where + f" AND {col} < %s::date + 1", args + [until]
+    return where, args
+
+
 def roles(conn, params: dict) -> dict:
     p = _expand_entity_params(conn, params)
-    where, args = public_api.build_where(p)
+    where, args = _role_window(p, *public_api.build_where(p))
     sort = (p.get("sort") or ["newest"])[0]
     order = _SORTS.get(sort, _SORTS["newest"])
     try:
@@ -2212,7 +2245,7 @@ PERSONA_TAB_IDS = ("edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "e
                    "edu_compare", "edu_outreach", "edu_report",
                    "gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_skills", "gov_forecast", "gov_evidence",
                    "vc_home", "vc_companies", "vc_company", "vc_peers", "vc_screener", "vc_map", "vc_radar")   # = labour_market.PERSONA_TABS
-TABS = ("overview", "watchlist", "screener", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "data",
+TABS = ("brief", "overview", "watchlist", "screener", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "data",
         "settings") + PERSONA_TAB_IDS
 PERSONAS = ("edu", "gov", "vc", "quant")
 PREF_KEYS = ("regions", "programmes", "sectors", "functions", "portfolio", "competitors", "thesis", "outreach",
@@ -2224,7 +2257,7 @@ PREF_RADIOS = {"level_focus": ("entry", "all"), "talent_focus": ("experienced", 
                # universities: which desk a person sits at decides the tab that opens first
                "desk": ("leadership", "dean", "hod", "faculty", "placement")}
 DEFAULT_SETTINGS = {
-    "default_tab": "overview",
+    "default_tab": "brief",
     "window_days": 30,
     "movers_days": 7,
     "normalize": "index",          # index | level | share

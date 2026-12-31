@@ -5,7 +5,7 @@
 
 What the product exposes and promises, read from the code. Each section names its source.
 
-## MCP tools (79), from `guaq_mcp.TOOLS`
+## MCP tools (81), from `guaq_mcp.TOOLS`
 
 | Tool | Arguments | Required | Needs | Read-only |
 | --- | --- | --- | --- | --- |
@@ -40,6 +40,8 @@ What the product exposes and promises, read from the code. Each section names it
 | `intel_skill_trends` | days, limit, min_mentions, entity, category | none | any key | yes |
 | `intel_lifecycle` | entity, days | entity | any key | yes |
 | `intel_ticker_screener` | days, min_roles, sector, country, index, sort, limit | none | any key | yes |
+| `intel_brief` | entity, days | entity | any key | yes |
+| `intel_brief_roles` | entity, days, state, limit, offset | entity | any key | yes |
 | `intel_hiring_signals` | entity, days | entity | any key | yes |
 | `intel_earnings_study` | none | none | any key | yes |
 | `intel_workforce_news` | entity, name, topic | none | any key | yes |
@@ -105,9 +107,9 @@ What the product exposes and promises, read from the code. Each section names it
 - `/v1/meta`
 - `/v1/signals/{name}`
 
-## Hiring-intelligence endpoints (56), from `dashboard.INTEL_API_DOCS`
+## Hiring-intelligence endpoints (58), from `dashboard.INTEL_API_DOCS`
 
-`company`, `compare`, `earnings`, `entity`, `facets`, `flow`, `geography`, `lifecycle`, `lm_breakdown`, `lm_changes`, `lm_clusters`, `lm_company`, `lm_concept_check`, `lm_concepts`, `lm_coverage`, `lm_curriculum`, `lm_employers`, `lm_fdi`, `lm_flow`, `lm_market_map`, `lm_match`, `lm_meta`, `lm_peers`, `lm_portfolio`, `lm_portfolio_skills`, `lm_programme`, `lm_programme_compare`, `lm_programmes`, `lm_radar`, `lm_region`, `lm_regions`, `lm_resolve`, `lm_roles`, `lm_screener`, `lm_search`, `lm_skill_groups`, `lm_skill_tree`, `lm_skills`, `lm_unit`, `lm_unit_compare`, `movers`, `news`, `overview`, `roles`, `screener`, `sectors`, `series`, `signals`, `skill_trends`, `skills`, `technologies`, `tickers`, `vendors`, `visa`, `visa_breaks`, `visa_series`
+`brief`, `brief_roles`, `company`, `compare`, `earnings`, `entity`, `facets`, `flow`, `geography`, `lifecycle`, `lm_breakdown`, `lm_changes`, `lm_clusters`, `lm_company`, `lm_concept_check`, `lm_concepts`, `lm_coverage`, `lm_curriculum`, `lm_employers`, `lm_fdi`, `lm_flow`, `lm_market_map`, `lm_match`, `lm_meta`, `lm_peers`, `lm_portfolio`, `lm_portfolio_skills`, `lm_programme`, `lm_programme_compare`, `lm_programmes`, `lm_radar`, `lm_region`, `lm_regions`, `lm_resolve`, `lm_roles`, `lm_screener`, `lm_search`, `lm_skill_groups`, `lm_skill_tree`, `lm_skills`, `lm_unit`, `lm_unit_compare`, `movers`, `news`, `overview`, `roles`, `screener`, `sectors`, `series`, `signals`, `skill_trends`, `skills`, `technologies`, `tickers`, `vendors`, `visa`, `visa_breaks`, `visa_series`
 
 ## Plans, from `api_keys.CONSUMER_TIERS` and `dodo_payments`
 

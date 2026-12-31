@@ -276,6 +276,8 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 | `lifecycle` | Days open, same-day closes, repost rate |
 | `signals` | Change over 7, 28 and 90 days on the same employers, `z_7d` once 12 weeks that do not overlap exist, and dated events (surge, fall, mass_removal, freeze, new_geography, leadership_hiring) with q and basis; `entity` required. Changes across a change of ours are blank and say why |
 | `screener` | Every ticker's change over 7 days and N days with before and after counts, the reason a change is withheld, and z and q from a test over all listed names; percentiles need a group of 8. `days`, `min_roles`, `sector`, `country`, `index` (exact tag, e.g. `Nifty 50`), `sort`, `limit` |
+| `brief` | One week (or 28 or 90 days) for up to 50 names: four numbers, a row per name with unusual ones first, `not_measured` with a reason each, dated events, reports due in 45 days, headlines already held, and `quiet` |
+| `brief_roles` | The postings behind one row: `state` opened, closed or open over the same two reads as the change, with first seen, last seen, reason and link, the reads by day, and `tie`, the sentence that adds them up |
 | `movers` | Largest same-store changes |
 | `signals` | Per ticker: change, dated events that survived the week's test, and how the mix moved (hiring signals, not price predictions) |
 | `series` | Daily same-store index for an entity, a dimension or the market |

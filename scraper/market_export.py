@@ -698,6 +698,18 @@ def price_reaction(closes: dict, report: _dt.date) -> dict:
             "px_5d_pct": _pct(base, closes[after[4]]) if len(after) >= 5 else None}
 
 
+def next_reports(dst_conn, symbols: list, days: int, today: Optional[_dt.date] = None) -> list[dict]:
+    """The next report of each symbol that falls within `days`, soonest first."""
+    today = today or _dt.datetime.now(_dt.timezone.utc).date()
+    with dst_conn.cursor() as cur:
+        cur.execute("SELECT symbol, (asof_ts AT TIME ZONE 'UTC')::date, (features ->> 'report_date')::date FROM marketos.features "
+                    "WHERE family = 'earnings_calendar' AND symbol = ANY(%s)", (symbols,))
+        cal = report_events(cur.fetchall())
+    out = [{"symbol": s, "report_date": d.isoformat(), "days_to_report": (d - today).days}
+           for s, ds in cal.items() for d in ds[-1:] if today <= d <= today + _dt.timedelta(days=days)]
+    return sorted(out, key=lambda r: (r["report_date"], r["symbol"]))
+
+
 def earnings_study(dst_conn, today: Optional[_dt.date] = None) -> dict:
     """Hiring momentum before every report market-os knows about that falls inside our
     panel, with the price reaction next to it, plus upcoming reports with momentum to date.

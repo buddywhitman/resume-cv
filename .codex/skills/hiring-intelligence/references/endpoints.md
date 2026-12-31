@@ -28,6 +28,8 @@ Each view is its own MCP tool (first column); the second column is the name of t
 | `search_jobs`, `count_jobs` | `roles`, `facets` | S | live postings / facet counts behind any view, same filters as job search |
 | `market_overview`, `company_profile`, `market_vendors`, `market_technologies`, `market_posting_flow`, `company_profile`, `intel_workforce_news`, `intel_resolve_entity` | `overview`, `company` (`name`), `vendors` (`category`), `technologies`, `flow` (`company`, `weeks`), `news` (`entity` or `name`, `topic`) | S | context views |
 | `intel_ticker_screener` | `screener` | PU | `days`, `min_roles`, `sector`, `country`, `index`, `sort`, `limit`: tickers ranked by same-store change with universe and sector percentiles |
+| `intel_brief` | `brief` | PU | `entity` (up to 50), `days` (7, 28, 90): one week for a list of names, unusual first, with `not_measured` and why, `events`, `reports`; `quiet` is true when nothing stood out |
+| `intel_brief_roles` | `brief_roles` | PU | `entity` (one), `days`, `state` (opened, closed, open), `limit`, `offset`: the postings behind that change; `tie` says how opened less closed adds up to it |
 
 ## Persona analytics
 

@@ -27,6 +27,7 @@ BROWSER_SUITES = [
     "test_intel_workspace_e2e.py",
     "test_intel_privacy_e2e.py",
     "test_intel_screen_e2e.py",
+    "test_intel_brief_e2e.py",
     "test_intel_personas_e2e.py",
     "test_intel_responsive_e2e.py",
     # The number clicked is the number of postings shown; Back and Esc return to the same place.
