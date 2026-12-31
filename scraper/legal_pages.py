@@ -555,7 +555,7 @@ LEGAL_PAGES = {
         'title': 'Privacy Policy',
         'blocks': [
             ('h1', 'Privacy Policy'),
-            ('p', 'Last updated 25 December 2026'),
+            ('p', 'Last updated 31 December 2026'),
             ('p', 'This Privacy Policy explains what personal information Guaq AI Private Limited (doing business as Employed by Guaq AI, "we", "us") collects when you use jobs.guaqai.me (the "Service"), why we collect it, who we share it with, and the choices you have. Questions about this policy go to privacy@guaqai.me.'),
             ('h2', '1. What the Service does'),
             ('p', 'The Service collects job postings from company career pages and shows you the ones you are eligible to apply for, based on the profile you give us. You can save and track applications, set up job alerts, and upgrade to a paid plan.'),
@@ -575,7 +575,7 @@ LEGAL_PAGES = {
             ('li', 'Session replays: if you accept analytics in the banner, PostHog records how pages are used (clicks, scrolling, page changes) so we can see where people get stuck. Anything you type into a form is masked.'),
             ('li', 'Session insights: how pages are used (clicks, scrolling, page views), collected through Microsoft Clarity, which masks text you type. Only if you accept analytics in the banner.'),
             ('li', 'When you are signed in and have accepted analytics, we pass your account id (not your name or email) and plan to Microsoft Clarity so its reports count people, not browsers.'),
-            ('li', 'Company logos and the map: logos next to jobs are loaded from Hunter (logos.hunter.io) and map tiles from OpenFreeMap, so those services see your IP address when your browser fetches them. Fonts are loaded from Google Fonts.'),
+            ('li', 'Company logos and the map: logos next to jobs are loaded from Hunter (logos.hunter.io) and map tiles from OpenFreeMap, so those services see your IP address when your browser fetches them.'),
             ('li', 'Error reports: technical details about errors you encounter, collected through Sentry. These can include the page address and your browser type.'),
             ('li', 'Country: the country your connection comes from, provided by Cloudflare, so we can show prices in your local currency. We use it for display only. The price you pay is set by the billing country of your payment method.'),
             ('li', 'Local storage and cookies: your theme and language preferences, and the sign-in session that keeps you signed in.'),
