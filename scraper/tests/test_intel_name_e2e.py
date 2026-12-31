@@ -18,7 +18,7 @@ import urllib.parse
 from pathlib import Path
 
 import psycopg2
-from playwright.async_api import async_playwright
+from playwright.async_api import TimeoutError as PlaywrightTimeout, async_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -59,7 +59,11 @@ def seed(conn):
 
 
 async def ready(page, sel, timeout=30000):
-    await page.wait_for_selector(sel, timeout=timeout)
+    try:
+        await page.wait_for_selector(sel, timeout=timeout)
+    except PlaywrightTimeout:
+        shown = await page.evaluate("[...document.querySelectorAll('section[data-itab]:not([hidden])')].map(s => s.dataset.itab + ': ' + s.innerText.slice(0, 1200)).join('\\n---\\n')")
+        raise AssertionError(f"{sel} never came at {page.url}\nLast answers: {page.answers[-12:]}\nOn the page: {shown or '(no open section)'}") from None
 
 
 async def no_sideways(page, label):
@@ -80,6 +84,8 @@ async def one(pw, width, theme):
     page = await ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
+    page.answers = []       # for ready()'s message when a wait runs out
+    page.on("response", lambda r: page.answers.append((r.status, r.url[len(BASE):][:110])) if "/api/intel/" in r.url else None)
     await go(page, "#intel/name?t.n=T%3ADEMO03")
     await ready(page, f"{NAME} #nmL svg")
     text = await page.inner_text(NAME)
@@ -166,11 +172,16 @@ async def main():
     TODAY = f"{m.today.day} {m.today:%b}"
     env = dict(os.environ, ENABLE_DEV_BYPASS="true", DATABASE_URL=DB + ("&" if "?" in DB else "?") + "options=" + urllib.parse.quote(f"-csearch_path={SCHEMA},public"),
                FEED_INDEX_SNAPSHOT=os.path.join(tempfile.mkdtemp(), "ix"))
-    srv = subprocess.Popen([sys.executable, "dashboard.py", "--port", str(PORT)], cwd=os.path.dirname(HERE), env=env, stdout=subprocess.DEVNULL, stderr=None if os.environ.get("SHOW_LOG") else subprocess.DEVNULL)
+    log = tempfile.TemporaryFile()
+    srv = subprocess.Popen([sys.executable, "dashboard.py", "--port", str(PORT)], cwd=os.path.dirname(HERE), env=env, stdout=subprocess.DEVNULL, stderr=log)
     try:
         wait_listening(PORT, srv)
         async with async_playwright() as pw:
             await asyncio.gather(*(one(pw, w, t) for w, t in SIZES))
+    except BaseException:
+        log.seek(0)
+        print("Server log:\n" + "\n".join(l for l in log.read().decode(errors="replace").splitlines() if "[INFO]" not in l)[-4000:])
+        raise
     finally:
         srv.terminate()
         try:

@@ -6300,6 +6300,7 @@ def _warm_rows(ix):
                 feed_index._scopes_any_full(ix, ix.scope_table([sc]))
                 ix.company_scope_table([sc])
                 time.sleep(0.002)          # let request threads in between countries
+    ix.copy_groups()                       # before a request needs it
     feed_index.search_vocab(ix)            # carried over by a delta, so only a full build pays
 
 
