@@ -464,6 +464,24 @@ rates over 90 days (`lifecycle`, 20+ closed roles, daily-rotating feeds left out
 kept six hours (`?fresh=1` rebuilds). `python reel_pack.py > reel-pack-YYYY-MM-DD.json` prints the
 same pack from the database for the Monday drop.
 
+## Official figures (`official_stats.py`, 2026-12-31)
+
+The Evidence tab of the government workspace shows what a statistical office publishes beside our own weekly line. Two charts, two
+axes, never a ratio: an office estimates open vacancies from a survey of every kind of employer, we count adverts on careers pages.
+
+| Source | Covers | Published | Note |
+|---|---|---|---|
+| US Bureau of Labor Statistics, JOLTS | United States | monthly | The state series ended in December 2025, so a US state shows the country's figure |
+| Statistics Canada, 14-10-0432-01 | Canada | monthly | Provinces are in the file; we have no province level to set them beside |
+| Eurostat, `jvs_q_r21` | 31 European countries | quarterly | Replaced `jvs_q_nace2`, which stopped at 2025-Q4 |
+
+- `official_stats` keeps every revision as its own row with the day we read it. The page shows the latest and the first.
+- The loader runs weekly (`ops/edge-node/bin/maintenance.sh`), reads robots.txt first and says who we are. An office that does not
+  answer changes nothing: its last figure stays, with the day it was last checked, and the job reports the failure.
+- India: we found no official count of vacancies. EPFO and DPIIT refuse automated requests, so we do not read them. Figures a person
+  reads from a publication go in with `--file figures.csv --apply`; a PLFS figure is refused without its relative standard error.
+- Australia's jobsandskills.gov.au refuses automated requests too. The UK's ONS is not read yet.
+
 ## Seat roles
 
 `organizations.ROLE_ACTIONS` is the one place that says what a seat may do beyond reading; the web

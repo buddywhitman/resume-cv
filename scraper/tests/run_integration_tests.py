@@ -69,6 +69,7 @@ INTEGRATION_MODULES = [
     "test_digest_webhook_locks",
     "test_report_roles_and_feedback",
     "test_gov_briefs_db",
+    "test_official_stats_db",
     "test_employer_pilot",
     "test_evidence_share",
     "test_company_alerts",

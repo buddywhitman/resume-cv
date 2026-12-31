@@ -75,6 +75,7 @@ class Api:
         self.ctx, self.days = fixture()
         self.settings = {"persona": "gov", "tours_done": ["gov"]}
         self.asked = []
+        self.official = {"at_this_level": False, "figures": []}
 
     def one(self, sub, query):
         self.asked.append((sub, query))
@@ -85,6 +86,7 @@ class Api:
         with mock.patch.object(gov, "load_panel", return_value=T.panel_of(self.days)), \
                 mock.patch.object(lm, "well_read_since", return_value=T.START), \
                 mock.patch.object(gov, "_boards", return_value=70), \
+                mock.patch.object(gov.official_stats, "for_regions", return_value=self.official), \
                 mock.patch.object(gov, "_panel_days", return_value={"days": 102, "first": "2026-09-14", "last": "2026-12-24"}), \
                 mock.patch.object(lm, "growth_window", return_value=None), \
                 mock.patch.object(lm, "salary_table", return_value={"india": [{"currency": "INR", "period": "year", "median": 1200000, "n": 40}]}), \
@@ -120,6 +122,17 @@ class Api:
         except Exception as e:      # a broken endpoint must fail the test, not hang it
             print("  API", sub, repr(e))
             return await route.fulfill(status=500, json={"error": repr(e)})
+
+
+def figure(region, source, value, **kw):
+    """An invented official figure in the shape official_stats.for_regions gives."""
+    src = gov.official_stats.SOURCES[source]
+    f = {"source": source, "name": src["name"], "series": "S", "region": region, "unit": "vacancies", "period": "2026-10", "value": value, "rse": None,
+         "flag": "provisional", "url": "https://example.org/table", "retrieved_at": "2026-12-20", "checked_at": "2026-12-27", "earlier": None, "every": src["every"],
+         "seasonally_adjusted": src["adjusted"], "counts": src["counts"], "credit": src["credit"].replace("{period}", "2026-10"),
+         "points": [{"period": f"{y}-{m:02d}", "value": value * (0.9 + (m % 5) / 40)} for y in (2024, 2025) for m in range(1, 13)] +
+                   [{"period": f"2026-{m:02d}", "value": value * (1 if m == 10 else 0.95)} for m in range(1, 11)]}
+    return dict(f, **kw)
 
 
 async def settle(page, tab):
@@ -274,6 +287,35 @@ async def main():
             assert "Thin base" in await page.inner_text("#gvG tr.on")
             print("  [OK] bars filter and add up to 100%; a thin region shows no share and no trend")
 
+            # ---- official figures sit beside ours, each on its own axis, with the source and what it counts
+            async def evidence(official=None, more=""):
+                api.official = official or api.official
+                await page.evaluate("() => [localStorage, sessionStorage].forEach(s => Object.keys(s).filter(k => k.includes('lm_coverage')).forEach(k => s.removeItem(k)))")   # the page keeps answers
+                await go(page, "gov_evidence?f.region=state:in-ka" + more)
+            await evidence()
+            t = await page.inner_text("#gvO")
+            assert "No official vacancy figures here" in t and "EPFO counts payroll additions" in t, t
+            await evidence({"at_this_level": False, "figures": [figure("country:india", "bls_jolts", 7739000, earlier={"value": 7650000, "retrieved_at": "2026-11-30"})]})
+            await page.wait_for_selector("#gvO2 svg")
+            t = await page.inner_text("#gvO")
+            for want in ("No official figure at this level", "7,739,000 vacancies, October 2026 (provisional)", "First published as 7,650,000", "Compare the direction, not the size",
+                         "Last checked 27 Dec 2026", "Bureau of Labor Statistics"):
+                assert want in t, (want, t)
+            assert await page.locator("#gvO1 svg").count() == 1 and "Your filters" not in t
+            assert await page.get_attribute("#gvO a", "href") == "https://example.org/table"
+            assert "January 2024" in await page.text_content("#gvO1 svg")
+            if os.getenv("SHOTS"):
+                await page.locator("#gvO").screenshot(path=os.environ["SHOTS"] + "/official-one.png")
+            await evidence(more="&f.level=experienced")
+            assert "Your filters apply to our line and not to the official one" in await page.inner_text("#gvO")
+            await evidence({"at_this_level": True, "figures": [figure("country:india", "bls_jolts", 7739000), figure("country:de", "eurostat_jvs", 945041, period="2026-Q3", flag=None)]})
+            t = await page.inner_text("#gvO")
+            assert "Q3 2026" in t and "945,041" in t and "No official figure at this level" not in t, t
+            if os.getenv("SHOTS"):
+                await page.locator("#gvO").screenshot(path=os.environ["SHOTS"] + "/official-two.png")
+            api.official = {"at_this_level": False, "figures": [figure("country:india", "statcan_jvws", 515310)]}
+            print("  [OK] official figures: none, one place on two charts, several as a table")
+
             # ---- skills: every component follows the filters, and the link reproduces the view
             await go(page, "gov_skills?f.region=state:in-ka")
             before = await page.inner_text("#gsH")
@@ -310,6 +352,9 @@ async def main():
                     await go(page, f"{tab}?f.region=state:in-ka")
                     over = await page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
                     assert over <= 1, f"{tab} {scheme}: overflows by {over}px"
+                    if tab == "gov_evidence" and os.getenv("SHOTS"):
+                        await page.wait_for_selector("#gvO2 svg")
+                        await page.locator("#gvO").screenshot(path=f"{os.environ['SHOTS']}/official-phone-{scheme}.png")
                     if tab == "gov_skills":         # one place at a time, with a switcher
                         first = await page.inner_text("#gsH")
                         await page.select_option("#gsPl", index=1)

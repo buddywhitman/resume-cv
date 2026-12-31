@@ -69,7 +69,7 @@ ROLE = "employed_demo"
 READABLE = ("jobs", "jobs_now", "board_seen", "job_descriptions", "job_liveness", "target_health", "source_windows", "company_daily",
             "company_entities", "company_events", "company_offices", "panel_versions", "panel_coverage",
             "panel_steps", "market_series_daily", "adopters_cache", "intel_news_cache", "skill_candidates",
-            "company_entity_versions", "schema_migrations", "research_ledger")
+            "company_entity_versions", "schema_migrations", "research_ledger", "official_stats")
 # Checked before demos are switched on: the role must not be able to read any of these.
 NEVER = ("users", "user_preferences", "user_job_applications", "organizations", "organization_members",
          "intel_user_settings", "intel_lists", "edu_programmes", "edu_employers", "campus_cohorts", "campus_seats", "memos",

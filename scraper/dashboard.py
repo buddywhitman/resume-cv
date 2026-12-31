@@ -1458,7 +1458,8 @@ INTEL_API_DOCS = {
     "lm_clusters": "Rank countries, states or cities for a sector cluster. candidates=country|state|city, within, weights "
                    "w_demand,w_growth,w_experienced,w_competition (many employers),w_balance (not dominated by one)",
     "lm_coverage": "What a region's figures rest on: employers and boards read, the largest employers' share, the share of "
-                   "roles with each field known, days read, days our own reading changed, and a grade. region, filters",
+                   "roles with each field known, days read, days our own reading changed, a grade, and the official "
+                   "vacancy figures for its country where an office publishes them. region, filters",
     "lm_portfolio": "Hiring profile of up to 500 companies, paged: roles, same-store 30/90 day change (null with "
                     "growth_flag / growth_90d_flag when not stateable; growth_basis says which roles the change covers), mix, new cities, a resolution status per "
                     "name and a portfolio aggregate with competitors. companies= or companies_nl=, offset, "

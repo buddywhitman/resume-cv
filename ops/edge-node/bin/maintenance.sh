@@ -161,6 +161,8 @@ case "$PROFILE" in
     run dedupe_urls         20 dedupe_by_url.py --apply
     # One role, one row: re-posts and second copies of a live role (role_identity.py).
     run dedupe_roles        20 dedupe_roles.py --apply
+    # Vacancy figures from statistical offices, shown beside ours. The offices publish monthly or quarterly.
+    run official_stats      10 official_stats.py --apply
     ;;
   monthly)
     # Destructive, and both refuse to run against a database with < 500 proven targets.

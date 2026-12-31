@@ -526,6 +526,25 @@ CREATE TABLE IF NOT EXISTS company_events (
 CREATE INDEX IF NOT EXISTS idx_company_events_date ON company_events (event_date DESC);
 """
 
+# Vacancy figures from statistical offices (official_stats.py). A revision is a new row; the earlier value stays.
+OFFICIAL_STATS_SQL = """
+CREATE TABLE IF NOT EXISTS official_stats (
+    source       TEXT NOT NULL,
+    series       TEXT NOT NULL,
+    region       TEXT NOT NULL,                 -- country:us, state:in-ka
+    period       TEXT NOT NULL,                 -- 2026-10, 2026-Q3, 2026
+    value        DOUBLE PRECISION NOT NULL,
+    rse          REAL,                          -- relative standard error, where the office gives one
+    flag         TEXT,
+    unit         TEXT NOT NULL,
+    url          TEXT NOT NULL,
+    retrieved_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+    checked_at   TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+    PRIMARY KEY (source, series, region, period, retrieved_at)
+);
+CREATE INDEX IF NOT EXISTS idx_official_stats_region ON official_stats (region);
+"""
+
 # Live progress for the ops console. One row per long-running job (a scrape run today),
 # updated by the job itself every few seconds, so the console can draw a progress bar
 # without parsing logs. `ops_resources` holds one row per source (a container, the host
@@ -682,7 +701,7 @@ CREATE TABLE IF NOT EXISTS hiring_index_published (
 # just want everything applied in one cursor.execute().
 JOBS_FULL_SCHEMA_SQL = (
     JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + ROLE_SOURCES_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
-    + MARKET_PANEL_SQL + COMPANY_EVENTS_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
+    + MARKET_PANEL_SQL + COMPANY_EVENTS_SQL + OFFICIAL_STATS_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
     + HIRING_INDEX_SQL + BOARD_SEEN_SQL + JOBS_CHANGED_SQL + MIGRATIONS_SQL
 )
 
