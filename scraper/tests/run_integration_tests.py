@@ -71,13 +71,16 @@ INTEGRATION_MODULES = [
     "test_gov_briefs_db",
     "test_employer_pilot",
     "test_evidence_share",
+    "test_company_alerts",
+    "test_read_pool",
 ]
-# These two make and drop their own schema, and are skipped without this variable.
-if os.environ.get("DATABASE_URL"):
-    os.environ.setdefault("EMPLOYER_PILOT_TEST_DSN", os.environ["DATABASE_URL"])
 
 
 def main():
+    # Two suites make and drop their own schema and are skipped without this variable. Set here and not on import: the
+    # unit-test line reads INTEGRATION_MODULES, and has no database.
+    if os.environ.get("DATABASE_URL"):
+        os.environ.setdefault("EMPLOYER_PILOT_TEST_DSN", os.environ["DATABASE_URL"])
     parser = argparse.ArgumentParser(description="Run DB & API integration test suites")
     parser.add_argument("-v", "--verbose", action="store_true", help="Verbose test output")
     parser.add_argument("-f", "--failfast", action="store_true", help="Stop on first error/failure")

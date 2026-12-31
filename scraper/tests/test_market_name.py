@@ -75,6 +75,17 @@ class Name(Base):
         self.assertTrue(d["countries"]["why"], "country shares moved because of us")
         self.assertEqual({(c["date"], c["kind"]) for c in V.build(self.conn)["changes"]}, {x[:2] for x in log})
 
+    def test_a_word_the_tagger_learned_is_not_demand(self):
+        """sglang is new to every employer on the same day, vllm only to this one: the first is ours, the second is hiring."""
+        recent = self.day - dt.timedelta(days=10)
+        self.m.run("UPDATE company_daily SET by_skill = '{\"python\": 10}' WHERE company = %s", CO)
+        self.m.run("UPDATE company_daily SET by_skill = '{\"python\": 10, \"vllm\": 5}' WHERE company <> %s", CO)
+        self.m.run("UPDATE company_daily SET by_skill = by_skill || '{\"vllm\": 5, \"sglang\": 5}' WHERE snapshot_date > %s", recent)
+        shift = {x["key"]: x["shift_pp"] for x in N.hs.mix_shift(intel.mix_rows(self.conn, [CO], 60), "by_skill")["shifts"]}
+        self.assertNotIn("sglang", shift)
+        self.assertGreater(shift["vllm"], 20)
+        self.assertLess(shift["python"], -20)
+
     def test_a_card_counts_the_postings_its_drawer_lists(self):
         for i in range(9):
             self.post(i, 40 - i, cat="engineering/software" if i % 3 else "finance/audit", where="Bengaluru, India" if i % 2 else "Bangalore, India", skills=("sap", "excel") if i % 2 else ("sap",))

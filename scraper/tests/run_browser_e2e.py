@@ -21,6 +21,7 @@ SCRAPER_DIR = os.path.dirname(HERE)
 
 BROWSER_SUITES = [
     "test_ui_filters_e2e.py",
+    "test_blog_ui_e2e.py",
     "test_full_ui_e2e.py",
     "test_apply_liveness_ui_e2e.py",
     "test_mobile_layout_e2e.py",
@@ -221,9 +222,11 @@ def main():
             failed.append((suite, res.stderr or res.stdout))
             print(f"  -> FAIL ({elapsed:.1f}s)")
             print(f"--- Output for {suite} ---")
-            print(res.stdout[-1500:])
-            if res.stderr:
-                print(res.stderr[-1000:])
+            # The first traceback is the cause and later ones are what it knocked over, so both ends are shown.
+            for text in (res.stdout, res.stderr or ""):
+                first = max(0, text.find("Traceback (most recent call last)"))
+                print(text[first:first + 4000] if first < len(text) - 4000 else "", text[-4000:], sep="\n")
+            print("Warnings:", *[x for x in (res.stderr or "").splitlines() if "[WARNING]" in x or "[ERROR]" in x][-25:], sep="\n")
             print("--------------------------")
             if args.failfast:
                 break
