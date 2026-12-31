@@ -56,12 +56,12 @@ def personal_ids(cur) -> set:
 def copies(cur) -> list:
     """[(copy's row, id of the row that stays, kind)] among live rows, oldest row first so that the first one found stays."""
     cur.execute("""SELECT r.role_key, j.id, COALESCE(j.is_aggregator, FALSE), j.location_scope, j.location, j.job_id, j.target_id,
-                          j.fingerprint, j.url
+                          j.fingerprint, j.url, j.location_scopes
                    FROM job_roles r JOIN jobs j ON j.id = r.job_id AND j.is_active
                    WHERE r.role_key IN (SELECT r2.role_key FROM job_roles r2 JOIN jobs j2 ON j2.id = r2.job_id AND j2.is_active
                                         GROUP BY 1 HAVING COUNT(*) > 1)
                    ORDER BY r.role_key, COALESCE(j.is_aggregator, FALSE), j.id""")
-    names = ("id", "is_aggregator", "location_scope", "location", "job_id", "target_id", "fingerprint", "url")
+    names = ("id", "is_aggregator", "location_scope", "location", "job_id", "target_id", "fingerprint", "url", "location_scopes")
     out, key, kept = [], None, []
     for row in cur.fetchall():
         if row[0] != key:

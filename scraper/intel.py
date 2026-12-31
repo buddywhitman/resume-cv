@@ -82,6 +82,10 @@ def method_days(kind: str) -> tuple:
     return tuple(d for d, k, *_ in METHOD_CHANGES if k == kind)
 
 
+# The day the readers began to keep every place (migrate.every_place_read).
+PLACE_DAY_SQL = "SELECT applied_at::date FROM schema_migrations WHERE name = 'every place read'"
+
+
 def change_log(conn, mkt=None) -> list[tuple]:
     """METHOD_CHANGES plus the days a new fact began to be stored, read from the data: (day, kind,
     what it affects, what changed), oldest first. The one list behind the `method_changes` dataset,
@@ -94,6 +98,9 @@ def change_log(conn, mkt=None) -> list[tuple]:
             ("SELECT (MIN(knowledge_ts) AT TIME ZONE 'UTC')::date FROM company_entity_versions", conn, "mapping_history",
              "ticker, sector and size", "Every change to an employer's mapping is stored with its date from this day. "
              "Files finished before it used the mapping of the day they were written."),
+            (PLACE_DAY_SQL, conn, "places", "country counts",
+             "Every place of a posting is read from this day on Ashby, Lever and Workable boards, not only the first. "
+             "A role open in several countries is no longer counted under one of them."),
             ("SELECT (MIN(knowledge_ts) AT TIME ZONE 'UTC')::date FROM marketos.features "
              "WHERE family = 'employed_hiring'", mkt, "backfill", "ticker_features",
              "The first ticker rows were computed on this day, the ones for earlier days included (marked backfilled).")):
@@ -1168,9 +1175,13 @@ def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
 
 def _ours(conn, companies: list, panel) -> list:
     """Days on which our reading or tagging of these employers changed: no mix event crosses one."""
+    import hiring_signals
     days = [_dt.date.fromordinal(d) for co in companies for d in panel.steps(co)]
     days += [_dt.date.fromordinal(d) for co in companies for d in panel.boards.get(co, [])]
-    return sorted(set(days) | {_dt.date.fromisoformat(d) for d in RETAG_DAYS})
+    with conn.cursor() as cur:
+        cur.execute(PLACE_DAY_SQL)
+        places = {hiring_signals.PlaceDay(d.year, d.month, d.day) for d, in cur.fetchall()}
+    return sorted(set(days) | {_dt.date.fromisoformat(d) for d in RETAG_DAYS} | places)
 
 
 def _distinct_titles(conn, companies: list, ev: dict) -> int:

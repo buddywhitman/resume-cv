@@ -365,6 +365,37 @@ class TestTargetSubsetSelection(unittest.TestCase):
         self.assertIn("sample_n", sig.parameters)
 
 
+class EveryPlace(unittest.TestCase):
+    """A role open in several places is stored with all of them, the board's main place first (docs/ingestion.md)."""
+
+    def test_ashby_secondary_locations(self):
+        jobs = _run(S.AshbyScraper(_FakeClient({"jobs": [
+            {"id": "a", "title": "Data Engineer", "location": "San Francisco", "jobUrl": "https://jobs.ashbyhq.com/x/a",
+             "secondaryLocations": [{"location": "Bengaluru", "address": {}}, {"location": "San Francisco"}, {"location": "London"}]},
+            {"id": "b", "title": "Data Analyst", "location": "Toronto", "isRemote": True, "jobUrl": "https://jobs.ashbyhq.com/x/b", "secondaryLocations": []},
+        ]})).scrape({"id": "x", "name": "X", "ashby_slug": "x"}))
+        self.assertEqual([j.location for j in jobs], ["San Francisco; Bengaluru; London", "Toronto (Remote)"])
+        self.assertEqual(jobs[0].location_scopes, ["india", "uk", "us"])
+        self.assertEqual(jobs[0].location_scope, "multiple")
+        self.assertEqual(jobs[1].location_scopes, ["ca"])
+
+    def test_lever_all_locations_and_never_the_team(self):
+        jobs = _run(S.LeverScraper(_FakeClient([
+            {"id": "a", "text": "Data Engineer", "hostedUrl": "https://jobs.lever.co/x/a", "categories": {"location": "London", "team": "Data", "allLocations": ["Geneva", "London"]}},
+            {"id": "b", "text": "Data Analyst", "hostedUrl": "https://jobs.lever.co/x/b", "categories": {"team": "Paris Operations"}},
+        ])).scrape({"id": "x", "name": "X", "lever_slug": "x", "scrape_url": "https://api.lever.co/v0/postings/x?mode=json"}))
+        self.assertEqual([j.location for j in jobs], ["London; Geneva", ""], "a team's name is not a place")
+
+    def test_join_places(self):
+        self.assertEqual(S.join_places(["Pune, India", None, " ", "Pune,  India", "Delhi, India"]), "Pune, India; Delhi, India")
+        self.assertEqual(S.join_places([], remote=True), "Remote")
+        self.assertEqual(S.join_places([]), "")
+        self.assertEqual(S.join_places(["Remote - US", "Austin"], remote=True), "Remote - US; Austin")
+        long = S.join_places([f"Place number {i}" for i in range(80)])
+        self.assertLessEqual(len(long), 500)
+        self.assertRegex(long, r"Place number \d+$")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 

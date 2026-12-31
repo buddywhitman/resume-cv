@@ -131,5 +131,19 @@ class TestAFailureMidWalkKeepsWhatWasRead(unittest.TestCase):
         self.assertEqual(len(jobs), 10)
 
 
+class Places(unittest.TestCase):
+    def test_every_place_and_nothing_invented(self):
+        pin = lambda city, country, hidden=False: {"city": city, "country": country, "hidden": hidden}
+        jobs, _ = _scrape([{"total": 4, "results": [
+            dict(_job(1), location=pin("Denton", "United States"), locations=[pin("Denton", "United States"), pin("Bengaluru", "India"), pin("Kyiv", "Ukraine", True)], published="2026-12-10T00:00:00.000Z"),
+            dict(_job(2), location=pin("", "United States"), locations=[], remote=True),
+            dict(_job(3), location={}, locations=[], remote=False, published=None),
+            dict(_job(4), location=None, remote=True)]}])
+        self.assertEqual([j.location for j in jobs], ["Denton, United States; Bengaluru, India", "United States (Remote)", "", "Remote"])
+        self.assertEqual(jobs[0].location_scopes, ["india", "us"])
+        self.assertEqual(str(jobs[0].posted_at), "2026-12-10")
+        self.assertFalse(jobs[2].posted_at, "a board without a date is not posted today")
+
+
 if __name__ == "__main__":
     unittest.main()

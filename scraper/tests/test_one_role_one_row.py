@@ -32,6 +32,12 @@ class SameRole(unittest.TestCase):
         self.assertEqual(R.match({**copy, "location_scope": None}, [post(id=7)]), (7, "repost"))
         self.assertEqual(R.match({**copy, "location_scope": "us"}, [post(id=7)]), (None, None))
 
+    def test_a_repost_of_one_place_yields_to_a_role_open_in_several(self):
+        own = post(id=7, location_scope="multiple", location_scopes=["india", "us"])
+        copy = post(is_aggregator=True, target_id="linkedin")
+        for scope, want in (("us", 7), ("india", 7), (None, 7), ("uk", None)):
+            self.assertEqual(R.match({**copy, "location_scope": scope, "location_scopes": [scope] if scope else []}, [own])[0], want, scope)
+
     def test_a_repost_stands_for_nothing(self):
         self.assertEqual(R.match(post(), [post(id=7, is_aggregator=True)]), (None, None))
         self.assertEqual(R.match(post(is_aggregator=True), [post(id=7, is_aggregator=True)]), (None, None))
@@ -71,6 +77,22 @@ class Stored(unittest.TestCase):
         j.location_scope, j.is_aggregator = "india", agg
         j.compute_fingerprint()
         return j
+
+    def test_a_stored_role_gains_its_other_places_and_never_swaps_its_own(self):
+        url = "https://jobs.ashbyhq.com/onerole/1"
+        def read(location):
+            j = self.S.JobPosting(target_id=self.OWN, company="Onerole Works Ltd", title="Quantum Plumber", url=url, location=location, job_id="", posted_at=None)
+            j.compute_fingerprint()
+            self.db.insert_many([j])
+            with self.db.conn.cursor() as cur:
+                cur.execute("SELECT location, location_scope, location_scopes FROM jobs WHERE target_id = %s", (self.OWN,))
+                rows = cur.fetchall()
+            self.assertEqual(len(rows), 1)
+            return rows[0]
+        self.assertEqual(read(""), ("", "unspecified", []))
+        self.assertEqual(read("San Francisco"), ("San Francisco", "us", ["us"]))
+        self.assertEqual(read("San Francisco; Bengaluru"), ("San Francisco; Bengaluru", "multiple", ["india", "us"]))
+        self.assertEqual(read("Berlin")[0], "San Francisco; Bengaluru", "another main place is not an addition")
 
     def q(self, sql, *args):
         with self.db.conn.cursor() as cur:

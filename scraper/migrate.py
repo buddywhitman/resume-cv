@@ -120,15 +120,22 @@ def partition_company_daily(conn):
     _quick(conn, split, "company_daily by month")
 
 
+def every_place_read(conn) -> None:
+    """Nothing to change: the date this is recorded is the day the Ashby, Lever and Workable readers began to keep every
+    place of a posting, not only the first. intel.change_log reads it, because roles in several countries left the country
+    counts that day."""
+
+
 STEPS = (
     (1, "company_daily by month", partition_company_daily),
+    (2, "every place read", every_place_read),
 )
 
 
 def applied(conn) -> set:
+    import db_schema
     with conn.cursor() as cur:
-        cur.execute("CREATE TABLE IF NOT EXISTS schema_migrations (step INTEGER PRIMARY KEY, name TEXT NOT NULL,"
-                    " applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), ms INTEGER)")
+        cur.execute(db_schema.MIGRATIONS_SQL)
         cur.execute("SELECT step FROM schema_migrations")
         out = {r[0] for r in cur.fetchall()}
     conn.commit()

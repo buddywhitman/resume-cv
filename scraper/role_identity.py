@@ -44,16 +44,22 @@ def _text(v) -> str:
     return " ".join(str(v or "").lower().split())
 
 
+def _countries(row: dict) -> set:
+    """Every country a posting is open in: one role in the United States and India holds both, under the scope "multiple"."""
+    scope = _text(row["location_scope"])
+    return {_text(x) for x in row.get("location_scopes") or []} or ({scope} if scope not in ("", "unspecified") else set())
+
+
 def match(new: dict, kept: list):
     """(id of the live row that already stands for `new`, "repost" | "copy"), or (None, None).
 
-    new: is_aggregator, location_scope, location, job_id, target_id. kept: rows of the same role_key, the same fields and id."""
+    new: is_aggregator, location_scope, location_scopes, location, job_id, target_id. kept: rows of the same role_key, the same fields and id."""
     for row in kept:
         if row["is_aggregator"]:
             continue                        # a re-post never stands for anything
         if new["is_aggregator"]:
-            scope = _text(new["location_scope"])
-            if scope in ("", "unspecified") or scope == _text(row["location_scope"]):
+            # A re-post names one place of a role its employer opens in several, or none at all.
+            if _countries(new) <= _countries(row):
                 return row["id"], "repost"
         elif (row["target_id"] != new["target_id"] and _text(new["job_id"]) and _text(new["job_id"]) == _text(row["job_id"])
               and _text(new["location"]) == _text(row["location"])):

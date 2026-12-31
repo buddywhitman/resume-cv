@@ -378,6 +378,14 @@ class MixShift(unittest.TestCase):
         self.assertEqual((r["shifts"], r["reason"]), ([], "source_change:2026-07-01"))
         self.assertTrue(H.mix_shift(self.rows(), "by_function", ours=[D0 + dt.timedelta(days=2)])["shifts"])
 
+    def test_a_day_that_changed_only_the_country_counts_withholds_only_those(self):
+        day = D0 + dt.timedelta(days=30)
+        ours = [H.PlaceDay(day.year, day.month, day.day)]
+        self.assertTrue(H.mix_shift(self.rows(), "by_function", ours=ours)["shifts"])
+        rows = [dict(r, by_country=r["by_function"]) for r in self.rows()]
+        self.assertTrue(H.mix_shift(rows, "by_country")["shifts"])
+        self.assertIn("source_change", H.mix_shift(rows, "by_country", ours=ours)["reason"])
+
     def test_signals_bundle_carries_mix_shift(self):
         out = H.signals(flat(60), ["A"], D0 + dt.timedelta(days=59), mix_rows=self.rows())
         self.assertIn("by_function", out["mix_shift"])
