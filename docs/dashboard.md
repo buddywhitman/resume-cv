@@ -889,7 +889,8 @@ A reviewer's sector (reviewed_by set) survives refresh. Rebuild sectors with the
 **`/v1/intel/*` (#78 item 8).** Every workspace read except `settings` over an API key with
 the `signals` entitlement (organisation seats): `dashboard.intel_api` -> `intel_cached`, so the
 API and the workspace share one cache and one answer. `organizations.TIERS[*].intel_history_days`
-clamps `days` (trial 30, paid unlimited); `datasets` gates the bulk panels. Clients:
+clamps `days` (trial 30, paid unlimited); `datasets` gates the bulk panels. Every `/v1/intel` and `/v1/signals`
+answer carries `data_note` (`dashboard.DATA_NOTE`): open postings, not headcount or hires. Clients:
 `Guaq.intel()`, `guaq intel <name>`, and the MCP `intel_*` tools (stdio and, since plugin
 1.3.0 on 2026-11-16, the hosted connector: 19 tools).
 
