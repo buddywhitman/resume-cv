@@ -31,7 +31,6 @@ CLIENT = code("src/shell.html", "src/app.js", "consent.js", "jobmap.js", "dashbo
 VENDORS = [
     ("us.i.posthog.com", CLIENT, "PostHog"),
     ("clarity.ms", CLIENT, "Microsoft Clarity"),
-    ("fonts.googleapis.com", CLIENT, "Google Fonts"),
     ("logos.hunter.io", CLIENT, "Hunter"),
     ("openfreemap.org", CLIENT, "OpenFreeMap"),
     ("clerk", CLIENT, "Clerk"),

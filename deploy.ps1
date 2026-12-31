@@ -234,6 +234,15 @@ $Files = @(
     # Served at /assets/brand/wordmark-light.png - the real email letterhead (digest.py's
     # header_html, shared by digest/campaign_email/data_export). Without it every email's
     # header is a broken image, not a fallback to the old recreated band.
+    "assets/fonts/OFL.txt",
+    "assets/fonts/bricolage-latin-ext.2c8e73ed.woff2",
+    "assets/fonts/bricolage-latin.bfdc8b35.woff2",
+    "assets/fonts/bricolage-vietnamese.44fe22dd.woff2",
+    "assets/fonts/hanken-cyrillic-ext.4b175383.woff2",
+    "assets/fonts/hanken-latin-ext.2cba32d0.woff2",
+    "assets/fonts/jetbrains-latin.4f27206c.woff2",
+    "assets/fonts/hanken-latin.38c3847f.woff2",
+    "assets/fonts/hanken-vietnamese.560d9f41.woff2",
     "assets/brand/wordmark-light.png",
     "assets/brand/wordmark-dark.png",
     "assets/brand/apple-touch-icon-180.png",
