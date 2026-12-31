@@ -106,6 +106,19 @@ class Clearance(unittest.TestCase):
 
 
 
+class DomainFollowsTheField(unittest.TestCase):
+    def test_unspecified_domain_takes_the_fields_home(self):
+        self.assertEqual(reconcile_domain("unspecified", "Hair Stylist/Colorist", "hospitality/beauty_wellness"), "operations")
+        self.assertEqual(reconcile_domain("unspecified", "Digital IC Account Technology Executive", "business/sales/ae"), "business")
+        self.assertEqual(reconcile_domain("unspecified", "Associate", ""), "unspecified")
+
+    def test_restaurant_name_before_server(self):
+        text = "Serve guests food and beverages, handle customer service and point of sale."
+        self.assertEqual(classify_category("IHOP Server - Hixson", text), "hospitality/fnb")
+        for title in ("Process Server", "Linux Server - Austin", "SQL Server Administrator", "Server Engineer"):
+            self.assertNotEqual(classify_category(title, text), "hospitality/fnb", title)
+
+
 class FieldFromTheDescription(unittest.TestCase):
     """At a data or AI company every description says data and AI. The title has to agree."""
     ABOUT = ("Our data platform uses machine learning, data analysis, data science and AI software engineering. "

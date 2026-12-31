@@ -666,6 +666,7 @@ back. Public numbers were already direct-only (`LIVE_DIRECT`). Tests:
 - Restarts and the snapshot (2026-12-10). Each deploy restarts the dashboard. Before the snapshot, the index was then missing for 400-650 s, every feed request went to the SQL feed, and with 3 build slots (`FEED_BUILD_CONCURRENCY`) and 45 s of waiting (`FEED_BUILD_WAIT_S`) /api/jobs answered 503 "Busy" or 409 "superseded": 36 503s in the 14 minutes after one restart, and about 15 restarts that day. Now `LiveIndex.restore()` loads the last full build from disk (refused if it is older than `FEED_INDEX_SNAPSHOT_MAX_AGE_S`, 6 h, or was written by a different `feed_index.py`), serves it at once, applies a delta, then warms the caches. The browser also retries a 503 or 409 up to 5 times (honouring `Retry-After`) and a timeout once before it shows "Couldn't load jobs", and the onboarding match count sends `lane=ob` so it no longer cancels the feed's own request on the SQL path. Tests: `tests/test_feed_index.py` `SnapshotSurvivesRestart`.
 - Pitfalls found on prod (Oct 2026): carrying vocabulary-sized tables into a grown vocabulary (IndexError, every request fell back to SQL, #136); the warm-up's dense search tables evicting the city tables from the 48 MB budget (2.5 s first feeds, #143); Python loops in the delta holding the GIL (requests stalled each minute, #141). Measured after #143: every feed 115-205 ms in the engine, first feed after a build 174 ms.
 - Server: per-feed result LRU (bytes-bounded) in the engine, table cache per snapshot, response cache 60 s.
+- Engine time (December 2026): production p50 was 517 ms, p95 1.5 s on 810,000 roles. Copies of a posting are now found once per snapshot (`FeedIndex.copy_groups`), a person's skill counts are kept per snapshot (`skill_counts`), and sorting uses numpy's vectorised sort with ties repaired (`_stable_argsort`). On 810,000 synthetic rows: 419 to 216 ms signed out, 297 to 159 ms for a US engineer, 162 to 79 ms for a student in India, with the same rows in the same order.
 - Browser: answers per request URL for the visit, 10 minutes, dropped when the server's `index_version` changes (new build: new and closed roles) or the profile changes (`feedCacheClear` on onboarding/profile edits). The default feed's first page is kept in localStorage (`guaq.feedSnap`, 6 h) and painted instantly on the next visit, then replaced by the live answer. Roles only change with the index (scrapes every ~8 h, refresh passes, closings), so this is safe; eligibility changes come only from profile edits, which clear it.
 
 ### Analytics
@@ -1315,3 +1316,13 @@ A `/jobs` page with no saved copy is built on request, `HUB_COLD_RENDERS` at a t
 Search Console counted 43 server errors and Bing reported limited crawl capacity. `prewarm_hubs()` builds every
 listed page that has no saved copy, one every `HUB_PREWARM_PAUSE_S` seconds, never waiting for a render slot, at
 start-up plus ten minutes and every six hours after.
+
+## Stand-in fonts and the old `auth` parameter
+
+`src/app.css` names a resized Arial after each web font (`Bricolage Fallback`, `Hanken Fallback`). Without them the
+landing headline is first set in Windows' wide weight-800 face: two lines, then one, and the buttons move 86px. Desktop
+layout shift was 0.37 at the 75th percentile in December 2026; reproduced at 0.23 to 0.44 and 0.005 with the stand-ins.
+A new `font-family` that names a web font needs its stand-in too (`tests/test_landing_paper.py` checks).
+
+`/api/jobs?auth=national|international` is turned into `routes` on arrival, so the in-memory index answers it. It used
+to fall through to the SQL feed, up to 28 s on 810,000 rows.

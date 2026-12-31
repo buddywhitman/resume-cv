@@ -790,7 +790,7 @@ def domains(conn, apply_changes):
     with conn.cursor() as cur:
         cur.execute("SELECT id, title, industry_domain, category_path FROM jobs WHERE is_active "
                     "AND category_path IS NOT NULL AND category_path <> '' AND industry_domain = ANY(%s)",
-                    (sorted(_DOMAIN_CLAIMS()),))
+                    (sorted(_DOMAIN_CLAIMS()) + ["unspecified"],))
         rows = cur.fetchall()
     moves, todo, undo = Counter(), [], []
     for jid, title, dom, cat in rows:

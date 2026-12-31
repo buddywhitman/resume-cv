@@ -397,6 +397,46 @@ class Search(EngineCase):
         self.assertEqual(ids, [12])
 
 
+class Shortcuts(unittest.TestCase):
+    """The faster forms give exactly what the plain ones do."""
+
+    def test_sort_is_stable(self):
+        rng = np.random.default_rng(7)
+        for size, top in ((0, 5), (1, 5), (5000, 3), (5000, 2000), (5000, 1 << 62)):
+            key = rng.integers(0, top, size)
+            np.testing.assert_array_equal(fi._stable_argsort(key), np.argsort(key, kind="stable"))
+
+    def test_copies_keep_the_first(self):
+        rng = np.random.default_rng(7)
+        ix = fi.FeedIndex()
+        ix.n = 3000
+        ix._cache, ix._cache_bytes, ix._lock = fi.OrderedDict(), 0, fi.threading.Lock()
+        ix.company, ix.title, ix.loc = (rng.integers(0, 12, ix.n).astype(np.int32) for _ in range(3))
+        ix.alive = rng.random(ix.n) < 0.9
+        order = rng.permutation(np.flatnonzero(ix.alive))
+        seen, want = set(), []
+        for row in order:
+            k = (ix.company[row], ix.title[row], ix.loc[row])
+            if k not in seen:
+                seen.add(k)
+                want.append(row)
+        self.assertLess(len(want), len(order))
+        np.testing.assert_array_equal(fi._drop_copies(order, ix.copy_groups()), want)
+
+    def test_skill_counts(self):
+        rows = [["python", "sql"], [], ["go"], ["sql", "python", "go"], []]
+        ix = fi.FeedIndex()
+        ix.n = len(rows)
+        ix._cache, ix._cache_bytes, ix._lock = fi.OrderedDict(), 0, fi.threading.Lock()
+        ix.v_skill = fi._Vocab()
+        ix.skills_codes = np.array([ix.v_skill.code(s) for r in rows for s in r], dtype=np.int32)
+        ix.skills_ptr = np.cumsum([0] + [len(r) for r in rows])
+        self.assertEqual(ix.skill_counts(("python", "sql", "cobol")).tolist(), [2, 0, 0, 2, 0])
+        ix.skills_codes, ix.skills_ptr = ix.skills_codes[:0], np.zeros(ix.n + 1, dtype=np.int64)
+        ix._cache.clear()
+        self.assertEqual(ix.skill_counts(("python",)).tolist(), [0] * ix.n)
+
+
 class Deltas(unittest.TestCase):
     def test_a_delta_appends_new_rows_and_sync_drops_closed_ones(self):
         base = _index(ROWS[:10])

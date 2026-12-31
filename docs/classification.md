@@ -94,6 +94,7 @@
     that contradicts it, by the title's own domain else the category's neutral home; applied at ingest
     and to stored rows by `retag_jobs.py --domains`. Broad domains (business, operations, finance,
     marketing, consulting, hardware) are never touched.
+    A domain left `unspecified` takes its field's home (`DOMAIN_CATEGORY_HOME`): 2,300 business and hospitality rows.
   - `employment_type`: fellowship ("residency" is a work-authorisation phrase), postdoc and volunteer
     are title-only now, like volunteer already was; `--student-types` repairs stored rows (and
     new_grad rows typed internship off a description).

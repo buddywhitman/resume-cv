@@ -644,6 +644,31 @@ class FeedIndex:
             return out
         return self._cached(("aggtwin",), build)
 
+    def skill_counts(self, skills: tuple) -> np.ndarray:
+        """Per row, how many of `skills` it names. Kept per snapshot: every filter click by the
+        same person asks for the same count, and it took a third of a narrow feed's time."""
+        def build():
+            hits = np.flatnonzero(self.v_skill.mask(skills)[self.skills_codes])
+            rows = np.searchsorted(self.skills_ptr, hits, side="right") - 1
+            return np.bincount(rows, minlength=self.n).astype(np.int16)
+        return self._cached(("skillcount", skills), build)
+
+    def copy_groups(self) -> np.ndarray:
+        """Per row, a number shared by the live rows with the same employer, title and place, or
+        -1 where there is no other. Worked out once per snapshot, so a request only looks at the
+        copies: finding them among 650,000 sorted rows was a quarter of its time."""
+        def build():
+            out = np.full(self.n, -1, dtype=np.int32)
+            live = np.flatnonzero(self.alive)
+            key = np.zeros(len(live), dtype=np.int64)
+            for c in (self.company, self.title, self.loc):
+                key = key * np.int64(1000003) + c[live].astype(np.int64)    # wraps; collisions negligible
+            _, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+            more = cnt[inv] > 1
+            out[live[more]] = inv[more]
+            return out
+        return self._cached(("copies",), build)
+
     def sync_alive(self, active_ids: np.ndarray):
         """Flip rows that are no longer active (the stale sweep, a deactivation)."""
         if not self.n:
@@ -1044,6 +1069,7 @@ _EPOCH_HI = 4102444800          # 2100-01-01
 # penalty (suitability_scorer.age_penalty).
 _RECENCY_DAYS = np.array([3, 7, 14, 30, 60, 120])
 _RECENCY_PTS = np.array([0, -6, -12, -18, -24, -36, -48], dtype=np.int32)
+_RECENCY_BY_DAY = _RECENCY_PTS[np.searchsorted(_RECENCY_DAYS, np.arange(_RECENCY_DAYS[-1] + 2))]
 # Points alone did not stop a 140-day-old posting leading Best match, so within each match group
 # anything listed in the last STALE_LISTING_DAYS goes ahead of anything older.
 STALE_LISTING_DAYS = 60
@@ -1294,13 +1320,32 @@ def prewarm_search(ix: "FeedIndex", n: int = 200):
             ix.text_table("v_title", w)
 
 
-def _first_of_each(*cols) -> np.ndarray:
-    """Positions (ascending) of the first row for each distinct combination of the code columns."""
-    key = np.zeros(len(cols[0]), dtype=np.int64)
-    for c in cols:
-        key = key * np.int64(1000003) + np.asarray(c, dtype=np.int64)    # wraps; collisions negligible
-    _, first = np.unique(key, return_index=True)
-    return np.sort(first)
+def _drop_copies(order: np.ndarray, groups: np.ndarray) -> np.ndarray:
+    """`order` without the rows whose group (FeedIndex.copy_groups, by position) came earlier."""
+    g = groups[order]
+    at = np.flatnonzero(g >= 0)
+    if not len(at):
+        return order
+    _, first = np.unique(g[at], return_index=True)
+    keep = np.ones(len(order), dtype=bool)
+    keep[at] = False
+    keep[at[first]] = True
+    return order[keep]
+
+
+def _stable_argsort(key: np.ndarray) -> np.ndarray:
+    """np.argsort(key, kind="stable") for int64, about three times faster: numpy's default sort
+    uses the processor's vector instructions, and only equal keys then need putting in order."""
+    order = np.argsort(key)
+    if len(order) < 2:
+        return order
+    s = key[order]
+    same = s[1:] == s[:-1]
+    if same.any():
+        run = np.concatenate(([0], np.cumsum(~same)))
+        at = np.flatnonzero(np.concatenate((same, [False])) | np.concatenate(([False], same)))
+        order[at] = np.sort((run[at] << 32) | order[at]) & 0xFFFFFFFF
+    return order
 
 
 class Result:
@@ -1628,8 +1673,7 @@ class Engine:
         skills = sorted({str(s).strip().lower() for s in (p.get("skills") or []) if str(s).strip()})
         skill_hits = np.zeros(len(sub), dtype=np.int16)
         if skills:
-            st = ix.v_skill.mask(skills)
-            skill_hits = _csr_count_sub(ix, sub, st).astype(np.int16)
+            skill_hits = ix.skill_counts(tuple(skills))[sub]
             tt = ix.title_table_for(tuple(s for s in skills if len(s) >= 3))
             skill_hits = skill_hits + tt[ix.title[sub]].astype(np.int16)
         gate = self.study_gate(ix, p, sub, skill_hits)
@@ -1876,7 +1920,7 @@ class Engine:
             # newer looser role used to sit below an older exact one, so "Newest" was not.
             age = np.clip(age_s.astype(np.int64), 0, (1 << 30) - 1)
             skey = (tier.astype(np.int64) << 40) | age
-            order = np.argsort(skey, kind="stable")
+            order = _stable_argsort(skey)
         else:
             # One packed int64 key, one stable argsort (a lexsort over eight keys cost several
             # times more on the widest feeds). Most significant first:
@@ -1886,16 +1930,17 @@ class Engine:
             k_sk = np.where(exact, 0, 3 + sk_key).astype(np.int64)          # 0..3, skills first
             # Age is the posting date where the employer states one, else when we first saw it.
             age = np.clip(age_s.astype(np.int64), 0, (1 << 30) - 1)
-            fresh_rank = rank + _RECENCY_PTS[np.searchsorted(_RECENCY_DAYS, age // 86400)]
+            days = age // 86400
+            fresh_rank = rank + _RECENCY_BY_DAY[np.minimum(days, len(_RECENCY_BY_DAY) - 1)]
             k_rank = (_RANK_SPAN - 1 - np.clip(fresh_rank.astype(np.int64) + _RANK_OFFSET, 0, _RANK_SPAN - 1))
-            old = (age // 86400 > STALE_LISTING_DAYS).astype(np.int64)
+            old = (days > STALE_LISTING_DAYS).astype(np.int64)
             skey = ((tier.astype(np.int64) << 62) | (band.astype(np.int64) << 60) | (old << 59) | (k_sk << 57)
                    | (loose << 48) | (k_rank << 30) | age)
-            order = np.argsort(skey, kind="stable")
+            order = _stable_argsort(skey)
         # One row per identical posting. An employer that posts the same role several times
         # (JazzHR: five "Appointment Setter" ads, same title and place, five apply links) filled
         # a feed with copies, which read as a broken, random list. Keep the best-ranked copy.
-        order = order[_first_of_each(ix.company[sub][order], ix.title[sub][order], ix.loc[sub][order])]
+        order = _drop_copies(order, ix.copy_groups()[sub])
         # Compact dtypes: a result is cached per feed, and the widest feeds run to 500k rows.
         r.order = sub[order].astype(np.int32)
         r.exact = exact[order]
@@ -1917,8 +1962,9 @@ class Engine:
             ("field_far", fd >= 4), ("field_adjacent", fd == 3), ("field_root", fd == 2),
             ("field_profile", fd == 1), ("field_skills", sk_far),
         ]
+        loose_row = ~exact
         for name, mk in reasons:          # later entries win: field before place before chips
-            why = np.where(mk & ~exact, WHY_CODE[name], why).astype(np.int8)
+            np.putmask(why, mk & loose_row, WHY_CODE[name])
         r.why = why[order]
         # Facets: how many exact matches each pane option would give, other sections as they are.
         r.facets, r.option_totals = self.facets(ix, p, req, sub, sec, {
@@ -2067,14 +2113,6 @@ def _scopes_any_full(ix, table):
     if full[0] is not table:          # an id reused after eviction: recompute
         full = (table, _csr_any(ix.scopes_ptr, ix.scopes_codes, table))
     return full[1]
-
-
-def _csr_count_sub(ix, sub, table):
-    if not len(ix.skills_codes):
-        return np.zeros(len(sub), dtype=np.int32)
-    hit_all = table[ix.skills_codes].astype(np.int32)
-    csum = np.concatenate(([0], np.cumsum(hit_all)))
-    return csum[ix.skills_ptr[sub + 1]] - csum[ix.skills_ptr[sub]]
 
 
 _CITY_SCOPE_MEMO: dict = {}
