@@ -911,6 +911,12 @@ def mark_read_incomplete(reason: str) -> None:
 # the hash of what decided the read. A mutable dict for the same reason as above.
 read_meta_ctx: contextvars.ContextVar = contextvars.ContextVar("read_meta", default=None)
 
+# Fingerprints this board already has in Postgres, set by the run loop before a board is read. A
+# posting in it is only confirmed as still open: its stored tags are kept and the ones computed here
+# would be thrown away. Tagging them anyway held the event loop for up to 6,900 s on one board
+# (anduril, 2026-12-30) while every other board in the process ran into its time limit.
+known_fingerprints_ctx: contextvars.ContextVar = contextvars.ContextVar("known_fingerprints", default=None)
+
 
 def note_read(reported: Optional[int] = None, fetched: int = 0, capped: bool = False, reader: str = "") -> None:
     meta = read_meta_ctx.get()
@@ -1719,11 +1725,25 @@ class JobPosting:
     # Not a jobs column: the EvidenceRank trace (evidence/), stored beside the description
     # in job_descriptions so every tag can be traced to the atoms that produced it.
     evidence_trace: dict = field(default_factory=dict)
+    # Not a jobs column: this posting is already in Postgres, so enrich() was skipped.
+    already_held: bool = False
 
     def __post_init__(self) -> None:
         self.posted_at = parse_posted_date(self.posted_at)
         if self.title:
             self.title = clean_job_title(self.title)
+        known = known_fingerprints_ctx.get()
+        if known:
+            self.compute_fingerprint()
+            if self.fingerprint in known:
+                self.already_held = True
+                # Still counted: skill_syncer keeps the best single run over ALL open postings.
+                try:
+                    note_description(f"{self.title or ''} {self.description or ''}",
+                                     self.title or "", self.company or "")
+                except Exception as e:
+                    log.debug(f"skill count failed for {self.title!r}: {e}")
+                return
         self.enrich()
 
     def enrich(self) -> None:
@@ -2686,6 +2706,7 @@ class GreenhouseScraper:
 
         jobs = []
         for j in data.get("jobs", []):
+            await take_turn()
             title = j.get("title", "")
             location = j.get("location", {}).get("name", "")
             description = j.get("content", "")
@@ -2739,6 +2760,7 @@ class LeverScraper:
 
         jobs = []
         for j in data:
+            await take_turn()
             if not isinstance(j, dict):
                 continue
             title = j.get("text", "")
@@ -2815,6 +2837,7 @@ class AshbyScraper:
         # the cost is one `or` and it survives the next rename in either direction.
         postings = data.get("jobs") or data.get("jobPostings") or []
         for j in postings:
+            await take_turn()
             title = j.get("title", "")
             location = join_places([j.get("location") or j.get("locationName")] +
                                    [x.get("location") for x in j.get("secondaryLocations") or [] if isinstance(x, dict)],
@@ -9062,6 +9085,36 @@ def quiet_orphaned_playwright(loop, context: dict) -> None:
     loop.default_exception_handler(context)
 
 
+class LoopLag:
+    """Seconds this process's event loop spent blocked by work that never awaits (tagging a large
+    board, a slow database write). While it is blocked no board can make progress, so that time is
+    not the board's own and wait_for_hard does not charge it."""
+    STEP = 0.1
+    blocked = 0.0
+    last_turn = 0.0
+
+    @classmethod
+    async def watch(cls):
+        while True:
+            t = time.monotonic()
+            await asyncio.sleep(cls.STEP)
+            late = time.monotonic() - t - cls.STEP
+            if late > cls.STEP:
+                cls.blocked += late
+
+
+async def take_turn() -> None:
+    """Let the other boards run, at most once a second. Called between postings by the readers
+    that get a whole board in one response, where nothing else awaits for thousands of postings."""
+    if time.monotonic() - LoopLag.last_turn >= 1.0:
+        await asyncio.sleep(0)
+        LoopLag.last_turn = time.monotonic()
+
+
+# The most a limit may grow for blocked time, so a run still ends.
+LAG_CREDIT_MAX = float(os.getenv("LAG_CREDIT_MAX_SECONDS", "3600"))
+
+
 async def wait_for_hard(aw, timeout: float):
     """asyncio.wait_for, except the caller is released AT the deadline.
 
@@ -9069,11 +9122,22 @@ async def wait_for_hard(aw, timeout: float):
     (a Playwright context close, a hung socket) kept its concurrency slot far past the limit:
     measured 2026-10-11, targets with a 300s limit reported 850-900s (archer-aviation 851s,
     kuka 866s, micron 655s), each pinning one of six slots. Here the task is cancelled in
-    the background and its outcome ignored."""
+    the background and its outcome ignored.
+
+    Time the loop was blocked (LoopLag) is added to the limit, up to LAG_CREDIT_MAX."""
     task = asyncio.ensure_future(aw)
-    done, _ = await asyncio.wait({task}, timeout=timeout)
-    if task in done:
-        return task.result()
+    t0, blocked0 = time.monotonic(), LoopLag.blocked
+    while True:
+        credit = min(LoopLag.blocked - blocked0, LAG_CREDIT_MAX)
+        left = timeout + credit - (time.monotonic() - t0)
+        if left <= 0:
+            break
+        done, _ = await asyncio.wait({task}, timeout=left)
+        if not done and time.monotonic() - t0 > timeout + credit + 0.25:
+            # Woken late, so the loop was just blocked: let LoopLag record it before deciding.
+            done, _ = await asyncio.wait({task}, timeout=5 * LoopLag.STEP)
+        if task in done:
+            return task.result()
     task.cancel()
     task.add_done_callback(lambda t: t.cancelled() or t.exception())
     raise asyncio.TimeoutError()
@@ -9472,6 +9536,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 incomplete_token = read_incomplete_ctx.set(incomplete)
                 read_meta: dict = {}
                 read_meta_token = read_meta_ctx.set(read_meta)
+                existing_fps = db.get_existing_fingerprints(target["id"]) if not dry_run else set()
+                known_token = known_fingerprints_ctx.set(frozenset(existing_fps))
                 target_t0 = time.monotonic()
                 with ScrapeWarningCapture(log) as warnings_seen:
                     try:
@@ -9519,6 +9585,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         target_status, target_error = "error", str(t_err)
                 read_incomplete_ctx.reset(incomplete_token)
                 read_meta_ctx.reset(read_meta_token)
+                known_fingerprints_ctx.reset(known_token)
                 read_meta["duration_s"] = round(time.monotonic() - target_t0, 1)
                 # One greppable line per target so the slow tail of an 8-hourly run can be ranked
                 # (grep '[TIMING]' scraper.log) instead of guessed at.
@@ -9547,8 +9614,6 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     target_status, target_error = "degraded", "; ".join(incomplete)[:500]
 
                 try:
-                    existing_fps = db.get_existing_fingerprints(target['id']) if not dry_run else set()
-
                     # Sources whose list endpoint carries no description (Workday,
                     # SmartRecruiters, SuccessFactors, the Playwright fallback…) leave the
                     # tagger nothing but a title to read, which is why sponsorship,
@@ -9566,11 +9631,12 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     # EVIDENCE_BOILERPLATE=on applies it, off skips the pass. Shadow by
                     # default until PersonaBench has measured it (docs/evidencerank.md).
                     _bp_mode = os.environ.get("EVIDENCE_BOILERPLATE", "shadow")
-                    if _bp_mode != "off":
+                    # Only for postings about to be stored: the others keep the trace they have.
+                    if _bp_mode != "off" and any(not j.already_held for j in jobs):
                         try:
                             _bp = evidence_boilerplate.batch(
                                 [j.description for j in jobs if (j.description or "").strip()])
-                            for job in (jobs if _bp else []):
+                            for job in ([j for j in jobs if not j.already_held] if _bp else []):
                                 _bp_out = evidence_boilerplate_pass(job, _bp, apply=_bp_mode == "on")
                                 if _bp_out and job.evidence_trace:
                                     job.evidence_trace["boilerplate"] = _bp_out
@@ -9633,6 +9699,9 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                             all_new.append(job)
                         else:
                             if job.fingerprint not in existing_fps:
+                                if job.already_held:   # its URL changed after it was built
+                                    job.already_held = False
+                                    job.enrich()
                                 jobs_to_insert.append(job)
                                 existing_fps.add(job.fingerprint) # prevent duplicates within the same batch
 
@@ -9747,8 +9816,12 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
             # return_exceptions so one unhandled failure cannot abandon the whole run -
             # a partial pass is what left the catalogue stale in the first place.
+            lag_watch = asyncio.ensure_future(LoopLag.watch())
             results = await asyncio.gather(*(process_target(t) for t in pending),
                                            return_exceptions=True)
+            lag_watch.cancel()
+            if LoopLag.blocked > 60:
+                log.info(f"[LOOP] blocked {LoopLag.blocked:.0f}s in this run by work that does not await")
             if tracker:
                 tracker.finish()
             for t, r in zip(pending, results):

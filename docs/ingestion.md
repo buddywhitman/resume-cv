@@ -342,6 +342,15 @@ robots.txt is matched per RFC 9309 (`crawl_policy.Robots9309`: longest rule wins
 
 Workday tenants share one request gate (`WORKDAY_GLOBAL_CONCURRENCY`) and a short common cooldown after a 429; a read that runs out of time ends as partial.
 
+**A read costs what is new on the board, not its size (2026-12-31).** The run loop hands each board the fingerprints
+Postgres already holds (`known_fingerprints_ctx`). A posting in that set is confirmed as open and counted for
+`skill_candidates`, and not tagged: its new tags were always thrown away. Tagging them held the event loop, on the
+edge node for 6,914 s on one board (Anduril, 2,640 roles in one response), and every other board of that process
+ran into its limit meanwhile. Measured on a real board of 734 roles with 20 new: 74 s before, 2.5 s after.
+- `take_turn()` in the readers that get a whole board in one response lets the other boards run once a second.
+- `LoopLag` measures how long the loop was blocked, and `wait_for_hard` adds that to a board's limit, up to
+  `LAG_CREDIT_MAX_SECONDS` (3600). The run logs `[LOOP] blocked Ns` when it adds up to more than a minute.
+
 **429 strategy (2026-12-11).** Prod on 2026-12-11: 204 Workday boards `degraded`, 86,569 roles read against a
 192,716 peak; Workable 44 degraded, Oracle 4. Those boards are throttled per IP, not blocked, so the fix is
 pacing and resumption, not negotiation.
