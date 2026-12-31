@@ -65,6 +65,10 @@ def _d(s) -> _dt.date:
     return s if isinstance(s, _dt.date) and not isinstance(s, _dt.datetime) else _dt.date.fromisoformat(str(s)[:10])
 
 
+class PlaceDay(_dt.date):
+    """A day on which only the country counts changed meaning: it withholds a shift between countries, nothing else."""
+
+
 # ------------------------------------------------------------------------- the employer panel
 class Panel:
     """Employer-days that were actually read, compactly: four integer arrays per employer.
@@ -503,7 +507,7 @@ def mix_events(rows: list[dict], ours: Iterable = (), window: int = MIX_WINDOW) 
     NEW_GEO_MIN or more now. Leadership hiring: the lead_exec share is higher than `window` days
     ago by an exact test (p <= LEAD_P) and at least three roles were added."""
     rows = sorted((r for r in rows if r.get("observed", True)), key=lambda r: _d(r["d"]))
-    ours = sorted(_d(x) for x in ours)
+    ours = sorted(_d(x) for x in ours if not isinstance(x, PlaceDay))       # roles left the country counts, none was added
     out, seen_place, last_lead = [], set(), None
     for i, r in enumerate(rows):
         t = _d(r["d"])
@@ -545,7 +549,7 @@ def mix_shift(rows: list[dict], col: str, recent_days: int = 7, base_days: int =
         return {"col": col, "shifts": [], "reason": "no_observed_days"}
     last = _d(rows[-1]["d"])
     lo = last - _dt.timedelta(days=recent_days + base_days)
-    hit = [x for x in (_d(o) for o in ours) if lo < x <= last]
+    hit = [x for x in (_d(o) for o in ours if col == "by_country" or not isinstance(o, PlaceDay)) if lo < x <= last]
     if hit:
         return {"col": col, "shifts": [], "reason": f"source_change:{max(hit).isoformat()}"}
     rec = [r for r in rows if last - _dt.timedelta(days=recent_days) < _d(r["d"]) <= last]

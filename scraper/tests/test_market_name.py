@@ -65,11 +65,14 @@ class Name(Base):
 
     def test_every_dated_change_of_ours_is_on_the_chart_and_in_the_dataset(self):
         self.m.run("UPDATE panel_coverage SET read_states = '{\"complete\": 24}' WHERE snapshot_date >= %s", self.day - dt.timedelta(days=20))
+        self.m.run("INSERT INTO schema_migrations (step, name, applied_at) VALUES (2, 'every place read', %s) ON CONFLICT (step) DO UPDATE SET applied_at = EXCLUDED.applied_at", self.day - dt.timedelta(days=3))
+        self.addCleanup(self.m.run, "DELETE FROM schema_migrations WHERE step = 2")
         d = N.build(self.conn, KEY)
         cols, rows = datasets.build_method_changes(self.conn, self.day)
         log = {(c["date"], c["kind"], c["affects"], c["what"]) for c in d["change_log"]}
         self.assertEqual(log, {(r[0].isoformat(), *r[1:]) for r in rows})
-        self.assertIn("read_state", {c["kind"] for c in d["change_log"] if c["in_window"]})
+        self.assertLessEqual({"read_state", "places"}, {c["kind"] for c in d["change_log"] if c["in_window"]})
+        self.assertTrue(d["countries"]["why"], "country shares moved because of us")
         self.assertEqual({(c["date"], c["kind"]) for c in V.build(self.conn)["changes"]}, {x[:2] for x in log})
 
     def test_a_card_counts_the_postings_its_drawer_lists(self):

@@ -449,6 +449,18 @@ detail pages); (4) `"rss"`. A page with no JobPosting markup yields no record; n
 - Tests: `tests/test_custom_site.py` (recorded fixture shapes, request counting, 304 reuse,
   429/403 back-off, host spacing).
 
+## Every place of a posting (2026-12-31)
+Ashby (`secondaryLocations`), Lever (`categories.allLocations`) and Workable (`locations`) list every place a role is open in; we kept
+the first. On 76 Ashby and Lever boards sampled that day 354 of 3,606 roles had more than one, so a role in San Francisco and Bengaluru
+never reached anyone in India. `join_places` writes them all, "San Francisco; Bengaluru", the board's main place first:
+- `location_scopes` reads the countries from the whole text and the feed matches on any of them. A role in several countries has
+  `location_scope` "multiple", which our country counts leave out. The day this reached a database is `migrate.py` step 2, and
+  `intel.change_log` shows it, so shifts between countries are withheld around it.
+- The daily city counts and a card's first line use the first place, so keep the main one first.
+- On a re-read a stored text is replaced only when the new one starts with it, so another main place never overwrites a real one.
+- A re-post on an aggregator counts as a copy when its country is any of the role's (`role_identity.match`).
+- A missing place stays blank. Workable's used to be written as "Remote", and Lever's as the team's name; both invented a fact.
+
 ## Retire unconfirmed rows (2026-12-07/08)
 
 `scripts/maintenance/retire_unconfirmed_rows.py` hides active rows that no scan can confirm or retire:

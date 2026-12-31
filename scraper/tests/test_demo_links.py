@@ -66,11 +66,11 @@ class Rules(unittest.TestCase):
     def test_every_table_the_workspaces_read_is_on_the_list_or_left_out_on_purpose(self):
         # A missing one breaks a card in demos only, or quietly shows less (29 Dec 2026: panel_steps).
         private = {"coverage_requests", "edu_employers", "intel_lists", "intel_user_settings", "organization_members"}
-        not_asked = {"target_reads", "company_entity_versions"}     # daily jobs (market_panel, datasets), not an answer
+        not_asked = {"target_reads"}     # daily jobs (market_panel, datasets), not an answer
         src = {f.name: f.read_text(encoding="utf-8") for f in HERE.parent.glob("*.py")}
         made = set(re.findall(r"CREATE (?:UNLOGGED )?TABLE IF NOT EXISTS (?:public\.)?([a-z_]+)", "\n".join(src.values())))
         read = {t for name, s in src.items()
-                if re.match(r"(intel|entities|hiring_signals|market_panel|lm_\w+|vendors|signals|company_events|programmes|"
+                if re.match(r"(intel|entities|hiring_signals|market_\w+|lm_\w+|vendors|signals|company_events|programmes|"
                             r"public_numbers|state_regions|edu_employers|coverage_requests|live_query|labour_market\w*)\.py$", name)
                 for t in re.findall(r"\b(?:FROM|JOIN)\s+(?:public\.)?([a-z_]{4,})\b", s)} & made
         self.assertGreater(len(read), 10)
@@ -337,7 +337,8 @@ class DatabaseRole(unittest.TestCase):
             self.same_answers(live, demo, d.INTEL_WARM_QUERIES + [
                 ("series", {"days": ["90"], "dim": ["total"]}), ("series", one), ("lifecycle", one), ("signals", one), ("geography", one),
                 ("visa_series", one), ("company", {"company": ["Demo 00 Holdings"]}), ("entity", one), ("screener", {}),
-                ("compare", {"entity": ["T:DEMO00", "T:DEMO03"]}), ("movers", {"days": ["30"]})], market.clear)
+                ("compare", {"entity": ["T:DEMO00", "T:DEMO03"]}), ("movers", {"days": ["30"]}), ("brief", one), ("brief_roles", one),
+                ("name", one), ("evidence", {}), ("check_names", {"names": ["DEMO00\nNobody"]})], market.clear)
         finally:
             with demo.cursor() as cur:
                 cur.execute("SET search_path TO public")

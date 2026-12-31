@@ -647,6 +647,12 @@ CREATE OR REPLACE TRIGGER jobs_changed_upd AFTER UPDATE OF is_active ON jobs
 
 # Append-only log of every benchmark and sweep that could end up in a publication
 # (research_ledger.py, research/README.md). `payload` holds the whole entry as written to JSONL.
+# Which numbered steps of migrate.py ran here and when. Also in the schema so that intel.change_log can read a date from it
+# on a database no deploy has touched yet.
+MIGRATIONS_SQL = """
+CREATE TABLE IF NOT EXISTS schema_migrations (step INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), ms INTEGER);
+"""
+
 RESEARCH_LEDGER_SQL = """
 CREATE TABLE IF NOT EXISTS research_ledger (
     id        BIGSERIAL PRIMARY KEY,
@@ -677,7 +683,7 @@ CREATE TABLE IF NOT EXISTS hiring_index_published (
 JOBS_FULL_SCHEMA_SQL = (
     JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + ROLE_SOURCES_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
     + MARKET_PANEL_SQL + COMPANY_EVENTS_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
-    + HIRING_INDEX_SQL + BOARD_SEEN_SQL + JOBS_CHANGED_SQL
+    + HIRING_INDEX_SQL + BOARD_SEEN_SQL + JOBS_CHANGED_SQL + MIGRATIONS_SQL
 )
 
 

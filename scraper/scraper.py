@@ -596,6 +596,23 @@ async def fetch_posting(client: httpx.AsyncClient, job: "JobPosting",
     return "", []
 
 
+def join_places(places: list, remote: bool = False, limit: int = 500) -> str:
+    """Every place a posting names as one text, "San Francisco; New York City", the board's main place first.
+
+    The first place is the one the daily city counts use and the one a card shows, so its order matters.
+    `location_scopes` reads the rest, which is how a role in San Francisco and Bengaluru reaches people in both.
+    `remote` marks the main place, unless the board's own text says it already. Whole places only within `limit`."""
+    names = list(dict.fromkeys(" ".join(str(p).split()) for p in places if p and str(p).strip()))
+    if remote and not (names and "remote" in names[0].lower()):
+        names = [f"{names[0]} (Remote)"] + names[1:] if names else ["Remote"]
+    out = ""
+    for n in names:
+        if out and len(out) + 2 + len(n) > limit:
+            break
+        out = f"{out}; {n}" if out else n[:limit]
+    return out
+
+
 def apply_locations(job: "JobPosting", places: list) -> bool:
     """Replace a placeholder location ("5 Locations") with the places the posting lists.
     A real location is never overwritten; nothing found leaves the row as it was."""
@@ -2115,17 +2132,17 @@ class DB:
         try:
             with self.conn.cursor() as cur:
                 cur.execute("SELECT r.role_key, j.id, COALESCE(j.is_aggregator, FALSE), j.location_scope, j.location, j.job_id, "
-                            "j.target_id FROM job_roles r JOIN jobs j ON j.id = r.job_id "
+                            "j.target_id, j.location_scopes FROM job_roles r JOIN jobs j ON j.id = r.job_id "
                             "WHERE r.role_key = ANY(%s) AND j.is_active", (wanted,))
                 kept: dict = {}
-                for k, jid, agg, scope, loc, ref, tid in cur.fetchall():
+                for k, jid, agg, scope, loc, ref, tid, scopes in cur.fetchall():
                     kept.setdefault(k, []).append({"id": jid, "is_aggregator": agg, "location_scope": scope, "location": loc,
-                                                   "job_id": ref, "target_id": tid})
+                                                   "job_id": ref, "target_id": tid, "location_scopes": scopes})
                 out, known = [], []
                 for j in jobs:
                     jid, kind = role_identity.match(
                         {"is_aggregator": bool(j.is_aggregator), "location_scope": j.location_scope, "location": j.location,
-                         "job_id": j.job_id, "target_id": j.target_id}, kept.get(keys[id(j)], []))
+                         "job_id": j.job_id, "target_id": j.target_id, "location_scopes": j.location_scopes}, kept.get(keys[id(j)], []))
                     if jid is None:
                         out.append(j)
                     else:
@@ -2163,6 +2180,11 @@ class DB:
                         -- text beside real countries because location was never updated).
                         location = CASE WHEN jobs.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
                                          AND NOT EXCLUDED.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
+                                    THEN EXCLUDED.location
+                                    -- The same main place with more after it, or a blank that now has a place: the
+                                    -- card must show the places the countries beside it were read from.
+                                    WHEN COALESCE(jobs.location, '') = '' OR starts_with(EXCLUDED.location, jobs.location || ';')
+                                         OR starts_with(EXCLUDED.location, jobs.location || ' (Remote)')
                                     THEN EXCLUDED.location ELSE jobs.location END,
                         location_scope = CASE WHEN EXCLUDED.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
                                               AND cardinality(COALESCE(jobs.location_scopes, '{}')) > 0
@@ -2721,7 +2743,7 @@ class LeverScraper:
                 continue
             title = j.get("text", "")
             cats = j.get("categories", {})
-            location = cats.get("location", cats.get("team", "")) if isinstance(cats, dict) else ""
+            location = join_places([cats.get("location")] + list(cats.get("allLocations") or [])) if isinstance(cats, dict) else ""
             desc_text = j.get("descriptionPlain", "")
             
             lists_text_parts = []
@@ -2794,7 +2816,9 @@ class AshbyScraper:
         postings = data.get("jobs") or data.get("jobPostings") or []
         for j in postings:
             title = j.get("title", "")
-            location = j.get("location") or j.get("locationName") or ""
+            location = join_places([j.get("location") or j.get("locationName")] +
+                                   [x.get("location") for x in j.get("secondaryLocations") or [] if isinstance(x, dict)],
+                                   remote=bool(j.get("isRemote")))
             description = j.get("descriptionPlain") or ""
             # Ashby exposes unlisted/draft postings on the same endpoint; they are not
             # applyable and must not reach the feed.
@@ -2802,8 +2826,6 @@ class AshbyScraper:
                 continue
             if not is_eligible(title, location, description):
                 continue
-            if j.get("isRemote") and "remote" not in location.lower():
-                location = f"{location} (Remote)".strip()
             posting = JobPosting(
                 target_id=target["id"],
                 company=target["name"],
@@ -5322,16 +5344,13 @@ class WorkableScraper:
             # URL format: https://apply.workable.com/{slug}/j/{shortcode}/
             job_url = f"https://apply.workable.com/{slug}/j/{shortcode}/" if slug else target.get("careers_url", "")
 
-            loc_dict = j.get("location", {}) or {}
-            country = loc_dict.get("country", "")
-            city = loc_dict.get("city", "")
-            loc_str = f"{city}, {country}" if city and country else (country or city or "Remote")
+            # Every place the board shows, the main one first. No place and no remote flag stays blank: it was once
+            # written as "Remote", which offered the role to everyone.
+            loc_str = join_places([", ".join(x for x in (p.get("city"), p.get("country")) if x)
+                                   for p in [j.get("location") or {}] + [q for q in j.get("locations") or [] if not q.get("hidden")]],
+                                  remote=bool(j.get("remote")))
 
-            published = j.get("published", "")
-            try:
-                posted_at = datetime.fromisoformat(published.replace("Z", "+00:00")).date() if published else datetime.now().date()
-            except Exception:
-                posted_at = datetime.now().date()
+            posted_at = str(j.get("published") or "")[:10]       # blank when the board gives none: never today's date
 
             if not is_eligible(title, loc_str, j.get("description", "")):
                 continue
