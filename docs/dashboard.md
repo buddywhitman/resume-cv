@@ -816,7 +816,9 @@ One `employed_hiring` row per exportable ticker per observed day goes into `mark
 turns the write off). Symbols are bare US and bare NSE (`X.US` maps back to `X`); other
 exchanges are skipped because market-os has no prices for them. `asof_ts` is the snapshot day,
 `knowledge_ts` is when we computed it, and backfilled rows carry `backfilled: true`, so a
-backtest never sees a number before it existed. Rules: no row below 10 open roles, no row
+backtest never sees a number before it existed. A row settles the morning after its day; replacing it
+later takes `--backfill --revise`, which raises `revision`. Rules: no first row below 10 open roles, and a
+published ticker that falls below keeps a `below_floor` row without percentages; no row
 whose chained index collapsed to 1 or below, the 28-day change is blank when a coverage step
 or new board falls inside the window. A `_employed` broadcast row carries market, US, India
 and engineering indices. The daily step runs after `panel_snapshot` in `ops/edge-node/bin/maintenance.sh`

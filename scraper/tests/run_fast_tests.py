@@ -67,6 +67,7 @@ EXCLUDED_FROM_FAST_UNIT = {
     "test_panel_reads",
     "test_read_ledger",
     "test_one_change",
+    "test_dataset_vintages",
     "test_market_series_store",
     "test_risk_gate_e2e",
     "test_admin_issue_api_key",

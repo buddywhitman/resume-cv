@@ -122,9 +122,9 @@ Benefit lines on the pricing table (`dodo_payments.PLAN_FEATURES`):
 - **pro**: Every role you're eligible for - no 10-match cap; Alerts for any company, not just your list - notified the moment they post; API access (500 calls a day); Everything in Free
 - **ultimate**: Everything in Pro; Referral contacts at the company, for any role; Outreach messages drafted for you; API access (2,000 calls a day)
 
-## Datasets (7), from `datasets.DATASETS`
+## Datasets (9), from `datasets.DATASETS`
 
-`company_breakdown`, `company_daily`, `earnings_events`, `entity_map`, `market_breakdown`, `ticker_features`, `ticker_signals`
+`company_breakdown`, `company_daily`, `earnings_events`, `entity_map`, `market_breakdown`, `method_changes`, `ticker_features`, `ticker_signals`, `universe`
 
 ## Public pages (24), from `dashboard.py` routes
 

@@ -70,7 +70,7 @@ def apply_live(live: dict | None) -> bool:
 # (dataset, rows, megabytes, what is in it) - catalog read 2026-11-16.
 DATASETS = [
     ("company_breakdown", 25_927_718, 107.7, "Per employer and day: function, seniority, country, skills"),
-    ("entity_map", 2_420_751, 59.3, "Security master as of each day: employer to ticker, sector, size band"),
+    ("entity_map", 2_420_751, 59.3, "Security master as we held it each day: employer to ticker, sector, size band"),
     ("company_daily", 1_716_065, 44.3, "Per employer and day: open roles, opens, closes, coverage flags"),
     ("market_breakdown", 2_874_200, 37.8, "Market totals by dimension, raw and ex-coverage-change"),
     ("ticker_features", 16_994, 0.9, "Chained same-store index, 7 and 28 day change, knowledge_ts"),
@@ -141,8 +141,8 @@ SEGMENTS = [
     {"id": "quant", "label": "Quants and systematic funds",
      "question": "Is there a clean, point-in-time hiring feature per ticker that I can join to my price panel?",
      "uses": ["Daily Parquet joined to a price panel on knowledge_ts",
-              "Security master as of each day, so history is not rewritten",
-              "A dated restatement log for every change in how we read a board"],
+              "Employer-to-ticker mapping with its own dates, so a past day keeps the mapping we held then",
+              "Finished days are never rewritten; our own method changes are a dated dataset"],
      "endpoints": ["ticker_features", "company_daily", "entity_map", "/v1/intel/series"],
      "code": "guaq datasets ticker_features --download ./employed --since 2026-10-01\n"
              "duckdb -c \"SELECT * FROM read_parquet('employed/ticker_features/**/*.parquet', hive_partitioning=1)\"",
@@ -513,7 +513,7 @@ def _delivery(f) -> str:
     return f"""
 <section id="delivery" aria-labelledby="h-delivery">
   <h2 id="h-delivery">Delivered the way research desks already work</h2>
-  <p>Six daily Parquet datasets for pandas, DuckDB, Polars or Spark (Hive-partitioned, zstd, sha256 catalog), and every workspace view
+  <p>Nine Parquet datasets for pandas, DuckDB, Polars or Spark (six daily panels, Hive-partitioned, and three snapshots; zstd, sha256 catalog), and every workspace view
   as a <code>/v1/intel</code> endpoint. Catalog read 2026-11-16, 64 daily partitions each.</p>
   <div class="b-tbl"><table>
     <thead><tr><th>Dataset</th><th class="b-r">Rows</th><th class="b-r">Size</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Relative size</span></th><th>What is in it</th></tr></thead>
@@ -543,8 +543,8 @@ def _vendors() -> str:
 def _method() -> str:
     items = [
         ("Same-store indices", "A board we add or repair is excluded from the chain, so a data change does not read as hiring. Raw counts are also provided, labelled raw."),
-        ("Point in time", "Every feature row carries asof_ts and knowledge_ts. The security master is stored as of each day, so history is not silently rewritten."),
-        ("A restatement log", "When we change how a board is read, the change is dated in a log and flagged on the affected rows."),
+        ("Point in time", "Every row carries knowledge_ts, when we computed it, and a finished day's file never changes. Mapping changes are stored with their dates; days from before that history are marked reconstructed."),
+        ("Our own changes are dated", "Changes to how we read, tag or map are listed by day in the method_changes dataset. A board whose number jumped because of us is flagged on its rows."),
         ("Stated is not inferred", "Visa sponsorship is only ever what the posting says. Sectors from GICS, ICB or NSE labels are kept apart from our inferred ones."),
         ("No fabricated fields", "A missing value stays missing. We would rather drop a row than guess a sector, size or employer."),
         ("What is read", "Public careers pages and applicant-tracking endpoints that employers publish. No logins, no proxies, no CAPTCHA solving."),
@@ -745,7 +745,7 @@ def llms_section(base: str) -> str:
             f"- [Hiring intelligence page]({base}/{SLUG}): daily employer-board hiring panel "
             f"({_n(f['live_postings'])} live postings and {_n(f['boards'])} boards as of {f['as_of']}, "
             f"{_n(f['tickers'])} tickers as of {f['ledger_as_of']}, "
-            f"{panel_days_today()} days of history as of {datetime.date.today().isoformat()}), by API (/v1/intel) and as six daily Parquet datasets (/v1/datasets)\n"
+            f"{panel_days_today()} days of history as of {datetime.date.today().isoformat()}), by API (/v1/intel) and as Parquet datasets (/v1/datasets)\n"
             f"{audience_llms_lines(base)}"
             f"- Persona endpoints (GET /v1/intel/<name>, per audience): {_persona_endpoints()}. "
             f"Also in the hosted MCP connector (one intel_ tool per view) and the guaq CLI (guaq intel <endpoint> --param key=value); GET /v1/intel lists the ones your organisation may call\n"
@@ -850,16 +850,16 @@ AUDIENCES = {
                  "For hedge funds, systematic desks, banks and research."),
         "who": "Hedge funds, HFT, systematic managers, investment banks, equity research, macro.",
         "cases": [
-            ("Ticker hiring features", "Chained same-store index, 7 and 28 day change and knowledge_ts per ticker, joinable to a price panel without look-ahead.", "Tickers and series"),
+            ("Ticker hiring features", "Chained same-store index, 7 and 28 day change and knowledge_ts per ticker, joinable to a price panel on the time each row was known. Rows we computed later are marked.", "Tickers and series"),
             ("Same-store series", "Boards we add or repair stay out of the chain, so coverage never reads as a surge. Raw counts are labelled raw.", "Same-store index"),
             ("Movers, sectors and visa breaks", "Biggest changes by sector, industry and size band; stated visa-sponsorship shifts only, never inferred.", "Movers, sectors"),
-            ("Daily Parquet datasets", "Seven Hive-partitioned datasets with a sha256 catalog, readable from pandas, DuckDB, Polars or Spark.", "Datasets"),
+            ("Daily Parquet datasets", "Nine Parquet datasets with a sha256 catalog, readable from pandas, DuckDB, Polars or Spark.", "Datasets"),
             ("API, client, CLI and MCP", "Every workspace view is an endpoint under /v1/intel on an organisation API key.", "Data and API"),
         ],
         "faq": [
             ("Does the data predict prices?", "We make no such claim. The panel is descriptive and you decide what to do with it."),
             ("How long is the history?", f"{{DAYS}} days as of {{TODAY}}, from {FACTS['panel_start']}. Buyers used to multi-year panels should treat this as a growing pilot."),
-            ("Is the mapping point in time?", "The security master is stored as of each day, and every feature row carries asof_ts and knowledge_ts."),
+            ("Is the mapping point in time?", "Each mapping change is stored with the day we made it, and a finished day keeps the mapping we held then. Days from before that history began are marked reconstructed. Every row carries knowledge_ts."),
         ],
     },
 }
