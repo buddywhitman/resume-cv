@@ -25,6 +25,7 @@ import numpy as np
 import city_resolver
 import intel
 import labour_market as lm
+import official_stats
 import state_regions
 
 WINDOW = 30
@@ -376,6 +377,7 @@ def lm_coverage(ctx, conn, query):
         known=_known(ctx, rows, countries),
         largest=[{"company": names[i], "roles": int(cnt[i]), "share": lm._r(cnt[i] / n)} for i in order],
         breaks=events, breaks_complete=complete,
+        official=_safe(conn, lambda: official_stats.for_regions(conn, regions, countries)) if regions else None,
         grades=[{"grade": g, "roles": r, "employers": e, "effective_employers": x} for g, r, e, x in lm.GRADES],
         method=lm.METHOD_ROLES + " boards: careers boards behind the employers with a role here, wherever those boards post. "
                "first_week: the first week this region was read at scale. effective_employers = 1 / the sum of squared employer "

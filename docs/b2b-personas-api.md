@@ -611,6 +611,20 @@ Params: filters; `region=` or `country`/`state`/`city` (none = the whole index).
 `known`: roles with that field known (`state` for India and the United States only). `breaks`: days our own reading
 changed for many employers at once; `breaks_complete` false means only the re-tag days are listed so far.
 
+`official`: what a statistical office publishes for the region, or null when no region is asked for.
+
+```json
+{"at_this_level": false,
+ "figures": [{"source": "bls_jolts", "name": "US Bureau of Labor Statistics, JOLTS", "region": "country:us", "unit": "vacancies",
+   "period": "2026-10", "value": 7739000, "rse": null, "flag": "provisional", "earlier": null, "every": "month", "seasonally_adjusted": true,
+   "counts": "...", "credit": "...", "url": "https://www.bls.gov/jlt/", "retrieved_at": "2027-01-03", "checked_at": "2027-01-03",
+   "points": [{"period": "2026-09", "value": 7525000}, {"period": "2026-10", "value": 7739000}]}]}
+```
+
+`at_this_level` false: the office has nothing for this state or city, and `figures` are for its whole country. An empty `figures`
+means we hold none. `earlier` is the value first published, when it was revised since. The filters never apply to these. Do not
+divide one of these by ours: an office estimates open vacancies from a survey of all employers, we count adverts on careers pages.
+
 ## `lm_portfolio`
 
 Params: `companies=` names or entity keys, comma list, max 50 (a key like `T:NVDA` rolls up

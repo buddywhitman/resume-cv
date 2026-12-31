@@ -13615,7 +13615,7 @@ function iaLine(el, series, opts){
   });
   [0, Math.floor((dates.length - 1) / 2), dates.length - 1].forEach(function(i, n, arr){
     if (n > 0 && i === arr[n - 1]) return;
-    svg.push("<text class='ia-ax' x='" + x(i).toFixed(1) + "' y='" + (H - 6) + "' text-anchor='" + (n === 0 ? "start" : n === 2 ? "end" : "middle") + "'>" + esc(String(dates[i]).slice(5)) + "</text>");
+    svg.push("<text class='ia-ax' x='" + x(i).toFixed(1) + "' y='" + (H - 6) + "' text-anchor='" + (n === 0 ? "start" : n === 2 ? "end" : "middle") + "'>" + esc(opts.xfmt ? opts.xfmt(dates[i]) : String(dates[i]).slice(5)) + "</text>");
   });
   (opts.gaps || []).forEach(function(d){       // days nobody read: a band, so a hole in the line is never taken for a quiet day
     var i = dates.indexOf(d), w = dates.length < 2 ? 4 : (W - ml - mr) / (dates.length - 1); if (i < 0) return;
@@ -13673,7 +13673,7 @@ function iaLine(el, series, opts){
         esc(p && p.v !== null && p.v !== undefined ? (opts.yfmt ? opts.yfmt(p.v) : iaFmt(p.v)) : "–") + "</b></div>";
     }).join("");
     var an = annot.filter(function(a){ return a.d === dates[i]; }).map(function(a){ return "<div class='ia-tipnote'>" + esc(a.t) + "</div>"; }).join("");
-    tip.innerHTML = "<div class='ia-tipd'>" + esc(dates[i]) + "</div>" + rows + an;
+    tip.innerHTML = "<div class='ia-tipd'>" + esc(opts.xfmt ? opts.xfmt(dates[i]) : dates[i]) + "</div>" + rows + an;
     tip.style.display = "block";
     var left = (x(i) / W) * r.width;
     tip.style.left = Math.min(Math.max(0, left + 12), r.width - tip.offsetWidth - 4) + "px";
@@ -18239,6 +18239,42 @@ iaTab("gov_forecast", function(sec){
   };
 });
 
+// "2026-10" is October 2026, "2026-Q3" is Q3 2026.
+function govPeriod(p){
+  var m = /^(\d{4})-(Q\d|\d\d)$/.exec(p || ""); if (!m) return String(p || "");
+  return (m[2].charAt(0) === "Q" ? m[2] : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m[2] - 1]) + " " + m[1];
+}
+// What a statistical office publishes, beside our own line. Two charts with their own axes: the office estimates open
+// vacancies from a survey, we count adverts, and a ratio of the two would mean nothing.
+function govOfficial(el, d){
+  var o = d.official || {}, F = o.figures || [], places = IA.f.region || [], sub = !o.at_this_level && places.some(function(p){ return govKind(p) !== "country"; });
+  var india = places.some(function(p){ return /^(country:india|state:in-)/.test(p); });
+  if (!F.length) {
+    el.innerHTML = iaEmpty("No official vacancy figures here.", india ? "We found no official count of vacancies for India or its states. EPFO counts payroll additions and PLFS counts people in work or looking for it." : "");
+    return;
+  }
+  var said = function(f){ return govNum(f.value) + " vacancies, " + govPeriod(f.period) + (f.flag ? " (" + f.flag + ")" : "") + (f.rse != null ? ", relative standard error " + f.rse + "%" : ""); };
+  var note = function(f){
+    return "<p class='sub ia-small'>" + esc(f.counts || "") + (f.seasonally_adjusted === true ? " Adjusted for the season." : f.seasonally_adjusted === false ? " Not adjusted for the season." : "") +
+      (f.earlier ? " First published as " + esc(govNum(f.earlier.value)) + ", read " + esc(govDate(f.earlier.retrieved_at)) + "." : "") +
+      " " + esc(f.credit) + " Last checked " + esc(govDate(f.checked_at)) + ". <a href='" + esc(f.url) + "' target='_blank' rel='noopener'>Open the source</a></p>";
+  };
+  var lead = (sub ? "<p class='gov-lead'><b>No official figure at this level.</b> These are for the whole country.</p>" : "");
+  if (F.length === 1) {
+    var f = F[0], nm = iaRegionLabel(f.region);
+    el.innerHTML = lead + "<p class='gov-lead'><b>" + esc(nm) + ":</b> " + esc(said(f)) + "</p><div class='ia-two'><div><div class='sec-h'>Open vacancies, official</div><div id='gvO1'></div></div>" +
+      "<div><div class='sec-h'>New roles we saw each week</div><div id='gvO2'></div></div></div>" + note(f) +
+      "<p class='sub ia-small'>Compare the direction, not the size. The office counts every kind of employer; we count roles advertised on employers' own careers pages." +
+      (govFilterText() ? " Your filters apply to our line and not to the official one." : "") + "</p>";
+    iaLine($("gvO1"), [{ name: nm, slot: 1, points: f.points.map(function(p){ return { d: p.period, v: p.value }; }) }], { title: "Open vacancies, official", zero: true, marks: [], xfmt: govPeriod, yfmt: function(v){ return iaFmt(Math.round(v)); } });
+    govLines($("gvO2"), [[f.region]]);
+    return;
+  }
+  el.innerHTML = lead + "<div id='gvOt'></div>" + F.filter(function(f, i){ return F.findIndex(function(g){ return g.source === f.source; }) === i; }).map(note).join("");
+  govTable($("gvOt"), [iaCol("place", "Country", "t"), Object.assign(iaCol("value", "Open vacancies", "n"), { fmt: function(r){ return esc(govNum(r.value)); } }), iaCol("period", "Period", "t"), iaCol("flag", "Note", "t"), iaCol("name", "Source", "t")],
+    F.map(function(f){ return { place: iaRegionLabel(f.region), value: f.value, period: govPeriod(f.period), flag: f.flag || "", name: f.name }; }), { csv: "official_vacancies", all: true }, d);
+}
+
 iaTab("gov_evidence", function(sec){
   sec.innerHTML = govHead("Evidence base", "What the figures for this region rest on, and what they leave out.") + "<div id='gvOut'></div>" + iaHow(["live", "same", "src", "flow"]);
   return function(){
@@ -18249,8 +18285,9 @@ iaTab("gov_evidence", function(sec){
         $("gvOut").innerHTML = iaKpis([{ k: "Advertised roles", v: govNum(d.total), s: "on employers' own careers pages" }, { k: "Employers", v: govNum(b.employers), s: d.boards != null ? "read from " + govNum(d.boards) + " careers boards" : "" },
           { k: "Independent employers", v: govNum(Math.round(b.effective_employers)), s: "what " + govNum(b.employers) + " come to once size is counted" }, { k: "Days read", v: govNum(p.days), s: p.first ? govDate(p.first) + " to " + govDate(p.last) : "no daily record yet" }], govCtx(d)) +
           "<div class='ia-two'><div class='card ia-card' data-tour='grade'><div class='sec-h'>How the base is graded</div><div id='gvG'></div></div>" + iaCard("gvK", "What postings say") + "</div>" +
-          "<div class='ia-two'>" + iaCard("gvT", "Largest employers", { sub: "The ten largest hold " + iaPc(b.top10_share) + " of the roles." }) + iaCard("gvB", "Days our own reading changed") + "</div>" +
-          "<div class='card ia-card'><div class='sec-h'>Who is not in these figures</div><ul class='gov-list'><li>Informal and own-account work, and small firms without a careers page.</li><li>Jobs filled through agencies, referrals, job fairs or notice boards.</li><li>Employers whose site we cannot read yet, some of them large.</li><li>Large cities are over-represented: that is where employers with careers pages advertise.</li><li>These are advertised roles, not vacancies, hires or jobs created." + (IA.f.region.some(function(p){ return /^(country:india|state:in-)/.test(p); }) ? " We found no official count of vacancies for Indian states to set beside them." : "") + "</li></ul></div>";
+          "<div class='ia-two'>" + iaCard("gvT", "Largest employers", { sub: "The ten largest hold " + iaPc(b.top10_share) + " of the roles." }) + iaCard("gvB", "Days our own reading changed") + "</div>" + iaCard("gvO", "Official vacancy figures") +
+          "<div class='card ia-card'><div class='sec-h'>Who is not in these figures</div><ul class='gov-list'><li>Informal and own-account work, and small firms without a careers page.</li><li>Jobs filled through agencies, referrals, job fairs or notice boards.</li><li>Employers whose site we cannot read yet, some of them large.</li><li>Large cities are over-represented: that is where employers with careers pages advertise.</li><li>These are advertised roles, not vacancies, hires or jobs created." + "</li></ul></div>";
+        govOfficial($("gvO"), d);
         $("gvG").innerHTML = "<table class='ia-table gov-grade'><thead><tr><th>Base</th><th class='num'>Roles</th><th class='num'>Employers</th><th class='num'>Independent</th><th>What we show</th></tr></thead><tbody>" +
           (d.grades || []).map(function(g){ return "<tr" + (g.grade === b.grade ? " class='on'" : "") + "><td>" + esc(GOV_GRADE[g.grade]) + "</td><td class='num'>" + g.roles + "+</td><td class='num'>" + g.employers + "+</td><td class='num'>" + g.effective_employers + "+</td><td>Shares and changes</td></tr>"; }).join("") +
           "<tr" + (b.grade === "thin" ? " class='on'" : "") + "><td>Thin base</td><td class='num'>31+</td><td class='num'>any</td><td class='num'>any</td><td>Counts and names only</td></tr><tr" + (b.grade === "too_few" ? " class='on'" : "") + "><td>Too few roles</td><td class='num'>30 or fewer</td><td class='num'>any</td><td class='num'>any</td><td>The postings only</td></tr></tbody></table>" +
@@ -18260,7 +18297,8 @@ iaTab("gov_evidence", function(sec){
         var KN = { tagging: "how we read skills or titles changed", new_boards: "many boards added", coverage_steps: "many boards read differently" };
         $("gvB").innerHTML = (d.breaks || []).length ? "<ul class='gov-list'>" + d.breaks.slice(-8).map(function(x){ return "<li><b>" + esc(govDate(x.d)) + "</b> " + esc((x.kinds || []).map(function(k){ return KN[k] || k; }).join(", ")) + "</li>"; }).join("") + "</ul><p class='sub ia-small'>A step on one of these days is ours, not the employers'." + (d.breaks_complete ? "" : " Board changes are still being counted; only re-reads are listed.") + "</p>" : iaEmpty("None in the record we hold.", "");
         var all = [["Roles", b.roles], ["Employers", b.employers], ["Independent employers", b.effective_employers], ["Careers boards", d.boards], ["Base", GOV_GRADE[b.grade]], ["Largest employer share", b.top_employer ? b.top_employer.share : ""], ["Ten largest share", b.top10_share], ["First day read", p.first], ["Last day read", p.last], ["Days read", p.days], ["First full week", d.first_week]]
-          .concat((d.known || []).map(function(k){ return [k.label + " known", k.share]; })).concat((d.breaks || []).map(function(x){ return ["Reading changed", x.d + " " + (x.kinds || []).join(" ")]; })).map(function(x){ return { k: x[0], v: x[1] == null ? "" : x[1] }; });
+          .concat((d.known || []).map(function(k){ return [k.label + " known", k.share]; })).concat((d.breaks || []).map(function(x){ return ["Reading changed", x.d + " " + (x.kinds || []).join(" ")]; }))
+          .concat(((d.official || {}).figures || []).map(function(f){ return ["Official vacancies, " + iaRegionLabel(f.region) + ", " + govPeriod(f.period) + " (" + f.name + ")", f.value]; })).map(function(x){ return { k: x[0], v: x[1] == null ? "" : x[1] }; });
         var m = [["Region", govName()], ["Filters", govFilterText() || "none"], ["As of", String(d.as_of).slice(0, 10)]];
         $("gvOut").insertAdjacentHTML("beforeend", "<p class='sub ia-small'>States come from the location text, or from the city's state in GeoNames (geonames.org, CC BY 4.0).</p>");
         iaCsvBtn($("gvOut"), "evidence", [{ key: "k", label: "Measure" }, { key: "v", label: "Value" }].concat(m.map(function(x){ return { key: "_" + x[0], label: x[0], csv: function(){ return x[1]; } }; })), all);

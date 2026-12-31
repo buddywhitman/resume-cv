@@ -45,7 +45,7 @@ Every variable the code reads (210; 73 explained nowhere else yet). Defaults are
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
 | `DASHBOARD_SCHEMA_INIT` | "1"; (required) | build_index.py, dashboard.py, migrate.py | docs/deployment/edge_node.md |
 | `DATABASE_REPLICA_URL` | "" | read_pool.py | docs/database.md, scraper/env.example |
-| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +63 | CLAUDE.md, docs/dashboard.md, docs/database.md |
+| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +64 | CLAUDE.md, docs/dashboard.md, docs/database.md |
 | `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
 | `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
 | `DB_POOL_MAX` | "75" | dashboard.py | - |
