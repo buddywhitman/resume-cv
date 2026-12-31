@@ -1217,7 +1217,28 @@ def mix_rows(conn, companies: list, days: int) -> list[dict]:
                     if name == "by_city":
                         k = city_resolver.label(k, co)
                     row[name][k] = row[name].get(k, 0) + int(n or 0)
-    return sorted(mix.values(), key=lambda r: r["d"])
+    rows = sorted(mix.values(), key=lambda r: r["d"])
+    for k in _learned_skills(conn, rows):
+        for r in rows:
+            r["by_skill"].pop(k, None)
+    return rows
+
+
+def _learned_skills(conn, rows: list, days: int = 35) -> set:
+    """Skills the tagger learned inside the window hiring_signals.mix_shift compares (its 28 + 7 days): new to these
+    employers and to every employer we read on its first day. Counted, a word we added reads as demand, and it
+    shrinks every older skill's share. skill_movers leaves them out the same way."""
+    if not rows:
+        return set()
+    lo = (_dt.date.fromisoformat(rows[-1]["d"]) - _dt.timedelta(days=days)).isoformat()
+    window = [r for r in rows if r["d"] > lo]
+    fresh = sorted({k for r in window[1:] for k in r["by_skill"]} - set(window[0]["by_skill"]))
+    if not fresh:
+        return set()
+    with conn.cursor() as cur:
+        cur.execute("SELECT DISTINCT t.k FROM company_daily c, jsonb_object_keys(COALESCE(c.by_skill, '{}'::jsonb)) t(k) "
+                    "WHERE c.snapshot_date = %s AND t.k = ANY(%s)", (window[0]["d"], fresh))
+        return set(fresh) - {r[0] for r in cur.fetchall()}
 
 
 def signals(conn, companies: list, days: int = 180, ticker: Optional[str] = None) -> dict:

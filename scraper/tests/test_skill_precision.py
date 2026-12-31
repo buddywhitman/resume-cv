@@ -79,5 +79,24 @@ class TitleCountry(unittest.TestCase):
             self.assertEqual(scraper.title_country_scope(t), "", t)
 
 
+class AiServingTools(unittest.TestCase):
+    """The tools an AI infrastructure team names (issue #78), and the English and company words that look like them."""
+
+    def got(self, text):
+        return set(hierarchical_tagger.extract_skills(text.lower()))
+
+    def test_named_tools_are_read(self):
+        self.assertLessEqual({"vllm", "sglang", "tensorrt", "deepspeed", "megatron", "flashattention", "rocm", "slurm", "xla", "mlx", "jax"}, self.got(
+            "Serve models with vLLM, SGLang or TensorRT-LLM; train with DeepSpeed and Megatron-LM on Slurm; FlashAttention, "
+            "ROCm, JAX and XLA/MLIR; Apple MLX."))
+
+    def test_look_alikes_are_not(self):
+        self.assertFalse(self.got("Order part MLX-4021 from the XLA terminal; a flash of attention to detail.") & {"mlx", "xla", "flashattention"})
+
+    def test_they_are_spelled_as_their_makers_do(self):
+        import vendors
+        self.assertEqual([vendors.skill_label(k) for k in ("vllm", "sglang", "rocm", "xla")], ["vLLM", "SGLang", "ROCm", "XLA"])
+
+
 if __name__ == "__main__":
     unittest.main()

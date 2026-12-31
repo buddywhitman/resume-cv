@@ -87,7 +87,7 @@ class NotReady(RuntimeError):
 # ---------------------------------------------------------------------------------------
 CONCEPTS = [
     ("llm_serving", "LLM serving & inference", "AI & data",
-     ["vllm", "tensorrt", "triton inference server", "inference optimization", "onnx", "model serving",
+     ["vllm", "sglang", "tensorrt", "triton inference server", "inference optimization", "onnx", "model serving",
       "llm inference", "tgi"]),
     ("distributed_training", "Distributed training", "AI & data",
      ["deepspeed", "fsdp", "megatron", "horovod", "distributed training", "nccl", "model parallelism"]),

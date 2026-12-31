@@ -71,6 +71,8 @@ INTEGRATION_MODULES = [
     "test_gov_briefs_db",
     "test_employer_pilot",
     "test_evidence_share",
+    "test_company_alerts",
+    "test_read_pool",
 ]
 # These two make and drop their own schema, and are skipped without this variable.
 if os.environ.get("DATABASE_URL"):

@@ -782,6 +782,8 @@ honest:
 - A skill nobody in the panel was tagged with on the base day is a word the tagger learned,
   not demand: it goes to `vocabulary_added` and is left out of the rows AND the denominator.
   Counted, a vocabulary push of ~300 skills read as python and go collapsing.
+  `intel.mix_rows` drops the same words before a name's skill shifts are computed (`_learned_skills`), so
+  adding a word to `vendors.py` needs no entry in the change log.
 - `new` is only a skill these employers did not name at the base though the panel already did.
 - `category=<vendor category>` (from `vendors.CATEGORY_MEMBERS`) returns `vendors`: each
   vendor's share of the category's mentions. The tab shows it beside `/api/intel/vendors`
