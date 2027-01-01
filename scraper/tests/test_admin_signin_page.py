@@ -27,6 +27,15 @@ class AdminSignInPage(unittest.TestCase):
         self.assertIn("/admin/clerk-login", page)
         self.assertIn("<p>err</p>", page)
 
+    def test_every_view_has_an_open_lead_panel(self):
+        import re
+        page = dashboard.ADMIN_PORTAL_HTML
+        views = dict(re.findall(r'(\w+): "(\w+)"', re.search(r"var VIEW_OF = \{(.*?)\};", page, re.S).group(1)))
+        leads = re.findall(r'"(\w+)"', re.search(r"var LEADS = \[(.*?)\]", page).group(1))
+        self.assertEqual({views[x] for x in leads} | {"overview"}, set(views.values()))
+        for x in leads:
+            self.assertIn(f'panel("{x}"', page)
+
 
 if __name__ == "__main__":
     unittest.main()

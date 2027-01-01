@@ -8883,6 +8883,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_html(admin_login_page(), status=401)
             return
 
+        elif path == "/admin/login":
+            # The form posts here, so a refresh after a refused password asks for this address.
+            self.send_response(303)
+            self.send_header("Location", "/admin")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+
         elif path == "/admin/logout":
             # GET, because it is reached by a plain link as well as by the button, and
             # because there is nothing to protect against CSRF in *ending* a session -
@@ -17713,7 +17721,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     .kpi .note{font-size:11.5px;color:var(--muted);margin-top:2px}
 
     /* Progressive disclosure: every panel is a <details>, closed by default except the
-       two that answer "is anything broken right now". */
+       two that answer "is anything broken right now" and the first of each view (LEADS). */
     details.panel{background:var(--panel);border:1px solid var(--line);
       border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
     details.panel > summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:13.5px;
@@ -17724,6 +17732,11 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     details.panel[open] > summary::before{transform:rotate(90deg)}
     details.panel > summary .hint{color:var(--muted);font-weight:400;font-size:12px}
     details.panel > summary .pill{margin-left:auto}
+    @media (max-width:640px){
+      details.panel > summary{flex-wrap:wrap;gap:4px 10px}
+      details.panel > summary .pill{order:1}
+      details.panel > summary .hint{order:2;flex-basis:100%;padding-left:17px}
+    }
     .body{padding:2px 16px 16px}
     .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
 
@@ -17793,10 +17806,10 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     .btn.primary:hover{background:var(--accent);color:var(--bg)}
 
     /* View nav: one group of panels at a time, deep-linkable by #hash. */
-    nav.views{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);
+    nav.views{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);
       margin:-6px 0 18px}
-    nav.views a{padding:8px 13px;color:var(--muted);text-decoration:none;font-size:13px;
-      font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:6px 6px 0 0}
+    nav.views a{padding:8px 13px;color:var(--muted);text-decoration:none;font-size:13px;white-space:nowrap;
+      font-weight:500;border-bottom:2px solid transparent;border-radius:6px 6px 0 0}
     nav.views a:hover{color:var(--ink);background:var(--panel)}
     nav.views a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
     .crm-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0}
@@ -17862,6 +17875,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     product: "growth", usefulness: "growth", referrals: "growth",
     live_signals: "integrations"
   };
+  // The panel that answers its view's first question comes first and is open; "overview" has two open already.
+  var LEADS = ["failing", "accounts", "tickets", "product", "live_signals"];
   var maybeLoadPanel = null;   // set by render(); lazy-loads a panel's on-demand content
 
   function currentView(){
@@ -17872,8 +17887,10 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
   function showView(){
     var v = currentView();
     document.querySelectorAll("nav.views a").forEach(function(a){
-      if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
+      if (a.getAttribute("href") === "#" + v){
+        a.setAttribute("aria-current", "page");
+        a.parentNode.scrollLeft = a.offsetLeft - a.parentNode.offsetLeft - 40;   // on a phone the row scrolls
+      } else a.removeAttribute("aria-current");
     });
     document.getElementById("kpis").hidden = v !== "overview";
     document.getElementById("livePane").hidden = v !== "live";
@@ -17956,7 +17973,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       '<div class="livecard"><h3>No scrape running</h3><div class="meta">' +
       (done[0] ? 'Last run finished ' + esc(String(done[0].finished_at).replace("T"," ").slice(0,16)) + ' UTC after ' +
         fmtDur(done[0].elapsed_secs) + ' (' + num(done[0].done) + ' targets).' : 'No run recorded yet.') +
-      ' The 8-hourly cron starts the next one.</div></div>';
+      ' One starts twice a day.</div></div>';
 
     var B = L.backfill || {}, procs = ((L.resources||{}).processes||{}).data || [];
     var bf = '<div class="livecard"><h3>Backfills &amp; retags</h3>';
@@ -18080,7 +18097,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 
     document.getElementById("kpis").innerHTML =
       kpi("Live roles", num(t.active_jobs), num(t.companies)+" companies") +
-      kpi("First seen 24h", num(t.added_24h), num(t.added_7d)+" in 7 days · "+((D.read_freshness||{}).share_read_24h==null?"":Math.round(D.read_freshness.share_read_24h*100)+"% of boards read in 24h")) +
+      kpi("First seen 24h", num(t.added_24h), num(t.added_7d)+" in 7 days"+((D.read_freshness||{}).share_read_24h==null?"":" · "+Math.round(D.read_freshness.share_read_24h*100)+"% of boards read in 24h")) +
       kpi("Targets", num(t.targets_configured), "configured sources") +
       kpi("Users", num(t.users), num(t.onboarded)+" onboarded · "+num(t.pro_users)+" pro") +
       kpi("Denylisted", num((D.risk_totals||{}).denylisted), num((D.risk_totals||{}).shared_devices)+" shared devices");
@@ -18302,7 +18319,19 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           : '<p class="note">Every onboarded account matches at least one live role.</p>') +
       '</div></div>', !!starved);
 
-    document.getElementById("panels").innerHTML = html;
+    // A refresh keeps the panels as they were left.
+    var box = document.getElementById("panels"), was = {};
+    box.querySelectorAll("details.panel").forEach(function(d){ was[d.id] = d.open; });
+    box.innerHTML = html;
+    LEADS.forEach(function(id){
+      var d = document.getElementById(id);
+      box.prepend(d);
+      d.open = true;
+    });
+    Object.keys(was).forEach(function(id){
+      var d = document.getElementById(id);
+      if (d) d.open = was[id];
+    });
     maybeLoadPanel = maybeLoad;
     showView();
 
