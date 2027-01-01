@@ -145,34 +145,34 @@ class VerticalGolden(unittest.TestCase):
         consultants, marketing as medicine, and French heads of things as cooks."""
         from taxonomy import classify_category
         for title, want in (
-                ("Consultant Gastroenterologist", "healthcare/physician/general_med"), ("Consultant Anaesthetist with an interest in Paediatrics", "healthcare/physician/anaesthesia"),
+                ("Consultant Gastroenterologist", "healthcare/physician/gastro"), ("Consultant Anaesthetist with an interest in Paediatrics", "healthcare/physician/anaesthesia"),
                 ("Consultant Cardiologist", "healthcare/physician/cardio"), ("Consultant", "business/consulting"),
-                ("Staff Nurse, Cardiology", "healthcare/nursing"), ("Specialist Pharmacist - Oncology", "healthcare/pharma"),
-                ("Specialist Physiotherapist- Oncology and Haematology", "healthcare/allied_health"), ("Senior Cardiac Physiologist", "healthcare/allied_health"),
-                ("Specialty Representative, Psychiatry - Plano, TX", "business/sales"), ("Associate Director, Marketing - Oncology", "business/marketing"),
+                ("Staff Nurse, Cardiology", "healthcare/nursing/specialty_nurse"), ("Specialist Pharmacist - Oncology", "healthcare/pharma/pharmacist"),
+                ("Specialist Physiotherapist- Oncology and Haematology", "healthcare/allied_health/physio"), ("Senior Cardiac Physiologist", "healthcare/allied_health/cardio_resp"),
+                ("Specialty Representative, Psychiatry - Plano, TX", "business/sales/pharma_sales"), ("Associate Director, Marketing - Oncology", "business/marketing/mktg_mgmt"),
                 ("Senior Specialist or Manager, Pharmacovigilance, Oncology", "healthcare/pharma/pv"), ("Cardiology Manager", "healthcare"),
                 ("Brand Manager(s) Immunology (Dermatology or Rheumatology)", "business/marketing/brand_mktg"),
-                ("Consultant Clinical Oncologist", "healthcare/physician/onco"), ("Salaried GP / GP Partner", "healthcare/physician/general_med"),
+                ("Consultant Clinical Oncologist", "healthcare/physician/onco"), ("Salaried GP / GP Partner", "healthcare/physician/gp"),
                 ("Außendienstmitarbeiter Onkologie (all genders)", "business/sales"), ("Chef.fe d'équipe DSP Purification", ""), ("Chef de programme, AbbVie Care", ""),
-                ("Chef de projet IT H/F", "product/program"), ("Chef(fe) de Chantier Tuyauterie", "trades/construction"),
-                ("Chef de Partie", "hospitality/fnb"), ("Chef de cuisine", "hospitality/fnb"), ("Head Chef", "hospitality/fnb")):
+                ("Chef de projet IT H/F", "product/program/it_delivery"), ("Chef(fe) de Chantier Tuyauterie", "trades/construction/site_mgmt"),
+                ("Chef de Partie", "hospitality/fnb/chefs"), ("Chef de cuisine", "hospitality/fnb/chefs"), ("Head Chef", "hospitality/fnb/chefs")):
             self.assertEqual(classify_category(title), want, title)
 
     def test_everyday_titles_that_had_no_category(self):
         """The commonest of the 2,767 untagged titles among 15,913 from 260 boards: a role with no category reaches nobody."""
         from taxonomy import classify_category
         for title, want in (
-                ("Infirmier Diplômé d'Etat - Cardiologie (H/F)", "healthcare/nursing"), ("Aide-soignant - Réanimation (H/F)", "healthcare/nursing"),
-                ("Pflegefachkraft Forensische Psychiatrie (m/w/d)", "healthcare/nursing"), ("Facharzt forensisch-psychiatrische Ambulanz (m/w/d)", "healthcare/physician"),
+                ("Infirmier Diplômé d'Etat - Cardiologie (H/F)", "healthcare/nursing/specialty_nurse"), ("Aide-soignant - Réanimation (H/F)", "healthcare/nursing/care_assistant"),
+                ("Pflegefachkraft Forensische Psychiatrie (m/w/d)", "healthcare/nursing/mental_health_nurse"), ("Facharzt forensisch-psychiatrische Ambulanz (m/w/d)", "healthcare/physician/psych"),
                 ("Conseiller(e) de vente en CDD (h/f/nb)", "business/sales/retail_sales"), ("Agent·e de ventes - Granby", "business/sales/retail_sales"),
                 ("Verkoopmedewerker Schiphol Airport", "business/sales/retail_sales"), ("ADDETTO/A VENDITE 8H WEEKEND", "business/sales/retail_sales"),
-                ("Hôte de caisse et services (H/F) CDD", "hospitality/retail_ops"), ("Filialleiter/in (a) 100%", "hospitality/retail_ops"),
+                ("Hôte de caisse et services (H/F) CDD", "hospitality/retail_ops/cashiers"), ("Filialleiter/in (a) 100%", "hospitality/retail_ops/store_mgmt"),
                 ("Agentes de Rampa - Aeropuerto de Bilbao", "operations/maritime_aviation/ground_ops"), ("Steuerberater:in (all genders)", "finance/tax"),
                 ("Acheteur Catégorie - Textile (H/F)", "operations/supply_chain/procurement"), ("Chargé·e de projets, Événements corporatifs", "product/program"),
                 ("Senior Systems Administrator", "engineering/it_support/sysadmin"), ("Staff Global Supply Manager", "operations/supply_chain/procurement"),
-                ("Press Operator 2 - 2nd shift", "operations/manufacturing/prod_ops"), ("Principal, Program Management", "product/program"),
-                ("Specialist Seller, Enterprise Core (AI Products)", "business/sales"), ("Care Coordinator, RN (MSHO)", "healthcare/nursing"),
-                ("Sr Compensation Manager, International", "people/comp_ben"), ("AWS Account Director", "business/sales")):
+                ("Press Operator 2 - 2nd shift", "operations/manufacturing/prod_ops"), ("Principal, Program Management", "product/program/program_mgmt"),
+                ("Specialist Seller, Enterprise Core (AI Products)", "business/sales"), ("Care Coordinator, RN (MSHO)", "healthcare/nursing/clinic_nurse"),
+                ("Sr Compensation Manager, International", "people/comp_ben"), ("AWS Account Director", "business/sales/sales_mgmt")):
             self.assertEqual(classify_category(title), want, title)
 
 

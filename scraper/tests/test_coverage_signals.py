@@ -232,9 +232,9 @@ class TestDomainAndEngagementClaims(unittest.TestCase):
 
     def test_footer_domain_is_replaced_in_a_contradicting_category(self):
         from hierarchical_tagger import reconcile_domain as rd
-        self.assertEqual(rd("law_policy", "Chef", "hospitality/fnb"), "operations")
-        self.assertEqual(rd("law_policy", "Seasonal Restaurant Server", "hospitality/fnb"), "operations")
-        self.assertEqual(rd("life_sciences", "Dishwasher", "hospitality/fnb"), "operations")
+        self.assertEqual(rd("law_policy", "Chef", "hospitality/fnb/chefs"), "operations")
+        self.assertEqual(rd("law_policy", "Seasonal Restaurant Server", "hospitality/fnb/servers"), "operations")
+        self.assertEqual(rd("life_sciences", "Dishwasher", "hospitality/fnb/kitchen_porter"), "operations")
         self.assertEqual(rd("data", "Postbote für Pakete (m/w/d)", "operations/supply_chain"), "operations")
 
     def test_title_backed_or_plausible_claims_stay(self):
@@ -242,14 +242,14 @@ class TestDomainAndEngagementClaims(unittest.TestCase):
         self.assertEqual(rd("law_policy", "Corporate Counsel", "legal/counsel"), "law_policy")
         self.assertEqual(rd("law_policy", "Compliance Officer", "finance/risk"), "law_policy")
         self.assertEqual(rd("law_policy", "Legal Assistant", "operations/admin"), "law_policy")
-        self.assertEqual(rd("life_sciences", "Medical Device Quality Manager", "operations/manufacturing"),
+        self.assertEqual(rd("life_sciences", "Medical Device Quality Manager", "operations/manufacturing/quality"),
                          "life_sciences")
-        self.assertEqual(rd("business", "Chef", "hospitality/fnb"), "business")  # broad domains untouched
+        self.assertEqual(rd("business", "Chef", "hospitality/fnb/chefs"), "business")  # broad domains untouched
         self.assertEqual(rd("law_policy", "Chef", ""), "law_policy")            # no category, no evidence
 
     def test_title_domain_wins_over_the_category_home(self):
         from hierarchical_tagger import reconcile_domain as rd
-        self.assertEqual(rd("law_policy", "Enterprise Account Executive", "business/sales"), "business")
+        self.assertEqual(rd("law_policy", "Enterprise Account Executive", "business/sales/ae"), "business")
 
     def test_description_cannot_make_a_role_a_fellowship_postdoc_or_volunteer(self):
         import taxonomy
@@ -297,21 +297,21 @@ class TestCategoryWordSenses(unittest.TestCase):
 
     def test_french_chef_is_head_of_not_a_cook(self):
         from taxonomy import classify_category as c
-        self.assertEqual(c("Chef de projet digital H/F"), "product/program")
+        self.assertEqual(c("Chef de projet digital H/F"), "product/program/it_delivery")
         self.assertEqual(c("Chef de produit junior"), "product/pm")
-        self.assertEqual(c("Chef de chantier (H/F)"), "trades/construction")
-        self.assertEqual(c("Chef de partie"), "hospitality/fnb")
-        self.assertEqual(c("Chef"), "hospitality/fnb")
+        self.assertEqual(c("Chef de chantier (H/F)"), "trades/construction/site_mgmt")
+        self.assertEqual(c("Chef de partie"), "hospitality/fnb/chefs")
+        self.assertEqual(c("Chef"), "hospitality/fnb/chefs")
 
     def test_waiting_kitchen_and_butcher_titles_are_food_and_beverage(self):
         from taxonomy import classify_category as c
-        for t in ("Bar & Waiting Staff", "Kitchen Team Leader", "Boucher H/F", "Koch (m/w/d)",
-                  "Dishwasher", "Serveur / Serveuse"):
-            self.assertEqual(c(t), "hospitality/fnb", t)
+        for t, kind in (("Bar & Waiting Staff", "bar"), ("Kitchen Team Leader", ""), ("Boucher H/F", ""), ("Koch (m/w/d)", ""),
+                        ("Dishwasher", "kitchen_porter"), ("Serveur / Serveuse", "servers")):
+            self.assertTrue(c(t).startswith(f"hospitality/fnb/{kind}".rstrip("/")), (t, c(t)))
 
     def test_loss_control_surveyor_is_insurance_not_civil(self):
         from taxonomy import classify_category as c
-        self.assertEqual(c("Insurance Loss Control Surveyor"), "finance/insurance")
+        self.assertEqual(c("Insurance Loss Control Surveyor"), "finance/insurance/loss_control")
         self.assertEqual(c("Quantity Surveyor"), "engineering/core_eng/civil")
 
 
@@ -423,13 +423,13 @@ class TestAssistantToIsNotTheBossRank(unittest.TestCase):
 class TestDomainClaimsFinanceMarketingHardware(unittest.TestCase):
     def test_description_only_claims_in_a_contradicting_category_move(self):
         from hierarchical_tagger import reconcile_domain as rd
-        self.assertEqual(rd("finance", "Cook", "hospitality/fnb"), "operations")
+        self.assertEqual(rd("finance", "Cook", "hospitality/fnb/cooks"), "operations")
         self.assertEqual(rd("marketing", "Global Engineering Specialist", "engineering"), "business")
 
     def test_title_backed_or_home_category_claims_stay(self):
         from hierarchical_tagger import reconcile_domain as rd
-        self.assertEqual(rd("finance", "Senior Accountant", "finance/accounting"), "finance")
-        self.assertEqual(rd("finance", "Plant Controller", "operations/manufacturing"), "finance")
-        self.assertEqual(rd("marketing", "Brand Manager", "business/marketing"), "marketing")
-        self.assertEqual(rd("hardware_engineering", "Mechanical Design Engineer", "engineering/core_eng"),
+        self.assertEqual(rd("finance", "Senior Accountant", "finance/accounting/accountants"), "finance")
+        self.assertEqual(rd("finance", "Plant Controller", "operations/manufacturing/production_planning"), "finance")
+        self.assertEqual(rd("marketing", "Brand Manager", "business/marketing/brand_mktg"), "marketing")
+        self.assertEqual(rd("hardware_engineering", "Mechanical Design Engineer", "engineering/core_eng/mechanical"),
                          "hardware_engineering")

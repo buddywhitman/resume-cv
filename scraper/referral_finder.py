@@ -84,6 +84,8 @@ LADDERS: Dict[str, tuple] = {
                     ["Assistant Manager", "General Manager", "Area Manager", "Regional Director", "VP Operations"]),
     "media": (["Writer", "Senior Writer", "Editor", "Senior Editor", "Managing Editor"],
               ["Editor", "Managing Editor", "Head of Content", "Editor in Chief", "Chief Content Officer"]),
+    "environment": (["Field Officer", "Environmental Specialist", "Senior Environmental Specialist", "Site Supervisor", "Site Manager"],
+                    ["Site Manager", "Environmental Manager", "Regional Manager", "Director of Operations", "Director of Sustainability"]),
     "public": (["Program Officer", "Senior Program Officer", "Program Manager", "Senior Program Manager", "Program Director"],
                ["Program Manager", "Program Director", "Country Director", "Regional Director", "Executive Director"]),
 }
@@ -103,7 +105,7 @@ RECRUITERS = {
     "healthcare": "Healthcare Recruiter", "education": "Education Recruiter", "people": "HR Recruiter",
     "business": "Talent Acquisition Partner", "operations": "Talent Acquisition Partner",
     "trades": "Recruiter", "hospitality": "Recruiter", "media": "Talent Acquisition Partner",
-    "public": "Talent Acquisition Partner",
+    "public": "Talent Acquisition Partner", "environment": "Talent Acquisition Partner",
 }
 # Local spellings of management titles, by location_scope, each at the management rung it
 # sits on (0 team lead ... 4 head of the company). Added inside the band being searched, so a

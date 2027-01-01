@@ -19,11 +19,11 @@ class Fields(unittest.TestCase):
             "Silicon Packaging Design Engineer": "engineering/hardware/silicon",
             "Advanced Packaging Engineer": "engineering/hardware/silicon",
             "Packaging Design Engineer": "engineering/hardware/mechanical",
-            "Senior Packaging Designer": "design/graphic",
+            "Senior Packaging Designer": "design/graphic/packaging_print",
             "Digital IC Account Technology Executive": "business/sales/ae",
-            "Pre-Sales Program Lead": "business/sales",
-            "Hair Stylist/Colorist": "hospitality/beauty_wellness",
-            "Starship Production Coordinator": "operations/manufacturing",
+            "Pre-Sales Program Lead": "business/sales/technical_sales",
+            "Hair Stylist/Colorist": "hospitality/beauty_wellness/hair",
+            "Starship Production Coordinator": "operations/manufacturing/production_planning",
         }.items():
             got = classify_category(title)
             self.assertTrue(got == path or path == "engineering/hardware/mechanical" and got.endswith("/mechanical"), (title, got))
@@ -110,15 +110,15 @@ class Clearance(unittest.TestCase):
 
 class DomainFollowsTheField(unittest.TestCase):
     def test_unspecified_domain_takes_the_fields_home(self):
-        self.assertEqual(reconcile_domain("unspecified", "Hair Stylist/Colorist", "hospitality/beauty_wellness"), "operations")
+        self.assertEqual(reconcile_domain("unspecified", "Hair Stylist/Colorist", "hospitality/beauty_wellness/hair"), "operations")
         self.assertEqual(reconcile_domain("unspecified", "Digital IC Account Technology Executive", "business/sales/ae"), "business")
         self.assertEqual(reconcile_domain("unspecified", "Associate", ""), "unspecified")
 
     def test_restaurant_name_before_server(self):
         text = "Serve guests food and beverages, handle customer service and point of sale."
-        self.assertEqual(classify_category("IHOP Server - Hixson", text), "hospitality/fnb")
+        self.assertEqual(classify_category("IHOP Server - Hixson", text), "hospitality/fnb/servers")
         for title in ("Process Server", "Linux Server - Austin", "SQL Server Administrator", "Server Engineer"):
-            self.assertNotEqual(classify_category(title, text), "hospitality/fnb", title)
+            self.assertFalse(classify_category(title, text).startswith("hospitality/fnb"), title)
 
 
 class FieldFromTheDescription(unittest.TestCase):
@@ -129,8 +129,8 @@ class FieldFromTheDescription(unittest.TestCase):
     def test_a_title_with_its_own_subject(self):
         for title, path in {"Client Manager": "business/customer", "Associate Client Manager - Retail": "business/customer",
                             "Commission Analyst": "business/sales/sales_ops", "APAC Tax Lead": "finance/tax",
-                            "Biosecurity Policy Lead": "public/policy", "Head of APAC Recruiting": "people/recruiting",
-                            "Safeguards Enforcement Analyst, Elections": "operations", "Leak Division Manager": "",
+                            "Biosecurity Policy Lead": "public/policy/policy_research", "Head of APAC Recruiting": "people/recruiting/inhouse",
+                            "Safeguards Enforcement Analyst, Elections": "operations/trust_safety", "Leak Division Manager": "",
                             "Marketplaces Assistant": "", "Project Management Intern": "product/program"}.items():
             self.assertEqual(taxonomy.classify_category(title, self.ABOUT), path, title)
 

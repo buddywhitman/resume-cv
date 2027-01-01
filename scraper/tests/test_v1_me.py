@@ -88,6 +88,10 @@ class TestProfileOptions(unittest.TestCase):
     def test_vocabularies_match_what_the_routes_accept(self):
         o = dashboard.profile_options()
         self.assertIn("engineering/software", o["categories"])
+        # A speciality is its category's path plus the listed id, and every one is a real path.
+        self.assertEqual(o["specialities"]["healthcare/nursing"]["icu"], "Intensive & Critical Care")
+        paths = list(o["categories"]) + [f"{p}/{k}" for p, kids in o["specialities"].items() for k in kids]
+        self.assertEqual(sorted(paths), sorted(dashboard.taxonomy.CATEGORY_INDEX))
         self.assertIn("in", o["countries"])
         self.assertIn("citizen", o["countries"]["in"]["work_auth"])
         self.assertIn("need_sponsorship", o["work_auth_statuses"])

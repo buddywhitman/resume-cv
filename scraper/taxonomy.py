@@ -36,6 +36,8 @@ from __future__ import annotations
 import re
 from typing import Iterable
 
+import subfields
+
 # ---------------------------------------------------------------------------
 # CATEGORY TREE
 # ---------------------------------------------------------------------------
@@ -831,7 +833,7 @@ _T = [
    ("cleaning", "Cleaning & Housekeeping Services", "housekeeping|janitor|"
     "cleaner|custodian|sanitation worker|pest control|"
     "laundry attendant", []),
-   ("landscaping", "Landscaping & Agriculture", "landscaping|gardener|"
+   ("landscaping", "Landscaping, Gardening & Grounds", "landscaping|gardener|"
     "horticulture|agronomist|farm supervisor|agriculture officer|"
     "dairy|aquaculture|plantation", []),
   ]),
@@ -962,7 +964,22 @@ def _build(nodes, prefix=""):
     return out, order
 
 
-CATEGORY_INDEX, CATEGORY_ORDER = _build(_T)
+def _with_specialities(tree):
+    """The tree plus what subfields.py adds: whole fields, missing specialities, and the third
+    level under every speciality it splits. Written there, so this table keeps its shape."""
+    def kids(path, children):
+        have = {c[0] for c in children}
+        return list(children) + [(sid, name, "", []) for sid, name, _rx in subfields.SUBFIELDS.get(path, ())
+                                 if sid not in have]
+    out = []
+    for fid, fname, kw, children in list(tree) + [(f, n, "", [(i, t, "", []) for i, t in c])
+                                                  for f, n, c in subfields.NEW_FIELDS]:
+        children = list(children) + [(i, t, "", []) for f, i, t in subfields.NEW_SPECIALITIES if f == fid]
+        out.append((fid, fname, kw, [(i, t, k, kids(f"{fid}/{i}", c)) for i, t, k, c in children]))
+    return out
+
+
+CATEGORY_INDEX, CATEGORY_ORDER = _build(_with_specialities(_T))
 ROOT_CATEGORIES = [p for p in CATEGORY_ORDER if "/" not in p]
 
 # Titles the tree above missed, measured on the 27,792 live rows that had no category: store
@@ -1396,6 +1413,13 @@ for _extra_set in (_EXTRA_KEYWORDS, _MORE_KEYWORDS, _SECTOR_KEYWORDS):
     for _path, _extra in _extra_set.items():
         if _path in CATEGORY_INDEX:
             CATEGORY_INDEX[_path]["kw"] = list(CATEGORY_INDEX[_path]["kw"]) + _extra
+# The speciality lists are the later and more exact ones: a phrase in them belongs to that node
+# only ("personal trainer" is fitness, no longer also skill training; "court reporter" is a court job).
+_OWNED = {" ".join(k.split()): path for path, words in subfields.KEYWORDS.items() for k in words.split("|")}
+for _path, _node in CATEGORY_INDEX.items():
+    _node["kw"] = [k for k in _node["kw"] if _OWNED.get(" ".join(k.casefold().split()), _path) == _path]
+for _phrase, _path in _OWNED.items():
+    CATEGORY_INDEX[_path]["kw"].append(_phrase)
 
 
 def _fold(text: str) -> str:
@@ -1489,7 +1513,9 @@ _ROLE_NOUNS = frozenset(
     "concierge auditor sonographer radiographer phlebotomist optometrist veterinarian "
     "paramedic counselor counsellor psychologist psychiatrist dietitian nutritionist "
     "journalist reporter correspondent anchor presenter actor dancer musician mechanic "
-    "electrician plumber welder carpenter machinist guard steward stewardess practitioner".split())
+    "electrician plumber welder carpenter machinist guard steward stewardess practitioner "
+    "professor lecturer nanny babysitter groomer lifeguard cleaner janitor custodian interpreter translator "
+    "pastor chaplain firefighter geologist farmer arborist landscaper installer dispatcher".split())
 _W_ROLE = 2
 # On their own these name no field ("AI Architect" is not building design, "Security
 # Researcher" is not academic research); they count as a role only inside a phrase.
@@ -1507,7 +1533,7 @@ _TITLE_ONLY = tuple((re.compile(rf"\b(?:{words})\b", re.I), path) for words, pat
     (r"tax(?:es)?", "finance/tax"),
     (r"commissions?\s+(?:analyst|specialist|accountant|manager)", "business/sales/sales_ops"),
     (r"(?:policy|external affairs|geopolitics|public affairs)", "public/policy"),
-    (r"trust\s*(?:&|and)\s*safety|safeguards?\s+enforcement|content\s+moderat\w*", "operations"),
+    (r"trust\s*(?:&|and)\s*safety|safeguards?\s+enforcement|content\s+moderat\w*", "operations/trust_safety"),
     (r"recruiting|internal mobility", "people/recruiting"),
     (r"(?:gtm|sales|revenue|field)\s+enablement|gtm\s+(?:support|operations|ops|systems)", "business/sales/sales_ops"),
     (r"partnerships?|partner\s+(?:community|manager|lead|success)", "business/sales/channel"),
@@ -1636,10 +1662,18 @@ def classify_category(title: str, description: str = "") -> str:
     if _TEST_ROLE_RE.search(title or ""):
         return "engineering/software/qa"
     path = _classify_category(title, description)
+    if path.startswith("design/industrial_design") and _IT_ARCHITECT_RE.search(title or ""):
+        path = "engineering/software"
     if description and (not path or path in GEO_OVERRIDABLE) \
             and len(_geo_desc_terms(description)) >= _GEO_MIN_DESC_TERMS:
         return GEOSPATIAL_PATH
-    return path
+    return refine_category(path, title)
+
+
+def refine_category(path: str, title: str) -> str:
+    """The speciality of `path` the title names ("Registered Nurse - ICU" in nursing is intensive
+    care), or `path`. It only ever goes deeper, so a role never leaves its field here."""
+    return subfields.refine(path, _fold(title or "")) if path else path
 
 
 def category_candidates(title: str, description: str = "", k: int = 3) -> list:
@@ -1649,6 +1683,13 @@ def category_candidates(title: str, description: str = "", k: int = 3) -> list:
     ranked: list = []
     _classify_category(title, description, _ranked=ranked)
     return ranked[:max(1, int(k))]
+
+
+# "Architect" alone designs buildings; an SAP, cloud or systems architect does not.
+_IT_ARCHITECT_RE = re.compile(
+    r"(?=.*\barchitect)(?=.*\b(?:cloud|enterprise|systems?|software|platform|sap|java|oracle|crm|erp|data\w*|ml|ai|hpc|integrations?|it|"
+    r"tech|technology|technical|techno|qa|test|automation|network|security|solutions?|process|portfolio|hyperscaler|informatics|"
+    r"infrastructure|api|salesforce|devops|agent|information)\b)", re.I | re.S)
 
 
 # A test role is a test role whatever it tests: "Data Science SDET" is not a data scientist.
@@ -1668,8 +1709,10 @@ def _classify_category(title: str, description: str = "", _ranked: list | None =
     roots: dict[str, list] = {}
     role_paths: set[str] = set()
 
-    def _scan(into: dict, text: str, weight: int, record_pos: bool):
+    def _scan(into: dict, text: str, weight: int, record_pos: bool, settings: bool = False):
         for _phrase, paths, idx in _phrase_hits(text):
+            if _phrase in subfields.SETTING_WORDS and not settings:
+                continue
             ptoks = _phrase.split()
             for path in paths:
                 node = CATEGORY_INDEX[path]
@@ -1717,6 +1760,9 @@ def _classify_category(title: str, description: str = "", _ranked: list | None =
                 if _ranked is not None:
                     _ranked.append((path, float(_W_TITLE)))
                 return path
+        # No word for a job at all: the setting is what is left ("Retail Supervisor", "Farm Crew").
+        _scan(scores, title or "", _W_TITLE, True, settings=True)
+    if not roots:
         if _not_a_technical_title(title or ""):
             scores = {p: v for p, v in scores.items() if not p.startswith(("data_ai", "engineering/software"))}
             # What is left of the parents of dropped leaves says nothing by itself.
@@ -1803,6 +1849,7 @@ ADJACENT_ROOTS = {
     "people": ["business", "education"],
     "education": ["people", "public"],
     "public": ["legal", "education", "healthcare"],
+    "environment": ["trades", "operations", "public"],
     "trades": ["operations", "hospitality"],
     "hospitality": ["business", "operations"],
     "media": ["design", "business"],
@@ -2922,7 +2969,8 @@ FIELDS_OF_STUDY = [
     ("sciences", "Natural & Formal Sciences", [
         ("physics", "Physics"), ("chemistry", "Chemistry"), ("maths", "Mathematics"),
         ("statistics", "Statistics & Data Science"), ("biology", "Biology & Life Sciences"),
-        ("earth", "Earth & Environmental Science"), ("astronomy", "Astronomy & Astrophysics"),
+        ("earth", "Earth & Environmental Science"), ("geology", "Geology & Geophysics"),
+        ("ocean_atmos", "Oceanography & Meteorology"), ("astronomy", "Astronomy & Astrophysics"),
         ("other_sci", "Other sciences"),
     ]),
     ("medicine", "Medicine & Health Sciences", [
@@ -2930,6 +2978,12 @@ FIELDS_OF_STUDY = [
         ("nursing", "Nursing & Midwifery"), ("pharmacy", "Pharmacy"),
         ("allied", "Allied Health & Therapy"), ("public_health", "Public Health"),
         ("veterinary", "Veterinary Science"), ("ayush", "Ayurveda / Homeopathy / AYUSH"),
+    ]),
+    ("agriculture", "Agriculture, Food & Natural Resources", [
+        ("agronomy", "Agriculture & Agronomy"), ("horticulture", "Horticulture"),
+        ("forestry", "Forestry & Wildlife"), ("fisheries", "Fisheries & Aquaculture"),
+        ("animal_sci", "Animal & Dairy Science"), ("food_sci", "Food Science & Technology"),
+        ("env_mgmt", "Environmental Management & Sustainability"),
     ]),
     ("business", "Business & Management", [
         ("management", "General Management / MBA"), ("finance", "Finance & Accounting"),
@@ -2949,7 +3003,8 @@ FIELDS_OF_STUDY = [
     ("social", "Social Sciences & Policy", [
         ("psychology", "Psychology"), ("sociology", "Sociology & Anthropology"),
         ("polsci", "Political Science & IR"), ("public_policy", "Public Policy & Administration"),
-        ("social_work", "Social Work & Development"), ("geography", "Geography & Urban Studies"),
+        ("social_work", "Social Work & Development"), ("criminology", "Criminology & Criminal Justice"),
+        ("theology", "Theology & Religious Studies"), ("geography", "Geography & Urban Studies"),
     ]),
     ("law", "Law", [
         ("llb", "Law (LLB / JD)"), ("corporate_law", "Corporate & Commercial Law"),
@@ -2958,12 +3013,16 @@ FIELDS_OF_STUDY = [
     ]),
     ("education_fos", "Education", [
         ("bed", "Education (B.Ed / M.Ed)"), ("special_ed", "Special Education"),
-        ("elementary_ed", "Elementary Education"), ("edtech_fos", "Educational Technology"),
+        ("elementary_ed", "Elementary Education"), ("early_childhood", "Early Childhood Education"),
+        ("sports_ed", "Sports Science & Physical Education"),
+        ("library_sci", "Library & Information Science"), ("edtech_fos", "Educational Technology"),
     ]),
     ("vocational", "Vocational & Trades", [
         ("iti_electrical", "Electrical & Electronics trades"),
         ("iti_mech", "Mechanical & Fitter trades"),
-        ("iti_auto", "Automotive trades"), ("culinary", "Culinary Arts"),
+        ("iti_auto", "Automotive trades"), ("iti_construction", "Construction, Plumbing & Welding trades"),
+        ("tailoring_voc", "Tailoring, Jewellery & Crafts"), ("security_voc", "Security & Public Safety"),
+        ("healthcare_voc", "Care Assistant & Health Support"), ("culinary", "Culinary Arts"),
         ("beauty", "Beauty & Wellness"), ("aviation_voc", "Aviation & Ground Handling"),
         ("maritime_voc", "Maritime & Seafaring"), ("other_voc", "Other vocational"),
     ]),
@@ -3013,7 +3072,7 @@ WORK_ARRANGEMENTS_UI = [
 #
 # `SKILL_AREAS` is 24 areas, ~470 skills. It does not mirror the category tree's 226 nodes
 # one-for-one - skills are a flatter axis than career taxonomy, and a third level here
-# would be drilling for its own sake - but every one of the 15 top-level categories has at
+# would be drilling for its own sake - but every one of the 16 top-level categories has at
 # least one area that speaks to it, several (engineering, business, media) have more than
 # one, and the ones that had none before (people, education, public, trades, hospitality)
 # now do.
@@ -3176,6 +3235,17 @@ SKILL_AREAS = [
         "Diplomacy & foreign affairs", "Urban planning", "Public budgeting",
         "Community outreach", "Regulatory affairs (government)", "Advocacy",
     ]),
+    ("agri_environment", "Agriculture, environment & natural resources", [
+        "Crop management", "Agronomy", "Soil testing", "Irrigation systems", "Pest management",
+        "Livestock care", "Milking operations", "Greenhouse operations", "Tractor operation",
+        "Precision agriculture", "Aquaculture", "Forestry management", "Chainsaw operation",
+        "Wildlife surveys", "Habitat restoration", "Ecological surveying", "Environmental impact assessment",
+        "Environmental sampling", "Environmental permitting", "Groundwater monitoring", "Site remediation",
+        "Hazardous waste management", "Wastewater treatment", "Water quality testing", "Recycling operations",
+        "ESG reporting", "Carbon accounting", "GHG inventory", "Life cycle assessment", "Energy auditing",
+        "Mine planning", "Blasting", "Core logging", "Mineral exploration", "Well completions",
+        "Drilling operations", "Reservoir simulation", "Pipeline integrity",
+    ]),
     ("trades_electrical_mech", "Electrical & mechanical trades", [
         "Electrical wiring & installation", "Electrical licensing (journeyman)",
         "HVAC installation & repair", "Refrigeration systems", "Plumbing",
@@ -3200,6 +3270,23 @@ SKILL_AREAS = [
         "Event planning & coordination", "Travel booking (GDS/Amadeus/Sabre)",
         "Tour operations", "Retail merchandising", "Point of sale (POS) systems",
         "Housekeeping operations", "Bartending",
+    ]),
+    ("care_community", "Childcare, community & public safety", [
+        "Childcare", "Early childhood education", "Safeguarding", "Child development",
+        "Youth work", "Case management", "Crisis intervention", "Motivational interviewing",
+        "Volunteer coordination", "Housing support", "Disability support", "Positive behaviour support",
+        "Firefighting", "Emergency management", "Emergency dispatch", "Search and rescue",
+        "Crime prevention", "Report writing", "Pastoral care", "Cataloguing", "Archival processing",
+        "Collections management",
+    ]),
+    ("performing_crafts", "Performing arts, languages & crafts", [
+        "Acting", "Choreography", "Ballet", "Singing", "Music performance", "Music theory",
+        "Stage management", "Stage lighting", "Live sound", "Costume design", "Set construction",
+        "Translation", "Simultaneous interpreting", "Consecutive interpreting", "Sign language interpreting",
+        "Subtitling", "Transcription", "Localisation", "Sewing", "Pattern cutting", "Upholstery",
+        "Jewellery making", "Watch repair", "Leatherwork", "Ceramics", "Woodworking",
+        "Hair styling", "Hair colouring", "Barbering", "Make-up artistry", "Nail technology",
+        "Massage therapy", "Skincare treatments", "Dog grooming",
     ]),
     ("media_creative", "Media, film & journalism", [
         "Photography", "Videography", "Video editing", "Premiere Pro",
@@ -3328,7 +3415,13 @@ SKILL_AREA_FOR_CATEGORY = {
     "healthcare": "healthcare",
     "people": "hr_people",
     "education": "education_training",
+    "education/childcare": "care_community",
+    "education/library": "care_community",
     "public": "public_policy",
+    "public/community": "care_community",
+    "public/emergency_services": "care_community",
+    "public/faith": "care_community",
+    "environment": "agri_environment",
     "trades/electrical_trade": "trades_electrical_mech",
     "trades/mech_trade": "trades_electrical_mech",
     "trades/auto_trade": "trades_electrical_mech",
@@ -3337,10 +3430,14 @@ SKILL_AREA_FOR_CATEGORY = {
     "trades/security_services": "driving_logistics_trade",
     "trades/cleaning": "driving_logistics_trade",
     "trades/landscaping": "driving_logistics_trade",
+    "trades/crafts": "performing_crafts",
     "trades": "trades_electrical_mech",
+    "hospitality/beauty_wellness": "performing_crafts",
     "hospitality": "hospitality_travel",
     "media/gaming": "gaming_sports",
     "media/sports": "gaming_sports",
+    "media/performing": "performing_crafts",
+    "media/language": "performing_crafts",
     "media": "media_creative",
 }
 
@@ -3634,6 +3731,24 @@ FIELD_LABEL_CATEGORIES = {
     "education": ["education"], "teaching": ["education/school_teaching"], "government": ["public"],
     "public sector": ["public"], "nonprofit": ["public/development"], "trades": ["trades"],
     "construction": ["trades/construction"], "logistics": ["operations/supply_chain"],
+    "agriculture": ["environment/farming"], "farming": ["environment/farming"], "environment": ["environment"],
+    "sustainability": ["environment/sustainability"], "climate": ["environment/sustainability", "environment/env_science"],
+    "forestry": ["environment/forestry_fishing"], "fishing": ["environment/forestry_fishing"],
+    "conservation": ["environment/conservation"], "mining": ["environment/mining"],
+    "oil and gas": ["environment/oil_gas"], "oil & gas": ["environment/oil_gas"], "water": ["environment/water_waste"],
+    "waste": ["environment/water_waste"], "energy": ["environment/oil_gas", "engineering/core_eng/energy", "trades/electrical_trade"],
+    "childcare": ["education/childcare"], "libraries": ["education/library"], "museums": ["education/library"],
+    "police": ["public/emergency_services"], "fire": ["public/emergency_services"], "emergency services": ["public/emergency_services"],
+    "social work": ["healthcare/allied_health/social_work", "public/community"], "charity": ["public/development", "public/community"],
+    "local government": ["public/local_gov"], "religion": ["public/faith"], "theatre": ["media/performing"],
+    "performing arts": ["media/performing"], "dance": ["media/performing"], "translation": ["media/language"],
+    "languages": ["media/language"], "fitness": ["hospitality/beauty_wellness/fitness"], "sports": ["media/sports"],
+    "security": ["trades/security_services", "engineering/security"], "cleaning": ["trades/cleaning"],
+    "driving": ["trades/driving"], "automotive": ["trades/auto_trade", "engineering/core_eng/automotive"],
+    "aviation": ["operations/maritime_aviation"], "maritime": ["operations/maritime_aviation"],
+    "real estate": ["operations/facilities", "business/sales/real_estate_sales"], "casino": ["hospitality/casino"],
+    "fashion": ["design/industrial_design/fashion", "trades/crafts"], "jewellery": ["trades/crafts"],
+    "management": ["business/leadership"], "admin": ["operations/admin"], "administration": ["operations/admin"],
 }
 
 

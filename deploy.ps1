@@ -27,6 +27,7 @@ $Files = @(
     "employer_workspace.js",
     "hierarchical_tagger.py",
     "taxonomy.py",
+    "subfields.py",
     "public_numbers.py",
     "geo.py",
     "inference.py",

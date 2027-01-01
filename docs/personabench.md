@@ -7,9 +7,9 @@ getting a bad feed behind thousands of software engineers who are happy.
 
 ## What it runs
 
-* **Grid** (`personabench/grid.py`): 15 field roots x 6 career stages (second-year student,
-  final year, new grad, 1-3, 4-8, 9-15 years) = 90 cells, each in three variants: at home,
-  wanting to work abroad with sponsorship, and having studied an unrelated field. 270 personas,
+* **Grid** (`personabench/grid.py`): 16 field roots x 6 career stages (second-year student,
+  final year, new grad, 1-3, 4-8, 9-15 years) = 96 cells, each in three variants: at home,
+  wanting to work abroad with sponsorship, and having studied an unrelated field. 288 personas,
   plus every hand-written persona in `tests/personas.py`. Home countries rotate across India,
   US, UK, Germany, Singapore, UAE, Canada and Australia.
 * **Oracle** (`personabench/oracle.py`): a row-by-row eligibility judge written from the product

@@ -328,12 +328,17 @@ _FIELD_REQUIRES = {
     "healthcare/pharma": "bachelors",
     "healthcare/biotech": "bachelors",
     "healthcare/veterinary": "bachelors",
+    # Jobs inside a licensed field that the licence is not for.
+    "healthcare/nursing/care_assistant": None, "healthcare/veterinary/pet_care": None,
+    "healthcare/veterinary/vet_nurse": "diploma",
     "legal/counsel": "bachelors",
     "legal/litigation": "bachelors",
+    "legal/litigation/courts": None,
     "finance/ib": "bachelors", "finance/markets": "bachelors",
     "finance/research_fin": "bachelors", "finance/am": "bachelors",
     "finance/pe_vc": "bachelors", "finance/corpfin": "bachelors",
     "finance/accounting": "bachelors", "finance/tax": "bachelors",
+    "finance/accounting/bookkeeping": None, "finance/accounting/ap_ar": None,
     "finance/credit_risk": "bachelors",
     "education/school_teaching": "bachelors", "education/higher_ed": "bachelors",
 }
@@ -348,11 +353,17 @@ _FIELD_USUALLY = {
     "product": "bachelors",
     "business/consulting": "bachelors",
     "public/policy": "bachelors",
+    "environment/env_science": "bachelors", "environment/sustainability": "bachelors",
+    "education/library": "bachelors", "education/childcare": "diploma",
+    "trades/crafts": "diploma",
 }
 _NO_DEGREE_CATEGORIES = (
     "hospitality/fnb", "hospitality/retail_ops",
     "operations/supply_chain/warehouse", "operations/supply_chain/lastmile",
     "trades/cleaning", "trades/driving", "trades/security_services", "trades/landscaping",
+    "healthcare/nursing/care_assistant", "healthcare/veterinary/pet_care",
+    "environment/farming/farm_work", "environment/farming/greenhouse", "environment/water_waste/recycling",
+    "education/childcare/nanny", "hospitality/casino", "hospitality/funeral",
 )
 
 
@@ -423,6 +434,9 @@ _ON_SITE_FIELDS = (
     "operations/supply_chain/warehouse", "operations/supply_chain/lastmile",
     "operations/manufacturing", "operations/facilities", "operations/maritime_aviation",
     "education/school_teaching", "public/defence", "media/sports",
+    "education/childcare", "public/emergency_services", "hospitality/casino", "hospitality/funeral",
+    "environment/farming", "environment/forestry_fishing", "environment/mining",
+    "environment/water_waste", "environment/oil_gas/upstream", "environment/oil_gas/refining",
 )
 _REMOTE_CAPABLE_RE = re.compile(
     r"\b(?:tele\s?health|tele\s?medicine|virtual|remote|work\s+from\s+home|telecommut\w*|"
