@@ -51,6 +51,21 @@ input, textarea, select { font: inherit; color: inherit; width: 100%; min-height
 #message:not(:empty) { border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: .4rem; background: var(--surface-2); padding: .6rem .8rem; font-weight: 700; }
 .frame { border: 1px solid var(--ink); border-radius: .9rem; padding: .9rem; background: var(--cream); box-shadow: var(--sh); }
 .wrongs { display: grid; gap: .5rem; }
+#practiceBox, #practice, #practice form, #practice fieldset { min-width: 0; }
+#practiceBox { overflow-wrap: anywhere; }
+#practiceBox summary { font-weight: 800; cursor: pointer; padding-block: .65rem; }
+#practice, #practice form { display: grid; gap: 1rem; }
+#practice fieldset { margin: 0; padding: .8rem; border: 1px solid var(--line); border-radius: .7rem; }
+#practice fieldset legend { font-weight: 800; padding-inline: .4rem; }
+#practice code { display: block; font-size: .9rem; white-space: pre-wrap; }
+#practice h4, #practice label { margin-top: .5rem; }
+#practice .pick { display: flex; align-items: center; min-height: 2.8rem; gap: .6rem; cursor: pointer; }
+#practice .pick:has(:checked) { text-decoration: underline; text-underline-offset: .2em; }
+#practice input { flex: none; width: 1.25rem; height: 1.25rem; min-height: 0; }
+#practice table { width: 100%; text-align: left; font-size: .9rem; }
+#practice td, #practice th { border-bottom: 1px solid var(--line); padding-block: .45rem; }
+.practice-bar { position: sticky; top: 0; background: var(--surface); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem; border-bottom: 1px solid var(--ink); padding-block: .5rem; font-variant-numeric: tabular-nums; }
+#practice :focus { scroll-margin-top: 5rem; }
 </style>
 <script defer src="/assets/evidence-view.js"></script>
 <script defer src="/assets/evidence-page.js"></script>
@@ -76,6 +91,10 @@ input, textarea, select { font: inherit; color: inherit; width: 100%; min-height
       <button type="button" data-lane="private">Private work<span>Describe it, no link needed</span></button>
     </div>
     <div id="github"></div>
+    <details id="practiceBox" class="card">
+      <summary>Optional practice · Review an AI patch</summary>
+      <div id="practice"></div>
+    </details>
     <div class="row"><button type="button" class="primary" id="previewButton">See what they will see</button></div>
   </section>
   <section id="previewBox" hidden aria-labelledby="previewTitle">

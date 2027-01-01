@@ -24,7 +24,7 @@ async function call(action, fields) {
   const bearer = await clerkSession?.getToken().catch(() => null);
   if (bearer) headers.Authorization = 'Bearer ' + bearer;
   const res = await fetch('/api/evidence-request', {method: 'POST', headers, cache: 'no-store',
-    body: JSON.stringify({token, action, ...fields})});
+    keepalive: action === 'practice-save', body: JSON.stringify({token, action, ...fields})});
   const reply = await res.json();
   if (reply.locked) throw Object.assign(new Error(), {locked: reply.locked});
   if (!res.ok) throw new Error(reply.error || 'That did not work. Try again.');
@@ -78,7 +78,7 @@ function drawClaims() {
   ui('claims').style.cssText = 'display:grid;gap:.8rem';
   claims.forEach(claimCard);
   ui('lanes').hidden = claims.length >= 5;
-  ui('previewButton').disabled = !claims.length;
+  allowPreview();
 }
 function changed() {
   dirty = true;
@@ -113,7 +113,9 @@ function drawGithub() {
 
 /* ---------------------------------------------------------------- preview and answers */
 function drawPreview() {
-  window.renderEvidence(ui('preview'), view.preview);
+  const preview = {...view.preview};
+  if (includePractice()) preview.practice = view.practice.report;
+  window.renderEvidence(ui('preview'), preview);
   const host = ui('wrongs');
   host.replaceChildren();
   view.claims.forEach((claim, index) => {
@@ -137,7 +139,171 @@ function drawPreview() {
     if (claim.state === 'explain') add(host, 'p', 'What was your part in “' + claim.text + '”? Add it under “Anything they should know”. They read your words first.', 'card');
   });
 }
+// The exercise lives on the private link. Only the report can be included in a preview.
+let ticker;
+let pending = Promise.resolve();
+const includePractice = () => !!ui('includePractice')?.checked;
+function allowPreview() {
+  ui('previewButton').disabled = !claims.length && !includePractice();
+}
+function drawPractice() {
+  clearInterval(ticker);
+  const host = ui('practice');
+  host.replaceChildren();
+  const state = view.practice;
+  if (!state) {
+    add(host, 'p', 'Review a Python delivery service and a recorded agent patch. Five short parts, one attempt. Changes save here automatically. No camera, screen recording or live model.');
+    add(host, 'p', 'Only you see the explained key. You can include the counts after you review them, or skip this entirely.', 'muted');
+    const sample = add(host, 'details');
+    add(sample, 'summary', 'Try a warm-up first');
+    add(sample, 'p', 'A discount begins at 10 items. The patch checks units > 10. Which input reveals the bug?');
+    const answer = add(sample, 'details');
+    add(answer, 'summary', 'Show explanation');
+    add(answer, 'p', 'Exactly 10. The new check misses the first qualifying order.');
+    const label = add(host, 'label', '', 'pick');
+    const extra = add(label, 'input');
+    extra.type = 'checkbox';
+    label.append('I need extra time (50 minutes)');
+    const start = button(host, 'Start 25 minutes', () => step(start, async () => {
+      view.practice = (await call('practice-start', {extra: extra.checked})).practice;
+      drawPractice();
+      ui('practiceHeading').focus();
+    }), 'primary');
+    extra.onchange = () => start.textContent = extra.checked ? 'Start 50 minutes' : 'Start 25 minutes';
+    return;
+  }
+  ui('practiceBox').open = true;
+  ui('own').hidden = false;
+  const heading = add(host, 'h3', state.report ? 'Your private result' : 'Dispatch · Python');
+  heading.id = 'practiceHeading';
+  heading.tabIndex = -1;
+  if (state.report) {
+    window.renderEvidence(add(host, 'div'), {claims: [], practice: state.report});
+    const key = add(host, 'details');
+    add(key, 'summary', 'Review the answer key · only you can see this');
+    for (const [i, item] of state.explanation.parts.entries()) {
+      add(key, 'h4', state.report.parts[i].name);
+      add(key, 'p', item.correct.join(' · '));
+      add(key, 'p', item.why, 'muted');
+    }
+    for (const reason of state.explanation.reasons) add(key, 'p', reason);
+    const label = add(host, 'label', '', 'pick');
+    const tick = add(label, 'input');
+    tick.id = 'includePractice';
+    tick.type = 'checkbox';
+    label.append('Include my practice report in the preview');
+    tick.onchange = () => { changed(); allowPreview(); };
+    allowPreview();
+    return;
+  }
+  const bar = add(host, 'div', '', 'practice-bar');
+  const clock = add(bar, 'b');
+  clock.setAttribute('role', 'timer');
+  const status = add(bar, 'span', 'Saved privately');
+  status.setAttribute('role', 'status');
+  const {brief, session, patch, parts} = state.exercise;
+  add(host, 'p', brief);
+  const trace = add(host, 'details');
+  trace.open = true;
+  add(trace, 'summary', 'Recorded session');
+  for (const line of session) add(trace, 'p', line);
+  const diff = add(host, 'details');
+  diff.open = true;
+  add(diff, 'summary', 'Proposed patch · dispatch.py');
+  for (const [name, before, after] of patch) {
+    add(diff, 'h4', name);
+    add(diff, 'code', '− ' + before, 'muted');
+    add(diff, 'code', '+ ' + after);
+  }
+  const form = add(host, 'form');
+  const fields = [];
+  parts.forEach(([title, hint, options, limit], i) => {
+    const field = add(form, 'fieldset');
+    fields.push(field);
+    add(field, 'legend', (i + 1) + ' / 5  ·  ' + title);
+    add(field, 'p', hint, 'muted');
+    if (i === 3) {
+      const table = add(field, 'table');
+      for (const [name, price, ability] of [['Small', 1, 'Format'], ['Medium', 3, 'Also trace one helper'], ['Large', 8, 'Also reason across files']]) {
+        const row = add(table, 'tr');
+        add(row, 'th', name).scope = 'row';
+        add(row, 'td', price + (price === 1 ? ' credit' : ' credits'));
+        add(row, 'td', ability);
+      }
+    }
+    options.forEach((option, n) => {
+      if (i === 3) {
+        const select = add(add(field, 'label', option), 'select');
+        ['Choose size', 'Small', 'Medium', 'Large'].forEach((label, j) => select.add(new Option(label, j - 1)));
+        select.value = state.answers[i][n];
+      } else {
+        const label = add(field, 'label', '', 'pick');
+        const box = add(label, 'input');
+        box.type = 'checkbox';
+        box.value = n;
+        box.checked = state.answers[i].includes(n);
+        label.append(option);
+        box.onchange = () => {
+          if (field.querySelectorAll(':checked').length > limit) {
+            box.checked = false;
+            status.textContent = 'Choose up to ' + limit + '. Uncheck one first.';
+            return;
+          }
+          save();
+        };
+      }
+    });
+  });
+  const answers = () => fields.map((f, i) => Array.from(f.querySelectorAll(i === 3 ? 'select' : 'input:checked'), el => Number(el.value)));
+  let count = 0;
+  function save() {
+    const version = ++count;
+    status.textContent = 'Saving…';
+    const data = answers();
+    pending = pending.then(async () => {
+      if (version !== count) return;
+      const {practice} = await call('practice-save', {revision: state.revision, answers: data});
+      state.revision = practice.revision;
+      state.answers = practice.answers;
+      if (version === count) status.textContent = 'Saved privately';
+    }).catch(error => { status.textContent = 'Unsaved. ' + error.message; });
+  }
+  form.onchange = event => { if (event.target.matches('select')) save(); };
+  const submit = add(form, 'button', 'Submit for my private result', 'primary');
+  const failure = add(form, 'p');
+  failure.setAttribute('role', 'alert');
+  const end = Date.now() + (state.deadline - state.now) * 1000;
+  function tick() {
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    clock.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' left';
+    if (!left) {
+      clearInterval(ticker);
+      for (const field of fields) field.disabled = true;
+      submit.textContent = 'Time is up · submit saved answers';
+    }
+  }
+  ticker = setInterval(tick, 1000);
+  tick();
+  form.onsubmit = async event => {
+    event.preventDefault();
+    submit.disabled = true;
+    for (const field of fields) field.disabled = true;
+    try {
+      await pending;
+      view.practice = (await call('practice-submit', {answers: answers(), revision: state.revision})).practice;
+      ui('previewBox').hidden = true;
+      drawPractice();
+      ui('practiceHeading').focus();
+    } catch (error) {
+      submit.disabled = false;
+      for (const field of fields) field.disabled = Date.now() >= end;
+      failure.textContent = error.message;
+    }
+  };
+}
+
 async function preview() {
+  await pending;
   take(await call('save', {claims}));
   dirty = false;
   ui('previewBox').hidden = false;
@@ -177,10 +343,10 @@ function show(editing) {
   ui('previewBox').hidden = true;
   ui('sharedBox').hidden = !shared || editing;
   if (shared) window.renderEvidence(ui('sharedView'), view.shared);
-  ui('own').hidden = !claims.length && !shared;
+  ui('own').hidden = !claims.length && !shared && !view.practice;
   ui('consent').textContent = 'By sharing you agree that ' + employer + ' may read this for your application as ' + role + ', and that we keep it for them until ' + view.keep_days + ' days after they close the role, or until you stop sharing.';
   ui('share').textContent = shared ? 'Share the new version' : 'Share with ' + employer;
-  if (editing) { drawClaims(); drawReuse(); drawGithub(); }
+  if (editing) { drawPractice(); drawClaims(); drawReuse(); drawGithub(); }
 }
 async function loadClerk() {
   if (!window.Clerk) {
@@ -226,7 +392,7 @@ for (const lane of ui('lanes').querySelectorAll('button')) lane.onclick = () => 
 ui('start').onclick = () => { show(true); ui('editorTitle').scrollIntoView({block: 'start'}); };
 ui('edit').onclick = ui('start').onclick;
 ui('previewButton').onclick = event => step(event.target, preview);
-ui('share').onclick = event => step(event.target, async () => { take(await call('share', {claims})); dirty = false; show(false); ui('title').focus(); scrollTo(0, 0); });
+ui('share').onclick = event => step(event.target, async () => { take(await call('share', {claims, include_practice: includePractice()})); dirty = false; show(false); ui('title').focus(); scrollTo(0, 0); });
 ui('later').onclick = event => step(event.target, async () => {
   if (dirty) take(await call('save', {claims}));
   dirty = false;
@@ -238,7 +404,7 @@ ui('withdraw').onclick = event => step(event.target, async () => { take(await ca
 ui('download').onclick = event => step(event.target, async () => {
   const mine = await call('download');
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify({employer: mine.employer, role: mine.role, status: mine.status, claims: mine.claims, shared: mine.shared}, null, 2)], {type: 'application/json'}));
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({employer: mine.employer, role: mine.role, status: mine.status, claims: mine.claims, practice: mine.practice, shared: mine.shared}, null, 2)], {type: 'application/json'}));
   link.download = 'my-evidence.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);

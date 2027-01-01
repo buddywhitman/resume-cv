@@ -130,6 +130,7 @@ CREATE TABLE IF NOT EXISTS evidence_requests (
     UNIQUE (org_id, application_id),
     CHECK (snapshot IS NULL OR status = 'shared')
 );
+ALTER TABLE evidence_requests ADD COLUMN IF NOT EXISTS practice JSONB;
 CREATE INDEX IF NOT EXISTS evidence_requests_person ON evidence_requests(clerk_id) WHERE clerk_id IS NOT NULL;
 -- How many people were removed and why; no identifiers.
 CREATE TABLE IF NOT EXISTS employer_removals (

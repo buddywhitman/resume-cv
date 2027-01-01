@@ -20,6 +20,7 @@ $Files = @(
     "employer_pilot.py",
     "employer_queue.py",
     "evidence_share.py",
+    "review_practice.py",
     "evidence_view.js",
     "evidence_page.js",
     "evidence_page.html",

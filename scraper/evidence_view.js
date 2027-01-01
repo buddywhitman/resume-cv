@@ -63,6 +63,18 @@
         el(li, 'span', ' Read ' + day(fact.observed_at), 'ev-when');
       }
     }
+    if (evidence.practice) {
+      const report = evidence.practice;
+      const box = el(host, 'section', '', 'ev-claim');
+      el(box, 'b', 'Agent review · practice');
+      el(box, 'p', report.limits);
+      for (const part of report.parts) {
+        const line = el(box, 'p', '', 'ev-top');
+        el(line, 'span', part.name);
+        el(line, 'strong', part.found + ' of ' + part.possible + ' matched · ' + part.extra + ' extra');
+      }
+      el(box, 'p', 'No band limits · ' + report.engineers + ' engineers in calibration. Task ' + report.task + ' · key ' + report.key, 'ev-when');
+    }
     return list;
   };
 })();
