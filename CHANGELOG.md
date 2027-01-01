@@ -2,6 +2,56 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.9.5] - 2027-01-01
+
+**Feed: field filter on the free plan; count people, not bots, as Apply**
+
+Released 2027-01-01. 17 new feature(s), 9 bug fix(es).
+
+### Features
+
+- **Feed: field filter on the free plan; count people, not bots, as Apply clicks**
+- **Employers: scope team access and collect independent interview notes**
+- **Coverage: 42 employers in thin fields, titles in ten more languages**
+- **Onboarding: type a job to find its field**
+- **Feed: a field and speciality for every niche, 236 to 720 categories**
+- **Api: filter by skills, and report nightly maintenance steps**
+- **Ops: prepare a demo from a prospect's document, and open investor demos on their companies**
+- **Billing: tell people why a renewal failed and let them turn the plan back on**
+- **Emails: a letter for each kind of quiet account, from one daily budget over Brevo and Resend**
+- **Api: say what the hiring numbers do and do not show on every answer**
+- **Tracker: ask "Did you apply?" when someone comes back from the employer's page**
+- **Connector: quote the employer's visa sentence, and name what works on a free account**
+- **Gov: official vacancy figures beside ours on the Evidence tab**
+- **Skills: read SGLang, DeepSpeed, Slurm and other AI-serving tools**
+- **Markets: Name and Evidence pages**
+- **Markets: Brief, with the postings behind every number**
+- **Datasets: a finished day never changes, and says what we knew then**
+
+### Bug fixes
+
+- **Ingest: keep what a slow Workday board already answered**
+- **Tags: use the employer's own remote, hybrid or on-site answer**
+- **Tags: a medical specialty in a title is not a doctor, and a hundred titles to keep it so**
+- **Feed: give roles without a country their place, and keep cleared roles for people who can be cleared**
+- **Ops: open each console view on its main panel, and fit it on a phone**
+- **Tagging: read which country a "Remote" role is open to, and stop filing every title at an AI company under AI**
+- **Tagging: clearance, office days, trade training and misfiled titles**
+- **Ingest: keep every place a posting lists**
+- **Lighter blog list, quieter restarts, and honest words for small towns**
+
+### Improvements
+
+- **Every public page, link and filter answers from memory**
+- **Feed: answer the one-value filter addresses from memory**
+- **Web: serve our fonts ourselves instead of from Google**
+- **Feed: halve feed engine time, stop the landing page jumping on desktop**
+- **Scraper: tag only the postings we do not hold yet**
+
+### Under the hood
+
+- **Targets: automated monthly maintenance (16659 targets)**
+
 ## [1.9.4] - 2026-12-30
 
 **Smaller towns count in the hiring workspaces**

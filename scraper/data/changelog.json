@@ -2,6 +2,148 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.9.5",
+   "date": "2027-01-01",
+   "title": "Feed: field filter on the free plan; count people, not bots, as Apply",
+   "summary": "Released 2027-01-01. 17 new feature(s), 9 bug fix(es).",
+   "features": [
+    {
+     "t": "Feed: field filter on the free plan; count people, not bots, as Apply clicks",
+     "d": ""
+    },
+    {
+     "t": "Employers: scope team access and collect independent interview notes",
+     "d": ""
+    },
+    {
+     "t": "Coverage: 42 employers in thin fields, titles in ten more languages",
+     "d": ""
+    },
+    {
+     "t": "Onboarding: type a job to find its field",
+     "d": ""
+    },
+    {
+     "t": "Feed: a field and speciality for every niche, 236 to 720 categories",
+     "d": ""
+    },
+    {
+     "t": "Api: filter by skills, and report nightly maintenance steps",
+     "d": ""
+    },
+    {
+     "t": "Ops: prepare a demo from a prospect's document, and open investor demos on their companies",
+     "d": ""
+    },
+    {
+     "t": "Billing: tell people why a renewal failed and let them turn the plan back on",
+     "d": ""
+    },
+    {
+     "t": "Emails: a letter for each kind of quiet account, from one daily budget over Brevo and Resend",
+     "d": ""
+    },
+    {
+     "t": "Api: say what the hiring numbers do and do not show on every answer",
+     "d": ""
+    },
+    {
+     "t": "Tracker: ask \"Did you apply?\" when someone comes back from the employer's page",
+     "d": ""
+    },
+    {
+     "t": "Connector: quote the employer's visa sentence, and name what works on a free account",
+     "d": ""
+    },
+    {
+     "t": "Gov: official vacancy figures beside ours on the Evidence tab",
+     "d": ""
+    },
+    {
+     "t": "Skills: read SGLang, DeepSpeed, Slurm and other AI-serving tools",
+     "d": ""
+    },
+    {
+     "t": "Markets: Name and Evidence pages",
+     "d": ""
+    },
+    {
+     "t": "Markets: Brief, with the postings behind every number",
+     "d": ""
+    },
+    {
+     "t": "Datasets: a finished day never changes, and says what we knew then",
+     "d": ""
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Ingest: keep what a slow Workday board already answered",
+     "d": ""
+    },
+    {
+     "t": "Tags: use the employer's own remote, hybrid or on-site answer",
+     "d": ""
+    },
+    {
+     "t": "Tags: a medical specialty in a title is not a doctor, and a hundred titles to keep it so",
+     "d": ""
+    },
+    {
+     "t": "Feed: give roles without a country their place, and keep cleared roles for people who can be cleared",
+     "d": ""
+    },
+    {
+     "t": "Ops: open each console view on its main panel, and fit it on a phone",
+     "d": ""
+    },
+    {
+     "t": "Tagging: read which country a \"Remote\" role is open to, and stop filing every title at an AI company under AI",
+     "d": ""
+    },
+    {
+     "t": "Tagging: clearance, office days, trade training and misfiled titles",
+     "d": ""
+    },
+    {
+     "t": "Ingest: keep every place a posting lists",
+     "d": ""
+    },
+    {
+     "t": "Lighter blog list, quieter restarts, and honest words for small towns",
+     "d": ""
+    }
+   ],
+   "improvements": [
+    {
+     "t": "Every public page, link and filter answers from memory",
+     "d": ""
+    },
+    {
+     "t": "Feed: answer the one-value filter addresses from memory",
+     "d": ""
+    },
+    {
+     "t": "Web: serve our fonts ourselves instead of from Google",
+     "d": ""
+    },
+    {
+     "t": "Feed: halve feed engine time, stop the landing page jumping on desktop",
+     "d": ""
+    },
+    {
+     "t": "Scraper: tag only the postings we do not hold yet",
+     "d": ""
+    }
+   ],
+   "internal": [
+    {
+     "t": "Targets: automated monthly maintenance (16659 targets)",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.9.4",
    "date": "2026-12-30",
    "title": "Smaller towns count in the hiring workspaces",
