@@ -4,9 +4,9 @@ Every cell is one plausible person: a field they want, a stage of career, a coun
 in, whether they may already work there, and what they studied. Profiles use the exact keys
 onboarding saves (user_preferences), so the engine reads them as it reads a real account.
 
-15 field roots x 6 stages = 90 cells. Home country and study field are assigned per cell
+16 field roots x 6 stages = 96 cells. Home country and study field are assigned per cell
 deterministically so every root is seen from several countries and every stage from several
-fields, without the 90 x N cross-product that would make a weekly run slow. Cells whose study
+fields, without the 96 x N cross-product that would make a weekly run slow. Cells whose study
 field does not match their target field are included on purpose: the field-of-study gates
 exist for them.
 """
@@ -29,6 +29,7 @@ ROOTS = {
     "trades": (["trades"], "iti_electrical", "management", ["electrical wiring"]),
     "hospitality": (["hospitality"], "culinary", "cs", ["customer service"]),
     "media": (["media"], "film_media", "cs", ["video editing"]),
+    "environment": (["environment"], "agronomy", "fine_arts", ["soil testing", "environmental impact assessment"]),
 }
 
 # stage -> profile fields. Years are [lo, hi] as onboarding stores them.

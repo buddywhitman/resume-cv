@@ -6600,8 +6600,8 @@ class TeachingVacanciesScraper:
             # "Teaching Assistant" there is a classroom role, not a university one.
             if not posting.category_path:
                 posting.category_path = "education"
-            elif posting.category_path == "education/higher_ed" and "lecturer" not in title.lower():
-                posting.category_path = "education/school_teaching"
+            elif posting.category_path.startswith("education/higher_ed") and "lecturer" not in title.lower():
+                posting.category_path = taxonomy.refine_category("education/school_teaching", title)
             posting.compute_fingerprint()
             jobs.append(posting)
         return jobs, int((payload.get("meta") or {}).get("totalPages") or 0)

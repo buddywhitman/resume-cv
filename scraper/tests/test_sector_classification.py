@@ -16,30 +16,30 @@ import taxonomy  # noqa: E402
 BENEFITS = "We offer medical, dental and vision insurance, 401(k) and PTO. Join our team."
 
 EXPECT = {
-    "Neurology Specialty Sales Representative, Omaha, NE": "business/sales",
+    "Neurology Specialty Sales Representative, Omaha, NE": "business/sales/pharma_sales",
     "Mobile Associate - Retail Sales": "business/sales/retail_sales",
     "Account Executive": "business/sales/ae",
-    "Assistant Director, Sales": "business/sales",
-    "Staff Pharmacist - Accredo Fulfillment (Tempe, AZ)": "healthcare/pharma",
-    "LPN - Night Shift": "healthcare/nursing",
-    "Registered Nurse - ICU": "healthcare/nursing",
-    "CNA": "healthcare/nursing",
-    "Medical Assistant": "healthcare/allied_health",
-    "Ultrasound Technician": "healthcare/allied_health",
-    "Registered Behavior Technician, ABA Therapist": "healthcare/allied_health",
-    "Physical Therapist (New grads are welcome!)": "healthcare/allied_health",
-    "Lead Server": "hospitality/fnb",
-    "Server": "hospitality/fnb",
-    "Line Cook": "hospitality/fnb",
-    "Executive Chef": "hospitality/fnb",
-    "Front Desk Agent": "hospitality/hotel_ops",
-    "Room Attendant": "hospitality/hotel_ops",
-    "Valet Attendant (On-Call)": "hospitality/hotel_ops",
-    "Hair Stylist / Colorist": "hospitality/beauty_wellness",
-    "Freelance Makeup Artist": "hospitality/beauty_wellness",
+    "Assistant Director, Sales": "business/sales/sales_mgmt",
+    "Staff Pharmacist - Accredo Fulfillment (Tempe, AZ)": "healthcare/pharma/pharmacist",
+    "LPN - Night Shift": "healthcare/nursing/practical_nurse",
+    "Registered Nurse - ICU": "healthcare/nursing/icu",
+    "CNA": "healthcare/nursing/care_assistant",
+    "Medical Assistant": "healthcare/allied_health/med_assistant",
+    "Ultrasound Technician": "healthcare/allied_health/imaging",
+    "Registered Behavior Technician, ABA Therapist": "healthcare/allied_health/behaviour",
+    "Physical Therapist (New grads are welcome!)": "healthcare/allied_health/physio",
+    "Lead Server": "hospitality/fnb/servers",
+    "Server": "hospitality/fnb/servers",
+    "Line Cook": "hospitality/fnb/cooks",
+    "Executive Chef": "hospitality/fnb/chefs",
+    "Front Desk Agent": "hospitality/hotel_ops/front_office",
+    "Room Attendant": "hospitality/hotel_ops/hotel_housekeeping",
+    "Valet Attendant (On-Call)": "hospitality/hotel_ops/valet_bell",
+    "Hair Stylist / Colorist": "hospitality/beauty_wellness/hair",
+    "Freelance Makeup Artist": "hospitality/beauty_wellness/nails_makeup",
     "Photographer": "design/photography",
-    "Video Editor": "design/motion_video",
-    "Art Director": "design/graphic",
+    "Video Editor": "design/motion_video/video_editing",
+    "Art Director": "design/graphic/art_direction",
     "First Assistant Director": "media/film_tv/film_prod",
     "Social Media Content Creator": "business/marketing/social",
     # Geospatial: its own leaf, not urban policy, civil or unclassified.
@@ -119,7 +119,7 @@ class TestSectorTitles(unittest.TestCase):
                 self.assertEqual(taxonomy.classify_category(title, BENEFITS), want)
 
     def test_benefits_paragraph_names_no_field(self):
-        self.assertEqual(taxonomy.classify_category("Housekeeper", BENEFITS), "trades/cleaning")
+        self.assertEqual(taxonomy.classify_category("Housekeeper", BENEFITS), "trades/cleaning/housekeepers")
         self.assertNotIn("dental", taxonomy.classify_category("Team Lead", BENEFITS))
 
     def test_server_engineer_is_still_engineering(self):
@@ -184,26 +184,26 @@ class TestIndianTitles(unittest.TestCase):
 
     def test_titles(self):
         for title, want in {
-            "Junior Resident - Medicine": "healthcare/physician",
-            "DNB Trainee": "healthcare/physician",
-            "Ward Boy": "healthcare/nursing",
-            "Dietician": "healthcare/allied_health",
-            "Area Business Manager": "business/sales",
-            "Territory Business Manager": "business/sales",
-            "Relationship Manager - Casa": "business/sales",
+            "Junior Resident - Medicine": "healthcare/physician/junior_doctor",
+            "DNB Trainee": "healthcare/physician/junior_doctor",
+            "Ward Boy": "healthcare/nursing/care_assistant",
+            "Dietician": "healthcare/allied_health/nutrition",
+            "Area Business Manager": "business/sales/pharma_sales",
+            "Territory Business Manager": "business/sales/pharma_sales",
+            "Relationship Manager - Casa": "business/sales/insurance_sales",
             "BDE": "business/sales",
-            "Visualiser": "design/graphic",
-            "Rotoscope Artist": "design/motion_video",
+            "Visualiser": "design/graphic/graphic_designers",
+            "Rotoscope Artist": "design/motion_video/vfx_3d",
             "Assistant Director (Films)": "media/film_tv",
             "Radio Jockey": "media/film_tv",
-            "Jewellery Designer": "design/industrial_design",
+            "Jewellery Designer": "design/industrial_design/fashion",
         }.items():
             with self.subTest(title=title):
                 self.assertEqual(taxonomy.classify_category(title), want)
 
     def test_ambiguous_acronyms_stay_out(self):
         self.assertEqual(taxonomy.classify_category("CMO"), "")
-        self.assertEqual(taxonomy.classify_category("Assistant Store Manager"), "hospitality/retail_ops")
+        self.assertEqual(taxonomy.classify_category("Assistant Store Manager"), "hospitality/retail_ops/store_mgmt")
         self.assertNotEqual(taxonomy.classify_category("Online Editor - News"), "design/motion_video")
 
 
@@ -223,7 +223,7 @@ class TestGtmAndCreatorTitles(unittest.TestCase):
             "Video Essayist": "media/creator",
             "YouTuber": "media/creator",
             "Influencer Talent Manager": "media/creator",
-            "Thumbnail Designer": "design/graphic",
+            "Thumbnail Designer": "design/graphic/presentation",
             "Script Supervisor": "media/film_tv/film_prod",
             "Researcher - Documentaries": "media/film_tv/film_prod",
             "Head of Content, Originals": "media/film_tv/film_prod",
@@ -236,4 +236,4 @@ class TestGtmAndCreatorTitles(unittest.TestCase):
         # Originals is a store.
         self.assertEqual(taxonomy.classify_category("Talent Manager"), "people")
         self.assertEqual(taxonomy.classify_category("Influencer Marketing Executive"), "business/marketing/social")
-        self.assertEqual(taxonomy.classify_category("Adidas Originals Store Manager"), "hospitality/retail_ops")
+        self.assertEqual(taxonomy.classify_category("Adidas Originals Store Manager"), "hospitality/retail_ops/store_mgmt")

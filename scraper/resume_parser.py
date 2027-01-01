@@ -615,6 +615,7 @@ def _guess_grad_month(window: str, grad_year: int | None) -> int | None:
 # Communication" has to be tested before "Electrical", "Biomedical Engineering" before
 # "Biology", and "Computer Applications" before "Computer Science".
 _FOS_PATTERNS = [
+    ("library_sci", r"library (?:and information )?science|\bb\.?lib\b|\bm\.?lib\b|\bmlis\b"),
     ("comp_apps", r"computer applications?|\bb\.?c\.?a\b|\bm\.?c\.?a\b"),
     # EE first: "Electrical and Electronics Engineering" ends in "electronics
     # engineering", which would otherwise be claimed by ece.
@@ -636,6 +637,13 @@ _FOS_PATTERNS = [
     ("mining", r"mining engineering|petroleum engineering|mineral engineering"),
     ("marine", r"marine engineering|naval architecture|ocean engineering"),
     ("agri_eng", r"agricultur\w* engineering|agricultural (?:and|&) food"),
+    ("horticulture", r"horticultur|floricultur|pomolog|viticultur"),
+    ("forestry", r"\bforestry\b|wildlife (?:science|biology|management)|silvicultur"),
+    ("fisheries", r"\bfisher(?:y|ies)\b|aquacultur"),
+    ("animal_sci", r"animal (?:science|husbandry)|dairy (?:science|technology)|poultry science"),
+    ("food_sci", r"food (?:science|technology|processing)"),
+    ("env_mgmt", r"environmental management|sustainability (?:studies|management|science)|natural resource"),
+    ("agronomy", r"agronom|\bagricultur|soil science|plant (?:pathology|breeding|protection)|entomolog"),
     ("mbbs", r"\bmbbs\b|doctor of medicine|\bm\.?b\.?b\.?s\b"),
     ("dental", r"\bdentistry\b|\bb\.?d\.?s\b|dental surgery"),
     ("nursing", r"\bnursing\b|midwifery"),
@@ -649,7 +657,9 @@ _FOS_PATTERNS = [
     ("physics", r"\bphysics\b|astrophysic"),
     ("astronomy", r"\bastronomy\b"),
     ("chemistry", r"\bchemistry\b|biochemistry"),
-    ("earth", r"\bgeolog|environmental science|earth science|atmospheric science"),
+    ("ocean_atmos", r"oceanograph|meteorolog|atmospheric science"),
+    ("geology", r"\bgeolog|geophysic"),
+    ("earth", r"environmental science|earth science"),
     ("biology", r"\bbiolog|life sciences?|microbiolog|zoolog|botan|genetics|biotech\b"),
     ("architecture", r"architecture|\bb\.?arch\b|\bm\.?arch\b|urban planning"),
     ("design", r"\b(?:product|industrial|graphic|interaction|ux|ui|communication) design"
@@ -671,7 +681,8 @@ _FOS_PATTERNS = [
     ("llb", r"\bll\.? ?[bm]\b|\bjuris doctor\b|\blaw\b(?! enforcement)|legal studies"),
     ("corporate_law", r"corporate law|business law"),
     ("ip_law", r"intellectual property|patent law"),
-    ("criminal_law", r"criminal law|criminolog"),
+    ("criminology", r"criminolog|criminal justice"),
+    ("criminal_law", r"criminal law"),
     ("company_sec", r"company secretar|\bicsi\b"),
     ("finance", r"\bfinance\b|financial (?:management|engineering)|\bcfa\b|chartered accountan"
                 r"|\bc\.?a\b(?= *(?:inter|final))|accountancy|accounting"),
@@ -684,6 +695,9 @@ _FOS_PATTERNS = [
     ("hospitality_mgmt", r"hotel management|hospitality (?:management|studies)|tourism"),
     ("management", r"business administration|\bmba\b|\bpgdm\b|\bmanagement studies\b"
                    r"|general management"),
+    ("early_childhood", r"early childhood|montessori|nursery teacher"),
+    ("sports_ed", r"physical education|sports? science|\bb\.?p\.?ed\b|kinesiolog"),
+    ("theology", r"theolog|divinity|religious studies"),
     ("bed", r"\bb\.?ed\b|\bm\.?ed\b|teacher (?:training|education)|pedagog"),
     ("special_ed", r"special education|inclusive education"),
     ("elementary_ed", r"elementary education|primary education|\bd\.?el\.?ed\b"),

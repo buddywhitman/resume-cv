@@ -51,8 +51,8 @@ class TestNhsJobsFeed(unittest.TestCase):
         self.assertEqual(gp.employment_type, "contract")
 
     def test_uk_titles(self):
-        for title, want in {"Speech and Language Therapist": "healthcare/allied_health",
-                            "Healthcare Support Worker": "healthcare/nursing",
+        for title, want in {"Speech and Language Therapist": "healthcare/allied_health/speech",
+                            "Healthcare Support Worker": "healthcare/nursing/care_assistant",
                             "Psychological Wellbeing Practitioner": "healthcare/physician/psych",
                             "Food & Beverage Assistant - Bank": "hospitality/fnb"}.items():
             self.assertEqual(taxonomy.classify_category(title), want, title)

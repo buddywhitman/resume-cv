@@ -885,7 +885,7 @@ class TestPresetVocabulary(unittest.TestCase):
 
     def test_programme_functions_are_taxonomy_roots(self):
         roots = {"business", "data_ai", "design", "education", "engineering", "finance", "healthcare", "hospitality",
-                 "legal", "media", "operations", "people", "product", "public", "trades"}
+                 "legal", "media", "operations", "people", "product", "public", "trades", "environment"}
         for _p, _n, funcs, _s in lm.PROGRAMMES:
             self.assertTrue(set(funcs) <= roots, funcs)
 

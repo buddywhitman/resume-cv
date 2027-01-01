@@ -222,7 +222,7 @@ TOOLS = [
         "title": "Profile field values",
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "description": "Use this to look up the exact ids each profile field accepts "
-                       "(the values update_my_profile takes): category paths with their names, country "
+                       "(the values update_my_profile takes): category paths with their names and specialities, country "
                        "codes with the work-authorisation statuses offered there, "
                        "employment types, education levels, cities and tracker statuses.",
         "inputSchema": {"type": "object", "properties": {}},
@@ -256,7 +256,7 @@ TOOLS = [
                 "exp": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2,
                         "description": "[min, max] years of experience wanted, e.g. [0, 2]."},
                 "categories": {"type": "array", "items": {"type": "string"},
-                               "description": "Category paths from profile_options, e.g. engineering/software/backend."},
+                               "description": "Category paths from profile_options, or a path plus one of its specialities, e.g. healthcare/nursing/icu."},
                 "skills": {"type": "array", "items": {"type": "string"}},
                 "cities": {"type": "array", "items": {"type": "string"},
                            "description": "City names; synonyms match (bangalore finds Bengaluru)."},

@@ -216,10 +216,26 @@ undo file. `tests/test_issue_examples.py` holds the example titles from the tagg
 `industry_domain`'s 18 buckets stay - right granularity for a coarse Field chip, and the
 whole index is tagged with them - but they cannot express what people search on: Anthropic
 has ~10 teams under "AI", JPMC ~10 under finance, Narayana Health ~20 clinical departments.
-`taxonomy.py` adds a **236-node tree** stored per posting as `jobs.category_path`
+`taxonomy.py` and `subfields.py` hold a **720-node tree** (16 fields) stored per posting as `jobs.category_path`
 ("engineering/software/backend"), so a parent filter is a SQL prefix and reaches every
 child *plus* the parent's own misc roles (dropping those is how a category filter quietly
 loses real jobs).
+- **Specialities live in `subfields.py` (Jan 2027).** `SUBFIELDS` splits a second-level node
+  ("healthcare/nursing" into intensive care, theatre, community, care assistants...) with an
+  ordered list of `(id, name, regex)`; the first rule that matches the title wins.
+  `taxonomy.refine_category` runs it last, and it only ever goes deeper inside the field already
+  chosen, so adding a speciality can never move a role to another field. `NEW_FIELDS` and
+  `NEW_SPECIALITIES` add nodes (the `environment` field: farming, forestry and fishing,
+  conservation, environmental science, sustainability, water and waste, mining, oil and gas; plus
+  childcare, libraries and museums, emergency services, local government, community, faith,
+  performing arts, languages, crafts, casinos, funeral services, general management, trust and
+  safety). `KEYWORDS` is their vocabulary: a phrase belongs to one node only.
+  **`SETTING_WORDS` name where a job is, not what it is** ("retail", "farm", "dsp",
+  "administrator"): they decide a title only when nothing else in it names a field, which is what
+  keeps "Software Engineer, Retail" in engineering. Measured on 2,843 titles held out while the
+  vocabulary was written: untagged 24% to 12%, tagged to a speciality 17% to 64%.
+  Adding one: put the rule in `SUBFIELDS`, pin a title in `tests/test_subfields.py`, and measure
+  the moves on a real title sample before shipping.
 - **Matching is n-gram dict lookup, not a big alternation regex.** ~1,800 keywords in one
   compiled alternation is measurably slow on a description and gives no longest-match
   guarantee. Longest-phrase-wins-and-consume is the entire disambiguation strategy and is

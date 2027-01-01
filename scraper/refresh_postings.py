@@ -379,7 +379,9 @@ def main():
             evidence = new.pop("_evidence", None)
             if text and row.get("fingerprint"):
                 desc_rows.append((row["fingerprint"], text, "refresh", evidence))
-            row["_title_field"] = taxonomy.classify_category(row["title"] or "")
+            # The title's own field, or the speciality it names inside the stored one.
+            row["_title_field"] = taxonomy.classify_category(row["title"] or "") \
+                or taxonomy.refine_category(row.get("category_path") or "", row["title"] or "")
             diff = changes(row, new)
             if not diff:
                 continue

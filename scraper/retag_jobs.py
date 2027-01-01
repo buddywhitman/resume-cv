@@ -563,7 +563,7 @@ def categories(conn, apply_changes, recategorize=False):
     title whenever the title names one, so for the root this is exactly what a fresh scrape
     would store; within the same root a stored leaf is kept (the description may have
     refined it) unless the title names a node below it."""
-    from taxonomy import classify_category
+    from taxonomy import classify_category, refine_category
     with conn.cursor() as cur:
         cur.execute("SELECT id, title, coalesce(category_path, '') FROM jobs WHERE is_active"
                     + ("" if recategorize else " AND (category_path IS NULL OR category_path = '')"))
@@ -571,10 +571,18 @@ def categories(conn, apply_changes, recategorize=False):
     todo, undo, moves = [], [], Counter()
     for jid, title, stored in rows:
         path = classify_category(title or "")
-        if not path or path == stored:
+        if path == stored:
             continue
+        if not path:
+            path = refine_category(stored, title or "") if stored else ""
+            if not path or path == stored:
+                continue
         if stored and path.split("/")[0] == stored.split("/")[0] and not path.startswith(stored + "/"):
-            continue
+            # The stored node may have come from the description. Keep its branch, but let the
+            # title pick the speciality inside it (taxonomy.refine_category).
+            path = refine_category(stored, title or "")
+            if path == stored:
+                continue
         todo.append((path, jid))
         undo.append((jid, stored))
         moves[f"{stored.split('/')[0] or '(none)'} -> {path.split('/')[0]}"] += 1

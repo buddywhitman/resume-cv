@@ -307,7 +307,7 @@
 - **Skills come from `taxonomy.SKILL_AREAS` (25 areas, ~380 skills), a two-level tree walked by the same
   `Cascade` component as categories/work-auth/location** - not a wall of chip-row groups. `SKILL_GROUPS` (13
   areas, 167 skills, flat chips) covered the shape of the problem but not its size: HR, teaching, government,
-  every trade and half of media had nowhere to live in it. A cascade is what makes covering all 15 top-level
+  every trade and half of media had nowhere to live in it. A cascade is what makes covering all 16 top-level
   categories tractable without the step outscrolling the roles it describes. `SKILL_AREA_FOR_CATEGORY` opens
   the branch matching the user's chosen category (longest-prefix-first, mirrored on the client in
   `skillAreaForCategories`) - nothing matching leaves the cascade collapsed rather than guessing.

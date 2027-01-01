@@ -1118,7 +1118,8 @@ STRICT_GATES = {
     "healthcare/physician": {"mbbs"},
     "healthcare/nursing": {"nursing", "mbbs"},
     "healthcare/pharma": {"pharmacy", "chemistry", "biology", "biotech_eng", "chem_eng", "mbbs"},
-    "healthcare/biotech": {"biology", "biotech_eng", "chemistry", "chem_eng", "pharmacy", "mbbs"},
+    "healthcare/biotech": {"biology", "biotech_eng", "chemistry", "chem_eng", "pharmacy", "mbbs",
+                           "food_sci", "animal_sci", "agronomy"},
     "healthcare/veterinary": {"veterinary"},
     "legal/counsel": _LAW, "legal/litigation": _LAW,
 }
@@ -1132,7 +1133,9 @@ SOFT_GATES = {
     "finance/accounting": {"finance", "commerce", "economics", "management", "business"},
     "finance/tax": {"finance", "commerce", "economics", "management", "business", "law"},
 }
-OPEN_INSIDE = ("engineering/it_support",)   # certifications and experience, not a degree
+OPEN_INSIDE = (                             # certifications and experience, not a degree
+    "engineering/it_support", "healthcare/nursing/care_assistant", "healthcare/veterinary/pet_care",
+    "legal/litigation/courts", "finance/accounting/bookkeeping", "finance/accounting/ap_ar")
 
 
 def study_field(p: dict):

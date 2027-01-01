@@ -1074,11 +1074,11 @@ DOMAIN_CLAIM_CATEGORIES = {
     "data": {"data_ai", "finance", "product", "healthcare", "business/bd_strategy",
              "business/consulting"},
     "security": {"engineering", "data_ai", "trades/security_services", "public", "legal"},
-    "life_sciences": {"healthcare", "data_ai", "education/higher_ed", "operations", "business",
+    "life_sciences": {"healthcare", "data_ai", "education/higher_ed", "operations", "business", "environment",
                       "engineering", "product", "public", "hospitality/beauty_wellness"},
     "hr_people": {"people", "education/coaching", "business", "legal"},
     "design_media": {"design", "media", "business/marketing", "business/comms", "product",
-                     "education/edtech", "engineering", "data_ai"},
+                     "education/edtech", "engineering", "data_ai", "trades/crafts"},
     "tech": {"engineering", "data_ai", "product", "business", "finance", "design", "media",
              "operations", "education/edtech", "people"},
     # Added after reading 310 real descriptions against their stored tags (a wellbeing
@@ -1086,14 +1086,14 @@ DOMAIN_CLAIM_CATEGORIES = {
     "finance": {"finance", "business", "legal", "operations", "data_ai", "product", "people"},
     "marketing": {"business", "design", "media", "product", "people", "hospitality/travel",
                   "hospitality/events"},
-    "hardware_engineering": {"engineering", "trades", "operations", "product", "data_ai", "design"},
+    "hardware_engineering": {"engineering", "trades", "operations", "product", "data_ai", "design", "environment"},
 }
 # Neutral home when the title names no domain. Categories with no domain bucket of their own
 # (hospitality, trades, education) land in the broad domains the fallbacks already use.
 DOMAIN_CATEGORY_HOME = {
     "hospitality": "operations", "trades": "operations", "operations": "operations",
     "education": "business", "healthcare": "life_sciences", "media": "business",
-    "public": "operations", "people": "hr_people", "legal": "law_policy", "finance": "finance",
+    "public": "operations", "environment": "operations", "people": "hr_people", "legal": "law_policy", "finance": "finance",
     "business": "business", "product": "product", "engineering": "tech", "data_ai": "data",
     "design": "design_media",
 }

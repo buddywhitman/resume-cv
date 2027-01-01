@@ -4054,7 +4054,11 @@ def profile_options() -> dict:
                    "sponsored": "Roles that sponsor a visa",
                    "borderless": "Remote roles open across borders"},
         "employment_types": {v: label for v, label, _g in taxonomy.EMPLOYMENT_TYPES},
-        "categories": {p: taxonomy.CATEGORY_INDEX[p]["name"] for p in taxonomy.CATEGORY_ORDER},
+        "categories": {p: taxonomy.CATEGORY_INDEX[p]["name"] for p in taxonomy.CATEGORY_ORDER if p.count("/") < 2},
+        # {category: {id: name}}: 600 full paths would be most of the answer.
+        "specialities": {p: kids for p in taxonomy.CATEGORY_ORDER if p.count("/") == 1
+                         for kids in [{c.rsplit("/", 1)[1]: taxonomy.CATEGORY_INDEX[c]["name"]
+                                       for c in taxonomy.CATEGORY_ORDER if c.startswith(p + "/")}] if kids},
         "countries": {code: {"name": taxonomy.COUNTRY_NAME.get(code, code),
                              "work_auth": c.get("visas") or []}
                       for r in taxonomy.REGIONS for c in r["countries"]
@@ -4063,6 +4067,8 @@ def profile_options() -> dict:
         "cities": sorted(taxonomy.CITY_ALIASES),
         "application_statuses": {s: APPLICATION_STATUS_LABEL[s] for s in APPLICATION_STATUSES},
         "notes": {
+            "categories": "A path from categories covers everything under it. For one speciality, add its id: "
+                          "'healthcare/nursing' + 'icu' is 'healthcare/nursing/icu'.",
             "exp": "[min, max] years of experience, e.g. [0, 2].",
             "pay": "[min, max] expected pay; the web app shows it in thousands per year.",
             "cities": "Free text; synonyms match ('bangalore' finds Bengaluru). The list is "

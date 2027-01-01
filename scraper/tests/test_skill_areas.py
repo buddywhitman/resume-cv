@@ -21,11 +21,11 @@ class TestCoverage(unittest.TestCase):
         self.by_key = {k: (label, items) for k, label, items in self.areas}
 
     def test_every_top_level_category_has_a_reachable_skill_area(self):
-        """Every one of the 15 top-level categories in the real tree must resolve to
+        """Every one of the 16 top-level categories in the real tree must resolve to
         some skill area - the whole point of this taxonomy existing."""
         tree = taxonomy.ui_tree()
         tops = [n["path"] for n in tree]
-        self.assertEqual(len(tops), 15, "the real category tree's shape changed; "
+        self.assertEqual(len(tops), 16, "the real category tree's shape changed; "
                           "re-check SKILL_AREA_FOR_CATEGORY against it")
         for top in tops:
             hit = (top in taxonomy.SKILL_AREA_FOR_CATEGORY or

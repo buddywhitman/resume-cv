@@ -587,7 +587,8 @@ LEVEL_LABEL = {"internship": "Internship", "new_grad": "New grad", "junior": "Ju
                "senior": "Senior", "lead_exec": "Lead and executive", "founding_engineer": "Founding engineer",
                "unclassified": "Unclassified"}
 ROLE_LABEL = {"data_ai": "Data and AI", "people": "People and HR", "trades": "Skilled trades",
-              "media": "Media and content", "unclassified": "Unclassified"}
+              "media": "Media and content", "environment": "Agriculture, environment and energy",
+              "unclassified": "Unclassified"}
 
 
 def _role_name(k) -> str:
