@@ -358,6 +358,12 @@ pacing and resumption, not negotiation.
   `WORKABLE_PACER`, `ORACLE_PACER`) shared by all tenants. A 429 widens the gap 1.5x (cap 8 s), a success narrows it
   2% (floor `WORKDAY_MIN_INTERVAL` 0.25 s, `WORKABLE_MIN_INTERVAL`/`ORACLE_MIN_INTERVAL` 0.5 s). `paced_send` retries
   a 429 with growing waits (2/6/14 s) or `Retry-After`, capped at 20 s.
+- **Time limit and the line (2027-01-01).** With six boards of eight pages waiting at the widest gap the line was
+  over five minutes, and the clock was read before joining it. In eight days 167 of 471 Workday boards (Applied
+  Materials, T-Mobile, Jabil) ended every read at the 300 s limit: all pages thrown away, no cursor saved, 1,640 reads
+  lost. `wait(deadline, first)` now takes no slot past the limit and stands at most `AHEAD` gaps in line, and a
+  board's first page goes ahead of deep pages. The request rate is unchanged. A read with no rows that was cut short
+  is an `error`, never `empty`.
 - Resume cursor: the Workday offsets that failed (429, time budget) are saved in `custom_site_state/workday_<id>.json`
   and read first next run. Before this the same tail of a big board lost the race every run and was never read.
 - Workable and Oracle now call `mark_read_incomplete` when a later page fails, so a short read can no longer purge.
