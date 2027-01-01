@@ -267,7 +267,8 @@ SELECT id, company, LOWER(title), LOWER(COALESCE(location, '')), LOWER(url),
        inferred_signals, LOWER(location_scope), location_scopes, LOWER(COALESCE(work_arrangement, '')),
        visa_supported, visa_likelihood, requires_local_residence, hires_globally, category_path,
        LOWER(COALESCE(org_type, '')), pay_kind IS NOT NULL, tech_stack,
-       LOWER(COALESCE(industry_domain, '')), (salary_min IS NOT NULL OR salary_max IS NOT NULL)
+       LOWER(COALESCE(industry_domain, '')), (salary_min IS NOT NULL OR salary_max IS NOT NULL),
+       COALESCE(clearance_req, 'none') <> 'none'
 FROM jobs_now WHERE is_active AND id > %s ORDER BY id
 """
 
@@ -305,7 +306,8 @@ SELECT id, COALESCE(company, ''), LOWER(COALESCE(title, '')), LOWER(COALESCE(loc
        LOWER(COALESCE(array_to_string(tech_stack, '|'), '')), LOWER(COALESCE(industry_domain, '')),
        (COALESCE(title, '') ~* '\m(ii|iii|iv)\M')::int
          + 2 * (COALESCE(title, '') ~* '__SENIOR__')::int
-         + 4 * (COALESCE(title, '') ~* '__MANAGER__')::int,
+         + 4 * (COALESCE(title, '') ~* '__MANAGER__')::int
+         + 8 * (COALESCE(clearance_req, 'none') <> 'none')::int,
        (salary_min IS NOT NULL OR salary_max IS NOT NULL)::int
 FROM jobs_now WHERE is_active
 """
@@ -321,6 +323,9 @@ _FAST_STR = {"company": "v_company", "title": "v_title", "loc": "v_loc", "rt": "
 _FAST_DTYPE = {"company": np.int32, "title": np.int32, "loc": np.int32, "rt": np.int16, "emp": np.int16,
                "edu": np.int16, "scope": np.int16, "arr": np.int16, "cat": np.int16, "org": np.int16,
                "dom": np.int16, "posted": np.int32}
+
+
+CLEARED = 8      # bit of `grade`: the posting asks for a security clearance
 
 
 class FeedIndex:
@@ -364,7 +369,7 @@ class FeedIndex:
             n = 0
             for (jid, company, title, loc, url, agg, seen, scraped, posted_at, rt, emp, edu, yoe,
                  inferred, scope, scopes, arr, visa, vlik, rloc, hglob, cat, org, unpaid, skills,
-                 dom, paid) in cur:
+                 dom, paid, cleared) in cur:
                 cols["id"].append(jid)
                 cols["company"].append(self.v_company.code(company or ""))
                 title = title or ""
@@ -408,7 +413,8 @@ class FeedIndex:
                 cols["paid"].append(1 if paid else 0)
                 cols["grade"].append((1 if _GRADE_RE.search(title) else 0)
                                      | (2 if SENIOR_TITLE_RE.search(title) else 0)
-                                     | (4 if taxonomy.names_people_management(title) else 0))
+                                     | (4 if taxonomy.names_people_management(title) else 0)
+                                     | (CLEARED if cleared else 0))
                 for s in skills or ():
                     s = str(s).strip().lower()
                     if s:
@@ -931,6 +937,15 @@ def authorised_scopes(p: dict) -> list:
                    if c in taxonomy.COUNTRY_TO_SCOPE})
 
 
+def clearable_scopes(p: dict) -> list:
+    """Countries where this person could hold a security clearance: a status there that does not run out."""
+    auth = p.get("work_auth") or {}
+    if not isinstance(auth, dict):
+        return []
+    return sorted({taxonomy.COUNTRY_TO_SCOPE[c] for c, st in ((str(k).strip().lower(), v) for k, v in auth.items())
+                   if c in taxonomy.COUNTRY_TO_SCOPE and any(s not in taxonomy.TEMPORARY_STATUSES for s in st or ())})
+
+
 def needs_sponsorship_everywhere(p: dict) -> bool:
     auth = p.get("work_auth") or {}
     if not isinstance(auth, dict) or authorised_scopes(p):
@@ -1413,7 +1428,7 @@ class Engine:
             is_ng = rt == code("new_grad", -9)
             is_jr = rt == code("junior", -9)
             yoe0 = np.where(ix.yoe < 0, 0, ix.yoe)
-            plain = ix.grade == 0          # no roman grade, no senior title (bits 1 and 2)
+            plain = (ix.grade & 7) == 0          # no roman grade, no senior title (bits 1 and 2)
             entry = is_intern | ((is_ng | (is_jr & (yoe0 <= 1))) & plain)
             unstated = ((is_jr | is_mid) & seniority & (experience | (is_mid & (ix.yoe == 2)))
                         & plain)
@@ -1511,6 +1526,14 @@ class Engine:
         if "borderless" in routes:
             out |= visa_not_false & rloc_not_true & ((ix.scope == ix.v_scope.codes.get("remote", -9))
                                                      | (ix.hglob == 1))
+        cleared = (ix.grade & CLEARED) > 0
+        if cleared.any():
+            may = clearable_scopes(p)
+            may_t = ix.scope_table(may)
+            ok = may_t[ix.scope] | _scopes_any_full(ix, may_t)
+            if set(may) & set(taxonomy.CLEARANCE_SCOPES):
+                ok |= remote_or_unspec | (ix.scope == null_scope)
+            out &= ~cleared | ok
         return out
 
     def search_mask(self, ix: FeedIndex, query: str) -> np.ndarray:

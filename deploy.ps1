@@ -34,6 +34,7 @@ $Files = @(
     "compensation_eu.py",
     "suitability_scorer.py",
     "sector_adapters.py",
+    "place_resolver.py",
     "security_engine.py",
     "risk_engine.py",
     "dodo_payments.py",

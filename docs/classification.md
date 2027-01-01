@@ -171,6 +171,14 @@ to anybody, so none of them counts. `inference.sponsorship_likelihood` takes tha
 means 0, "requires clearance or citizenship". It used to look for a few phrases of its own and gave roles asking for
 DOE Q, SC or DV a small chance.
 
+A clearance that is only welcome ("Secret clearance preferred", "a plus", "nice to have") is not asked for either
+(`inference.CLEARANCE_OPTIONAL_RE`).
+
+In the feed, a role that asks for a clearance reaches only people who could hold one: a status that does not run out
+(`taxonomy.TEMPORARY_STATUSES` lists the ones that do, such as H-1B and OPT) in one of the role's countries. When the
+role names no country, that means a country whose clearances we read (`taxonomy.CLEARANCE_SCOPES`). The rule is in
+`feed_index.Engine.route_mask` and `dashboard.eligibility_route_sql`; change both.
+
 A changed rule reaches new postings only, because the scrape never re-reads one it holds. The weekly maintenance
 stores what a fresh read would: `retag_jobs.py --categories --recategorize`, `--domains` and `--clearance`, each with an
 undo file. `tests/test_issue_examples.py` holds the example titles from the tagging issues.
@@ -309,6 +317,7 @@ statement showed a candidate **three roles**; the same feed on inferred likeliho
 ### Locations, categories and SQL parity (second pass)
 
 - `place_resolver.py` places rows the text classifier leaves `unspecified` (about 7% of live rows): feed prefixes (`IND-BLR-...`, `US FL JAX 347`) are facts; a bare ambiguous name (Manchester, Cambridge, Birmingham, Stafford) or an empty location is settled by the employer's country when at least 90% of its 5+ placed rows share one. Employer-derived placements are deductions: the backfill adds `location_scope` to `inferred_signals`, and the engine treats such a row as "same country" (never an exact place match). `python retag_jobs.py --infer-locations [--apply]` (dry run: 10,828 of 38,139 unplaced rows on the prod snapshot; 9,199 by employer, 1,494 by prefix, 135 ambiguous names settled). Genuinely unknown rows stay `unspecified`: reachable, ranked after the guessed-country rows, never exact for a single-country profile.
+- Facts are read at ingest too (2027-01-01): a country written in front (`USA VA Arlington`, `CHN-Xinjiang-Urumqi`) and, when the location is blank or "2 Locations", the place in the posting's own link (`place_resolver.url_place`: Workday, SuccessFactors). Deductions run nightly (`retag_jobs.py --infer-locations`), and a scrape that reads the same text again keeps them (`scraper.PLACE_SQL`). A deduced country is never evidence for the next deduction.
 - Categories: rows filed at a parent ("Project Engineer" at `engineering`) rank as the parent category (as close as a sibling of a pick). Discipline-engineering phrases (mechanical/civil/chemical/electrical engineering, draftsperson, BIM modeler, ...) now reach their leaves. Hand-labelled sample of 4 titles from each of the 26 largest leaf categories: about 91% right; the errors are description-only classifications of generic titles ("Operator" under legal/compliance, "Store Leader" under marketing).
 - SQL fallback (`?engine=sql`) now applies the same early-career and experienced rules as the engine (years ceiling +1, senior/manager titles out for at most 2 years, new-grad hidden for 2+ years, manager titles out for students). `scripts/audits/feed_index_parity.py`: 18/18 cases identical on the 542k-row snapshot. Engine-only: guessed-mid demotion and the parent/ancestor ordering (ranking, not eligibility).
 

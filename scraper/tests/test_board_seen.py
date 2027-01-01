@@ -72,6 +72,37 @@ class Board(unittest.TestCase):
             cur.execute("UPDATE jobs SET is_active = FALSE, closed_reason = 'liveness' WHERE fingerprint = 'seen-a'")
         self.assertGreaterEqual(self.rows("jobs")["a"][1], seen)
 
+    def reread(self, stored, board_says, scope="us", guessed=False):
+        """A role stored with `stored` as its place, read again from a board whose text is `board_says`, twice.
+        What the row holds, and whether the second read wrote it again."""
+        import scraper
+        job = scraper.JobPosting(target_id=self.T, company="Seen Test", title="Warehouse Operative", url="https://x.test/place", location=board_says, job_id="p1")
+        self.tearDown()
+        self.db.insert_many([job])
+        with self.db.conn.cursor() as cur:
+            cur.execute("UPDATE jobs SET location = %s, location_scope = %s, location_scopes = %s, last_seen_at = NOW(), inferred_signals = "
+                        "COALESCE(inferred_signals, '{}') || %s::text[] WHERE target_id = %s AND title = 'Warehouse Operative'",
+                        (stored, scope, [scope], ["location_scope"] if guessed else [], self.T))
+            row = "SELECT location, location_scope, location_scopes, 'location_scope' = ANY(inferred_signals), xmin::text FROM jobs " \
+                  "WHERE target_id = %s AND title = 'Warehouse Operative'"
+            cur.execute(row, (self.T,))
+            before = cur.fetchone()
+            self.db.insert_many([job])
+            cur.execute(row, (self.T,))
+            after = cur.fetchone()
+        return after[:4], after[4] != before[4]
+
+    def test_reading_a_board_again_keeps_the_country_found_elsewhere(self):
+        # The board says "Remote"; the posting's own page said which country (refresh_postings.py --bare-remote).
+        self.assertEqual(self.reread("Remote (United States)", "Remote"), (("Remote (United States)", "us", ["us"], False), False))
+        # Deduced from the employer's other roles, and still marked as a deduction.
+        self.assertEqual(self.reread("Evendale", "Evendale", guessed=True), (("Evendale", "us", ["us"], True), False))
+        self.assertEqual(self.reread("4 Locations", "4 Locations", guessed=True), (("4 Locations", "us", ["us"], True), False))
+
+    def test_a_country_the_board_states_replaces_a_deduced_one(self):
+        (_, scope, scopes, guessed), _ = self.reread("Pune, India", "Pune, India", scope="us", guessed=True)
+        self.assertEqual((scope, scopes, guessed), ("india", ["india"], False))
+
     def test_what_this_read_just_inserted_is_not_closed(self):
         start = dt.datetime.now(UTC) - dt.timedelta(minutes=1)
         with self.db.conn.cursor() as cur:
@@ -123,6 +154,45 @@ class Readers(unittest.TestCase):
         self.assertNotIn("{_SELECT} FROM jobs j", read("public_api.py"))
         self.assertNotIn("{_COLS} FROM jobs WHERE", read("lm_company.py") + read("instant_feed.py"))
         self.assertNotRegex(read("dashboard.py"), r"FROM jobs\s+\{(?:where_clause|stage_where)\}")
+
+
+@unittest.skipUnless(DSN, "needs DATABASE_URL")
+class WhoMayTakeIt(unittest.TestCase):
+    """feed_index.route_mask and dashboard.eligibility_route_sql are one rule written twice: same roles, same people."""
+    T = "route-parity"
+
+    def setUp(self):
+        import itertools
+        import psycopg2
+        self.conn = psycopg2.connect(DSN)
+        self.addCleanup(self.conn.close)            # never committed
+        places = (("us", ["us"]), ("india", ["india"]), ("uk", ["uk"]), ("remote", []), ("unspecified", []), (None, None),
+                  ("multiple", ["us", "india"]))
+        with self.conn.cursor() as cur:
+            cur.execute("UPDATE jobs SET is_active = FALSE WHERE is_active")
+            for n, ((scope, scopes), clr, visa, hg) in enumerate(itertools.product(
+                    places, ("none", None, "secret", "ts_sci"), (True, False, None), (True, None))):
+                cur.execute("INSERT INTO jobs (fingerprint, target_id, company, title, url, location_scope, location_scopes, clearance_req, "
+                            "visa_supported, visa_likelihood, hires_globally) VALUES (%s, %s, 'Route Co', 'Engineer', %s, %s, %s, %s, %s, %s, %s)",
+                            (f"route-{n}", self.T, f"https://x.test/r{n}", scope, scopes, clr, visa, 0.9 if n % 2 else 0.1, hg))
+
+    def test_the_engine_and_the_query_agree(self):
+        import dashboard as D
+        import feed_index as fi
+        ix = fi.FeedIndex.load(self.conn, lambda v: None)
+        whole = fi.FeedIndex.load_fast(self.conn, lambda v: None)       # the full build reads the same columns
+        self.assertEqual(dict(zip(ix.id.tolist(), ix.grade.tolist())), dict(zip(whole.id.tolist(), whole.grade.tolist())))
+        eng = fi.Engine({}, lambda: (), min_rows=1)
+        people = [{"us": ["citizen"]}, {"us": ["h1b"]}, {"us": ["f1_opt"], "in": ["citizen"]}, {"in": ["citizen"]}, {"in": ["citizen"], "uk": ["authorised"]},
+                  {"us": ["need_sponsorship"]}, {"us": ["green_card"], "in": ["oci"]}, {"de": ["blue_card"]}]
+        for auth in people:
+            p = {"work_auth": auth}
+            for routes in (D.ELIGIBILITY_ROUTES, ("authorized",), ("sponsored",), ("borderless",), ("authorized", "borderless")):
+                mine = {int(i) for i in ix.id[eng.route_mask(ix, p, routes)]}
+                sql, params = D.eligibility_route_sql(routes, D.authorised_scopes(p), None, D.needs_sponsorship_everywhere(p), fi.clearable_scopes(p))
+                with self.conn.cursor() as cur:
+                    cur.execute("SELECT id FROM jobs WHERE is_active AND " + sql, params)
+                    self.assertEqual(mine, {r[0] for r in cur.fetchall()}, (auth, routes))
 
 
 if __name__ == "__main__":

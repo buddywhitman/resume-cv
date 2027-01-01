@@ -2419,6 +2419,13 @@ VISA_LABEL = {
     "482_visa": "TSS 482", "485_visa": "Temporary Graduate 485",
     "need_sponsorship": "I would need sponsorship",
 }
+# Statuses that end or hang on an employer. They let someone work, never hold a security clearance.
+TEMPORARY_STATUSES = frozenset((
+    "need_sponsorship", "work_permit", "work_visa", "h1b", "l1", "o1", "tn", "e3", "f1_opt", "f1_cpt", "j1", "pgwp",
+    "skilled_worker", "graduate_visa", "critical_skills", "blue_card", "talent_passport", "highly_skilled_migrant",
+    "b_permit", "employment_pass", "s_pass", "residence_visa", "iqama", "482_visa", "485_visa"))
+# Countries whose clearances hierarchical_tagger.classify_clearance reads: a cleared role that names no country is in one.
+CLEARANCE_SCOPES = ("au", "ca", "nz", "uk", "us")
 
 # code -> the location_scope value the index stores, so a country card can be pushed
 # straight into SQL. They agree for almost everything; the exceptions are here.

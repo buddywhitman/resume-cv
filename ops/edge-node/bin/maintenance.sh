@@ -117,6 +117,9 @@ case "$PROFILE" in
     run panel_snapshot      15 -c "import psycopg2,os;from market_panel import write_daily_snapshot;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(write_daily_snapshot(c,notes='maintenance backstop'))"
     # Roles that say only "Remote": read the country their page names, 500 a day, each once.
     run remote_countries    15 refresh_postings.py --bare-remote --limit 500 --concurrency 3 --apply
+    # Roles whose text names no country: read it from the feed's own prefix or the posting's link, else
+    # deduce it from an employer with 90% of its placed roles in one country (place_resolver.py).
+    run infer_locations     15 retag_jobs.py --infer-locations --apply
     # Overnight halvings and doublings are held back until somebody looks: ask 40 of the pages
     # behind each fall whether they are gone, and put the confirmed ones back (market_panel.py).
     run panel_steps         10 market_panel.py --adjudicate

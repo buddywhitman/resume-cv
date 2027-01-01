@@ -768,7 +768,29 @@ _NOT_A_COUNTRY_WORD = frozenset({
 })
 
 
+# "USA VA Vienna": the feed wrote country and state, so the town's name decides nothing (it read as Austria).
+_US_STATE_PREFIX_RE = re.compile(r"^\s*USA?[\s-]+([A-Z]{2})[\s-]+[A-Z]")
+
+# "United States Utah Roy" (no commas to split on), "Washington D.C." (the comma form was already read).
+_US_WORDS_RE = re.compile(r"^\s*united\s+states\b(?!\s+(?:minor|virgin))|\bwashington,?\s+d\.?\s?c\b", re.I)
+
+
 def classify_market_location_scope(location_str: str) -> str:
+    """Market code for a scraped location string: a country written in front the way feeds do
+    ("USA VA Arlington", "CHN-Xinjiang-Urumqi"), else what `_scope_from_text` reads."""
+    import place_resolver
+    m = _US_STATE_PREFIX_RE.match(location_str or "")
+    if m and m.group(1).lower() in US_STATE_CODES:
+        return "us"
+    got = _scope_from_text(location_str)
+    if got != "unspecified":
+        return got
+    if _US_WORDS_RE.search(location_str or ""):
+        return "us"
+    return place_resolver.prefix_scope(location_str) or got
+
+
+def _scope_from_text(location_str: str) -> str:
     """Market code for a scraped location string.
 
     Returns an ISO-ish country code ('us', 'india', 'uk', 'de', 'cn', ...), 'remote' for
