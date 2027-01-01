@@ -10133,13 +10133,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         anonymous = (user_clerk_id in ("", "dev_admin")
                                      and not resume_text and not user_prefs_str)
 
-                        # The in-memory index answers whenever it is built and the request is the
-                        # app's own (the legacy single-value parameters still go to SQL).
+                        # The in-memory index answers whenever it is built. The older one-value filters used to
+                        # go to SQL: 7 to 12 seconds over the whole table for one saved link (#82).
+                        strict = {k: v for k, v in (
+                            ("domain", [domain_filter] if domain_filter not in ("", "all") else None),
+                            ("role_type", [role_type_filter] if role_type_filter not in ("", "all") else None),
+                            ("location_scope", [location_scope] if location_scope not in ("", "all") else None),
+                            ("work_mode", [work_mode] if work_mode not in ("", "all") else None),
+                            ("visa", visa_required or None)) if v}
+                        if sel_domains:
+                            _one = strict.get("domain")
+                            strict["domain"] = [d for d in sel_domains if not _one or d in _one]
                         use_index = (FEED_INDEX is not None and FEED_INDEX.ready()
                                      and (query.get("engine", [""])[0] or "") != "sql"
-                                     and domain_filter == "all" and role_type_filter == "all"
-                                     and location_scope == "all" and work_mode == "all"
-                                     and not visa_required and not sel_domains and auth_mode == "all"
+                                     and auth_mode == "all"
                                      and (query.get("exact", ["0"])[0] or "0") != "1")
                         scored_jobs = cached_feed(cache_key, use_index)
                         # Misspelt words in the search box get the closest common word ("enginer",
@@ -10166,7 +10173,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                         "posted_within_hours": posted_within_hours, "routes": sel_routes,
                                         "exclude_aggregators": exclude_aggregators,
                                         "excluded_sources": sources_excluded, "search": search_for,
-                                        "sort": sort_by, "seed": user_prefs_str, "tracked": tracked,
+                                        "sort": sort_by, "seed": user_prefs_str, "tracked": tracked, "strict": strict,
                                         "cache_key": f"{_feed_id}:{sort_by}"})
                                 scored_jobs.search_corrected = search_corrected
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=600 if anonymous else 60)
