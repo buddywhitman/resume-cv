@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-31T05:17:26Z'
+BLOG_AS_OF = '2027-01-01T05:13:51Z'
 
-BLOG_SCHEDULED = (('are-linkedin-auto-apply-tools-safe', '2026-12-31T08:30:00Z'), ('australia-internet-vacancy-index-vs-job-postings', '2027-01-01T15:00:00Z'), ('bres-employment-data-vs-job-adverts-uk-local-areas', '2027-01-06T15:00:00Z'), ('can-you-use-ai-in-job-applications-interviews', '2027-01-02T08:30:00Z'), ('cleveland-salary-range-job-posting-law', '2027-01-02T12:00:00Z'), ('delaware-pay-transparency-job-postings-2027', '2027-01-01T12:00:00Z'), ('e-verify-mismatch-job-applicant-rights', '2027-01-06T12:00:00Z'), ('edit-or-withdraw-job-application-after-submitting', '2027-01-03T03:30:00Z'), ('esco-isco-onet-occupation-codes-job-data', '2027-01-03T15:00:00Z'), ('eu-ai-act-recruitment-rules-december-2027', '2027-01-05T12:00:00Z'), ('how-ai-screens-job-applications', '2027-01-03T08:30:00Z'), ('how-long-to-hear-back-after-applying', '2027-01-04T03:30:00Z'), ('how-many-interview-rounds-are-normal', '2026-12-31T13:30:00Z'), ('how-many-jobs-apply-same-company', '2027-01-03T13:30:00Z'), ('isro-internship-2027-dates-eligibility', '2027-01-02T13:30:00Z'), ('legal-entity-identifier-job-posting-data-employer-matching', '2027-01-05T15:00:00Z'), ('nyc-local-law-144-ai-hiring-tools-applicants', '2027-01-04T12:00:00Z'), ('onet-soc-codes-for-job-posting-data', '2027-01-02T15:00:00Z'), ('online-test-disconnected-what-to-do', '2027-01-01T08:30:00Z'), ('open-source-internships-outreachy-lfx-2027', '2027-01-01T13:30:00Z'), ('previous-employer-not-verifying-employment-proof', '2027-01-02T03:30:00Z'), ('qcew-employment-data-vs-job-posting-data', '2026-12-31T15:00:00Z'), ('service-bond-india-break-what-you-may-owe', '2027-01-04T08:30:00Z'), ('uk-graduate-visa-18-months-from-2027', '2027-01-03T12:00:00Z'), ('virginia-pay-range-job-posting-law', '2026-12-31T12:00:00Z'), ('warn-notices-vs-job-postings-california-ai-2027', '2027-01-04T15:00:00Z'), ('what-online-coding-tests-monitor', '2027-01-01T03:30:00Z'))
+BLOG_SCHEDULED = (('australia-internet-vacancy-index-vs-job-postings', '2027-01-01T15:00:00Z'), ('back-out-of-job-offer-india-contract-act', '2027-01-05T03:30:00Z'), ('bres-employment-data-vs-job-adverts-uk-local-areas', '2027-01-06T15:00:00Z'), ('can-you-use-ai-in-job-applications-interviews', '2027-01-02T08:30:00Z'), ('cleveland-salary-range-job-posting-law', '2027-01-02T12:00:00Z'), ('delaware-pay-transparency-job-postings-2027', '2027-01-01T12:00:00Z'), ('e-verify-mismatch-job-applicant-rights', '2027-01-06T12:00:00Z'), ('edit-or-withdraw-job-application-after-submitting', '2027-01-03T03:30:00Z'), ('esco-isco-onet-occupation-codes-job-data', '2027-01-03T15:00:00Z'), ('eu-ai-act-recruitment-rules-december-2027', '2027-01-05T12:00:00Z'), ('how-ai-screens-job-applications', '2027-01-03T08:30:00Z'), ('how-long-to-hear-back-after-applying', '2027-01-04T03:30:00Z'), ('how-many-jobs-apply-same-company', '2027-01-03T13:30:00Z'), ('india-entry-level-hiring-january-2027', '2027-01-04T13:30:00Z'), ('isro-internship-2027-dates-eligibility', '2027-01-02T13:30:00Z'), ('legal-entity-identifier-job-posting-data-employer-matching', '2027-01-05T15:00:00Z'), ('nyc-local-law-144-ai-hiring-tools-applicants', '2027-01-04T12:00:00Z'), ('onet-soc-codes-for-job-posting-data', '2027-01-02T15:00:00Z'), ('online-test-disconnected-what-to-do', '2027-01-01T08:30:00Z'), ('open-source-internships-outreachy-lfx-2027', '2027-01-01T13:30:00Z'), ('previous-employer-not-verifying-employment-proof', '2027-01-02T03:30:00Z'), ('service-bond-india-break-what-you-may-owe', '2027-01-04T08:30:00Z'), ('uk-graduate-visa-18-months-from-2027', '2027-01-03T12:00:00Z'), ('uk-right-to-work-proof-for-new-job', '2027-01-07T15:00:00Z'), ('uk-work-references-employer-duties', '2027-01-07T12:00:00Z'), ('warn-notices-vs-job-postings-california-ai-2027', '2027-01-04T15:00:00Z'))
 
-BLOG_SLUGS = ('first-job-uan-epf-umang-face-authentication', 'bls-oews-wage-data-vs-job-posting-salaries', 'retrenched-worker-reskilling-fund-15-days-wages-india', 'uk-recruitment-agency-job-advert-rules', 'what-can-cs-graduate-do-besides-software-development', 'google-summer-of-code-2027-dates-eligibility-india', 'canada-job-vacancy-wage-survey-vs-job-postings', 'netherlands-highly-skilled-migrant-salary-2027-indians', 'job-offer-text-message-scam-reply-yes', 'can-employer-hire-only-men-or-women-india', 'hpe-india-fresher-jobs-internships', 'germany-iab-job-vacancy-survey-vs-job-postings', 'working-hours-overtime-labour-codes-check-your-offer', 'british-columbia-job-postings-pay-range-rule', 'national-career-service-portal-how-to-use-it', 'task-based-job-scam-whatsapp-telegram-india', 'eurostat-job-vacancy-rate-vs-job-postings', 'singapore-employment-pass-salary-2027-indians', 'colorado-job-application-graduation-date-age-question', 'lost-job-india-first-week-pf-final-pay', 'fixed-term-job-offer-india-gratuity-benefits', 'uk-vacancy-statistics-vs-job-adverts-ons', 'apprentice-stipend-india-nats-naps-graduates', 'colorado-job-postings-pay-rule-complaints', 'final-salary-after-resignation-two-working-days-india', 'appointment-letter-vs-offer-letter-india-labour-codes', 'jolts-job-openings-vs-job-postings', 'pm-viksit-bharat-rozgar-yojana-first-job-15000', 'illinois-job-posting-pay-benefits-rule', 'job-offer-asking-for-money-deposit-fraud-india', 'bosch-india-graduate-apprentice-fresher-programs', 'internships-in-india-december-2026', 'genpact-fresher-jobs-nextgen-campus-program', 'wipro-fresher-programs-elite-turbo-wilp', 'amd-india-jobs-freshers', 'hcl-techbee-after-class-12-fee-stipend-salary', 'hcltech-amp-fresher-program-ascend-momentum-polaris', 'kolkata-ahmedabad-jobs-for-freshers', 'nvidia-india-jobs-freshers', 'how-many-job-postings-state-visa-sponsorship', 'vlsi-chip-design-jobs-freshers-india', 'micron-india-jobs-sanand-hyderabad', 'qualcomm-india-fresher-jobs-2027-campus-hire', 'is-indian-job-market-bad-freshers-2026', 'cisco-india-fresher-jobs', 'swiggy-fresher-jobs-early-careers', 'massachusetts-pay-range-job-posting-rule', 'most-common-entry-level-job-titles-india', 'cover-letter-india-freshers', 'new-jersey-pay-transparency-job-postings', 'product-manager-jobs-for-freshers-india', 'minnesota-salary-range-job-posting-rule', 'capgemini-off-campus-hiring-freshers', 'accenture-fresher-hiring-india', 'pay-fields-in-job-posting-data-research-checks', 'summer-internships-2027-is-it-too-late', 'uk-job-postings-that-show-salary', 'cognizant-genc-off-campus-hiring', 'government-internships-india-niti-drdo', 'california-job-posting-pay-scale-rule', 'ctc-to-in-hand-salary-freshers-india', 'nine-country-job-posting-scorecard-what-it-can-show', 'trainee-apprentice-graduate-engineer-trainee-jobs-india', 'do-job-postings-specify-batch-year-india', 'cvs-health-us-entry-level-tag-spot-check', 'do-entry-level-jobs-need-a-degree-india', 'germany-entry-level-job-postings-apprenticeships-definition', 'chennai-jobs-for-freshers', 'pune-jobs-for-freshers', 'new-york-pay-transparency-job-postings-remote', 'mumbai-jobs-for-freshers', 'uk-graduate-jobs-largest-entry-level-employers', 'pm-internship-scheme-should-you-join', 'infosys-off-campus-hiring-2026', 'us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('what-online-coding-tests-monitor', 'qcew-employment-data-vs-job-posting-data', 'how-many-interview-rounds-are-normal', 'virginia-pay-range-job-posting-law', 'are-linkedin-auto-apply-tools-safe', 'first-job-uan-epf-umang-face-authentication', 'bls-oews-wage-data-vs-job-posting-salaries', 'retrenched-worker-reskilling-fund-15-days-wages-india', 'uk-recruitment-agency-job-advert-rules', 'what-can-cs-graduate-do-besides-software-development', 'google-summer-of-code-2027-dates-eligibility-india', 'canada-job-vacancy-wage-survey-vs-job-postings', 'netherlands-highly-skilled-migrant-salary-2027-indians', 'job-offer-text-message-scam-reply-yes', 'can-employer-hire-only-men-or-women-india', 'hpe-india-fresher-jobs-internships', 'germany-iab-job-vacancy-survey-vs-job-postings', 'working-hours-overtime-labour-codes-check-your-offer', 'british-columbia-job-postings-pay-range-rule', 'national-career-service-portal-how-to-use-it', 'task-based-job-scam-whatsapp-telegram-india', 'eurostat-job-vacancy-rate-vs-job-postings', 'singapore-employment-pass-salary-2027-indians', 'colorado-job-application-graduation-date-age-question', 'lost-job-india-first-week-pf-final-pay', 'fixed-term-job-offer-india-gratuity-benefits', 'uk-vacancy-statistics-vs-job-adverts-ons', 'apprentice-stipend-india-nats-naps-graduates', 'colorado-job-postings-pay-rule-complaints', 'final-salary-after-resignation-two-working-days-india', 'appointment-letter-vs-offer-letter-india-labour-codes', 'jolts-job-openings-vs-job-postings', 'pm-viksit-bharat-rozgar-yojana-first-job-15000', 'illinois-job-posting-pay-benefits-rule', 'job-offer-asking-for-money-deposit-fraud-india', 'bosch-india-graduate-apprentice-fresher-programs', 'internships-in-india-december-2026', 'genpact-fresher-jobs-nextgen-campus-program', 'wipro-fresher-programs-elite-turbo-wilp', 'amd-india-jobs-freshers', 'hcl-techbee-after-class-12-fee-stipend-salary', 'hcltech-amp-fresher-program-ascend-momentum-polaris', 'kolkata-ahmedabad-jobs-for-freshers', 'nvidia-india-jobs-freshers', 'how-many-job-postings-state-visa-sponsorship', 'vlsi-chip-design-jobs-freshers-india', 'micron-india-jobs-sanand-hyderabad', 'qualcomm-india-fresher-jobs-2027-campus-hire', 'is-indian-job-market-bad-freshers-2026', 'cisco-india-fresher-jobs', 'swiggy-fresher-jobs-early-careers', 'massachusetts-pay-range-job-posting-rule', 'most-common-entry-level-job-titles-india', 'cover-letter-india-freshers', 'new-jersey-pay-transparency-job-postings', 'product-manager-jobs-for-freshers-india', 'minnesota-salary-range-job-posting-rule', 'capgemini-off-campus-hiring-freshers', 'accenture-fresher-hiring-india', 'pay-fields-in-job-posting-data-research-checks', 'summer-internships-2027-is-it-too-late', 'uk-job-postings-that-show-salary', 'cognizant-genc-off-campus-hiring', 'government-internships-india-niti-drdo', 'california-job-posting-pay-scale-rule', 'ctc-to-in-hand-salary-freshers-india', 'nine-country-job-posting-scorecard-what-it-can-show', 'trainee-apprentice-graduate-engineer-trainee-jobs-india', 'do-job-postings-specify-batch-year-india', 'cvs-health-us-entry-level-tag-spot-check', 'do-entry-level-jobs-need-a-degree-india', 'germany-entry-level-job-postings-apprenticeships-definition', 'chennai-jobs-for-freshers', 'pune-jobs-for-freshers', 'new-york-pay-transparency-job-postings-remote', 'mumbai-jobs-for-freshers', 'uk-graduate-jobs-largest-entry-level-employers', 'pm-internship-scheme-should-you-join', 'infosys-off-campus-hiring-2026', 'us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -67653,6 +67653,254 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                     'salary or '
                                                                     'selection-chance '
                                                                     'data.</p>'},
+  'are-linkedin-auto-apply-tools-safe': { 'slug': 'are-linkedin-auto-apply-tools-safe',
+                                          'title': 'Are Auto-Apply Tools Safe '
+                                                   'on LinkedIn? What Its Own '
+                                                   'Rules Say',
+                                          'description': 'LinkedIn does not '
+                                                         'permit unauthorised '
+                                                         'bots, extensions or '
+                                                         'AI agents that '
+                                                         'automate activity. '
+                                                         'What that means for '
+                                                         'auto-apply tools and '
+                                                         'your account.',
+                                          'seo_title': 'Are LinkedIn '
+                                                       'Auto-Apply Tools Safe? '
+                                                       'The Official Rule',
+                                          'seo_description': "LinkedIn's help "
+                                                             'page bans '
+                                                             'unauthorised '
+                                                             'tools that '
+                                                             'automate '
+                                                             'activity. What '
+                                                             'to check before '
+                                                             'using an '
+                                                             'auto-apply '
+                                                             'extension.',
+                                          'published_at': '2026-12-31T08:30:00Z',
+                                          'updated_at': '2026-12-31T08:30:00Z',
+                                          'author': { 'name': 'Guaq AI '
+                                                              'Research Team',
+                                                      'role': 'Career and '
+                                                              'Hiring Research',
+                                                      'url': 'https://jobs.guaqai.me',
+                                                      'avatar_url': '/assets/brand/wordmark-light.png'},
+                                          'category': 'Career & Hiring',
+                                          'tags': [ 'linkedin',
+                                                    'auto-apply',
+                                                    'applications',
+                                                    'account-safety'],
+                                          'reading_time_minutes': 4,
+                                          'word_count': 335,
+                                          'featured': False,
+                                          'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                          'faqs': [ { 'question': 'Does '
+                                                                  'LinkedIn '
+                                                                  'ban '
+                                                                  'auto-apply '
+                                                                  'extensions?',
+                                                      'answer': 'It does not '
+                                                                'permit '
+                                                                'unauthorised '
+                                                                'third party '
+                                                                'software, '
+                                                                'including '
+                                                                'extensions '
+                                                                'and AI '
+                                                                'agents, that '
+                                                                'automates '
+                                                                'activity on '
+                                                                'its website.'},
+                                                    { 'question': 'What can '
+                                                                  'happen to '
+                                                                  'my account?',
+                                                      'answer': 'LinkedIn says '
+                                                                'using '
+                                                                'unauthorised '
+                                                                'tools may '
+                                                                'lead to a '
+                                                                'degraded '
+                                                                'experience, '
+                                                                'restricted '
+                                                                'functionality '
+                                                                'or account '
+                                                                'restriction.'},
+                                                    { 'question': 'Are any '
+                                                                  'third party '
+                                                                  'tools '
+                                                                  'allowed?',
+                                                      'answer': 'Yes. LinkedIn '
+                                                                'says approved '
+                                                                'software, '
+                                                                'including '
+                                                                'official APIs '
+                                                                'and '
+                                                                'authorised '
+                                                                'agentic '
+                                                                'tools, is '
+                                                                'permitted if '
+                                                                'used within '
+                                                                'its terms.'}],
+                                          'cross_links': [ { 'label': 'How to '
+                                                                      'check a '
+                                                                      'job is '
+                                                                      'still '
+                                                                      'open',
+                                                             'url': '/blogs/how-to-check-job-posting-still-open'}],
+                                          'data_sources': [ 'LinkedIn Help, '
+                                                            'Prohibited '
+                                                            'software and '
+                                                            'extensions.'],
+                                          'toc': [ { 'id': '1-what-the-rule-covers',
+                                                     'text': '1. What the rule '
+                                                             'covers',
+                                                     'level': 2},
+                                                   { 'id': '2-what-can-happen',
+                                                     'text': '2. What can '
+                                                             'happen',
+                                                     'level': 2},
+                                                   { 'id': '3-a-test-before-you-install-anything',
+                                                     'text': '3. A test before '
+                                                             'you install '
+                                                             'anything',
+                                                     'level': 2},
+                                                   { 'id': '4-what-to-do-instead',
+                                                     'text': '4. What to do '
+                                                             'instead',
+                                                     'level': 2},
+                                                   { 'id': 'limits',
+                                                     'text': 'Limits',
+                                                     'level': 2}],
+                                          'html': '<p><strong>Using an '
+                                                  'unauthorised auto-apply '
+                                                  'tool on LinkedIn breaks its '
+                                                  'rules and puts your account '
+                                                  'at risk.</strong> '
+                                                  'LinkedIn&#x27;s help page '
+                                                  'says it does not permit '
+                                                  'unauthorised bots, browser '
+                                                  'extensions or AI agents '
+                                                  'that copy data or <a '
+                                                  'href="https://www.linkedin.com/help/linkedin/answer/a1341387">automate '
+                                                  'activity on its '
+                                                  'website</a>. Approved tools '
+                                                  'that use its official '
+                                                  'routes are a different '
+                                                  'matter. Check how a tool '
+                                                  'connects before you install '
+                                                  'it.</p>\n'
+                                                  '<p>Checked on 26 December '
+                                                  '2026.</p>\n'
+                                                  '<h2 '
+                                                  'id="1-what-the-rule-covers" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#1-what-the-rule-covers" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 1. '
+                                                  'What the rule covers</h2>\n'
+                                                  '<p>The <a '
+                                                  'href="https://www.linkedin.com/help/linkedin/answer/a1341387">help '
+                                                  'page</a> names crawlers, '
+                                                  'bots, plug-ins, extensions '
+                                                  'and AI agents. It lists '
+                                                  'these as prohibited '
+                                                  'actions: scraping profiles '
+                                                  'or data, using automated '
+                                                  'methods to add contacts, '
+                                                  'send messages, post or '
+                                                  'comment, and getting around '
+                                                  'access limits.</p>\n'
+                                                  '<h2 id="2-what-can-happen" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#2-what-can-happen" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 2. '
+                                                  'What can happen</h2>\n'
+                                                  '<p>LinkedIn says '
+                                                  'unauthorised tools may lead '
+                                                  'to a degraded experience, '
+                                                  'restricted functionality or '
+                                                  'account restriction, <a '
+                                                  'href="https://www.linkedin.com/help/linkedin/answer/a1341387">especially '
+                                                  'where it sees harmful '
+                                                  'behaviour</a>. For a '
+                                                  'fresher, losing the account '
+                                                  'means losing contacts and '
+                                                  'messages from '
+                                                  'recruiters.</p>\n'
+                                                  '<h2 '
+                                                  'id="3-a-test-before-you-install-anything" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#3-a-test-before-you-install-anything" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 3. '
+                                                  'A test before you install '
+                                                  'anything</h2>\n'
+                                                  '<ol><li>Does it ask for '
+                                                  'your LinkedIn password or '
+                                                  'session cookie? LinkedIn '
+                                                  'says to be wary of tools '
+                                                  'that ask for credentials or '
+                                                  'tokens outside standard '
+                                                  'authorisation.</li><li>Does '
+                                                  'it click, send or apply '
+                                                  'while you are '
+                                                  'away?</li><li>Does it '
+                                                  'collect other people&#x27;s '
+                                                  'profiles or '
+                                                  'contacts?</li><li>Can you '
+                                                  'see and revoke its access '
+                                                  'from your LinkedIn '
+                                                  'settings?</li></ol>\n'
+                                                  '<p>A yes to any of the '
+                                                  'first three, or a no to the '
+                                                  'last, is reason to '
+                                                  'stop.</p>\n'
+                                                  '<h2 '
+                                                  'id="4-what-to-do-instead" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#4-what-to-do-instead" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 4. '
+                                                  'What to do instead</h2>\n'
+                                                  '<ul><li>Save searches and '
+                                                  'turn on '
+                                                  'alerts.</li><li>Apply on '
+                                                  'the employer&#x27;s own '
+                                                  'careers page, where the '
+                                                  'employer&#x27;s rules '
+                                                  'apply.</li><li>Reuse a base '
+                                                  'resume and change the first '
+                                                  'lines for each '
+                                                  'role.</li><li>Keep a simple '
+                                                  'sheet of company, role, '
+                                                  'date and '
+                                                  'follow-up.</li></ul>\n'
+                                                  '<p>Fewer relevant '
+                                                  'applications that you can '
+                                                  'explain in an interview are '
+                                                  'easier to manage than '
+                                                  'hundreds you cannot '
+                                                  'remember. <a '
+                                                  'href="https://jobs.guaqai.me/feed">The '
+                                                  'Employed feed</a> links to '
+                                                  'each role on the '
+                                                  'employer&#x27;s own '
+                                                  'page.</p>\n'
+                                                  '<h2 id="limits" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#limits" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> '
+                                                  'Limits</h2>\n'
+                                                  '<p>This is about '
+                                                  'LinkedIn&#x27;s published '
+                                                  'rules on 26 December 2026. '
+                                                  'Other sites have their own '
+                                                  'terms, and we have not '
+                                                  'tested or rated any '
+                                                  'particular tool.</p>'},
   'first-job-uan-epf-umang-face-authentication': { 'slug': 'first-job-uan-epf-umang-face-authentication',
                                                    'title': 'Your First Job '
                                                             'and the UAN: How '
@@ -68035,15 +68283,1226 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                            'on the employer. '
                                                            'Confirm on the '
                                                            'official EPFO '
-                                                           'channels.</p>'}}
+                                                           'channels.</p>'},
+  'how-many-interview-rounds-are-normal': { 'slug': 'how-many-interview-rounds-are-normal',
+                                            'title': 'How Many Interview '
+                                                     'Rounds Is Normal? What '
+                                                     'Employers Publish',
+                                            'description': 'Microsoft, '
+                                                           'Atlassian and '
+                                                           'Amazon describe '
+                                                           'their interview '
+                                                           'stages on their '
+                                                           'own careers pages. '
+                                                           'What they say, and '
+                                                           'what to ask your '
+                                                           'recruiter.',
+                                            'seo_title': 'How Many Interview '
+                                                         'Rounds Is Normal for '
+                                                         'Tech Jobs?',
+                                            'seo_description': 'What '
+                                                               'Microsoft, '
+                                                               'Atlassian and '
+                                                               'Amazon publish '
+                                                               'about '
+                                                               'interview '
+                                                               'rounds, and '
+                                                               'the questions '
+                                                               'to ask before '
+                                                               'you commit '
+                                                               'your time.',
+                                            'published_at': '2026-12-31T13:30:00Z',
+                                            'updated_at': '2026-12-31T13:30:00Z',
+                                            'author': { 'name': 'Guaq AI '
+                                                                'Research Team',
+                                                        'role': 'Career and '
+                                                                'Hiring '
+                                                                'Research',
+                                                        'url': 'https://jobs.guaqai.me',
+                                                        'avatar_url': '/assets/brand/wordmark-light.png'},
+                                            'category': 'Career & Hiring',
+                                            'tags': [ 'interviews',
+                                                      'hiring-process',
+                                                      'freshers'],
+                                            'reading_time_minutes': 4,
+                                            'word_count': 429,
+                                            'featured': False,
+                                            'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                            'faqs': [ { 'question': 'How many '
+                                                                    'interviews '
+                                                                    'does '
+                                                                    'Microsoft '
+                                                                    'say it '
+                                                                    'usually '
+                                                                    'holds?',
+                                                        'answer': 'Its careers '
+                                                                  'page says '
+                                                                  'most '
+                                                                  'interviews '
+                                                                  'include 2-4 '
+                                                                  'conversations, '
+                                                                  'each '
+                                                                  'lasting up '
+                                                                  'to an hour, '
+                                                                  'and that '
+                                                                  'steps vary '
+                                                                  'by role.'},
+                                                      { 'question': 'Can I ask '
+                                                                    'how many '
+                                                                    'rounds '
+                                                                    'there '
+                                                                    'will be?',
+                                                        'answer': 'Yes. Ask '
+                                                                  'the '
+                                                                  'recruiter '
+                                                                  'for the '
+                                                                  'number of '
+                                                                  'stages, the '
+                                                                  'length of '
+                                                                  'each and '
+                                                                  'the '
+                                                                  'expected '
+                                                                  'decision '
+                                                                  'date before '
+                                                                  'the first '
+                                                                  'one.'},
+                                                      { 'question': 'Are more '
+                                                                    'rounds a '
+                                                                    'bad sign?',
+                                                        'answer': 'Not by '
+                                                                  'itself. An '
+                                                                  'unclear '
+                                                                  'process '
+                                                                  'that keeps '
+                                                                  'adding '
+                                                                  'stages '
+                                                                  'without '
+                                                                  'explanation '
+                                                                  'is worth '
+                                                                  'questioning.'}],
+                                            'cross_links': [ { 'label': 'Why '
+                                                                        'postings '
+                                                                        'ask '
+                                                                        'for '
+                                                                        'experience',
+                                                               'url': '/blogs/why-entry-level-jobs-ask-for-experience-india'},
+                                                             { 'label': 'Cover '
+                                                                        'letters '
+                                                                        'in '
+                                                                        'India',
+                                                               'url': '/blogs/cover-letter-india-freshers'}],
+                                            'data_sources': [ 'Microsoft '
+                                                              'Careers, How we '
+                                                              'hire, read 27 '
+                                                              'December 2026.',
+                                                              'Atlassian, '
+                                                              'engineering '
+                                                              'interview '
+                                                              'guide, read 27 '
+                                                              'December 2026.',
+                                                              'Amazon Jobs, '
+                                                              'SDE II '
+                                                              'interview '
+                                                              'preparation, '
+                                                              'read 27 '
+                                                              'December 2026.'],
+                                            'toc': [ { 'id': '1-microsoft-a-few-conversations-up-to-an-hour-each',
+                                                       'text': '1. Microsoft: '
+                                                               'a few '
+                                                               'conversations, '
+                                                               'up to an hour '
+                                                               'each',
+                                                       'level': 2},
+                                                     { 'id': '2-atlassian-engineering-coding-design-manager-values-committee',
+                                                       'text': '2. Atlassian '
+                                                               'engineering: '
+                                                               'coding, '
+                                                               'design, '
+                                                               'manager, '
+                                                               'values, '
+                                                               'committee',
+                                                       'level': 2},
+                                                     { 'id': '3-amazons-experienced-software-role-an-online-test-then-a-loop',
+                                                       'text': "3. Amazon's "
+                                                               'experienced '
+                                                               'software role: '
+                                                               'an online '
+                                                               'test, then a '
+                                                               'loop',
+                                                       'level': 2},
+                                                     { 'id': '4-questions-to-send-your-recruiter',
+                                                       'text': '4. Questions '
+                                                               'to send your '
+                                                               'recruiter',
+                                                       'level': 2},
+                                                     { 'id': '5-when-to-push-back',
+                                                       'text': '5. When to '
+                                                               'push back',
+                                                       'level': 2},
+                                                     { 'id': 'limits',
+                                                       'text': 'Limits',
+                                                       'level': 2}],
+                                            'html': '<p><strong>There is no '
+                                                    'single normal number, but '
+                                                    'large employers that '
+                                                    'publish their process '
+                                                    'describe several '
+                                                    'stages.</strong> '
+                                                    'Microsoft says most of '
+                                                    'its interviews include <a '
+                                                    'href="https://careers.microsoft.com/v2/global/en/hiring-tips">2-4 '
+                                                    'conversations</a>. '
+                                                    'Atlassian and Amazon '
+                                                    'describe assessments or '
+                                                    'coding rounds followed by '
+                                                    'further interviews. Ask '
+                                                    'for the full list of '
+                                                    'stages before you '
+                                                    'start.</p>\n'
+                                                    '<p>Checked on 27 December '
+                                                    '2026.</p>\n'
+                                                    '<h2 '
+                                                    'id="1-microsoft-a-few-conversations-up-to-an-hour-each" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#1-microsoft-a-few-conversations-up-to-an-hour-each" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '1. Microsoft: a few '
+                                                    'conversations, up to an '
+                                                    'hour each</h2>\n'
+                                                    '<p>The <a '
+                                                    'href="https://careers.microsoft.com/v2/global/en/hiring-tips">Microsoft '
+                                                    'careers page</a> says '
+                                                    'most interviews include '
+                                                    '2-4 conversations with '
+                                                    'potential teammates and '
+                                                    'cross-functional '
+                                                    'colleagues, each lasting '
+                                                    'up to an hour. It also '
+                                                    'says hiring teams may '
+                                                    'approach interviews '
+                                                    'differently by role and '
+                                                    'applicant numbers, and '
+                                                    'that a short screening '
+                                                    'conversation sometimes '
+                                                    'comes first.</p>\n'
+                                                    '<h2 '
+                                                    'id="2-atlassian-engineering-coding-design-manager-values-committee" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#2-atlassian-engineering-coding-design-manager-values-committee" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '2. Atlassian engineering: '
+                                                    'coding, design, manager, '
+                                                    'values, committee</h2>\n'
+                                                    '<p>The <a '
+                                                    'href="https://www.atlassian.com/company/careers/resources/interviewing/engineering">Atlassian '
+                                                    'engineering guide</a> '
+                                                    'describes these '
+                                                    'parts:</p>\n'
+                                                    '<ul><li>A coding stage in '
+                                                    'two parts, data '
+                                                    'structures and code '
+                                                    'design, in the language '
+                                                    'you choose.</li><li>A '
+                                                    'systems design interview, '
+                                                    '<a '
+                                                    'href="https://www.atlassian.com/company/careers/resources/interviewing/engineering">60 '
+                                                    'minutes</a> '
+                                                    'long.</li><li>A manager '
+                                                    'interview about your work '
+                                                    'and your goals.</li><li>A '
+                                                    'values interview, often '
+                                                    'with someone outside the '
+                                                    'hiring team.</li><li>A '
+                                                    'final review by a hiring '
+                                                    'committee that works '
+                                                    'separately from the '
+                                                    'interviewers.</li></ul>\n'
+                                                    '<h2 '
+                                                    'id="3-amazons-experienced-software-role-an-online-test-then-a-loop" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#3-amazons-experienced-software-role-an-online-test-then-a-loop" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '3. Amazon&#x27;s '
+                                                    'experienced software '
+                                                    'role: an online test, '
+                                                    'then a loop</h2>\n'
+                                                    '<p>For its SDE II role, '
+                                                    'which is not an '
+                                                    'entry-level role, <a '
+                                                    'href="https://www.amazon.jobs/content/en/how-we-hire/sde-ii-interview-prep">Amazon&#x27;s '
+                                                    'preparation page</a> '
+                                                    'describes an online '
+                                                    'assessment and then a '
+                                                    'loop of <a '
+                                                    'href="https://www.amazon.jobs/content/en/how-we-hire/sde-ii-interview-prep">four '
+                                                    '55-minute interviews</a>. '
+                                                    'We cite it because it '
+                                                    'states the stages and '
+                                                    'lengths plainly. Do not '
+                                                    'assume a fresher process '
+                                                    'looks the same.</p>\n'
+                                                    '<h2 '
+                                                    'id="4-questions-to-send-your-recruiter" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#4-questions-to-send-your-recruiter" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '4. Questions to send your '
+                                                    'recruiter</h2>\n'
+                                                    '<ol><li>How many stages '
+                                                    'are there, and how long '
+                                                    'is each?</li><li>Which '
+                                                    'are elimination '
+                                                    'rounds?</li><li>Can any '
+                                                    'be held on the same '
+                                                    'day?</li><li>When should '
+                                                    'I expect a '
+                                                    'decision?</li><li>Will '
+                                                    'there be a take-home '
+                                                    'task, and how much time '
+                                                    'does it need?</li></ol>\n'
+                                                    '<p>Put the answers in one '
+                                                    'note with the date you '
+                                                    'received them. If a stage '
+                                                    'is added later, you can '
+                                                    'ask why.</p>\n'
+                                                    '<h2 '
+                                                    'id="5-when-to-push-back" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#5-when-to-push-back" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '5. When to push '
+                                                    'back</h2>\n'
+                                                    '<p>It is reasonable to '
+                                                    'ask for a change if '
+                                                    'rounds are spread over '
+                                                    'many weeks while you have '
+                                                    'another offer deadline. '
+                                                    'Say the date plainly and '
+                                                    'ask whether the remaining '
+                                                    'stages can be combined. '
+                                                    'An employer may say no, '
+                                                    'and you can then decide '
+                                                    'how much more time to '
+                                                    'give.</p>\n'
+                                                    '<p><a '
+                                                    'href="https://jobs.guaqai.me/feed">The '
+                                                    'Employed feed</a> links '
+                                                    'each listing to the '
+                                                    'employer&#x27;s own page, '
+                                                    'where process details are '
+                                                    'sometimes given.</p>\n'
+                                                    '<h2 id="limits" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#limits" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    'Limits</h2>\n'
+                                                    '<p>This covers three '
+                                                    'employers that publish '
+                                                    'their process. Processes '
+                                                    'differ by role, level, '
+                                                    'country and year, and '
+                                                    'none of these pages '
+                                                    'promises a fixed number '
+                                                    'for every candidate. We '
+                                                    'have no data on how many '
+                                                    'rounds employers in India '
+                                                    'use on average.</p>'},
+  'qcew-employment-data-vs-job-posting-data': { 'slug': 'qcew-employment-data-vs-job-posting-data',
+                                                'title': 'QCEW vs Job Posting '
+                                                         'Data: Counting '
+                                                         'Covered Employment '
+                                                         'Is Not Counting '
+                                                         'Openings',
+                                                'description': 'The BLS census '
+                                                               'of employment '
+                                                               'and wages '
+                                                               'counts covered '
+                                                               'jobs from '
+                                                               'employer '
+                                                               'reports. '
+                                                               'Posting data '
+                                                               'counts '
+                                                               'adverts. How '
+                                                               'to use them '
+                                                               'together.',
+                                                'seo_title': 'QCEW vs Job '
+                                                             'Posting Data: '
+                                                             'What Each '
+                                                             'Measures',
+                                                'seo_description': 'QCEW '
+                                                                   'counts '
+                                                                   'employment '
+                                                                   'and wages '
+                                                                   'quarterly; '
+                                                                   'posting '
+                                                                   'data '
+                                                                   'counts '
+                                                                   'adverts. '
+                                                                   'Coverage, '
+                                                                   'timing and '
+                                                                   'a sound '
+                                                                   'way to '
+                                                                   'combine '
+                                                                   'them.',
+                                                'published_at': '2026-12-31T15:00:00Z',
+                                                'updated_at': '2026-12-31T15:00:00Z',
+                                                'author': { 'name': 'Guaq AI '
+                                                                    'Research '
+                                                                    'Team',
+                                                            'role': 'Career '
+                                                                    'and '
+                                                                    'Hiring '
+                                                                    'Research',
+                                                            'url': 'https://jobs.guaqai.me',
+                                                            'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                'category': 'Market '
+                                                            'Intelligence',
+                                                'tags': [ 'global',
+                                                          'labor-market-data',
+                                                          'qcew',
+                                                          'united-states'],
+                                                'reading_time_minutes': 4,
+                                                'word_count': 382,
+                                                'featured': False,
+                                                'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                'faqs': [ { 'question': 'Does '
+                                                                        'QCEW '
+                                                                        'measure '
+                                                                        'job '
+                                                                        'openings?',
+                                                            'answer': 'No. It '
+                                                                      'counts '
+                                                                      'establishments, '
+                                                                      'employment '
+                                                                      'and '
+                                                                      'wages '
+                                                                      'reported '
+                                                                      'by '
+                                                                      'employers, '
+                                                                      'not '
+                                                                      'vacancies.'},
+                                                          { 'question': 'How '
+                                                                        'current '
+                                                                        'is '
+                                                                        'QCEW?',
+                                                            'answer': 'BLS '
+                                                                      'says it '
+                                                                      'publishes '
+                                                                      'the '
+                                                                      'data '
+                                                                      'every '
+                                                                      'quarter '
+                                                                      'in a '
+                                                                      'news '
+                                                                      'release '
+                                                                      'within '
+                                                                      '6 '
+                                                                      'months '
+                                                                      'after '
+                                                                      'the end '
+                                                                      'of the '
+                                                                      'referenced '
+                                                                      'quarter.'},
+                                                          { 'question': 'Can '
+                                                                        'posting '
+                                                                        'counts '
+                                                                        'be '
+                                                                        'divided '
+                                                                        'by '
+                                                                        'QCEW '
+                                                                        'employment?',
+                                                            'answer': 'Only '
+                                                                      'with '
+                                                                      'care. '
+                                                                      'The two '
+                                                                      'use '
+                                                                      'different '
+                                                                      'units '
+                                                                      'and '
+                                                                      'coverage, '
+                                                                      'so '
+                                                                      'match '
+                                                                      'industry '
+                                                                      'and '
+                                                                      'geography '
+                                                                      'and '
+                                                                      'describe '
+                                                                      'the '
+                                                                      'result '
+                                                                      'as '
+                                                                      'adverts '
+                                                                      'per '
+                                                                      'covered '
+                                                                      'job, '
+                                                                      'not a '
+                                                                      'vacancy '
+                                                                      'rate.'}],
+                                                'cross_links': [ { 'label': 'JOLTS '
+                                                                            'vs '
+                                                                            'job '
+                                                                            'postings',
+                                                                   'url': '/blogs/jolts-job-openings-vs-job-postings'}],
+                                                'data_sources': [ 'US Bureau '
+                                                                  'of Labor '
+                                                                  'Statistics, '
+                                                                  'Quarterly '
+                                                                  'Census of '
+                                                                  'Employment '
+                                                                  'and Wages '
+                                                                  'overview.',
+                                                                  'Employed '
+                                                                  'country '
+                                                                  'pages, read '
+                                                                  '24 December '
+                                                                  '2026.'],
+                                                'toc': [ { 'id': '1-what-qcew-contains',
+                                                           'text': '1. What '
+                                                                   'QCEW '
+                                                                   'contains',
+                                                           'level': 2},
+                                                         { 'id': '2-what-it-leaves-out',
+                                                           'text': '2. What it '
+                                                                   'leaves out',
+                                                           'level': 2},
+                                                         { 'id': '3-timing',
+                                                           'text': '3. Timing',
+                                                           'level': 2},
+                                                         { 'id': '4-a-sound-way-to-combine-them',
+                                                           'text': '4. A sound '
+                                                                   'way to '
+                                                                   'combine '
+                                                                   'them',
+                                                           'level': 2},
+                                                         { 'id': '5-what-posting-data-cannot-fix',
+                                                           'text': '5. What '
+                                                                   'posting '
+                                                                   'data '
+                                                                   'cannot fix',
+                                                           'level': 2},
+                                                         { 'id': 'limits',
+                                                           'text': 'Limits',
+                                                           'level': 2}],
+                                                'html': '<p><strong>QCEW tells '
+                                                        'you how many covered '
+                                                        'jobs existed and what '
+                                                        'they paid; job '
+                                                        'posting data tells '
+                                                        'you what employers '
+                                                        'were '
+                                                        'advertising.</strong> '
+                                                        'The Bureau of Labor '
+                                                        'Statistics describes '
+                                                        'the <a '
+                                                        'href="https://www.bls.gov/cew/overview.htm">Quarterly '
+                                                        'Census of Employment '
+                                                        'and Wages</a> as a '
+                                                        'quarterly count of '
+                                                        'employment and wages '
+                                                        'reported by '
+                                                        'employers, covering '
+                                                        'more than 95 percent '
+                                                        'of US jobs. It is a '
+                                                        'base for scale, not a '
+                                                        'source of '
+                                                        'openings.</p>\n'
+                                                        '<p>Checked on 26 '
+                                                        'December 2026.</p>\n'
+                                                        '<h2 '
+                                                        'id="1-what-qcew-contains" '
+                                                        'class="blog-heading"><a '
+                                                        'href="#1-what-qcew-contains" '
+                                                        'class="heading-anchor" '
+                                                        'aria-hidden="true">#</a> '
+                                                        '1. What QCEW '
+                                                        'contains</h2>\n'
+                                                        '<p>According to the '
+                                                        '<a '
+                                                        'href="https://www.bls.gov/cew/overview.htm">BLS '
+                                                        'overview</a>, it '
+                                                        'gives establishments, '
+                                                        'monthly employment '
+                                                        'and quarterly wages '
+                                                        'for workers covered '
+                                                        'by unemployment '
+                                                        'insurance laws and '
+                                                        'the federal program, '
+                                                        'published by county, '
+                                                        'state and nation and '
+                                                        'by industry down to '
+                                                        'the 6-digit NAICS '
+                                                        'level, subject to '
+                                                        'disclosure '
+                                                        'limits.</p>\n'
+                                                        '<p>Monthly employment '
+                                                        'is the number of '
+                                                        'covered workers who '
+                                                        'worked or were paid '
+                                                        'for the pay period '
+                                                        'that included the '
+                                                        '12th of the '
+                                                        'month.</p>\n'
+                                                        '<h2 '
+                                                        'id="2-what-it-leaves-out" '
+                                                        'class="blog-heading"><a '
+                                                        'href="#2-what-it-leaves-out" '
+                                                        'class="heading-anchor" '
+                                                        'aria-hidden="true">#</a> '
+                                                        '2. What it leaves '
+                                                        'out</h2>\n'
+                                                        '<p>The same page '
+                                                        'lists exclusions, '
+                                                        'including '
+                                                        'proprietors, the '
+                                                        'unincorporated '
+                                                        'self-employed, unpaid '
+                                                        'family members and '
+                                                        'certain farm and '
+                                                        'domestic workers. A '
+                                                        'posting can exist for '
+                                                        'work outside this '
+                                                        'frame, and many '
+                                                        'covered employers '
+                                                        'post nothing '
+                                                        'online.</p>\n'
+                                                        '<h2 id="3-timing" '
+                                                        'class="blog-heading"><a '
+                                                        'href="#3-timing" '
+                                                        'class="heading-anchor" '
+                                                        'aria-hidden="true">#</a> '
+                                                        '3. Timing</h2>\n'
+                                                        '<p>BLS releases each '
+                                                        'quarter <a '
+                                                        'href="https://www.bls.gov/cew/overview.htm">within '
+                                                        '6 months</a> of its '
+                                                        'end. Posting data can '
+                                                        'be read in days. Do '
+                                                        'not treat a recent '
+                                                        'posting change as '
+                                                        'confirmed by QCEW '
+                                                        'until the matching '
+                                                        'quarter is out.</p>\n'
+                                                        '<h2 '
+                                                        'id="4-a-sound-way-to-combine-them" '
+                                                        'class="blog-heading"><a '
+                                                        'href="#4-a-sound-way-to-combine-them" '
+                                                        'class="heading-anchor" '
+                                                        'aria-hidden="true">#</a> '
+                                                        '4. A sound way to '
+                                                        'combine them</h2>\n'
+                                                        '<div '
+                                                        'class="table-wrap"><table '
+                                                        'class="reftable"><thead><tr><th>Question</th><th>Use</th></tr></thead><tbody><tr><td>How '
+                                                        'large is an industry '
+                                                        'in a '
+                                                        'county</td><td>QCEW '
+                                                        'employment</td></tr><tr><td>What '
+                                                        'employers pay covered '
+                                                        'workers on '
+                                                        'average</td><td>QCEW '
+                                                        'wages</td></tr><tr><td>Which '
+                                                        'titles and skills are '
+                                                        'advertised '
+                                                        'now</td><td>Posting '
+                                                        'data</td></tr><tr><td>How '
+                                                        'posting mix differs '
+                                                        'from employment '
+                                                        'mix</td><td>Both, at '
+                                                        'matched industry and '
+                                                        'area</td></tr></tbody></table></div>\n'
+                                                        '<p>A practical check: '
+                                                        'map each '
+                                                        'posting&#x27;s '
+                                                        'employer to an '
+                                                        'industry, compare '
+                                                        'shares, and report '
+                                                        'where posting data '
+                                                        'over-represents large '
+                                                        'employers with online '
+                                                        'career sites.</p>\n'
+                                                        '<h2 '
+                                                        'id="5-what-posting-data-cannot-fix" '
+                                                        'class="blog-heading"><a '
+                                                        'href="#5-what-posting-data-cannot-fix" '
+                                                        'class="heading-anchor" '
+                                                        'aria-hidden="true">#</a> '
+                                                        '5. What posting data '
+                                                        'cannot fix</h2>\n'
+                                                        '<p>In the Employed '
+                                                        'index, the largest US '
+                                                        'employers on 24 '
+                                                        'December 2026 '
+                                                        'included CVS Health '
+                                                        'with 23,296 open '
+                                                        'roles, out of 366,420 '
+                                                        'US roles. One '
+                                                        'employer of that size '
+                                                        'can move a local or '
+                                                        'industry count. '
+                                                        'Report concentration '
+                                                        'next to every posting '
+                                                        'total.</p>\n'
+                                                        '<p><a '
+                                                        'href="https://jobs.guaqai.me/feed">See '
+                                                        'how the Employed feed '
+                                                        'presents live '
+                                                        'roles</a>.</p>\n'
+                                                        '<h2 id="limits" '
+                                                        'class="blog-heading"><a '
+                                                        'href="#limits" '
+                                                        'class="heading-anchor" '
+                                                        'aria-hidden="true">#</a> '
+                                                        'Limits</h2>\n'
+                                                        '<p>We read the BLS '
+                                                        'overview, not the '
+                                                        'handbook of methods. '
+                                                        'Employed reads '
+                                                        'employer career sites '
+                                                        'and applicant '
+                                                        'tracking systems, so '
+                                                        'its totals are not a '
+                                                        'sample designed to '
+                                                        'match QCEW '
+                                                        'coverage.</p>'},
+  'virginia-pay-range-job-posting-law': { 'slug': 'virginia-pay-range-job-posting-law',
+                                          'title': 'Virginia Pay Range Law: '
+                                                   'What Job Postings Must Now '
+                                                   'Show, and the 15-Day Fix '
+                                                   'Window',
+                                          'description': 'Virginia employers '
+                                                         'must disclose a wage '
+                                                         'or range in public '
+                                                         'and internal '
+                                                         'postings and cannot '
+                                                         'ask for salary '
+                                                         'history. Penalties '
+                                                         'and the cure window.',
+                                          'seo_title': 'Virginia Salary Range '
+                                                       'Job Posting Law '
+                                                       'Explained',
+                                          'seo_description': 'Virginia Code '
+                                                             '40.1-28.7:12: '
+                                                             'salary ranges in '
+                                                             'postings, no '
+                                                             'salary history, '
+                                                             'penalties and a '
+                                                             '15 business day '
+                                                             'fix window.',
+                                          'published_at': '2026-12-31T12:00:00Z',
+                                          'updated_at': '2026-12-31T12:00:00Z',
+                                          'author': { 'name': 'Guaq AI '
+                                                              'Research Team',
+                                                      'role': 'Career and '
+                                                              'Hiring Research',
+                                                      'url': 'https://jobs.guaqai.me',
+                                                      'avatar_url': '/assets/brand/wordmark-light.png'},
+                                          'category': 'Career & Hiring',
+                                          'tags': [ 'global',
+                                                    'virginia',
+                                                    'pay-transparency',
+                                                    'united-states'],
+                                          'reading_time_minutes': 4,
+                                          'word_count': 398,
+                                          'featured': False,
+                                          'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                          'faqs': [ { 'question': 'Do internal '
+                                                                  'postings '
+                                                                  'count in '
+                                                                  'Virginia?',
+                                                      'answer': 'Yes. The '
+                                                                'statute '
+                                                                'covers each '
+                                                                'public and '
+                                                                'internal '
+                                                                'posting for a '
+                                                                'job, '
+                                                                'promotion, '
+                                                                'transfer or '
+                                                                'other '
+                                                                'employment '
+                                                                'opportunity.'},
+                                                    { 'question': 'Can a '
+                                                                  'Virginia '
+                                                                  'employer '
+                                                                  'ask what I '
+                                                                  'earn now?',
+                                                      'answer': 'No. The '
+                                                                'statute says '
+                                                                'an employer '
+                                                                'may not seek '
+                                                                'the wage or '
+                                                                'salary '
+                                                                'history of a '
+                                                                'prospective '
+                                                                'employee.'},
+                                                    { 'question': 'Can a '
+                                                                  'posting be '
+                                                                  'fixed '
+                                                                  'before a '
+                                                                  'lawsuit?',
+                                                      'answer': 'Yes. If the '
+                                                                'employer '
+                                                                'corrects it '
+                                                                'on the '
+                                                                'original '
+                                                                'posting '
+                                                                'locations '
+                                                                'within 15 '
+                                                                'business days '
+                                                                'of written '
+                                                                'notice, no '
+                                                                'action may be '
+                                                                'brought for '
+                                                                'that posting '
+                                                                'violation.'}],
+                                          'cross_links': [ { 'label': 'New '
+                                                                      'Jersey '
+                                                                      'pay '
+                                                                      'transparency '
+                                                                      'postings',
+                                                             'url': '/blogs/new-jersey-pay-transparency-job-postings'}],
+                                          'data_sources': [ { '"Code of Virginia, section 40.1-28.7': '12 '
+                                                                                                      '(2026 '
+                                                                                                      'Acts, '
+                                                                                                      'chapters '
+                                                                                                      '996 '
+                                                                                                      'and '
+                                                                                                      '1063)."'}],
+                                          'toc': [ { 'id': '1-what-counts-as-a-range',
+                                                     'text': '1. What counts '
+                                                             'as a range',
+                                                     'level': 2},
+                                                   { 'id': '2-what-the-employer-may-not-do',
+                                                     'text': '2. What the '
+                                                             'employer may not '
+                                                             'do',
+                                                     'level': 2},
+                                                   { 'id': '3-penalties-and-the-fix-window',
+                                                     'text': '3. Penalties and '
+                                                             'the fix window',
+                                                     'level': 2},
+                                                   { 'id': '4-what-to-do-as-an-applicant',
+                                                     'text': '4. What to do as '
+                                                             'an applicant',
+                                                     'level': 2},
+                                                   { 'id': '5-how-common-pay-figures-are-in-us-postings',
+                                                     'text': '5. How common '
+                                                             'pay figures are '
+                                                             'in US postings',
+                                                     'level': 2},
+                                                   { 'id': 'limits',
+                                                     'text': 'Limits',
+                                                     'level': 2}],
+                                          'html': '<p><strong>Virginia '
+                                                  'requires employers to '
+                                                  'disclose the wage, salary '
+                                                  'or range in every public '
+                                                  'and internal posting for a '
+                                                  'job, promotion or transfer, '
+                                                  'and bars them from seeking '
+                                                  'your salary '
+                                                  'history.</strong> Both '
+                                                  'rules are in <a '
+                                                  'href="https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/">section '
+                                                  '40.1-28.7:12 of the Code of '
+                                                  'Virginia</a>. If a posting '
+                                                  'has no figure, you can send '
+                                                  'the employer written '
+                                                  'notice, which starts a '
+                                                  'correction period.</p>\n'
+                                                  '<p>Checked on 26 December '
+                                                  '2026.</p>\n'
+                                                  '<h2 '
+                                                  'id="1-what-counts-as-a-range" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#1-what-counts-as-a-range" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 1. '
+                                                  'What counts as a '
+                                                  'range</h2>\n'
+                                                  '<p>The <a '
+                                                  'href="https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/">statute</a> '
+                                                  'defines a range as the '
+                                                  'minimum and maximum for the '
+                                                  'position, set in good faith '
+                                                  'by reference to a pay '
+                                                  'scale, an earlier range, '
+                                                  'actual pay of people in '
+                                                  'equivalent positions or the '
+                                                  'budgeted amount. It says '
+                                                  'the breadth of a range is '
+                                                  'considered when judging '
+                                                  'good faith.</p>\n'
+                                                  '<h2 '
+                                                  'id="2-what-the-employer-may-not-do" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#2-what-the-employer-may-not-do" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 2. '
+                                                  'What the employer may not '
+                                                  'do</h2>\n'
+                                                  '<ul><li><a '
+                                                  'href="https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/">Seek '
+                                                  'or rely on</a> a '
+                                                  'prospective employee&#x27;s '
+                                                  'wage '
+                                                  'history.</li><li>Refuse to '
+                                                  'interview, hire or promote '
+                                                  'someone for not giving '
+                                                  'history or for asking for '
+                                                  'the range.</li><li>Leave '
+                                                  'the figure out of a '
+                                                  'posting.</li></ul>\n'
+                                                  '<p>You may volunteer your '
+                                                  'history, including to '
+                                                  'negotiate after an offer. '
+                                                  'The law then limits how the '
+                                                  'employer may use it.</p>\n'
+                                                  '<h2 '
+                                                  'id="3-penalties-and-the-fix-window" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#3-penalties-and-the-fix-window" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 3. '
+                                                  'Penalties and the fix '
+                                                  'window</h2>\n'
+                                                  '<p>The Attorney General can '
+                                                  'seek a civil penalty of up '
+                                                  'to $1,000 for a first '
+                                                  'violation and up to $5,000 '
+                                                  'for later ones. An affected '
+                                                  'person can sue within one '
+                                                  'year. For posting '
+                                                  'violations, the employer '
+                                                  'gets a chance to correct: '
+                                                  'if it fixes the posting '
+                                                  'within 15 business days of '
+                                                  'written notice, no action '
+                                                  'can be brought for that '
+                                                  'violation. All of this is '
+                                                  'in the <a '
+                                                  'href="https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/">same '
+                                                  'section</a>.</p>\n'
+                                                  '<h2 '
+                                                  'id="4-what-to-do-as-an-applicant" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#4-what-to-do-as-an-applicant" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 4. '
+                                                  'What to do as an '
+                                                  'applicant</h2>\n'
+                                                  '<ol><li>Save the posting '
+                                                  'with its date and web '
+                                                  'address.</li><li>Send a '
+                                                  'short written notice asking '
+                                                  'for the range, and keep a '
+                                                  'copy.</li><li>Note the date '
+                                                  'and count <a '
+                                                  'href="https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/">15 '
+                                                  'business '
+                                                  'days</a>.</li><li>Decline '
+                                                  'to state current pay, and '
+                                                  'ask for the range '
+                                                  'instead.</li></ol>\n'
+                                                  '<h2 '
+                                                  'id="5-how-common-pay-figures-are-in-us-postings" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#5-how-common-pay-figures-are-in-us-postings" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 5. '
+                                                  'How common pay figures are '
+                                                  'in US postings</h2>\n'
+                                                  '<p>In the Employed index, '
+                                                  '181,092 of 366,420 US roles '
+                                                  'showed pay on 24 December '
+                                                  '2026, a 49.4% share. That '
+                                                  'covers employer career '
+                                                  'sites Employed reads, not '
+                                                  'every US posting, and it '
+                                                  'does not measure compliance '
+                                                  'in Virginia.</p>\n'
+                                                  '<p>Browse live roles in <a '
+                                                  'href="https://jobs.guaqai.me/feed">the '
+                                                  'Employed feed</a>.</p>\n'
+                                                  '<h2 id="limits" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#limits" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> '
+                                                  'Limits</h2>\n'
+                                                  '<p>This is a summary of the '
+                                                  'statute text, not legal '
+                                                  'advice. We did not look for '
+                                                  'agency guidance or court '
+                                                  'decisions, and remote jobs '
+                                                  'raise coverage questions '
+                                                  'that the text we read does '
+                                                  'not settle.</p>'},
+  'what-online-coding-tests-monitor': { 'slug': 'what-online-coding-tests-monitor',
+                                        'title': 'What Do Online Coding Tests '
+                                                 'Monitor? Tabs, Webcam and '
+                                                 'Screen',
+                                        'description': 'What HackerRank '
+                                                       'Proctor Mode and '
+                                                       'HackerEarth Smart '
+                                                       'Browser say they '
+                                                       'record: tab switches, '
+                                                       'webcam, screenshots '
+                                                       'and extra monitors.',
+                                        'seo_title': 'What Online Coding Tests '
+                                                     'Monitor: Tabs, Webcam, '
+                                                     'Screen',
+                                        'seo_description': 'What HackerRank '
+                                                           'and HackerEarth '
+                                                           'say their '
+                                                           'proctored tests '
+                                                           'record, and how to '
+                                                           'set up so you are '
+                                                           'not flagged by '
+                                                           'accident.',
+                                        'published_at': '2027-01-01T03:30:00Z',
+                                        'updated_at': '2027-01-01T03:30:00Z',
+                                        'author': { 'name': 'Guaq AI Research '
+                                                            'Team',
+                                                    'role': 'Career and Hiring '
+                                                            'Research',
+                                                    'url': 'https://jobs.guaqai.me',
+                                                    'avatar_url': '/assets/brand/wordmark-light.png'},
+                                        'category': 'Career & Hiring',
+                                        'tags': [ 'online-assessment',
+                                                  'proctoring',
+                                                  'freshers'],
+                                        'reading_time_minutes': 4,
+                                        'word_count': 405,
+                                        'featured': False,
+                                        'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                        'faqs': [ { 'question': 'Can a coding '
+                                                                'test tell if '
+                                                                'I switch '
+                                                                'tabs?',
+                                                    'answer': 'Proctored tests '
+                                                              'can. HackerRank '
+                                                              'Proctor Mode '
+                                                              'says attempts '
+                                                              'to leave full '
+                                                              'screen or '
+                                                              'switch tabs are '
+                                                              'flagged and '
+                                                              'logged.'},
+                                                  { 'question': 'Does every '
+                                                                'test use a '
+                                                                'webcam?',
+                                                    'answer': 'No. The '
+                                                              'employer '
+                                                              'chooses the '
+                                                              'settings for '
+                                                              'each test. Read '
+                                                              'the rules '
+                                                              'screen and the '
+                                                              'permissions it '
+                                                              'asks for.'},
+                                                  { 'question': 'Can I use a '
+                                                                'second '
+                                                                'monitor?',
+                                                    'answer': 'Not under '
+                                                              'Proctor Mode or '
+                                                              'Smart Browser, '
+                                                              'which both '
+                                                              'check for a '
+                                                              'single '
+                                                              'display.'}],
+                                        'cross_links': [ { 'label': 'Software '
+                                                                    'fresher '
+                                                                    'skills in '
+                                                                    'postings',
+                                                           'url': '/blogs/software-engineer-fresher-skills-india'},
+                                                         { 'label': 'How many '
+                                                                    'interview '
+                                                                    'rounds is '
+                                                                    'normal',
+                                                           'url': '/blogs/how-many-interview-rounds-are-normal'}],
+                                        'data_sources': [ 'HackerRank '
+                                                          'Knowledge Base, '
+                                                          'Proctor Mode, read '
+                                                          '27 December 2026.',
+                                                          'HackerEarth Help '
+                                                          'Center, Smart '
+                                                          'Browser, read 27 '
+                                                          'December 2026.'],
+                                        'toc': [ { 'id': '1-what-hackerrank-proctor-mode-says-it-records',
+                                                   'text': '1. What HackerRank '
+                                                           'Proctor Mode says '
+                                                           'it records',
+                                                   'level': 2},
+                                                 { 'id': '2-what-hackerearth-smart-browser-says',
+                                                   'text': '2. What '
+                                                           'HackerEarth Smart '
+                                                           'Browser says',
+                                                   'level': 2},
+                                                 { 'id': '3-set-up-so-you-are-not-flagged-by-accident',
+                                                   'text': '3. Set up so you '
+                                                           'are not flagged by '
+                                                           'accident',
+                                                   'level': 2},
+                                                 { 'id': '4-if-something-goes-wrong',
+                                                   'text': '4. If something '
+                                                           'goes wrong',
+                                                   'level': 2},
+                                                 { 'id': 'limits',
+                                                   'text': 'Limits',
+                                                   'level': 2}],
+                                        'html': '<p><strong>A proctored test '
+                                                'can record much more than '
+                                                'your code.</strong> '
+                                                'HackerRank&#x27;s <a '
+                                                'href="https://hackerrank-knowledge-base.help.usepylon.com/articles/5663779659-proctor-mode">Proctor '
+                                                'Mode</a> says it watches tab '
+                                                'switching, the webcam, the '
+                                                'screen and extra monitors. '
+                                                'HackerEarth&#x27;s <a '
+                                                'href="https://help.hackerearth.com/smart-browser">Smart '
+                                                'Browser</a> runs the test in '
+                                                'a locked full-screen window. '
+                                                'Settings differ by employer, '
+                                                'so read the rules screen '
+                                                'before you press start.</p>\n'
+                                                '<p>Checked on 27 December '
+                                                '2026.</p>\n'
+                                                '<h2 '
+                                                'id="1-what-hackerrank-proctor-mode-says-it-records" '
+                                                'class="blog-heading"><a '
+                                                'href="#1-what-hackerrank-proctor-mode-says-it-records" '
+                                                'class="heading-anchor" '
+                                                'aria-hidden="true">#</a> 1. '
+                                                'What HackerRank Proctor Mode '
+                                                'says it records</h2>\n'
+                                                '<p>According to the <a '
+                                                'href="https://hackerrank-knowledge-base.help.usepylon.com/articles/5663779659-proctor-mode">HackerRank '
+                                                'article</a>:</p>\n'
+                                                '<ul><li>Leaving full screen '
+                                                'or switching browser tabs is '
+                                                'flagged and '
+                                                'logged.</li><li>The webcam is '
+                                                'monitored. A missing face or '
+                                                'more than one face raises a '
+                                                'warning and is '
+                                                'recorded.</li><li>Phones and '
+                                                'tablets visible to the webcam '
+                                                'are flagged.</li><li>A new '
+                                                'monitor connected during the '
+                                                'test is flagged.</li><li>Copy '
+                                                'and paste into the editor is '
+                                                'disabled.</li><li>Typing and '
+                                                'deleting patterns that '
+                                                'suggest outside communication '
+                                                'can be flagged for '
+                                                'review.</li></ul>\n'
+                                                '<p>The screenshot analysis '
+                                                'section says the full screen '
+                                                'is captured <a '
+                                                'href="https://hackerrank-knowledge-base.help.usepylon.com/articles/5663779659-proctor-mode">every '
+                                                '15 seconds</a>, more often '
+                                                'after suspicious activity. A '
+                                                'reviewer gets a summary and a '
+                                                'session replay. Proctor Mode '
+                                                'is an add-on that the '
+                                                'employer switches on, so a '
+                                                'HackerRank test does not '
+                                                'necessarily use it.</p>\n'
+                                                '<h2 '
+                                                'id="2-what-hackerearth-smart-browser-says" '
+                                                'class="blog-heading"><a '
+                                                'href="#2-what-hackerearth-smart-browser-says" '
+                                                'class="heading-anchor" '
+                                                'aria-hidden="true">#</a> 2. '
+                                                'What HackerEarth Smart '
+                                                'Browser says</h2>\n'
+                                                '<p>The <a '
+                                                'href="https://help.hackerearth.com/smart-browser">Smart '
+                                                'Browser page</a> says it is '
+                                                'an app you download for '
+                                                'Windows or macOS. It checks '
+                                                'camera, microphone and '
+                                                'display, asks you to close '
+                                                'other apps, and blocks screen '
+                                                'capture where possible. If '
+                                                'you leave the test or open a '
+                                                'restricted app, you get a '
+                                                'warning and must return <a '
+                                                'href="https://help.hackerearth.com/smart-browser">within '
+                                                '10 seconds</a> or you may be '
+                                                'removed.</p>\n'
+                                                '<h2 '
+                                                'id="3-set-up-so-you-are-not-flagged-by-accident" '
+                                                'class="blog-heading"><a '
+                                                'href="#3-set-up-so-you-are-not-flagged-by-accident" '
+                                                'class="heading-anchor" '
+                                                'aria-hidden="true">#</a> 3. '
+                                                'Set up so you are not flagged '
+                                                'by accident</h2>\n'
+                                                '<ol><li>Unplug extra monitors '
+                                                'and turn off screen '
+                                                'mirroring.</li><li>Close '
+                                                'chat, meeting and remote '
+                                                'desktop apps.</li><li>Turn '
+                                                'off notifications that can '
+                                                'take over the '
+                                                'window.</li><li>Sit where no '
+                                                'one else will walk into the '
+                                                'frame.</li><li>Keep your '
+                                                'phone out of the '
+                                                'webcam&#x27;s '
+                                                'view.</li><li>Do the system '
+                                                'check well before the '
+                                                'deadline, on the same laptop '
+                                                'you will use.</li></ol>\n'
+                                                '<h2 '
+                                                'id="4-if-something-goes-wrong" '
+                                                'class="blog-heading"><a '
+                                                'href="#4-if-something-goes-wrong" '
+                                                'class="heading-anchor" '
+                                                'aria-hidden="true">#</a> 4. '
+                                                'If something goes wrong</h2>\n'
+                                                '<p>Note the time, take a '
+                                                'photo of any error with your '
+                                                'phone after the session ends, '
+                                                'and email the recruiter the '
+                                                'same day. A short factual '
+                                                'message is better than hoping '
+                                                'the report will be read '
+                                                'kindly.</p>\n'
+                                                '<p><a '
+                                                'href="https://jobs.guaqai.me/feed">The '
+                                                'Employed feed</a> links '
+                                                'listings to the '
+                                                'employer&#x27;s own page, '
+                                                'where you can check what the '
+                                                'application involves.</p>\n'
+                                                '<h2 id="limits" '
+                                                'class="blog-heading"><a '
+                                                'href="#limits" '
+                                                'class="heading-anchor" '
+                                                'aria-hidden="true">#</a> '
+                                                'Limits</h2>\n'
+                                                '<p>These are two '
+                                                'vendors&#x27; own '
+                                                'descriptions. Other test '
+                                                'platforms behave differently, '
+                                                'employers choose the '
+                                                'settings, and features '
+                                                'change. We have not tested '
+                                                'either product.</p>'}}
 
-BLOG_TAGS = { 'epf': [ 'first-job-uan-epf-umang-face-authentication',
-           'lost-job-india-first-week-pf-final-pay',
-           'pm-viksit-bharat-rozgar-yojana-first-job-15000'],
-  'uan': ['first-job-uan-epf-umang-face-authentication'],
-  'first-job': [ 'first-job-uan-epf-umang-face-authentication',
-                 'pm-viksit-bharat-rozgar-yojana-first-job-15000'],
-  'freshers': [ 'first-job-uan-epf-umang-face-authentication',
+BLOG_TAGS = { 'online-assessment': ['what-online-coding-tests-monitor'],
+  'proctoring': ['what-online-coding-tests-monitor'],
+  'freshers': [ 'what-online-coding-tests-monitor',
+                'how-many-interview-rounds-are-normal',
+                'first-job-uan-epf-umang-face-authentication',
                 'hpe-india-fresher-jobs-internships',
                 'national-career-service-portal-how-to-use-it',
                 'task-based-job-scam-whatsapp-telegram-india',
@@ -68134,7 +69593,9 @@ BLOG_TAGS = { 'epf': [ 'first-job-uan-epf-umang-face-authentication',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'global': [ 'bls-oews-wage-data-vs-job-posting-salaries',
+  'global': [ 'qcew-employment-data-vs-job-posting-data',
+              'virginia-pay-range-job-posting-law',
+              'bls-oews-wage-data-vs-job-posting-salaries',
               'uk-recruitment-agency-job-advert-rules',
               'canada-job-vacancy-wage-survey-vs-job-postings',
               'job-offer-text-message-scam-reply-yes',
@@ -68171,7 +69632,11 @@ BLOG_TAGS = { 'epf': [ 'first-job-uan-epf-umang-face-authentication',
               'eu-pay-transparency-directive-job-applicants',
               'job-posting-data-same-store-index',
               'do-us-job-postings-show-salary'],
-  'united-states': [ 'bls-oews-wage-data-vs-job-posting-salaries',
+  'labor-market-data': ['qcew-employment-data-vs-job-posting-data'],
+  'qcew': ['qcew-employment-data-vs-job-posting-data'],
+  'united-states': [ 'qcew-employment-data-vs-job-posting-data',
+                     'virginia-pay-range-job-posting-law',
+                     'bls-oews-wage-data-vs-job-posting-salaries',
                      'job-offer-text-message-scam-reply-yes',
                      'colorado-job-application-graduation-date-age-question',
                      'colorado-job-postings-pay-rule-complaints',
@@ -68182,6 +69647,37 @@ BLOG_TAGS = { 'epf': [ 'first-job-uan-epf-umang-face-authentication',
                      'minnesota-salary-range-job-posting-rule',
                      'california-job-posting-pay-scale-rule',
                      'us-entry-level-job-postings-what-the-tag-includes'],
+  'interviews': ['how-many-interview-rounds-are-normal'],
+  'hiring-process': ['how-many-interview-rounds-are-normal'],
+  'virginia': ['virginia-pay-range-job-posting-law'],
+  'pay-transparency': [ 'virginia-pay-range-job-posting-law',
+                        'british-columbia-job-postings-pay-range-rule',
+                        'colorado-job-postings-pay-rule-complaints',
+                        'illinois-job-posting-pay-benefits-rule',
+                        'massachusetts-pay-range-job-posting-rule',
+                        'new-jersey-pay-transparency-job-postings',
+                        'minnesota-salary-range-job-posting-rule',
+                        'california-job-posting-pay-scale-rule',
+                        'new-york-pay-transparency-job-postings-remote',
+                        'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+                        'washington-job-posting-pay-range-rule',
+                        'eu-pay-transparency-directive-job-applicants',
+                        'do-us-job-postings-show-salary'],
+  'linkedin': [ 'are-linkedin-auto-apply-tools-safe',
+                'best-job-portals-for-freshers-india'],
+  'auto-apply': ['are-linkedin-auto-apply-tools-safe'],
+  'applications': [ 'are-linkedin-auto-apply-tools-safe',
+                    'cover-letter-india-freshers',
+                    'how-to-check-job-posting-still-open',
+                    'how-old-are-live-job-postings-india',
+                    'immediate-joiner-notice-period-freshers-explained'],
+  'account-safety': ['are-linkedin-auto-apply-tools-safe'],
+  'epf': [ 'first-job-uan-epf-umang-face-authentication',
+           'lost-job-india-first-week-pf-final-pay',
+           'pm-viksit-bharat-rozgar-yojana-first-job-15000'],
+  'uan': ['first-job-uan-epf-umang-face-authentication'],
+  'first-job': [ 'first-job-uan-epf-umang-face-authentication',
+                 'pm-viksit-bharat-rozgar-yojana-first-job-15000'],
   'labour-market-data': [ 'bls-oews-wage-data-vs-job-posting-salaries',
                           'canada-job-vacancy-wage-survey-vs-job-postings',
                           'germany-iab-job-vacancy-survey-vs-job-postings',
@@ -68307,18 +69803,6 @@ BLOG_TAGS = { 'epf': [ 'first-job-uan-epf-umang-face-authentication',
                     'job-offer-asking-for-money-deposit-fraud-india',
                     'ctc-to-in-hand-salary-freshers-india'],
   'british-columbia': ['british-columbia-job-postings-pay-range-rule'],
-  'pay-transparency': [ 'british-columbia-job-postings-pay-range-rule',
-                        'colorado-job-postings-pay-rule-complaints',
-                        'illinois-job-posting-pay-benefits-rule',
-                        'massachusetts-pay-range-job-posting-rule',
-                        'new-jersey-pay-transparency-job-postings',
-                        'minnesota-salary-range-job-posting-rule',
-                        'california-job-posting-pay-scale-rule',
-                        'new-york-pay-transparency-job-postings-remote',
-                        'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-                        'washington-job-posting-pay-range-rule',
-                        'eu-pay-transparency-directive-job-applicants',
-                        'do-us-job-postings-show-salary'],
   'national-career-service': ['national-career-service-portal-how-to-use-it'],
   'government': [ 'national-career-service-portal-how-to-use-it',
                   'government-internships-india-niti-drdo'],
@@ -68435,10 +69919,6 @@ BLOG_TAGS = { 'epf': [ 'first-job-uan-epf-umang-face-authentication',
   'job-titles': ['most-common-entry-level-job-titles-india'],
   'india-jobs': ['most-common-entry-level-job-titles-india'],
   'cover-letter': ['cover-letter-india-freshers'],
-  'applications': [ 'cover-letter-india-freshers',
-                    'how-to-check-job-posting-still-open',
-                    'how-old-are-live-job-postings-india',
-                    'immediate-joiner-notice-period-freshers-explained'],
   'capgemini': [ 'cover-letter-india-freshers',
                  'capgemini-off-campus-hiring-freshers',
                  'capgemini-eligibility-branch-batch-degree-criteria'],
@@ -68666,7 +70146,6 @@ BLOG_TAGS = { 'epf': [ 'first-job-uan-epf-umang-face-authentication',
   'new-grad': ['early-career-tech-hiring-trends-2026'],
   'market-trends': ['early-career-tech-hiring-trends-2026'],
   'naukri': ['best-job-portals-for-freshers-india'],
-  'linkedin': ['best-job-portals-for-freshers-india'],
   'unstop': ['best-job-portals-for-freshers-india'],
   'ats-engineering': ['state-of-ats-ingestion-460k-jobs'],
   'greenhouse': ['state-of-ats-ingestion-460k-jobs'],
@@ -68674,7 +70153,11 @@ BLOG_TAGS = { 'epf': [ 'first-job-uan-epf-umang-face-authentication',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'first-job-uan-epf-umang-face-authentication',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'what-online-coding-tests-monitor',
+                       'how-many-interview-rounds-are-normal',
+                       'virginia-pay-range-job-posting-law',
+                       'are-linkedin-auto-apply-tools-safe',
+                       'first-job-uan-epf-umang-face-authentication',
                        'retrenched-worker-reskilling-fund-15-days-wages-india',
                        'uk-recruitment-agency-job-advert-rules',
                        'google-summer-of-code-2027-dates-eligibility-india',
@@ -68765,7 +70248,8 @@ BLOG_CATEGORIES = { 'Career & Hiring': [ 'first-job-uan-epf-umang-face-authentic
                        'non-cs-engineering-branches-software-jobs-eligibility',
                        'early-career-tech-hiring-trends-2026',
                        'best-job-portals-for-freshers-india'],
-  'Market Intelligence': [ 'bls-oews-wage-data-vs-job-posting-salaries',
+  'Market Intelligence': [ 'qcew-employment-data-vs-job-posting-data',
+                           'bls-oews-wage-data-vs-job-posting-salaries',
                            'canada-job-vacancy-wage-survey-vs-job-postings',
                            'hpe-india-fresher-jobs-internships',
                            'germany-iab-job-vacancy-survey-vs-job-postings',
@@ -104442,6 +105926,155 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                           'They are not salary '
                                                           'or selection-chance '
                                                           'data.\n',
+  'are-linkedin-auto-apply-tools-safe': '---\n'
+                                        'title: "Are Auto-Apply Tools Safe on '
+                                        'LinkedIn? What Its Own Rules Say"\n'
+                                        'slug: '
+                                        '"are-linkedin-auto-apply-tools-safe"\n'
+                                        'description: "LinkedIn does not '
+                                        'permit unauthorised bots, extensions '
+                                        'or AI agents that automate activity. '
+                                        'What that means for auto-apply tools '
+                                        'and your account."\n'
+                                        'seo_title: "Are LinkedIn Auto-Apply '
+                                        'Tools Safe? The Official Rule"\n'
+                                        'seo_description: "LinkedIn\'s help '
+                                        'page bans unauthorised tools that '
+                                        'automate activity. What to check '
+                                        'before using an auto-apply '
+                                        'extension."\n'
+                                        'published_at: "2026-12-31T08:30:00Z"\n'
+                                        'updated_at: "2026-12-31T08:30:00Z"\n'
+                                        'author:\n'
+                                        '  name: "Guaq AI Research Team"\n'
+                                        '  role: "Career and Hiring Research"\n'
+                                        '  url: "https://jobs.guaqai.me"\n'
+                                        '  avatar_url: '
+                                        '"/assets/brand/wordmark-light.png"\n'
+                                        'category: "Career & Hiring"\n'
+                                        'tags:\n'
+                                        '  - "linkedin"\n'
+                                        '  - "auto-apply"\n'
+                                        '  - "applications"\n'
+                                        '  - "account-safety"\n'
+                                        'reading_time_minutes: 4\n'
+                                        'featured: false\n'
+                                        'og_image: '
+                                        '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                        'faqs:\n'
+                                        '  - question: "Does LinkedIn ban '
+                                        'auto-apply extensions?"\n'
+                                        '    answer: "It does not permit '
+                                        'unauthorised third party software, '
+                                        'including extensions and AI agents, '
+                                        'that automates activity on its '
+                                        'website."\n'
+                                        '  - question: "What can happen to my '
+                                        'account?"\n'
+                                        '    answer: "LinkedIn says using '
+                                        'unauthorised tools may lead to a '
+                                        'degraded experience, restricted '
+                                        'functionality or account '
+                                        'restriction."\n'
+                                        '  - question: "Are any third party '
+                                        'tools allowed?"\n'
+                                        '    answer: "Yes. LinkedIn says '
+                                        'approved software, including official '
+                                        'APIs and authorised agentic tools, is '
+                                        'permitted if used within its terms."\n'
+                                        'data_sources:\n'
+                                        '  - "LinkedIn Help, Prohibited '
+                                        'software and extensions."\n'
+                                        'cross_links:\n'
+                                        '  - label: "How to check a job is '
+                                        'still open"\n'
+                                        '    url: '
+                                        '"/blogs/how-to-check-job-posting-still-open"\n'
+                                        '---\n'
+                                        '\n'
+                                        '**Using an unauthorised auto-apply '
+                                        'tool on LinkedIn breaks its rules and '
+                                        'puts your account at risk.** '
+                                        "LinkedIn's help page says it does not "
+                                        'permit unauthorised bots, browser '
+                                        'extensions or AI agents that copy '
+                                        'data or [automate activity on its '
+                                        'website](https://www.linkedin.com/help/linkedin/answer/a1341387). '
+                                        'Approved tools that use its official '
+                                        'routes are a different matter. Check '
+                                        'how a tool connects before you '
+                                        'install it.\n'
+                                        '\n'
+                                        'Checked on 26 December 2026.\n'
+                                        '\n'
+                                        '## 1. What the rule covers\n'
+                                        '\n'
+                                        'The [help '
+                                        'page](https://www.linkedin.com/help/linkedin/answer/a1341387) '
+                                        'names crawlers, bots, plug-ins, '
+                                        'extensions and AI agents. It lists '
+                                        'these as prohibited actions: scraping '
+                                        'profiles or data, using automated '
+                                        'methods to add contacts, send '
+                                        'messages, post or comment, and '
+                                        'getting around access limits.\n'
+                                        '\n'
+                                        '## 2. What can happen\n'
+                                        '\n'
+                                        'LinkedIn says unauthorised tools may '
+                                        'lead to a degraded experience, '
+                                        'restricted functionality or account '
+                                        'restriction, [especially where it '
+                                        'sees harmful '
+                                        'behaviour](https://www.linkedin.com/help/linkedin/answer/a1341387). '
+                                        'For a fresher, losing the account '
+                                        'means losing contacts and messages '
+                                        'from recruiters.\n'
+                                        '\n'
+                                        '## 3. A test before you install '
+                                        'anything\n'
+                                        '\n'
+                                        '1. Does it ask for your LinkedIn '
+                                        'password or session cookie? LinkedIn '
+                                        'says to be wary of tools that ask for '
+                                        'credentials or tokens outside '
+                                        'standard authorisation.\n'
+                                        '2. Does it click, send or apply while '
+                                        'you are away?\n'
+                                        "3. Does it collect other people's "
+                                        'profiles or contacts?\n'
+                                        '4. Can you see and revoke its access '
+                                        'from your LinkedIn settings?\n'
+                                        '\n'
+                                        'A yes to any of the first three, or a '
+                                        'no to the last, is reason to stop.\n'
+                                        '\n'
+                                        '## 4. What to do instead\n'
+                                        '\n'
+                                        '- Save searches and turn on alerts.\n'
+                                        "- Apply on the employer's own careers "
+                                        "page, where the employer's rules "
+                                        'apply.\n'
+                                        '- Reuse a base resume and change the '
+                                        'first lines for each role.\n'
+                                        '- Keep a simple sheet of company, '
+                                        'role, date and follow-up.\n'
+                                        '\n'
+                                        'Fewer relevant applications that you '
+                                        'can explain in an interview are '
+                                        'easier to manage than hundreds you '
+                                        'cannot remember. [The Employed '
+                                        'feed](https://jobs.guaqai.me/feed) '
+                                        "links to each role on the employer's "
+                                        'own page.\n'
+                                        '\n'
+                                        '## Limits\n'
+                                        '\n'
+                                        "This is about LinkedIn's published "
+                                        'rules on 26 December 2026. Other '
+                                        'sites have their own terms, and we '
+                                        'have not tested or rated any '
+                                        'particular tool.\n',
   'first-job-uan-epf-umang-face-authentication': '---\n'
                                                  'title: "Your First Job and '
                                                  'the UAN: How to Create It on '
@@ -104635,13 +106268,837 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                  'trusts, and coverage depends '
                                                  'on the employer. Confirm on '
                                                  'the official EPFO '
-                                                 'channels.\n'}
+                                                 'channels.\n',
+  'how-many-interview-rounds-are-normal': '---\n'
+                                          'title: "How Many Interview Rounds '
+                                          'Is Normal? What Employers Publish"\n'
+                                          'slug: '
+                                          '"how-many-interview-rounds-are-normal"\n'
+                                          'description: "Microsoft, Atlassian '
+                                          'and Amazon describe their interview '
+                                          'stages on their own careers pages. '
+                                          'What they say, and what to ask your '
+                                          'recruiter."\n'
+                                          'seo_title: "How Many Interview '
+                                          'Rounds Is Normal for Tech Jobs?"\n'
+                                          'seo_description: "What Microsoft, '
+                                          'Atlassian and Amazon publish about '
+                                          'interview rounds, and the questions '
+                                          'to ask before you commit your '
+                                          'time."\n'
+                                          'published_at: '
+                                          '"2026-12-31T13:30:00Z"\n'
+                                          'updated_at: "2026-12-31T13:30:00Z"\n'
+                                          'author:\n'
+                                          '  name: "Guaq AI Research Team"\n'
+                                          '  role: "Career and Hiring '
+                                          'Research"\n'
+                                          '  url: "https://jobs.guaqai.me"\n'
+                                          '  avatar_url: '
+                                          '"/assets/brand/wordmark-light.png"\n'
+                                          'category: "Career & Hiring"\n'
+                                          'tags:\n'
+                                          '  - "interviews"\n'
+                                          '  - "hiring-process"\n'
+                                          '  - "freshers"\n'
+                                          'reading_time_minutes: 4\n'
+                                          'featured: false\n'
+                                          'og_image: '
+                                          '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                          'faqs:\n'
+                                          '  - question: "How many interviews '
+                                          'does Microsoft say it usually '
+                                          'holds?"\n'
+                                          '    answer: "Its careers page says '
+                                          'most interviews include 2-4 '
+                                          'conversations, each lasting up to '
+                                          'an hour, and that steps vary by '
+                                          'role."\n'
+                                          '  - question: "Can I ask how many '
+                                          'rounds there will be?"\n'
+                                          '    answer: "Yes. Ask the recruiter '
+                                          'for the number of stages, the '
+                                          'length of each and the expected '
+                                          'decision date before the first '
+                                          'one."\n'
+                                          '  - question: "Are more rounds a '
+                                          'bad sign?"\n'
+                                          '    answer: "Not by itself. An '
+                                          'unclear process that keeps adding '
+                                          'stages without explanation is worth '
+                                          'questioning."\n'
+                                          'data_sources:\n'
+                                          '  - "Microsoft Careers, How we '
+                                          'hire, read 27 December 2026."\n'
+                                          '  - "Atlassian, engineering '
+                                          'interview guide, read 27 December '
+                                          '2026."\n'
+                                          '  - "Amazon Jobs, SDE II interview '
+                                          'preparation, read 27 December '
+                                          '2026."\n'
+                                          'cross_links:\n'
+                                          '  - label: "Why postings ask for '
+                                          'experience"\n'
+                                          '    url: '
+                                          '"/blogs/why-entry-level-jobs-ask-for-experience-india"\n'
+                                          '  - label: "Cover letters in '
+                                          'India"\n'
+                                          '    url: '
+                                          '"/blogs/cover-letter-india-freshers"\n'
+                                          '---\n'
+                                          '**There is no single normal number, '
+                                          'but large employers that publish '
+                                          'their process describe several '
+                                          'stages.** Microsoft says most of '
+                                          'its interviews include [2-4 '
+                                          'conversations](https://careers.microsoft.com/v2/global/en/hiring-tips). '
+                                          'Atlassian and Amazon describe '
+                                          'assessments or coding rounds '
+                                          'followed by further interviews. Ask '
+                                          'for the full list of stages before '
+                                          'you start.\n'
+                                          '\n'
+                                          'Checked on 27 December 2026.\n'
+                                          '\n'
+                                          '## 1. Microsoft: a few '
+                                          'conversations, up to an hour each\n'
+                                          '\n'
+                                          'The [Microsoft careers '
+                                          'page](https://careers.microsoft.com/v2/global/en/hiring-tips) '
+                                          'says most interviews include 2-4 '
+                                          'conversations with potential '
+                                          'teammates and cross-functional '
+                                          'colleagues, each lasting up to an '
+                                          'hour. It also says hiring teams may '
+                                          'approach interviews differently by '
+                                          'role and applicant numbers, and '
+                                          'that a short screening conversation '
+                                          'sometimes comes first.\n'
+                                          '\n'
+                                          '## 2. Atlassian engineering: '
+                                          'coding, design, manager, values, '
+                                          'committee\n'
+                                          '\n'
+                                          'The [Atlassian engineering '
+                                          'guide](https://www.atlassian.com/company/careers/resources/interviewing/engineering) '
+                                          'describes these parts:\n'
+                                          '\n'
+                                          '- A coding stage in two parts, data '
+                                          'structures and code design, in the '
+                                          'language you choose.\n'
+                                          '- A systems design interview, [60 '
+                                          'minutes](https://www.atlassian.com/company/careers/resources/interviewing/engineering) '
+                                          'long.\n'
+                                          '- A manager interview about your '
+                                          'work and your goals.\n'
+                                          '- A values interview, often with '
+                                          'someone outside the hiring team.\n'
+                                          '- A final review by a hiring '
+                                          'committee that works separately '
+                                          'from the interviewers.\n'
+                                          '\n'
+                                          "## 3. Amazon's experienced software "
+                                          'role: an online test, then a loop\n'
+                                          '\n'
+                                          'For its SDE II role, which is not '
+                                          "an entry-level role, [Amazon's "
+                                          'preparation '
+                                          'page](https://www.amazon.jobs/content/en/how-we-hire/sde-ii-interview-prep) '
+                                          'describes an online assessment and '
+                                          'then a loop of [four 55-minute '
+                                          'interviews](https://www.amazon.jobs/content/en/how-we-hire/sde-ii-interview-prep). '
+                                          'We cite it because it states the '
+                                          'stages and lengths plainly. Do not '
+                                          'assume a fresher process looks the '
+                                          'same.\n'
+                                          '\n'
+                                          '## 4. Questions to send your '
+                                          'recruiter\n'
+                                          '\n'
+                                          '1. How many stages are there, and '
+                                          'how long is each?\n'
+                                          '2. Which are elimination rounds?\n'
+                                          '3. Can any be held on the same '
+                                          'day?\n'
+                                          '4. When should I expect a '
+                                          'decision?\n'
+                                          '5. Will there be a take-home task, '
+                                          'and how much time does it need?\n'
+                                          '\n'
+                                          'Put the answers in one note with '
+                                          'the date you received them. If a '
+                                          'stage is added later, you can ask '
+                                          'why.\n'
+                                          '\n'
+                                          '## 5. When to push back\n'
+                                          '\n'
+                                          'It is reasonable to ask for a '
+                                          'change if rounds are spread over '
+                                          'many weeks while you have another '
+                                          'offer deadline. Say the date '
+                                          'plainly and ask whether the '
+                                          'remaining stages can be combined. '
+                                          'An employer may say no, and you can '
+                                          'then decide how much more time to '
+                                          'give.\n'
+                                          '\n'
+                                          '[The Employed '
+                                          'feed](https://jobs.guaqai.me/feed) '
+                                          'links each listing to the '
+                                          "employer's own page, where process "
+                                          'details are sometimes given.\n'
+                                          '\n'
+                                          '## Limits\n'
+                                          '\n'
+                                          'This covers three employers that '
+                                          'publish their process. Processes '
+                                          'differ by role, level, country and '
+                                          'year, and none of these pages '
+                                          'promises a fixed number for every '
+                                          'candidate. We have no data on how '
+                                          'many rounds employers in India use '
+                                          'on average.\n',
+  'qcew-employment-data-vs-job-posting-data': '---\n'
+                                              'title: "QCEW vs Job Posting '
+                                              'Data: Counting Covered '
+                                              'Employment Is Not Counting '
+                                              'Openings"\n'
+                                              'slug: '
+                                              '"qcew-employment-data-vs-job-posting-data"\n'
+                                              'description: "The BLS census of '
+                                              'employment and wages counts '
+                                              'covered jobs from employer '
+                                              'reports. Posting data counts '
+                                              'adverts. How to use them '
+                                              'together."\n'
+                                              'seo_title: "QCEW vs Job Posting '
+                                              'Data: What Each Measures"\n'
+                                              'seo_description: "QCEW counts '
+                                              'employment and wages quarterly; '
+                                              'posting data counts adverts. '
+                                              'Coverage, timing and a sound '
+                                              'way to combine them."\n'
+                                              'published_at: '
+                                              '"2026-12-31T15:00:00Z"\n'
+                                              'updated_at: '
+                                              '"2026-12-31T15:00:00Z"\n'
+                                              'author:\n'
+                                              '  name: "Guaq AI Research '
+                                              'Team"\n'
+                                              '  role: "Career and Hiring '
+                                              'Research"\n'
+                                              '  url: '
+                                              '"https://jobs.guaqai.me"\n'
+                                              '  avatar_url: '
+                                              '"/assets/brand/wordmark-light.png"\n'
+                                              'category: "Market '
+                                              'Intelligence"\n'
+                                              'tags:\n'
+                                              '  - "global"\n'
+                                              '  - "labor-market-data"\n'
+                                              '  - "qcew"\n'
+                                              '  - "united-states"\n'
+                                              'reading_time_minutes: 4\n'
+                                              'featured: false\n'
+                                              'og_image: '
+                                              '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                              'faqs:\n'
+                                              '  - question: "Does QCEW '
+                                              'measure job openings?"\n'
+                                              '    answer: "No. It counts '
+                                              'establishments, employment and '
+                                              'wages reported by employers, '
+                                              'not vacancies."\n'
+                                              '  - question: "How current is '
+                                              'QCEW?"\n'
+                                              '    answer: "BLS says it '
+                                              'publishes the data every '
+                                              'quarter in a news release '
+                                              'within 6 months after the end '
+                                              'of the referenced quarter."\n'
+                                              '  - question: "Can posting '
+                                              'counts be divided by QCEW '
+                                              'employment?"\n'
+                                              '    answer: "Only with care. '
+                                              'The two use different units and '
+                                              'coverage, so match industry and '
+                                              'geography and describe the '
+                                              'result as adverts per covered '
+                                              'job, not a vacancy rate."\n'
+                                              'data_sources:\n'
+                                              '  - "US Bureau of Labor '
+                                              'Statistics, Quarterly Census of '
+                                              'Employment and Wages '
+                                              'overview."\n'
+                                              '  - "Employed country pages, '
+                                              'read 24 December 2026."\n'
+                                              'cross_links:\n'
+                                              '  - label: "JOLTS vs job '
+                                              'postings"\n'
+                                              '    url: '
+                                              '"/blogs/jolts-job-openings-vs-job-postings"\n'
+                                              '---\n'
+                                              '\n'
+                                              '**QCEW tells you how many '
+                                              'covered jobs existed and what '
+                                              'they paid; job posting data '
+                                              'tells you what employers were '
+                                              'advertising.** The Bureau of '
+                                              'Labor Statistics describes the '
+                                              '[Quarterly Census of Employment '
+                                              'and '
+                                              'Wages](https://www.bls.gov/cew/overview.htm) '
+                                              'as a quarterly count of '
+                                              'employment and wages reported '
+                                              'by employers, covering more '
+                                              'than 95 percent of US jobs. It '
+                                              'is a base for scale, not a '
+                                              'source of openings.\n'
+                                              '\n'
+                                              'Checked on 26 December 2026.\n'
+                                              '\n'
+                                              '## 1. What QCEW contains\n'
+                                              '\n'
+                                              'According to the [BLS '
+                                              'overview](https://www.bls.gov/cew/overview.htm), '
+                                              'it gives establishments, '
+                                              'monthly employment and '
+                                              'quarterly wages for workers '
+                                              'covered by unemployment '
+                                              'insurance laws and the federal '
+                                              'program, published by county, '
+                                              'state and nation and by '
+                                              'industry down to the 6-digit '
+                                              'NAICS level, subject to '
+                                              'disclosure limits.\n'
+                                              '\n'
+                                              'Monthly employment is the '
+                                              'number of covered workers who '
+                                              'worked or were paid for the pay '
+                                              'period that included the 12th '
+                                              'of the month.\n'
+                                              '\n'
+                                              '## 2. What it leaves out\n'
+                                              '\n'
+                                              'The same page lists exclusions, '
+                                              'including proprietors, the '
+                                              'unincorporated self-employed, '
+                                              'unpaid family members and '
+                                              'certain farm and domestic '
+                                              'workers. A posting can exist '
+                                              'for work outside this frame, '
+                                              'and many covered employers post '
+                                              'nothing online.\n'
+                                              '\n'
+                                              '## 3. Timing\n'
+                                              '\n'
+                                              'BLS releases each quarter '
+                                              '[within 6 '
+                                              'months](https://www.bls.gov/cew/overview.htm) '
+                                              'of its end. Posting data can be '
+                                              'read in days. Do not treat a '
+                                              'recent posting change as '
+                                              'confirmed by QCEW until the '
+                                              'matching quarter is out.\n'
+                                              '\n'
+                                              '## 4. A sound way to combine '
+                                              'them\n'
+                                              '\n'
+                                              '| Question | Use |\n'
+                                              '|---|---|\n'
+                                              '| How large is an industry in a '
+                                              'county | QCEW employment |\n'
+                                              '| What employers pay covered '
+                                              'workers on average | QCEW wages '
+                                              '|\n'
+                                              '| Which titles and skills are '
+                                              'advertised now | Posting data '
+                                              '|\n'
+                                              '| How posting mix differs from '
+                                              'employment mix | Both, at '
+                                              'matched industry and area |\n'
+                                              '\n'
+                                              'A practical check: map each '
+                                              "posting's employer to an "
+                                              'industry, compare shares, and '
+                                              'report where posting data '
+                                              'over-represents large employers '
+                                              'with online career sites.\n'
+                                              '\n'
+                                              '## 5. What posting data cannot '
+                                              'fix\n'
+                                              '\n'
+                                              'In the Employed index, the '
+                                              'largest US employers on 24 '
+                                              'December 2026 included CVS '
+                                              'Health with 23,296 open roles, '
+                                              'out of 366,420 US roles. One '
+                                              'employer of that size can move '
+                                              'a local or industry count. '
+                                              'Report concentration next to '
+                                              'every posting total.\n'
+                                              '\n'
+                                              '[See how the Employed feed '
+                                              'presents live '
+                                              'roles](https://jobs.guaqai.me/feed).\n'
+                                              '\n'
+                                              '## Limits\n'
+                                              '\n'
+                                              'We read the BLS overview, not '
+                                              'the handbook of methods. '
+                                              'Employed reads employer career '
+                                              'sites and applicant tracking '
+                                              'systems, so its totals are not '
+                                              'a sample designed to match QCEW '
+                                              'coverage.\n',
+  'virginia-pay-range-job-posting-law': '---\n'
+                                        'title: "Virginia Pay Range Law: What '
+                                        'Job Postings Must Now Show, and the '
+                                        '15-Day Fix Window"\n'
+                                        'slug: '
+                                        '"virginia-pay-range-job-posting-law"\n'
+                                        'description: "Virginia employers must '
+                                        'disclose a wage or range in public '
+                                        'and internal postings and cannot ask '
+                                        'for salary history. Penalties and the '
+                                        'cure window."\n'
+                                        'seo_title: "Virginia Salary Range Job '
+                                        'Posting Law Explained"\n'
+                                        'seo_description: "Virginia Code '
+                                        '40.1-28.7:12: salary ranges in '
+                                        'postings, no salary history, '
+                                        'penalties and a 15 business day fix '
+                                        'window."\n'
+                                        'published_at: "2026-12-31T12:00:00Z"\n'
+                                        'updated_at: "2026-12-31T12:00:00Z"\n'
+                                        'author:\n'
+                                        '  name: "Guaq AI Research Team"\n'
+                                        '  role: "Career and Hiring Research"\n'
+                                        '  url: "https://jobs.guaqai.me"\n'
+                                        '  avatar_url: '
+                                        '"/assets/brand/wordmark-light.png"\n'
+                                        'category: "Career & Hiring"\n'
+                                        'tags:\n'
+                                        '  - "global"\n'
+                                        '  - "virginia"\n'
+                                        '  - "pay-transparency"\n'
+                                        '  - "united-states"\n'
+                                        'reading_time_minutes: 4\n'
+                                        'featured: false\n'
+                                        'og_image: '
+                                        '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                        'faqs:\n'
+                                        '  - question: "Do internal postings '
+                                        'count in Virginia?"\n'
+                                        '    answer: "Yes. The statute covers '
+                                        'each public and internal posting for '
+                                        'a job, promotion, transfer or other '
+                                        'employment opportunity."\n'
+                                        '  - question: "Can a Virginia '
+                                        'employer ask what I earn now?"\n'
+                                        '    answer: "No. The statute says an '
+                                        'employer may not seek the wage or '
+                                        'salary history of a prospective '
+                                        'employee."\n'
+                                        '  - question: "Can a posting be fixed '
+                                        'before a lawsuit?"\n'
+                                        '    answer: "Yes. If the employer '
+                                        'corrects it on the original posting '
+                                        'locations within 15 business days of '
+                                        'written notice, no action may be '
+                                        'brought for that posting violation."\n'
+                                        'data_sources:\n'
+                                        '  - "Code of Virginia, section '
+                                        '40.1-28.7:12 (2026 Acts, chapters 996 '
+                                        'and 1063)."\n'
+                                        'cross_links:\n'
+                                        '  - label: "New Jersey pay '
+                                        'transparency postings"\n'
+                                        '    url: '
+                                        '"/blogs/new-jersey-pay-transparency-job-postings"\n'
+                                        '---\n'
+                                        '\n'
+                                        '**Virginia requires employers to '
+                                        'disclose the wage, salary or range in '
+                                        'every public and internal posting for '
+                                        'a job, promotion or transfer, and '
+                                        'bars them from seeking your salary '
+                                        'history.** Both rules are in [section '
+                                        '40.1-28.7:12 of the Code of '
+                                        'Virginia](https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/). '
+                                        'If a posting has no figure, you can '
+                                        'send the employer written notice, '
+                                        'which starts a correction period.\n'
+                                        '\n'
+                                        'Checked on 26 December 2026.\n'
+                                        '\n'
+                                        '## 1. What counts as a range\n'
+                                        '\n'
+                                        'The '
+                                        '[statute](https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/) '
+                                        'defines a range as the minimum and '
+                                        'maximum for the position, set in good '
+                                        'faith by reference to a pay scale, an '
+                                        'earlier range, actual pay of people '
+                                        'in equivalent positions or the '
+                                        'budgeted amount. It says the breadth '
+                                        'of a range is considered when judging '
+                                        'good faith.\n'
+                                        '\n'
+                                        '## 2. What the employer may not do\n'
+                                        '\n'
+                                        '- [Seek or rely '
+                                        'on](https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/) '
+                                        "a prospective employee's wage "
+                                        'history.\n'
+                                        '- Refuse to interview, hire or '
+                                        'promote someone for not giving '
+                                        'history or for asking for the range.\n'
+                                        '- Leave the figure out of a posting.\n'
+                                        '\n'
+                                        'You may volunteer your history, '
+                                        'including to negotiate after an '
+                                        'offer. The law then limits how the '
+                                        'employer may use it.\n'
+                                        '\n'
+                                        '## 3. Penalties and the fix window\n'
+                                        '\n'
+                                        'The Attorney General can seek a civil '
+                                        'penalty of up to $1,000 for a first '
+                                        'violation and up to $5,000 for later '
+                                        'ones. An affected person can sue '
+                                        'within one year. For posting '
+                                        'violations, the employer gets a '
+                                        'chance to correct: if it fixes the '
+                                        'posting within 15 business days of '
+                                        'written notice, no action can be '
+                                        'brought for that violation. All of '
+                                        'this is in the [same '
+                                        'section](https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/).\n'
+                                        '\n'
+                                        '## 4. What to do as an applicant\n'
+                                        '\n'
+                                        '1. Save the posting with its date and '
+                                        'web address.\n'
+                                        '2. Send a short written notice asking '
+                                        'for the range, and keep a copy.\n'
+                                        '3. Note the date and count [15 '
+                                        'business '
+                                        'days](https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/).\n'
+                                        '4. Decline to state current pay, and '
+                                        'ask for the range instead.\n'
+                                        '\n'
+                                        '## 5. How common pay figures are in '
+                                        'US postings\n'
+                                        '\n'
+                                        'In the Employed index, 181,092 of '
+                                        '366,420 US roles showed pay on 24 '
+                                        'December 2026, a 49.4% share. That '
+                                        'covers employer career sites Employed '
+                                        'reads, not every US posting, and it '
+                                        'does not measure compliance in '
+                                        'Virginia.\n'
+                                        '\n'
+                                        'Browse live roles in [the Employed '
+                                        'feed](https://jobs.guaqai.me/feed).\n'
+                                        '\n'
+                                        '## Limits\n'
+                                        '\n'
+                                        'This is a summary of the statute '
+                                        'text, not legal advice. We did not '
+                                        'look for agency guidance or court '
+                                        'decisions, and remote jobs raise '
+                                        'coverage questions that the text we '
+                                        'read does not settle.\n',
+  'what-online-coding-tests-monitor': '---\n'
+                                      'title: "What Do Online Coding Tests '
+                                      'Monitor? Tabs, Webcam and Screen"\n'
+                                      'slug: '
+                                      '"what-online-coding-tests-monitor"\n'
+                                      'description: "What HackerRank Proctor '
+                                      'Mode and HackerEarth Smart Browser say '
+                                      'they record: tab switches, webcam, '
+                                      'screenshots and extra monitors."\n'
+                                      'seo_title: "What Online Coding Tests '
+                                      'Monitor: Tabs, Webcam, Screen"\n'
+                                      'seo_description: "What HackerRank and '
+                                      'HackerEarth say their proctored tests '
+                                      'record, and how to set up so you are '
+                                      'not flagged by accident."\n'
+                                      'published_at: "2027-01-01T03:30:00Z"\n'
+                                      'updated_at: "2027-01-01T03:30:00Z"\n'
+                                      'author:\n'
+                                      '  name: "Guaq AI Research Team"\n'
+                                      '  role: "Career and Hiring Research"\n'
+                                      '  url: "https://jobs.guaqai.me"\n'
+                                      '  avatar_url: '
+                                      '"/assets/brand/wordmark-light.png"\n'
+                                      'category: "Career & Hiring"\n'
+                                      'tags:\n'
+                                      '  - "online-assessment"\n'
+                                      '  - "proctoring"\n'
+                                      '  - "freshers"\n'
+                                      'reading_time_minutes: 4\n'
+                                      'featured: false\n'
+                                      'og_image: '
+                                      '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                      'faqs:\n'
+                                      '  - question: "Can a coding test tell '
+                                      'if I switch tabs?"\n'
+                                      '    answer: "Proctored tests can. '
+                                      'HackerRank Proctor Mode says attempts '
+                                      'to leave full screen or switch tabs are '
+                                      'flagged and logged."\n'
+                                      '  - question: "Does every test use a '
+                                      'webcam?"\n'
+                                      '    answer: "No. The employer chooses '
+                                      'the settings for each test. Read the '
+                                      'rules screen and the permissions it '
+                                      'asks for."\n'
+                                      '  - question: "Can I use a second '
+                                      'monitor?"\n'
+                                      '    answer: "Not under Proctor Mode or '
+                                      'Smart Browser, which both check for a '
+                                      'single display."\n'
+                                      'data_sources:\n'
+                                      '  - "HackerRank Knowledge Base, Proctor '
+                                      'Mode, read 27 December 2026."\n'
+                                      '  - "HackerEarth Help Center, Smart '
+                                      'Browser, read 27 December 2026."\n'
+                                      'cross_links:\n'
+                                      '  - label: "Software fresher skills in '
+                                      'postings"\n'
+                                      '    url: '
+                                      '"/blogs/software-engineer-fresher-skills-india"\n'
+                                      '  - label: "How many interview rounds '
+                                      'is normal"\n'
+                                      '    url: '
+                                      '"/blogs/how-many-interview-rounds-are-normal"\n'
+                                      '---\n'
+                                      '**A proctored test can record much more '
+                                      "than your code.** HackerRank's [Proctor "
+                                      'Mode](https://hackerrank-knowledge-base.help.usepylon.com/articles/5663779659-proctor-mode) '
+                                      'says it watches tab switching, the '
+                                      'webcam, the screen and extra monitors. '
+                                      "HackerEarth's [Smart "
+                                      'Browser](https://help.hackerearth.com/smart-browser) '
+                                      'runs the test in a locked full-screen '
+                                      'window. Settings differ by employer, so '
+                                      'read the rules screen before you press '
+                                      'start.\n'
+                                      '\n'
+                                      'Checked on 27 December 2026.\n'
+                                      '\n'
+                                      '## 1. What HackerRank Proctor Mode says '
+                                      'it records\n'
+                                      '\n'
+                                      'According to the [HackerRank '
+                                      'article](https://hackerrank-knowledge-base.help.usepylon.com/articles/5663779659-proctor-mode):\n'
+                                      '\n'
+                                      '- Leaving full screen or switching '
+                                      'browser tabs is flagged and logged.\n'
+                                      '- The webcam is monitored. A missing '
+                                      'face or more than one face raises a '
+                                      'warning and is recorded.\n'
+                                      '- Phones and tablets visible to the '
+                                      'webcam are flagged.\n'
+                                      '- A new monitor connected during the '
+                                      'test is flagged.\n'
+                                      '- Copy and paste into the editor is '
+                                      'disabled.\n'
+                                      '- Typing and deleting patterns that '
+                                      'suggest outside communication can be '
+                                      'flagged for review.\n'
+                                      '\n'
+                                      'The screenshot analysis section says '
+                                      'the full screen is captured [every 15 '
+                                      'seconds](https://hackerrank-knowledge-base.help.usepylon.com/articles/5663779659-proctor-mode), '
+                                      'more often after suspicious activity. A '
+                                      'reviewer gets a summary and a session '
+                                      'replay. Proctor Mode is an add-on that '
+                                      'the employer switches on, so a '
+                                      'HackerRank test does not necessarily '
+                                      'use it.\n'
+                                      '\n'
+                                      '## 2. What HackerEarth Smart Browser '
+                                      'says\n'
+                                      '\n'
+                                      'The [Smart Browser '
+                                      'page](https://help.hackerearth.com/smart-browser) '
+                                      'says it is an app you download for '
+                                      'Windows or macOS. It checks camera, '
+                                      'microphone and display, asks you to '
+                                      'close other apps, and blocks screen '
+                                      'capture where possible. If you leave '
+                                      'the test or open a restricted app, you '
+                                      'get a warning and must return [within '
+                                      '10 '
+                                      'seconds](https://help.hackerearth.com/smart-browser) '
+                                      'or you may be removed.\n'
+                                      '\n'
+                                      '## 3. Set up so you are not flagged by '
+                                      'accident\n'
+                                      '\n'
+                                      '1. Unplug extra monitors and turn off '
+                                      'screen mirroring.\n'
+                                      '2. Close chat, meeting and remote '
+                                      'desktop apps.\n'
+                                      '3. Turn off notifications that can take '
+                                      'over the window.\n'
+                                      '4. Sit where no one else will walk into '
+                                      'the frame.\n'
+                                      "5. Keep your phone out of the webcam's "
+                                      'view.\n'
+                                      '6. Do the system check well before the '
+                                      'deadline, on the same laptop you will '
+                                      'use.\n'
+                                      '\n'
+                                      '## 4. If something goes wrong\n'
+                                      '\n'
+                                      'Note the time, take a photo of any '
+                                      'error with your phone after the session '
+                                      'ends, and email the recruiter the same '
+                                      'day. A short factual message is better '
+                                      'than hoping the report will be read '
+                                      'kindly.\n'
+                                      '\n'
+                                      '[The Employed '
+                                      'feed](https://jobs.guaqai.me/feed) '
+                                      "links listings to the employer's own "
+                                      'page, where you can check what the '
+                                      'application involves.\n'
+                                      '\n'
+                                      '## Limits\n'
+                                      '\n'
+                                      "These are two vendors' own "
+                                      'descriptions. Other test platforms '
+                                      'behave differently, employers choose '
+                                      'the settings, and features change. We '
+                                      'have not tested either product.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 149,
-  "generated_at": "2026-12-31T03:30:00Z",
+  "total_posts": 154,
+  "generated_at": "2027-01-01T03:30:00Z",
   "posts": [
+    {
+      "slug": "what-online-coding-tests-monitor",
+      "title": "What Do Online Coding Tests Monitor? Tabs, Webcam and Screen",
+      "description": "What HackerRank Proctor Mode and HackerEarth Smart Browser say they record: tab switches, webcam, screenshots and extra monitors.",
+      "published_at": "2027-01-01T03:30:00Z",
+      "updated_at": "2027-01-01T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/what-online-coding-tests-monitor",
+      "markdown_url": "https://jobs.guaqai.me/blogs/what-online-coding-tests-monitor.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "online-assessment",
+        "proctoring",
+        "freshers"
+      ],
+      "word_count": 405,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "qcew-employment-data-vs-job-posting-data",
+      "title": "QCEW vs Job Posting Data: Counting Covered Employment Is Not Counting Openings",
+      "description": "The BLS census of employment and wages counts covered jobs from employer reports. Posting data counts adverts. How to use them together.",
+      "published_at": "2026-12-31T15:00:00Z",
+      "updated_at": "2026-12-31T15:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/qcew-employment-data-vs-job-posting-data",
+      "markdown_url": "https://jobs.guaqai.me/blogs/qcew-employment-data-vs-job-posting-data.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "global",
+        "labor-market-data",
+        "qcew",
+        "united-states"
+      ],
+      "word_count": 382,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "how-many-interview-rounds-are-normal",
+      "title": "How Many Interview Rounds Is Normal? What Employers Publish",
+      "description": "Microsoft, Atlassian and Amazon describe their interview stages on their own careers pages. What they say, and what to ask your recruiter.",
+      "published_at": "2026-12-31T13:30:00Z",
+      "updated_at": "2026-12-31T13:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/how-many-interview-rounds-are-normal",
+      "markdown_url": "https://jobs.guaqai.me/blogs/how-many-interview-rounds-are-normal.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "interviews",
+        "hiring-process",
+        "freshers"
+      ],
+      "word_count": 429,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "virginia-pay-range-job-posting-law",
+      "title": "Virginia Pay Range Law: What Job Postings Must Now Show, and the 15-Day Fix Window",
+      "description": "Virginia employers must disclose a wage or range in public and internal postings and cannot ask for salary history. Penalties and the cure window.",
+      "published_at": "2026-12-31T12:00:00Z",
+      "updated_at": "2026-12-31T12:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/virginia-pay-range-job-posting-law",
+      "markdown_url": "https://jobs.guaqai.me/blogs/virginia-pay-range-job-posting-law.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "global",
+        "virginia",
+        "pay-transparency",
+        "united-states"
+      ],
+      "word_count": 398,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "are-linkedin-auto-apply-tools-safe",
+      "title": "Are Auto-Apply Tools Safe on LinkedIn? What Its Own Rules Say",
+      "description": "LinkedIn does not permit unauthorised bots, extensions or AI agents that automate activity. What that means for auto-apply tools and your account.",
+      "published_at": "2026-12-31T08:30:00Z",
+      "updated_at": "2026-12-31T08:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/are-linkedin-auto-apply-tools-safe",
+      "markdown_url": "https://jobs.guaqai.me/blogs/are-linkedin-auto-apply-tools-safe.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "linkedin",
+        "auto-apply",
+        "applications",
+        "account-safety"
+      ],
+      "word_count": 335,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "first-job-uan-epf-umang-face-authentication",
       "title": "Your First Job and the UAN: How to Create It on UMANG and What to Keep",
@@ -108269,9 +110726,128 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 31 Dec 2026 03:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 03:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
     <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
+    <item>
+      <title>What Do Online Coding Tests Monitor? Tabs, Webcam and Screen</title>
+      <link>https://jobs.guaqai.me/blogs/what-online-coding-tests-monitor</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/what-online-coding-tests-monitor</guid>
+      <pubDate>Fri, 01 Jan 2027 03:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>What HackerRank Proctor Mode and HackerEarth Smart Browser say they record: tab switches, webcam, screenshots and extra monitors.</description>
+      <content:encoded><![CDATA[<p><strong>A proctored test can record much more than your code.</strong> HackerRank&#x27;s <a href="https://hackerrank-knowledge-base.help.usepylon.com/articles/5663779659-proctor-mode">Proctor Mode</a> says it watches tab switching, the webcam, the screen and extra monitors. HackerEarth&#x27;s <a href="https://help.hackerearth.com/smart-browser">Smart Browser</a> runs the test in a locked full-screen window. Settings differ by employer, so read the rules screen before you press start.</p>
+<p>Checked on 27 December 2026.</p>
+<h2 id="1-what-hackerrank-proctor-mode-says-it-records" class="blog-heading"><a href="#1-what-hackerrank-proctor-mode-says-it-records" class="heading-anchor" aria-hidden="true">#</a> 1. What HackerRank Proctor Mode says it records</h2>
+<p>According to the <a href="https://hackerrank-knowledge-base.help.usepylon.com/articles/5663779659-proctor-mode">HackerRank article</a>:</p>
+<ul><li>Leaving full screen or switching browser tabs is flagged and logged.</li><li>The webcam is monitored. A missing face or more than one face raises a warning and is recorded.</li><li>Phones and tablets visible to the webcam are flagged.</li><li>A new monitor connected during the test is flagged.</li><li>Copy and paste into the editor is disabled.</li><li>Typing and deleting patterns that suggest outside communication can be flagged for review.</li></ul>
+<p>The screenshot analysis section says the full screen is captured <a href="https://hackerrank-knowledge-base.help.usepylon.com/articles/5663779659-proctor-mode">every 15 seconds</a>, more often after suspicious activity. A reviewer gets a summary and a session replay. Proctor Mode is an add-on that the employer switches on, so a HackerRank test does not necessarily use it.</p>
+<h2 id="2-what-hackerearth-smart-browser-says" class="blog-heading"><a href="#2-what-hackerearth-smart-browser-says" class="heading-anchor" aria-hidden="true">#</a> 2. What HackerEarth Smart Browser says</h2>
+<p>The <a href="https://help.hackerearth.com/smart-browser">Smart Browser page</a> says it is an app you download for Windows or macOS. It checks camera, microphone and display, asks you to close other apps, and blocks screen capture where possible. If you leave the test or open a restricted app, you get a warning and must return <a href="https://help.hackerearth.com/smart-browser">within 10 seconds</a> or you may be removed.</p>
+<h2 id="3-set-up-so-you-are-not-flagged-by-accident" class="blog-heading"><a href="#3-set-up-so-you-are-not-flagged-by-accident" class="heading-anchor" aria-hidden="true">#</a> 3. Set up so you are not flagged by accident</h2>
+<ol><li>Unplug extra monitors and turn off screen mirroring.</li><li>Close chat, meeting and remote desktop apps.</li><li>Turn off notifications that can take over the window.</li><li>Sit where no one else will walk into the frame.</li><li>Keep your phone out of the webcam&#x27;s view.</li><li>Do the system check well before the deadline, on the same laptop you will use.</li></ol>
+<h2 id="4-if-something-goes-wrong" class="blog-heading"><a href="#4-if-something-goes-wrong" class="heading-anchor" aria-hidden="true">#</a> 4. If something goes wrong</h2>
+<p>Note the time, take a photo of any error with your phone after the session ends, and email the recruiter the same day. A short factual message is better than hoping the report will be read kindly.</p>
+<p><a href="https://jobs.guaqai.me/feed">The Employed feed</a> links listings to the employer&#x27;s own page, where you can check what the application involves.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>These are two vendors&#x27; own descriptions. Other test platforms behave differently, employers choose the settings, and features change. We have not tested either product.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>QCEW vs Job Posting Data: Counting Covered Employment Is Not Counting Openings</title>
+      <link>https://jobs.guaqai.me/blogs/qcew-employment-data-vs-job-posting-data</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/qcew-employment-data-vs-job-posting-data</guid>
+      <pubDate>Thu, 31 Dec 2026 15:00:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>The BLS census of employment and wages counts covered jobs from employer reports. Posting data counts adverts. How to use them together.</description>
+      <content:encoded><![CDATA[<p><strong>QCEW tells you how many covered jobs existed and what they paid; job posting data tells you what employers were advertising.</strong> The Bureau of Labor Statistics describes the <a href="https://www.bls.gov/cew/overview.htm">Quarterly Census of Employment and Wages</a> as a quarterly count of employment and wages reported by employers, covering more than 95 percent of US jobs. It is a base for scale, not a source of openings.</p>
+<p>Checked on 26 December 2026.</p>
+<h2 id="1-what-qcew-contains" class="blog-heading"><a href="#1-what-qcew-contains" class="heading-anchor" aria-hidden="true">#</a> 1. What QCEW contains</h2>
+<p>According to the <a href="https://www.bls.gov/cew/overview.htm">BLS overview</a>, it gives establishments, monthly employment and quarterly wages for workers covered by unemployment insurance laws and the federal program, published by county, state and nation and by industry down to the 6-digit NAICS level, subject to disclosure limits.</p>
+<p>Monthly employment is the number of covered workers who worked or were paid for the pay period that included the 12th of the month.</p>
+<h2 id="2-what-it-leaves-out" class="blog-heading"><a href="#2-what-it-leaves-out" class="heading-anchor" aria-hidden="true">#</a> 2. What it leaves out</h2>
+<p>The same page lists exclusions, including proprietors, the unincorporated self-employed, unpaid family members and certain farm and domestic workers. A posting can exist for work outside this frame, and many covered employers post nothing online.</p>
+<h2 id="3-timing" class="blog-heading"><a href="#3-timing" class="heading-anchor" aria-hidden="true">#</a> 3. Timing</h2>
+<p>BLS releases each quarter <a href="https://www.bls.gov/cew/overview.htm">within 6 months</a> of its end. Posting data can be read in days. Do not treat a recent posting change as confirmed by QCEW until the matching quarter is out.</p>
+<h2 id="4-a-sound-way-to-combine-them" class="blog-heading"><a href="#4-a-sound-way-to-combine-them" class="heading-anchor" aria-hidden="true">#</a> 4. A sound way to combine them</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Question</th><th>Use</th></tr></thead><tbody><tr><td>How large is an industry in a county</td><td>QCEW employment</td></tr><tr><td>What employers pay covered workers on average</td><td>QCEW wages</td></tr><tr><td>Which titles and skills are advertised now</td><td>Posting data</td></tr><tr><td>How posting mix differs from employment mix</td><td>Both, at matched industry and area</td></tr></tbody></table></div>
+<p>A practical check: map each posting&#x27;s employer to an industry, compare shares, and report where posting data over-represents large employers with online career sites.</p>
+<h2 id="5-what-posting-data-cannot-fix" class="blog-heading"><a href="#5-what-posting-data-cannot-fix" class="heading-anchor" aria-hidden="true">#</a> 5. What posting data cannot fix</h2>
+<p>In the Employed index, the largest US employers on 24 December 2026 included CVS Health with 23,296 open roles, out of 366,420 US roles. One employer of that size can move a local or industry count. Report concentration next to every posting total.</p>
+<p><a href="https://jobs.guaqai.me/feed">See how the Employed feed presents live roles</a>.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>We read the BLS overview, not the handbook of methods. Employed reads employer career sites and applicant tracking systems, so its totals are not a sample designed to match QCEW coverage.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>How Many Interview Rounds Is Normal? What Employers Publish</title>
+      <link>https://jobs.guaqai.me/blogs/how-many-interview-rounds-are-normal</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/how-many-interview-rounds-are-normal</guid>
+      <pubDate>Thu, 31 Dec 2026 13:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Microsoft, Atlassian and Amazon describe their interview stages on their own careers pages. What they say, and what to ask your recruiter.</description>
+      <content:encoded><![CDATA[<p><strong>There is no single normal number, but large employers that publish their process describe several stages.</strong> Microsoft says most of its interviews include <a href="https://careers.microsoft.com/v2/global/en/hiring-tips">2-4 conversations</a>. Atlassian and Amazon describe assessments or coding rounds followed by further interviews. Ask for the full list of stages before you start.</p>
+<p>Checked on 27 December 2026.</p>
+<h2 id="1-microsoft-a-few-conversations-up-to-an-hour-each" class="blog-heading"><a href="#1-microsoft-a-few-conversations-up-to-an-hour-each" class="heading-anchor" aria-hidden="true">#</a> 1. Microsoft: a few conversations, up to an hour each</h2>
+<p>The <a href="https://careers.microsoft.com/v2/global/en/hiring-tips">Microsoft careers page</a> says most interviews include 2-4 conversations with potential teammates and cross-functional colleagues, each lasting up to an hour. It also says hiring teams may approach interviews differently by role and applicant numbers, and that a short screening conversation sometimes comes first.</p>
+<h2 id="2-atlassian-engineering-coding-design-manager-values-committee" class="blog-heading"><a href="#2-atlassian-engineering-coding-design-manager-values-committee" class="heading-anchor" aria-hidden="true">#</a> 2. Atlassian engineering: coding, design, manager, values, committee</h2>
+<p>The <a href="https://www.atlassian.com/company/careers/resources/interviewing/engineering">Atlassian engineering guide</a> describes these parts:</p>
+<ul><li>A coding stage in two parts, data structures and code design, in the language you choose.</li><li>A systems design interview, <a href="https://www.atlassian.com/company/careers/resources/interviewing/engineering">60 minutes</a> long.</li><li>A manager interview about your work and your goals.</li><li>A values interview, often with someone outside the hiring team.</li><li>A final review by a hiring committee that works separately from the interviewers.</li></ul>
+<h2 id="3-amazons-experienced-software-role-an-online-test-then-a-loop" class="blog-heading"><a href="#3-amazons-experienced-software-role-an-online-test-then-a-loop" class="heading-anchor" aria-hidden="true">#</a> 3. Amazon&#x27;s experienced software role: an online test, then a loop</h2>
+<p>For its SDE II role, which is not an entry-level role, <a href="https://www.amazon.jobs/content/en/how-we-hire/sde-ii-interview-prep">Amazon&#x27;s preparation page</a> describes an online assessment and then a loop of <a href="https://www.amazon.jobs/content/en/how-we-hire/sde-ii-interview-prep">four 55-minute interviews</a>. We cite it because it states the stages and lengths plainly. Do not assume a fresher process looks the same.</p>
+<h2 id="4-questions-to-send-your-recruiter" class="blog-heading"><a href="#4-questions-to-send-your-recruiter" class="heading-anchor" aria-hidden="true">#</a> 4. Questions to send your recruiter</h2>
+<ol><li>How many stages are there, and how long is each?</li><li>Which are elimination rounds?</li><li>Can any be held on the same day?</li><li>When should I expect a decision?</li><li>Will there be a take-home task, and how much time does it need?</li></ol>
+<p>Put the answers in one note with the date you received them. If a stage is added later, you can ask why.</p>
+<h2 id="5-when-to-push-back" class="blog-heading"><a href="#5-when-to-push-back" class="heading-anchor" aria-hidden="true">#</a> 5. When to push back</h2>
+<p>It is reasonable to ask for a change if rounds are spread over many weeks while you have another offer deadline. Say the date plainly and ask whether the remaining stages can be combined. An employer may say no, and you can then decide how much more time to give.</p>
+<p><a href="https://jobs.guaqai.me/feed">The Employed feed</a> links each listing to the employer&#x27;s own page, where process details are sometimes given.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>This covers three employers that publish their process. Processes differ by role, level, country and year, and none of these pages promises a fixed number for every candidate. We have no data on how many rounds employers in India use on average.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Virginia Pay Range Law: What Job Postings Must Now Show, and the 15-Day Fix Window</title>
+      <link>https://jobs.guaqai.me/blogs/virginia-pay-range-job-posting-law</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/virginia-pay-range-job-posting-law</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Virginia employers must disclose a wage or range in public and internal postings and cannot ask for salary history. Penalties and the cure window.</description>
+      <content:encoded><![CDATA[<p><strong>Virginia requires employers to disclose the wage, salary or range in every public and internal posting for a job, promotion or transfer, and bars them from seeking your salary history.</strong> Both rules are in <a href="https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/">section 40.1-28.7:12 of the Code of Virginia</a>. If a posting has no figure, you can send the employer written notice, which starts a correction period.</p>
+<p>Checked on 26 December 2026.</p>
+<h2 id="1-what-counts-as-a-range" class="blog-heading"><a href="#1-what-counts-as-a-range" class="heading-anchor" aria-hidden="true">#</a> 1. What counts as a range</h2>
+<p>The <a href="https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/">statute</a> defines a range as the minimum and maximum for the position, set in good faith by reference to a pay scale, an earlier range, actual pay of people in equivalent positions or the budgeted amount. It says the breadth of a range is considered when judging good faith.</p>
+<h2 id="2-what-the-employer-may-not-do" class="blog-heading"><a href="#2-what-the-employer-may-not-do" class="heading-anchor" aria-hidden="true">#</a> 2. What the employer may not do</h2>
+<ul><li><a href="https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/">Seek or rely on</a> a prospective employee&#x27;s wage history.</li><li>Refuse to interview, hire or promote someone for not giving history or for asking for the range.</li><li>Leave the figure out of a posting.</li></ul>
+<p>You may volunteer your history, including to negotiate after an offer. The law then limits how the employer may use it.</p>
+<h2 id="3-penalties-and-the-fix-window" class="blog-heading"><a href="#3-penalties-and-the-fix-window" class="heading-anchor" aria-hidden="true">#</a> 3. Penalties and the fix window</h2>
+<p>The Attorney General can seek a civil penalty of up to $1,000 for a first violation and up to $5,000 for later ones. An affected person can sue within one year. For posting violations, the employer gets a chance to correct: if it fixes the posting within 15 business days of written notice, no action can be brought for that violation. All of this is in the <a href="https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/">same section</a>.</p>
+<h2 id="4-what-to-do-as-an-applicant" class="blog-heading"><a href="#4-what-to-do-as-an-applicant" class="heading-anchor" aria-hidden="true">#</a> 4. What to do as an applicant</h2>
+<ol><li>Save the posting with its date and web address.</li><li>Send a short written notice asking for the range, and keep a copy.</li><li>Note the date and count <a href="https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-28.7:12/">15 business days</a>.</li><li>Decline to state current pay, and ask for the range instead.</li></ol>
+<h2 id="5-how-common-pay-figures-are-in-us-postings" class="blog-heading"><a href="#5-how-common-pay-figures-are-in-us-postings" class="heading-anchor" aria-hidden="true">#</a> 5. How common pay figures are in US postings</h2>
+<p>In the Employed index, 181,092 of 366,420 US roles showed pay on 24 December 2026, a 49.4% share. That covers employer career sites Employed reads, not every US posting, and it does not measure compliance in Virginia.</p>
+<p>Browse live roles in <a href="https://jobs.guaqai.me/feed">the Employed feed</a>.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>This is a summary of the statute text, not legal advice. We did not look for agency guidance or court decisions, and remote jobs raise coverage questions that the text we read does not settle.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Are Auto-Apply Tools Safe on LinkedIn? What Its Own Rules Say</title>
+      <link>https://jobs.guaqai.me/blogs/are-linkedin-auto-apply-tools-safe</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/are-linkedin-auto-apply-tools-safe</guid>
+      <pubDate>Thu, 31 Dec 2026 08:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>LinkedIn does not permit unauthorised bots, extensions or AI agents that automate activity. What that means for auto-apply tools and your account.</description>
+      <content:encoded><![CDATA[<p><strong>Using an unauthorised auto-apply tool on LinkedIn breaks its rules and puts your account at risk.</strong> LinkedIn&#x27;s help page says it does not permit unauthorised bots, browser extensions or AI agents that copy data or <a href="https://www.linkedin.com/help/linkedin/answer/a1341387">automate activity on its website</a>. Approved tools that use its official routes are a different matter. Check how a tool connects before you install it.</p>
+<p>Checked on 26 December 2026.</p>
+<h2 id="1-what-the-rule-covers" class="blog-heading"><a href="#1-what-the-rule-covers" class="heading-anchor" aria-hidden="true">#</a> 1. What the rule covers</h2>
+<p>The <a href="https://www.linkedin.com/help/linkedin/answer/a1341387">help page</a> names crawlers, bots, plug-ins, extensions and AI agents. It lists these as prohibited actions: scraping profiles or data, using automated methods to add contacts, send messages, post or comment, and getting around access limits.</p>
+<h2 id="2-what-can-happen" class="blog-heading"><a href="#2-what-can-happen" class="heading-anchor" aria-hidden="true">#</a> 2. What can happen</h2>
+<p>LinkedIn says unauthorised tools may lead to a degraded experience, restricted functionality or account restriction, <a href="https://www.linkedin.com/help/linkedin/answer/a1341387">especially where it sees harmful behaviour</a>. For a fresher, losing the account means losing contacts and messages from recruiters.</p>
+<h2 id="3-a-test-before-you-install-anything" class="blog-heading"><a href="#3-a-test-before-you-install-anything" class="heading-anchor" aria-hidden="true">#</a> 3. A test before you install anything</h2>
+<ol><li>Does it ask for your LinkedIn password or session cookie? LinkedIn says to be wary of tools that ask for credentials or tokens outside standard authorisation.</li><li>Does it click, send or apply while you are away?</li><li>Does it collect other people&#x27;s profiles or contacts?</li><li>Can you see and revoke its access from your LinkedIn settings?</li></ol>
+<p>A yes to any of the first three, or a no to the last, is reason to stop.</p>
+<h2 id="4-what-to-do-instead" class="blog-heading"><a href="#4-what-to-do-instead" class="heading-anchor" aria-hidden="true">#</a> 4. What to do instead</h2>
+<ul><li>Save searches and turn on alerts.</li><li>Apply on the employer&#x27;s own careers page, where the employer&#x27;s rules apply.</li><li>Reuse a base resume and change the first lines for each role.</li><li>Keep a simple sheet of company, role, date and follow-up.</li></ul>
+<p>Fewer relevant applications that you can explain in an interview are easier to manage than hundreds you cannot remember. <a href="https://jobs.guaqai.me/feed">The Employed feed</a> links to each role on the employer&#x27;s own page.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>This is about LinkedIn&#x27;s published rules on 26 December 2026. Other sites have their own terms, and we have not tested or rated any particular tool.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Your First Job and the UAN: How to Create It on UMANG and What to Keep</title>
       <link>https://jobs.guaqai.me/blogs/first-job-uan-epf-umang-face-authentication</link>
