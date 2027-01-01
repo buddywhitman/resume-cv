@@ -25,7 +25,7 @@ TARGET = "live-query-parity"
 FILTERS = [
     {}, {"q": "engineer"}, {"q": "ACME"}, {"company": "acme,GLOBEX"}, {"domain": "data"}, {"role_type": "junior,mid"},
     {"employment_type": "contract"}, {"location_scope": "india"}, {"work_mode": "remote"}, {"category": "engineering"},
-    {"category": "engineering/software,data_ai"}, {"city": "bangalore"}, {"city": "pune,berlin"}, {"tech": "python"},
+    {"category": "engineering/software,data_ai"}, {"city": "bangalore"}, {"city": "pune,berlin"}, {"tech": "python"}, {"skills": "python,excel"}, {"skills": "python", "tech_stack": "sql"},
     {"visa": "stated"}, {"visa": "likely"}, {"visa": "refused"}, {"yoe_max": "1"}, {"yoe_min": "2"},
     {"posted_after": "2026-12-10"}, {"scraped_after": "2026-12-01"}, {"education": "bachelors"},
     {"location_scope": "india", "role_type": "internship", "work_mode": "remote", "q": "data"},

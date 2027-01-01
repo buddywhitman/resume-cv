@@ -239,7 +239,7 @@ def summary(ix, r: np.ndarray, listing: int) -> dict:
 # Filters the snapshot can answer. Anything else in the request sends the caller to SQL.
 API_FILTERS = frozenset((
     "q", "company", "domain", "role_type", "employment_type", "education", "org_type", "location_scope",
-    "work_mode", "category", "city", "tech", "visa", "yoe_min", "yoe_max", "seen_after", "seen_before",
+    "work_mode", "category", "city", "skills", "tech", "tech_stack", "visa", "yoe_min", "yoe_max", "seen_after", "seen_before",
     "posted_after", "posted_before", "scraped_after"))
 API_NEUTRAL = frozenset(("limit", "cursor", "api_key", "format", "fields"))
 _COLUMN = {"domain": ("v_dom", "dom"), "role_type": ("v_rt", "rt"), "employment_type": ("v_emp", "emp"),
@@ -274,9 +274,10 @@ def api_mask(ix, params: dict, many, one, whole, date) -> np.ndarray | None:
         if any("%" in s or "_" in s for s in spellings):
             return None
         m &= ix._pa_match("v_loc", sorted(spellings))[ix.loc]
-    tech = many(params, "tech")
-    if tech:
-        t = _codes(ix.v_skill, [x.lower() for x in tech])
+    import public_api
+    skills = public_api.skills_asked(params)
+    if skills:
+        t = _codes(ix.v_skill, skills)
         m &= feed_index._csr_any(ix.skills_ptr, ix.skills_codes, t) if len(ix.skills_codes) else False
     visa = one(params, "visa").lower()
     if visa in ("1", "true", "stated"):

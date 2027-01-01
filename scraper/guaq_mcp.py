@@ -99,7 +99,8 @@ _FILTERS = {
                       "'uk' (not 'gb'). There is no 'eu' bucket.",
     "city": "City name. Matched as a substring with synonyms, so 'bangalore' also finds 'Bengaluru'.",
     "work_mode": "Work arrangement.",
-    "tech": "A technology named in the stack, e.g. kubernetes. Comma-separated for several.",
+    "skills": "A skill the posting names, in any field: python, kubernetes, autocad, financial modeling. "
+              "Comma-separated for several; a role naming any of them matches.",
     "visa": "stated (the posting says it sponsors), likely (stated or inferred), or refused.",
     "yoe_min": "Minimum years of experience.",
     "yoe_max": "Maximum years of experience.",
@@ -681,7 +682,12 @@ def _trim(row: dict) -> dict:
 
 
 def _filters(args: dict) -> dict:
-    return {k: v for k, v in args.items() if k in _FILTERS and v not in (None, "")}
+    out = {k: v for k, v in args.items() if k in _FILTERS and k != "skills" and v not in (None, "")}
+    # Sent as `tech`, the name every version of the API knows; `tech` is also what this filter used to be called here.
+    skills = [str(s) for k in ("skills", "tech") for s in (args.get(k) if isinstance(args.get(k), list) else [args.get(k)]) if s]
+    if skills:
+        out["tech"] = ",".join(skills)
+    return out
 
 
 def _feed_row(card: dict) -> dict:
