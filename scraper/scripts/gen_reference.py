@@ -100,7 +100,7 @@ def env_vars() -> list:
             if p.exists() and OUT not in p.parents}
     rows = []
     for name in sorted(found):
-        where = sorted(str(p.relative_to(REPO)) for p, t in docs.items() if re.search(r"\b" + name + r"\b", t))
+        where = sorted(p.relative_to(REPO).as_posix() for p, t in docs.items() if re.search(r"\b" + name + r"\b", t))
         rows.append((name, sorted(found[name]["defaults"]), sorted(found[name]["files"]), where))
     return rows
 
