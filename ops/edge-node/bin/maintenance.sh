@@ -34,6 +34,12 @@ source /home/buddywhitman/ops/bin/notify.sh   # email via Resend; ntfy best-effo
 FAILED=()
 
 log() { echo "$(date -Iseconds) [$PROFILE] $*" >> "$LOG"; }
+# The same facts as an Axiom event, sent from the worker, which has the token. No event for a day
+# means this script did not run. Never fails the run.
+report() {
+  timeout 30 docker exec job-scraper-worker python axiom_sink.py "$1" "profile=$PROFILE" "${@:2}" >/dev/null 2>&1 \
+    || log "event $1 not sent"
+}
 
 case "$PROFILE" in daily|weekly|monthly) ;; *)
   echo "usage: $0 {daily|weekly|monthly}" >&2; exit 2 ;;
@@ -52,7 +58,8 @@ W=job-scraper-worker
 YIELD_H=6
 SCRAPE_AGE=$(docker exec "$W" sh -c 'ps -eo etimes,args | awk "/[s]craper.py/ {print \$1; exit}"' 2>/dev/null)
 if [ -n "$SCRAPE_AGE" ] && [ "$SCRAPE_AGE" -lt $((YIELD_H * 3600)) ]; then
-  log "scrape in progress (${SCRAPE_AGE}s old) - skipping this tick"; exit 0
+  log "scrape in progress (${SCRAPE_AGE}s old) - skipping this tick"
+  report maintenance_run outcome=skipped "scrape_age_s=$SCRAPE_AGE"; exit 0
 fi
 
 # CPU budget (docs/deployment/edge_node.md, "CPU budget"). These jobs run inside the
@@ -76,13 +83,15 @@ run() {
   local mins="$1"; shift
   wait_for_headroom 75 600
   log "START $name (host busy $(host_busy_pct)%)"
+  local began=$SECONDS rc=0
   if timeout "${mins}m" docker exec "$RUN_C" nice -n 15 python "$@" >> "$LOG" 2>&1; then
     log "OK    $name"
   else
-    local rc=$?
+    rc=$?
     log "FAIL  $name (rc=$rc)"
     FAILED+=("$name(rc=$rc)")
   fi
+  report maintenance_step "step=$name" "rc=$rc" "seconds=$((SECONDS - began))"
 }
 
 case "$PROFILE" in
@@ -244,8 +253,10 @@ fi
 
 # Rule 5.
 if [ ${#FAILED[@]} -gt 0 ]; then
+  report maintenance_run outcome=failed "failed=${FAILED[*]}"
   notify "Employed $PROFILE maintenance failed" "$(printf '%s\n' "${FAILED[@]}")"
   exit 1
 fi
 log "profile complete"
+report maintenance_run outcome=ok
 exit 0

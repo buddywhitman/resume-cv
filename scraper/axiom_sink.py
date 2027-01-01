@@ -161,6 +161,9 @@ class AxiomHandler(logging.Handler):
     def close(self) -> None:
         self._stop.set()
         self._wake.set()
+        # The thread may already hold the last batch; leaving now would end the process with it unsent.
+        if self._thread is not threading.current_thread():
+            self._thread.join(timeout=22)
         self.flush()
         super().close()
 
@@ -197,3 +200,21 @@ def send_event(kind: str, fields: dict) -> None:
     for key, value in (fields or {}).items():
         event[_snake(str(key))] = ("[redacted]" if _SECRET_FIELD.search(str(key)) else _clean(value))
     _HANDLER.enqueue(event)
+
+
+def main(argv: list[str]) -> int:
+    """`python axiom_sink.py <event> key=value ...`: one event from a shell script (maintenance.sh)."""
+    if not argv or any("=" not in pair for pair in argv[1:]):
+        print("usage: axiom_sink.py <event> key=value ...")
+        return 2
+    if install() is None:
+        return 1
+    fields = {k: int(v) if v.isdecimal() else v for k, _, v in (pair.partition("=") for pair in argv[1:])}
+    send_event("event", {**fields, "event": argv[0]})
+    _HANDLER.close()
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main(sys.argv[1:]))
