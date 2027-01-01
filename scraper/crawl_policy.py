@@ -166,7 +166,7 @@ _warned_hosts: set = set()
 
 
 def _note_disallowed(url: str) -> None:
-    """One warning per host per process; every further skip is a debug line. A board whose
+    """One info line per host per process, then debug: a skip is the rule working, not a fault. A board whose
     robots.txt shuts us out (LinkedIn, Y Combinator, Microsoft apply links) used to be the
     largest steady source of warnings after rate limits, and buried the ones that matter."""
     host = _origin(url)[1]
@@ -174,7 +174,7 @@ def _note_disallowed(url: str) -> None:
         log.debug("robots.txt disallows %s; skipped", url)
         return
     _warned_hosts.add(host)
-    log.warning("robots.txt disallows %s; skipped (further skips on %s are logged at debug)", url, host)
+    log.info("robots.txt disallows %s; skipped (further skips on %s are logged at debug)", url, host)
 
 
 def check_sync(url: str) -> None:

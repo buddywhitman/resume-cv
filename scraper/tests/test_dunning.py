@@ -17,23 +17,25 @@ def evt(email="a@example.com", ends="2026-12-20T10:00:00Z"):
 
 class Message(unittest.TestCase):
     def test_past_due_names_the_deadline_and_keeps_access(self):
-        title, body = dunning.message("subscription.past_due", evt()["data"], "https://p/x")
+        title, body, _ = dunning.message("subscription.past_due", evt()["data"])
         self.assertIn("did not go through", title)
         self.assertIn("until 20 Dec 2026", body)
-        self.assertIn("https://p/x", body)
+        self.assertIn("for now", dunning.message("subscription.past_due", {})[1])       # no deadline on the event
 
-    def test_past_due_without_a_deadline_still_reads_well(self):
-        _, body = dunning.message("subscription.past_due", {}, "")
-        self.assertIn("for now", body)
-        self.assertIn("Plan settings", body)          # no portal link: points at the app
+    def test_india_hears_about_autopay_and_nobody_is_told_to_change_a_card_they_do_not_have(self):
+        for t in dunning.EVENTS:
+            self.assertIn("UPI AutoPay", dunning.message(t, {"billing": {"country": "IN"}})[1])
+            self.assertNotIn("card", dunning.message(t, {"billing": {"country": "IN"}})[1])
+            self.assertNotIn("UPI", dunning.message(t, {"billing": {"country": "US"}})[1])
 
-    def test_on_hold_says_access_is_paused(self):
-        title, body = dunning.message("subscription.on_hold", {}, "https://p/x")
-        self.assertIn("on hold", title)
-        self.assertIn("paused", body)
+    def test_on_hold_says_access_is_paused_and_nothing_more_is_charged(self):
+        title, body, button = dunning.message("subscription.on_hold", {})
+        self.assertIn("paused", title)
+        self.assertIn("not charged again", body)
+        self.assertEqual(button, "Turn it back on")
 
     def test_other_events_have_no_message(self):
-        self.assertIsNone(dunning.message("subscription.active", {}, ""))
+        self.assertIsNone(dunning.message("subscription.active", {}))
 
 
 class Notify(unittest.TestCase):
@@ -48,6 +50,8 @@ class Notify(unittest.TestCase):
         self.assertEqual(len(sent), 1)
         self.assertEqual(sent[0][0], "a@example.com")
         self.assertIn("https://p/cus_1", sent[0][2])
+        self.assertIn('href="https://p/cus_1"', sent[0][3])        # a button, not an address to copy
+        self.assertIn(dunning.OPEN_BILLING, sent[0][2])             # the portal link dies after a day
 
     def test_no_address_sends_nothing(self):
         out, sent = self.run_it(ident(), evt(email=""))
@@ -64,7 +68,7 @@ class Notify(unittest.TestCase):
             raise RuntimeError("dodo down")
         out, sent = self.run_it(ident("subscription.on_hold"), evt(), portal=boom)
         self.assertEqual(out, "sent")
-        self.assertIn("Plan settings", sent[0][2])
+        self.assertIn(dunning.OPEN_BILLING, sent[0][2])
 
     def test_a_dead_mail_provider_is_reported_not_raised(self):
         def boom(*a):

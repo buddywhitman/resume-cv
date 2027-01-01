@@ -1097,6 +1097,10 @@
          so anyone could ask for Indian pricing by typing ?country=IN.
          Checkout is created server-side from a tier name - the client never names a
          product or an amount, or it could name a cheaper one. -->
+    <div id="payPaused" class="pay-paused" hidden>
+      <p id="payPausedSay"></p>
+      <button class="btn primary" type="button" data-billing-portal="1" data-tl="Turn it back on">Turn it back on</button>
+    </div>
     <div id="pricingBox" class="pricegrid"></div>
     <div class="hint" id="pricingNote"></div>
     <button class="btn wide u-mt14" data-close="shPay" id="payLater">Maybe later</button>

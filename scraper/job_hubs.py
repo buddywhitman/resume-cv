@@ -36,7 +36,7 @@ HUB_MIN = 1
 HUB_LIST_MIN = 5
 # Enough to show the page is real and current, and to be cited; the full, filtered list is the product.
 LISTING_SIZE = 25
-INDEX_TTL_S = 3600
+INDEX_TTL_S = 6 * 3600
 PAGE_TTL_S = 3600
 
 # Direct-from-employer, live. Aggregator re-posts are a lower-trust copy of a role we

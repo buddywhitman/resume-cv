@@ -4832,6 +4832,16 @@ window.addEventListener("load", function(){
 // the plan sheet for someone already signed in. Once per load.
 var WANT_PLANS = /[?&]plans=1(&|$)/.test(location.search),
     PLANS_FROM = /[?&]utm_medium=email(&|$)/.test(location.search) ? "email" : "hub";
+// "Turn it back on" in an email (?billing=1): the billing portal, after signing in if that is needed.
+var WANT_BILLING = /[?&]billing=1(&|$)/.test(location.search);
+try { if (!WANT_BILLING) WANT_BILLING = sessionStorage.getItem("guaq.wantBilling") === "1"; } catch (e) {}
+function openWantedBilling(signedIn){
+  if (!WANT_BILLING) return;
+  WANT_BILLING = false;
+  try { sessionStorage[signedIn ? "removeItem" : "setItem"]("guaq.wantBilling", "1"); } catch (e) {}
+  if (signedIn) openBillingPortal();
+  else if (/[?&]billing=1(&|$)/.test(location.search)) window.openClerkAuth("sign-in");
+}
 function openWantedPlans(signedIn){
   if (!WANT_PLANS) return;
   WANT_PLANS = false;
@@ -7260,7 +7270,17 @@ function renderTierCta(){
   if (typeof PRICING !== "undefined" && PRICING) renderPricing();
 }
 
+// A renewal that failed puts the plan on hold; the billing portal restarts it, so nobody should buy a second one.
+function renderPausedPlan(){
+  var box = $("payPaused");
+  if (!box) return;
+  var plan = state.planTier === "free" ? state.pausedPlan : "";
+  box.hidden = !plan;
+  if (plan) $("payPausedSay").textContent = tl("Your {plan} plan is paused because the last renewal did not go through.").replace("{plan}", tierName(plan));
+}
+
 function renderPricing(){
+  renderPausedPlan();
   var box = $("pricingBox");
   if (!box) return;
   if (!PRICING || !PRICING.plans) {
@@ -9237,10 +9257,11 @@ function renderProfile(){
   // Which plan, not just "Active". Someone paying ₹799 for Ultimate and someone paying
   // ₹399 for Pro both read "Active", and the difference between them is the whole
   // question they open this card to answer.
-  $("planLabel").textContent = state.paid ? tierName(state.planTier) : "Free preview";
+  $("planLabel").textContent = state.paid ? tierName(state.planTier)
+    : state.pausedPlan ? tl("{plan}, paused").replace("{plan}", tierName(state.pausedPlan)) : "Free preview";
   // The portal is the only place a paid plan can be changed or cancelled.
   var billingBtn = $("pfBilling");
-  if (billingBtn) billingBtn.style.display = (state.planTier === "pro" || state.planTier === "ultimate") ? "" : "none";
+  if (billingBtn) billingBtn.style.display = (state.planTier === "pro" || state.planTier === "ultimate" || state.pausedPlan) ? "" : "none";
   // A Pro user was being pitched Pro's own benefits ("unlock every listing"). What is
   // left to sell them is what Ultimate adds; an Ultimate user sees no band at all.
   var bandTitle = $("pfBandTitle"), bandCopy = $("pfBandCopy");
@@ -21271,8 +21292,10 @@ async function bootApp(){
         }
         state.paid = !!prof.is_pro;
         state.planTier = prof.plan_tier || (prof.is_pro ? "pro" : "free");
+            state.pausedPlan = prof.paused_plan || "";
         renderPricing();
         handleUpgradeReturn();
+        openWantedBilling(true);
       })
       .catch(function(){})
       .then(function(){ paintAvatar(); renderTierCta(); refreshNotifBadge(); renderFilters(); renderProfile(); fetchBackendJobs(); });
@@ -21346,6 +21369,7 @@ async function bootApp(){
         resumePendingCheckout();
         resumePendingApply();
         openWantedPlans(true);
+        openWantedBilling(true);
 
         // Only show the org switcher for users who actually belong to an organization -
         // mounting it unconditionally gave every individual user a second, redundant
@@ -21476,6 +21500,7 @@ async function bootApp(){
             }
             state.paid = !!prof.is_pro;
             state.planTier = prof.plan_tier || (prof.is_pro ? "pro" : "free");
+            state.pausedPlan = prof.paused_plan || "";
             state.campusSeat = prof.campus_seat || null;
             renderTierCta();
             claimCampusSeat();
@@ -21600,6 +21625,7 @@ async function bootApp(){
         $("view-app").style.display = "none";
         ensureLandingLight();
         $("obWrap").classList.remove("on");
+        openWantedBilling(false);
         if (!openAuthFromUrl()) offerGoogleOneTap();   // /sign-in opens Clerk instead
         // Clerk answered and nobody is signed in: not a returning session any more.
         setHadSession(false);

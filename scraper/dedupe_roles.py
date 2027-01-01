@@ -1,5 +1,6 @@
 """The nightly half of "one role, one row" (role_identity.py; docs/database.md). Ingest stops new copies; this handles the rest.
 
+  0. a role stored under its job board gets its employer's name, so step 2 can find the employer's own posting
   1. every live posting has its key in job_roles, and a posting whose employer or title was corrected gets its new one
   2. a live copy of a live role is closed (`cleanup:duplicate`, which is never counted as the employer's close) and noted in
      job_sources. A copy somebody saved, applied to or asked about is left alone: their list must not say "closed".
@@ -23,6 +24,17 @@ import role_identity
 BATCH = 5000
 # Tables where a person points at a posting.
 PERSONAL = ("user_job_applications", "apply_events", "reported_roles", "gmail_updates")
+
+
+def name_employers(conn, apply: bool) -> int:
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, company, title, url FROM jobs WHERE is_active AND company ILIKE 'unstop%'")
+        named = [(n, jid) for jid, company, title, url in cur.fetchall()
+                 if (n := role_identity.employer_from_link(company, title, url)) != company]
+        if apply:
+            psycopg2.extras.execute_batch(cur, "UPDATE jobs SET company = %s WHERE id = %s", named)
+    conn.commit()
+    return len(named)
 
 
 def fill_keys(conn, apply: bool) -> int:
@@ -76,7 +88,7 @@ def copies(cur) -> list:
 
 
 def run(conn, apply: bool, undo_dir: Path = Path(__file__).parent) -> dict:
-    report = {"keys": fill_keys(conn, apply)}
+    report = {"named": name_employers(conn, apply), "keys": fill_keys(conn, apply)}
     with conn.cursor() as cur:
         found = copies(cur)
         mine = personal_ids(cur)

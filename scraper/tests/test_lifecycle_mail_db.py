@@ -135,6 +135,43 @@ class Days(unittest.TestCase):
                         "FROM generate_series(1,30) g;", (self.tag, self.now + 400 * DAY))
             self.assertEqual(M.ramp(cur, self.now + 400 * DAY), 60)
 
+    def test_a_plan_on_hold_is_noticed_written_about_twice_and_forgotten_once_it_runs(self):
+        import dodo_payments
+        import reconcile_subscriptions as RS
+        clerk, cust = self._user("held", days_old=90), "cus_" + self.tag
+        with self.conn.cursor() as cur:
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS paused_tier TEXT;"
+                        "ALTER TABLE users ADD COLUMN IF NOT EXISTS paused_at TIMESTAMPTZ;"
+                        "ALTER TABLE users ADD COLUMN IF NOT EXISTS dodo_customer_id TEXT;")
+            cur.execute("UPDATE users SET dodo_customer_id = %s WHERE clerk_id = %s;", (cust, clerk))
+        self.conn.commit()
+        held = [{"status": "on_hold", "product_id": "", "metadata": {"tier": "pro"}, "subscription_id": "s"}]
+        runs = [{**held[0], "status": "active"}]
+        self.assertEqual([dodo_payments.paused_tier(x) for x in (held, runs, held + runs, [], [{**held[0], "status": "cancelled"}])],
+                         ["pro", "", "", "", ""])
+        with mock.patch.object(RS, "past_customers", lambda conn: [cust]):
+            self.assertEqual(RS.sweep_paused(self.conn, lambda c: held, False)["updated"], 0)
+            self.assertEqual(RS.sweep_paused(self.conn, lambda c: held, True)["updated"], 1)
+            self.assertEqual(RS.sweep_paused(self.conn, lambda c: held, True)["updated"], 0)    # keeps its date
+
+            def down(c):
+                raise OSError
+            self.assertEqual(RS.sweep_paused(self.conn, down, True)["errors"], 1)
+        pool, got = Pool(), []
+        for d in range(1, 60):
+            n = len(pool.to)
+            A.run(self.conn, lambda *a: [], self.now + d * DAY, pool=pool, sleep=lambda s: None)
+            got += [(d, subj) for to, subj in pool.to[n:] if to == f"{clerk}@example.com"]
+        paused = [d for d, subj in got if "paused" in subj]
+        self.assertEqual(len(paused), 2, got)
+        self.assertGreaterEqual(paused[0], 3)
+        self.assertGreaterEqual(paused[1] - paused[0], 14)
+        with mock.patch.object(RS, "past_customers", lambda conn: [cust]):
+            RS.sweep_paused(self.conn, lambda c: runs, True)
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT paused_tier, paused_at FROM users WHERE clerk_id = %s;", (clerk,))
+            self.assertEqual(cur.fetchone(), (None, None))
+
 
 if __name__ == "__main__":
     unittest.main()

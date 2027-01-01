@@ -2468,6 +2468,8 @@ def init_db_schema():
                 -- the person was actually paying for.
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS dodo_customer_id TEXT;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS dodo_subscription_id TEXT;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS paused_tier TEXT;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS paused_at TIMESTAMPTZ;
 
                 CREATE INDEX IF NOT EXISTS idx_users_clerk_id ON users (clerk_id);
                 -- Referral lookups by code (case-insensitive at onboarding, exact when a code
@@ -3847,9 +3849,11 @@ def apply_dodo_event(ident: dict):
                 row = canonical_user(cur, clerk_id)
             user_id, _cid, old_tier, _pro = row
 
+            paused = None
             if customer_id and dodo_payments.is_configured():
-                tier, primary = dodo_payments.entitlement_from_subscriptions(
-                    dodo_payments.list_subscriptions(customer_id))
+                subs = dodo_payments.list_subscriptions(customer_id)
+                tier, primary = dodo_payments.entitlement_from_subscriptions(subs)
+                paused = dodo_payments.paused_tier(subs)
             else:
                 # No API to ask (misconfigured): fall back to the event itself.
                 tier, primary = dodo_payments.tier_from_event_only(ident, old_tier), sub_id
@@ -3860,6 +3864,8 @@ def apply_dodo_event(ident: dict):
                         (tier, tier in ("pro", "ultimate"), customer_id, primary, user_id))
             if cur.rowcount != 1:
                 raise RuntimeError(f"plan write matched {cur.rowcount} rows for {clerk_id}")
+            if paused is not None:
+                dodo_payments.save_paused(cur, customer_id, paused)
             # The referral counts HERE, after the plan write succeeded: any upgrade into a
             # paid tier (free -> Pro, free -> Ultimate, Pro -> Ultimate). Renewals and
             # downgrades never reach it. grant_referral_reward's UNIQUE(referred_user_id)
@@ -4746,6 +4752,9 @@ def new_grad_is_plausible(prefs: dict) -> bool:
     return m <= NEW_GRAD_HORIZON_MONTHS
 
 
+OPTION_COUNTS_TTL_S = 6 * 3600     # the scrape moves these counts a few times a day; each recount scans every live role
+
+
 def _live_city_options() -> dict[str, list[dict]]:
     """{country_scope: [{"value","label","count"}, ...]} - the cities that actually exist.
 
@@ -4762,11 +4771,11 @@ def _live_city_options() -> dict[str, list[dict]]:
     # 26.7s, because this runs ~61 COUNT queries and every landing-page load fetches it -
     # and with a plain TTL cache every request arriving during a rebuild ran its own 61
     # queries on its own pooled connection. Now: the last good answer is always served
-    # immediately; one background thread refreshes it when it is over an hour old (city
+    # immediately; one background thread refreshes it when it is over six hours old (city
     # counts move slowly); the very first build happens once, at server start.
     snap = _CITY_OPTIONS
     if snap["data"] is not None:
-        if time.time() - snap["at"] > 3600 and _city_refresh_lock.acquire(blocking=False):
+        if time.time() - snap["at"] > OPTION_COUNTS_TTL_S and _city_refresh_lock.acquire(blocking=False):
             threading.Thread(target=_refresh_city_options, daemon=True).start()
         return snap["data"]
     with _city_build_lock:                       # first build: one builder, others wait
@@ -4856,7 +4865,7 @@ def _live_source_options() -> list[dict]:
     afford to be"."""
     snap = _SOURCE_OPTIONS
     if snap["data"] is not None:
-        if time.time() - snap["at"] > 3600 and _source_refresh_lock.acquire(blocking=False):
+        if time.time() - snap["at"] > OPTION_COUNTS_TTL_S and _source_refresh_lock.acquire(blocking=False):
             threading.Thread(target=_refresh_source_options, daemon=True).start()
         return snap["data"]
     with _source_build_lock:
@@ -4925,7 +4934,7 @@ def _refresh_employment_counts():
 def _live_employment_counts() -> dict:
     snap = _EMPLOYMENT_COUNTS
     if snap["data"] is not None:
-        if time.time() - snap["at"] > 3600 and _emp_refresh_lock.acquire(blocking=False):
+        if time.time() - snap["at"] > OPTION_COUNTS_TTL_S and _emp_refresh_lock.acquire(blocking=False):
             threading.Thread(target=_refresh_employment_counts, daemon=True).start()
         return snap["data"]
     with _emp_build_lock:
@@ -9706,14 +9715,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "SELECT id, is_pro, COALESCE(plan_tier, 'free'), referral_code, "
                             "COALESCE(coins, 0), (SELECT COUNT(*) FROM referral_rewards rr WHERE rr.referrer_user_id = users.id AND rr.reversed_at IS NULL), "
                             "COALESCE(is_suspended, FALSE), suspension_reason, suspended_until, "
-                            "appeal_text, appeal_submitted_at FROM users WHERE "
+                            "appeal_text, appeal_submitted_at, paused_tier FROM users WHERE "
                             + ("id = %s;" if _lookup_id else "clerk_id = %s;"),
                             (_lookup_id or clerk_id,))
                         u_row = cur.fetchone()
                         if u_row:
                             (user_id, is_pro, plan_tier, ref_code, coins, friends,
                              is_suspended, susp_reason, susp_until, appeal_text,
-                             appeal_at) = u_row
+                             appeal_at, paused_plan) = u_row
                             # A running campus-pilot seat makes the plan Pro for the feed and alerts
                             # (campus_seats.py); the app hides every paywall while it lasts.
                             _seat = campus_seat_for(cur, clerk_id) if plan_tier not in ("pro", "ultimate") else None
@@ -9722,6 +9731,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             plan_tier = campus_seats.effective_tier(plan_tier, _seat)
                             user_info["is_pro"] = plan_tier in ("pro", "ultimate") or ENABLE_DEV_BYPASS
                             user_info["plan_tier"] = plan_tier if not ENABLE_DEV_BYPASS else "pro"
+                            if plan_tier == "free" and paused_plan:
+                                user_info["paused_plan"] = paused_plan
                             if not ref_code:
                                 # Most accounts are created at sign-in with no code. Showing a
                                 # made-up one meant every shared code matched nobody.

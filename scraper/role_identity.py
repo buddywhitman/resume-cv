@@ -65,3 +65,32 @@ def match(new: dict, kept: list):
               and _text(new["location"]) == _text(row["location"])):
             return row["id"], "copy"
     return None, None
+
+
+_BOARD_NAME = re.compile(r"unstop\b", re.I)
+_BOARD_LINK = re.compile(r"https?://(?:www\.)?unstop\.com/[a-z-]+/([a-z0-9-]+?)-\d+/?(?:[?#].*)?$", re.I)
+_NAME_CASE = {"llp": "LLP", "it": "IT", "ai": "AI", "hr": "HR", "and": "and", "of": "of"}
+
+
+def employer_from_link(company: str, title: str, url: str) -> str:
+    """The employer of a role read off Unstop's own pages, which name it only in the link:
+    /internships/hr-internship-innovynex-solutions-private-limited-1903223. What is left after the title's words is the
+    employer. `company` comes back unchanged when it already names one, or when the link does not start with the title.
+
+    Without this the card says the employer is "Unstop", and the role cannot yield to the employer's own posting."""
+    link = _BOARD_LINK.match(url or "")
+    if not link or not _BOARD_NAME.match(company or ""):
+        return company
+    words, left = link.group(1).lower().split("-"), re.findall(r"[a-z0-9]+", (title or "").lower())
+    i = 0
+    while i < len(words) and (words[i] in left or words[i] in ("intern", "internship")):
+        if words[i] in left:
+            left.remove(words[i])
+        i += 1
+    rest = words[i:]
+    for n, w in enumerate(rest):            # the title was tidied after the link was made
+        if w in ("intern", "internship", "interns"):
+            rest = words[i + n + 1:]
+    if not i or not any(len(w) > 1 and not w.isdigit() for w in rest):
+        return company
+    return " ".join(_NAME_CASE.get(w, w.capitalize()) for w in rest)
