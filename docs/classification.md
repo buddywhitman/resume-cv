@@ -163,6 +163,19 @@
 
 
 
+## A specialty is not a doctor (2027-01-01)
+
+A medical specialty in a title is where somebody works or what they sell, unless the title also names a doctor. Of 1,767
+real titles from NHS Jobs and a drug maker's board, 197 moved, nearly all from a plainly wrong place: ward nurses and pharmacists under the
+specialty's doctors, "Consultant Gastroenterologist" under business consulting, and oncology marketing under oncology.
+`_classify_category` now settles a healthcare title in this order: a sales job is sales; another clinical job (nurse, pharmacist,
+physiotherapist) beats the specialty; a desk job (`_DESK_JOB_RE`, no `_CLINICIAN_RE`) takes the other field the title
+names, else `healthcare`. French "chef de ..." is a head of something, except in a kitchen and except the jobs we know by
+name (chef de projet, de produit, de chantier).
+
+`tests/test_vertical_golden.py` holds 100 hand-labelled titles across sales, creative, healthcare and hospitality; 98
+must be right. Stored rows follow in the weekly `retag_jobs.py --categories --recategorize`.
+
 ## A clearance, and what is not one (2026-12-31)
 
 `hierarchical_tagger.classify_clearance` is the one reader of clearances (US levels, DOE Q and L, UK SC and DV,

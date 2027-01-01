@@ -305,7 +305,7 @@ _T = [
     "video editor|video editing|motion graphics|motion designer|post production|"
     "post-production|vfx|visual effects|compositor|video colorist|film colorist|color grading|"
     "animator|animation|3d artist|cgi|storyboard|videographer|cinematographer|"
-    "camera operator|video producer|content producer|video creator|reels editor|"
+    "video producer|content producer|video creator|reels editor|"
     "youtube editor|short form video|vfx artist|3d animator|2d animator|motion artist",
     []),
    # Its own node: photographers were scattered across motion/video, journalism and nothing.
@@ -567,7 +567,7 @@ _T = [
      ("radiology", "Radiology & Imaging", "radiology|radiologist|"
       "interventional radiology|nuclear medicine|sonologist", []),
      ("anaesthesia", "Anaesthesia & Critical Care", "anaesthesia|anesthesia|"
-      "anaesthesiologist|anesthesiologist|intensivist|critical care physician", []),
+      "anaesthesiologist|anesthesiologist|anaesthetist|consultant anaesthetist|intensivist|critical care physician", []),
      ("emergency_med", "Emergency Medicine", "emergency medicine|emergency physician|"
       "casualty medical officer|trauma surgeon|accident and emergency", []),
      ("general_med", "General & Internal Medicine", "general medicine|"
@@ -1009,7 +1009,7 @@ _EXTRA_KEYWORDS = {
                           "insurance sales agent", "insurance advisor"],
     "business/sales": ["entry level manager", "entry level leader", "asesor comercial", "ejecutivo comercial",
                        "ejecutivo de ventas", "attache commercial", "charge d'affaires", "conseiller commercial",
-                       "vertriebsmitarbeiter", "aussendienst", "vertrieb", "verkoopadviseur",
+                       "vertriebsmitarbeiter", "aussendienst", "aussendienstmitarbeiter", "vertrieb", "verkoopadviseur",
                        "przedstawiciel handlowy", "account representative", "sales agent"],
     "business/marketing": ["campus ambassador", "brand ambassador", "marketeer"],
     "operations/manufacturing/prod_ops": [
@@ -1114,7 +1114,7 @@ _SECTOR_KEYWORDS = {
                                    "psychotherapist", "behavioral health", "substance abuse counselor",
                                    "addiction counselor", "marriage and family therapist", "lmft"],
     "healthcare/pharma": ["staff pharmacist", "clinical pharmacist", "retail pharmacist", "pharmacy manager",
-                          "medical representative", "pharma sales", "pharmaceutical sales"],
+                          "medical representative"],
     "healthcare/veterinary": ["vet tech", "veterinary technician", "veterinary assistant", "veterinary nurse",
                               "kennel attendant", "animal care attendant", "associate veterinarian"],
     "healthcare/health_admin": ["patient access representative", "patient service representative",
@@ -1169,7 +1169,7 @@ _SECTOR_KEYWORDS = {
                        "creative director", "junior designer", "senior designer", "packaging designer",
                        "print designer", "creative services"],
     "design/photography": ["photo stylist", "food stylist", "prop stylist", "imaging specialist"],
-    "media/film_tv": ["broadcast engineer", "broadcast technician", "master control operator",
+    "media/film_tv": ["documentary series", "camera operator", "camera assistant", "cameraman", "broadcast engineer", "broadcast technician", "master control operator",
                       "news producer", "tv production", "television production", "film production",
                       "post production coordinator", "camera assistant", "floor manager"],
     "media/journalism": ["news writer", "staff writer", "editor in chief", "managing editor",
@@ -1197,6 +1197,23 @@ for _path, _extra in {
                                    "autism assessor", "talking therapies"],
     "healthcare/health_admin": ["ward clerk", "medical secretary", "gp receptionist", "patient services",
                                 "practice manager", "clinical coder", "booking clerk"],
+}.items():
+    _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
+# Hospital consultants by specialty ("Consultant Hepatologist" was filed under business consulting), the
+# physiologists who work beside them, and pharma's field sales, which carries the specialty it sells in its name.
+for _path, _extra in {
+    "healthcare/physician": ["pathologist", "histopathologist", "cellular pathologist", "otolaryngologist",
+                             "haematologist", "hematologist", "surgical consultant", "maxillofacial consultant",
+                             "colorectal consultant", "consultant microbiologist", "clinical fellow", "trust doctor", "trust registrar",
+                             "specialty doctor", "foundation doctor"],
+    "healthcare/physician/general_med": ["gastroenterologist", "hepatologist", "rheumatologist", "geriatrician", "nephrologist",
+                                         "endocrinologist", "pulmonologist", "urologist", "respiratory physician",
+                                         "diabetologist", "allergist", "infectious diseases consultant"],
+    "healthcare/physician/paeds": ["neonatologist"],
+    "healthcare/allied_health": ["cardiac physiologist", "clinical physiologist", "respiratory physiologist", "neurophysiologist",
+                                 "cardiac scientist", "hand therapist", "music therapist", "art therapist", "drama therapist"],
+    "business/sales": ["specialty representative", "specialty sales representative", "pharma representative",
+                       "pharma sales", "pharmaceutical sales"],
 }.items():
     _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
 # Indian titles. ABM/TBM are pharma field-sales roles and an Indian bank's "Relationship
@@ -1335,7 +1352,7 @@ def _fold(text: str) -> str:
     """Lower case without accents: "Préparateur" and "Verkäufer" match "preparateur", "verkaufer"."""
     import unicodedata
     return "".join(c for c in unicodedata.normalize("NFKD", text or "")
-                   if not unicodedata.combining(c)).lower()
+                   if not unicodedata.combining(c)).casefold()
 
 
 # phrase -> [paths]. Built once; the same phrase may legitimately belong to several nodes
@@ -1411,7 +1428,7 @@ def _strip_benefits(text: str) -> str:
 # Sales" is retail, "Staff Pharmacist - Accredo Fulfillment" is pharmacy: the subject word was
 # deeper or earlier and won. Used to pick the top-level field, not the leaf within it.
 _ROLE_NOUNS = frozenset(
-    "engineer developer programmer nurse midwife pharmacist physician doctor surgeon dentist "
+    "engineer developer programmer nurse midwife physiotherapist physiologist pharmacist physician doctor surgeon dentist "
     "hygienist therapist technician technologist tech assistant associate representative rep "
     "executive manager specialist consultant analyst designer photographer videographer editor "
     "producer chef cook baker server bartender barista attendant agent officer coordinator "
@@ -1422,7 +1439,7 @@ _ROLE_NOUNS = frozenset(
     "concierge auditor sonographer radiographer phlebotomist optometrist veterinarian "
     "paramedic counselor counsellor psychologist psychiatrist dietitian nutritionist "
     "journalist reporter correspondent anchor presenter actor dancer musician mechanic "
-    "electrician plumber welder carpenter machinist guard steward stewardess".split())
+    "electrician plumber welder carpenter machinist guard steward stewardess practitioner".split())
 _W_ROLE = 2
 # On their own these name no field ("AI Architect" is not building design, "Security
 # Researcher" is not academic research); they count as a role only inside a phrase.
@@ -1467,6 +1484,17 @@ def _not_a_technical_title(title: str) -> bool:
     subject at all, so there the description is the only evidence and is believed."""
     words = [w for w in _TOKEN_RE.findall(_fold(title)) if w not in _LEVEL_WORDS and w not in _GENERIC_ROLES]
     return bool(words) and not _TECHNICAL_TITLE_RE.search(title)
+
+
+_DESK_JOB_RE = re.compile(r"\b(?:manager|director|lead|head|vp|president|analyst|specialist|strateg\w+|co-?ordinator|marketing|sales|"
+                          r"commercial|account|access|representative|administrator|officer|scientist|intern|partner)\b", re.I)
+_CLINICIAN_RE = re.compile(r"\b(?:doctor|physician|consultant|registrar|fellow|surgeon|resident|medical director|clinical (?:director|lead|"
+                           r"specialist)|cns|gp|rn|lpn|nurse|nursing|practitioner|worker|\w+(?:ologist|iatrician|iatrist|aesthetist|therapist))\b", re.I)
+# French "chef" is a head of something except in a kitchen: "Chef de programme", "Chef.fe d'équipe DSP". Chef de projet,
+# de produit and de chantier are jobs we know by name and keep.
+_CHEF_FE_RE = re.compile(r"\bchef\s?(?:[.·/-]fe|\(fe\)|/cheffe|fe)(?!\w)", re.I)
+_FRENCH_HEAD_RE = re.compile(r"\bchef\s*(?:principale?\s+|adjointe?\s+)?(?:(?:de\s+|d['’]\s*)(?!partie|cuisine|rang|p[aâ]tissi|salle|bar\b|"
+                             r"projets?\b|produits?\b|chantier)|,\s*(?:strat[eé]gie|excellence|marketing|d[eé]veloppement))", re.I)
 
 
 def _is_role_phrase(toks: list) -> bool:
@@ -1551,6 +1579,7 @@ def filter_skills(skills, category_path: str, title: str = ""):
 
 
 def classify_category(title: str, description: str = "") -> str:
+    title = _FRENCH_HEAD_RE.sub("responsable ", _CHEF_FE_RE.sub("chef", title or ""))
     if _TEST_ROLE_RE.search(title or ""):
         return "engineering/software/qa"
     path = _classify_category(title, description)
@@ -1584,6 +1613,7 @@ def _classify_category(title: str, description: str = "", _ranked: list | None =
     first_at: dict[str, int] = {}
     # Top-level field from the title alone: score, longest phrase, earliest position.
     roots: dict[str, list] = {}
+    role_paths: set[str] = set()
 
     def _scan(into: dict, text: str, weight: int, record_pos: bool):
         for _phrase, paths, idx in _phrase_hits(text):
@@ -1592,8 +1622,11 @@ def _classify_category(title: str, description: str = "", _ranked: list | None =
                 node = CATEGORY_INDEX[path]
                 into[path] = into.get(path, 0.0) + weight * node["depth"]
                 if record_pos:
-                    r = roots.setdefault(path.split("/")[0], [0.0, 0, -idx])
-                    r[0] += weight * node["depth"] * (_W_ROLE if _is_role_phrase(ptoks) else 1)
+                    top, role = path.split("/")[0], _is_role_phrase(ptoks)
+                    r = roots.setdefault(top, [0.0, 0, -idx])
+                    r[0] += weight * node["depth"] * (_W_ROLE if role else 1)
+                    if role:
+                        role_paths.add(path)
                     r[1] = max(r[1], len(ptoks))
                 if record_pos and path not in first_at:
                     first_at[path] = idx
@@ -1640,6 +1673,25 @@ def _classify_category(title: str, description: str = "", _ranked: list | None =
         return ""
     if roots:
         root = max(roots.items(), key=lambda kv: tuple(kv[1]))[0]
+        if root == "healthcare":
+            under = lambda paths, top: [p for p in paths if p == top or p.startswith(top + "/")]      # noqa: E731
+            clinical, doctor = under(role_paths, "healthcare"), under(role_paths, "healthcare/physician")
+            other = [p for p in under(scores, "healthcare") if p not in under(scores, "healthcare/physician") and p != "healthcare"]
+            if under(role_paths, "business/sales") and not clinical:
+                root = "business"           # "Pharmaceutical Sales Specialist - Oncology": what is sold does not outvote the job
+            elif under(scores, "healthcare/physician") and not doctor:
+                if clinical:                # "Nurse Practitioner, Cardiology": the specialty is where the nurse works
+                    scores = {p: v for p, v in scores.items() if not p.startswith("healthcare/physician")}
+                elif _DESK_JOB_RE.search(title) and not _CLINICIAN_RE.search(title):
+                    # "Associate Director, Marketing - Oncology", "Manager, Pharmacovigilance, Oncology": nobody here treats
+                    # patients, so it is the desk the title names, or healthcare in general.
+                    rest = {k: v for k, v in roots.items() if k != "healthcare"}
+                    if other and not any(p.split("/")[0] in rest for p in role_paths):
+                        scores = {p: scores[p] for p in other}
+                    elif rest:
+                        root = max(rest.items(), key=lambda kv: tuple(kv[1]))[0]
+                    else:
+                        return "healthcare"
         scores = {p: v for p, v in scores.items() if p.split("/")[0] == root}
     # Highest score, then deepest (most specific), then earliest in the title - the same
     # tie-break the domain classifier uses, and for the same reason: a title names the
