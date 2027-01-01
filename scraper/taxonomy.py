@@ -37,6 +37,7 @@ import re
 from typing import Iterable
 
 import subfields
+import title_words
 
 # ---------------------------------------------------------------------------
 # CATEGORY TREE
@@ -1484,6 +1485,10 @@ _W_DESC = 1
 # "Senior Backend Engineer" classified as marketing. The description still decides on its
 # own when the title names nothing, which is the case this scan exists for.
 _DESC_CAP = 9.0
+# Words that name a field in a title and nothing in a description. Every Polish posting ends with
+# "ochrony danych osobowych" (data protection), which filed them under
+# security guards; "data" is in every privacy notice, in Danish, Swedish and German too.
+_NOT_IN_A_DESCRIPTION = frozenset({"data", "ochrona", "ochrony"})
 
 # A benefits paragraph ("medical, dental and vision insurance, 401(k)") is in almost every US
 # posting and named no field: it filed Servers and Housekeepers under dentistry. A sentence
@@ -1663,6 +1668,9 @@ def classify_category(title: str, description: str = "") -> str:
     if _TEST_ROLE_RE.search(title or ""):
         return "engineering/software/qa"
     path = _classify_category(title, description)
+    if path and "/" not in path:                # "Técnico em Enfermagem": a broad field from one shared word
+        deeper = title_words.find(title)
+        path = deeper if "/" in deeper else path
     if path.startswith("design/industrial_design") and _IT_ARCHITECT_RE.search(title or ""):
         path = "engineering/software"
     if description and (not path or path in GEO_OVERRIDABLE) \
@@ -1744,6 +1752,8 @@ def _classify_category(title: str, description: str = "", _ranked: list | None =
         for _phrase, paths, idx in _phrase_hits(text):
             if _phrase in subfields.SETTING_WORDS and not settings:
                 continue
+            if not record_pos and _phrase in _NOT_IN_A_DESCRIPTION:
+                continue
             ptoks = _phrase.split()
             for path in paths:
                 node = CATEGORY_INDEX[path]
@@ -1791,6 +1801,11 @@ def _classify_category(title: str, description: str = "", _ranked: list | None =
                 if _ranked is not None:
                     _ranked.append((path, float(_W_TITLE)))
                 return path
+        foreign = title_words.find(title or "")
+        if foreign:
+            if _ranked is not None:
+                _ranked.append((foreign, float(_W_TITLE)))
+            return foreign
         # No word for a job at all: the setting is what is left ("Retail Supervisor", "Farm Crew").
         _scan(scores, title or "", _W_TITLE, True, settings=True)
     if not roots:

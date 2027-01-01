@@ -236,6 +236,22 @@ loses real jobs).
   vocabulary was written: untagged 24% to 12%, tagged to a speciality 17% to 64%.
   Adding one: put the rule in `SUBFIELDS`, pin a title in `tests/test_subfields.py`, and measure
   the moves on a real title sample before shipping.
+- **Titles in other languages: `title_words.py` (Jan 2027).** Job words in Spanish, Portuguese,
+  French, German, Italian, Dutch, Danish, Swedish, Norwegian and Polish, as one regex per
+  category. It is asked only when the English vocabulary names no field, or names a top-level
+  field and nothing below it, so it cannot move an English title that already has a place. The
+  earliest word wins ("Verkäufer mit Lagerverantwortung" sells). Measured on 1,132 titles from our
+  own country pages (14 countries, English ones included) that the list had not seen: 82% got a
+  category, 93% after filling the gaps they showed. `tests/test_title_words.py` pins real titles
+  and checks that every path in the table exists.
+- **Words that only count in a title** (`taxonomy._NOT_IN_A_DESCRIPTION`): every Polish posting
+  carries "ochrony danych osobowych" (data protection), which filed shop managers and crane
+  operators under security guards, and "data" is in every privacy notice. `retag_jobs.py
+  --categories --recategorize` reads the stored rows of those two fields again (`MISREAD_FIELDS`).
+- **Skills are checked against other languages too**: "dem" (German) is not digital elevation
+  models, "jest" (Polish) is not the test library unless a front-end word is near, "sen" is not
+  special educational needs, and NPS is often the National Park Service. `retag_jobs.py
+  --false-skills` (weekly) takes them off stored rows whose text does not name them.
 - **Matching is n-gram dict lookup, not a big alternation regex.** ~1,800 keywords in one
   compiled alternation is measurably slow on a description and gives no longest-match
   guarantee. Longest-phrase-wins-and-consume is the entire disambiguation strategy and is

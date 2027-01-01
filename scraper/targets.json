@@ -27344,12 +27344,13 @@
     "name": "Woodside Energy",
     "tier": 1,
     "track": [
-      "software"
+      "general"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.woodside-energy.com/careers",
-    "scrape_url": "https://www.woodside-energy.com/careers",
-    "scrape_method": "playwright_html",
+    "ats": "successfactors",
+    "careers_url": "https://careers.woodside.com.au/",
+    "scrape_url": "https://careers.woodside.com.au/search/",
+    "scrape_method": "successfactors_api",
+    "repaired_from": "playwright_html",
     "region": "singapore_apac"
   },
   {
@@ -203000,5 +203001,583 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "wonderschool",
+    "name": "Wonderschool",
+    "tier": 2,
+    "track": [
+      "childcare"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://www.wonderschool.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/wonderschool/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "greenhouse_id": "wonderschool"
+  },
+  {
+    "id": "met-museum",
+    "name": "The Metropolitan Museum of Art",
+    "tier": 2,
+    "track": [
+      "library_museums"
+    ],
+    "ats": "workday",
+    "careers_url": "https://www.metmuseum.org/about-the-met/career-opportunities",
+    "scrape_url": "https://metmuseum.wd5.myworkdayjobs.com/wday/cxs/metmuseum/metmuseumcareers/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "bright-horizons",
+    "name": "Bright Horizons",
+    "tier": 2,
+    "track": [
+      "childcare"
+    ],
+    "ats": "workday",
+    "careers_url": "https://careers.brighthorizons.com/",
+    "scrape_url": "https://brighthorizons.wd5.myworkdayjobs.com/wday/cxs/brighthorizons/External-NorthAmerica/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "guidepost",
+    "name": "Guidepost Montessori",
+    "tier": 2,
+    "track": [
+      "childcare"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://guidepostmontessori.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/guidepostmontessori/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "greenhouse_id": "guidepostmontessori"
+  },
+  {
+    "id": "habitat",
+    "name": "Habitat for Humanity",
+    "tier": 2,
+    "track": [
+      "community_emergency"
+    ],
+    "ats": "workday",
+    "careers_url": "https://www.habitat.org/about/careers",
+    "scrape_url": "https://habitat.wd12.myworkdayjobs.com/wday/cxs/habitat/External/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "land-olakes",
+    "name": "Land O'Lakes",
+    "tier": 2,
+    "track": [
+      "farming"
+    ],
+    "ats": "workday",
+    "careers_url": "https://careers.landolakesinc.com/",
+    "scrape_url": "https://landolakes.wd1.myworkdayjobs.com/wday/cxs/landolakes/LandOLakes/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "compassion",
+    "name": "Compassion International",
+    "tier": 2,
+    "track": [
+      "community_emergency"
+    ],
+    "ats": "workday",
+    "careers_url": "https://www.compassion.com/jobs/",
+    "scrape_url": "https://compassion.wd5.myworkdayjobs.com/wday/cxs/compassion/CompassionCareers/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "kobold-metals",
+    "name": "KoBold Metals",
+    "tier": 2,
+    "track": [
+      "mining"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://www.koboldmetals.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/koboldmetals/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "greenhouse_id": "koboldmetals"
+  },
+  {
+    "id": "transocean",
+    "name": "Transocean",
+    "tier": 2,
+    "track": [
+      "oil_gas"
+    ],
+    "ats": "workday",
+    "careers_url": "https://www.deepwater.com/careers",
+    "scrape_url": "https://deepwater.wd1.myworkdayjobs.com/wday/cxs/deepwater/GlobalExternalCareerSite/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "rayonier",
+    "name": "Rayonier",
+    "tier": 2,
+    "track": [
+      "forestry_fishing"
+    ],
+    "ats": "workday",
+    "careers_url": "https://www.rayonier.com/careers/",
+    "scrape_url": "https://rayonier.wd501.myworkdayjobs.com/wday/cxs/rayonier/Rayonier_Careers/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "carbon-robotics",
+    "name": "Carbon Robotics",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://jobs.ashbyhq.com/carbon-robotics",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/carbon-robotics",
+    "scrape_method": "ashby_api",
+    "ashby_slug": "carbon-robotics",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "sylvera",
+    "name": "Sylvera",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://jobs.ashbyhq.com/sylvera",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/sylvera",
+    "scrape_method": "ashby_api",
+    "ashby_slug": "sylvera",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "deepl",
+    "name": "DeepL",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://jobs.ashbyhq.com/DeepL",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/DeepL",
+    "scrape_method": "ashby_api",
+    "ashby_slug": "DeepL",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "rev",
+    "name": "Rev",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://jobs.ashbyhq.com/rev",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/rev",
+    "scrape_method": "ashby_api",
+    "ashby_slug": "rev",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "sierra-club",
+    "name": "Sierra Club",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "lever",
+    "careers_url": "https://jobs.lever.co/sierraclub",
+    "scrape_url": "https://api.lever.co/v0/postings/sierraclub?mode=json",
+    "scrape_method": "lever_api",
+    "lever_slug": "sierraclub",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "welocalize",
+    "name": "Welocalize",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "lever",
+    "careers_url": "https://jobs.lever.co/weloglobal",
+    "scrape_url": "https://api.lever.co/v0/postings/weloglobal?mode=json",
+    "scrape_method": "lever_api",
+    "lever_slug": "weloglobal",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "feld-entertainment",
+    "name": "Feld Entertainment",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "lever",
+    "careers_url": "https://jobs.lever.co/feldinc",
+    "scrape_url": "https://api.lever.co/v0/postings/feldinc?mode=json",
+    "scrape_method": "lever_api",
+    "lever_slug": "feldinc",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "vivvi",
+    "name": "Vivvi",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/vivvi",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/vivvi/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "greenhouse_id": "vivvi",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "langan",
+    "name": "Langan",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/langanengineeringandenvironmentalservicesllc",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/langanengineeringandenvironmentalservicesllc/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "greenhouse_id": "langanengineeringandenvironmentalservicesllc",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "boyd-gaming",
+    "name": "Boyd Gaming",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.smartrecruiters.com/BoydGaming",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/BoydGaming/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "clean-harbors",
+    "name": "Clean Harbors",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://epyc.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CLH-US/requisitions",
+    "scrape_url": "https://epyc.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations,flexFieldsFacet.values&finder=findReqs;siteNumber=CLH-US,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "barrick",
+    "name": "Barrick",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://ehkn.fa.ca2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/requisitions",
+    "scrape_url": "https://ehkn.fa.ca2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations,flexFieldsFacet.values&finder=findReqs;siteNumber=CX_1001,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "nov",
+    "name": "NOV",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://egay.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/requisitions",
+    "scrape_url": "https://egay.fa.us6.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations,flexFieldsFacet.values&finder=findReqs;siteNumber=CX_2001,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "petronas",
+    "name": "PETRONAS",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://epuc.fa.ap1.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions",
+    "scrape_url": "https://epuc.fa.ap1.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations,flexFieldsFacet.values&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "patterson-uti",
+    "name": "Patterson-UTI",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://fa-elpm-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/requisitions",
+    "scrape_url": "https://fa-elpm-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations,flexFieldsFacet.values&finder=findReqs;siteNumber=CX,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "vulcan-materials",
+    "name": "Vulcan Materials",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://vmcfa-prod-iccgjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions",
+    "scrape_url": "https://vmcfa-prod-iccgjb.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations,flexFieldsFacet.values&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "catholic-relief-services",
+    "name": "Catholic Relief Services",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://eipn.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions",
+    "scrape_url": "https://eipn.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations,flexFieldsFacet.values&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "falck",
+    "name": "Falck",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://fa-expf-saasfaeuraprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/requisitions",
+    "scrape_url": "https://fa-expf-saasfaeuraprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations,flexFieldsFacet.values&finder=findReqs;siteNumber=CX_1001,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "wm",
+    "name": "WM",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://emcm.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions",
+    "scrape_url": "https://emcm.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations,flexFieldsFacet.values&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "learning-care-group",
+    "name": "Learning Care Group",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://ejql.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions",
+    "scrape_url": "https://ejql.fa.us6.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations,flexFieldsFacet.values&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "bunge",
+    "name": "Bunge",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.bunge.com/",
+    "scrape_url": "https://jobs.bunge.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "freeport-mcmoran",
+    "name": "Freeport-McMoRan",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.fcx.com/",
+    "scrape_url": "https://jobs.fcx.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "south32",
+    "name": "South32",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.south32.net/",
+    "scrape_url": "https://careers.south32.net/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "goodstart",
+    "name": "Goodstart Early Learning",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.goodstart.org.au/",
+    "scrape_url": "https://careers.goodstart.org.au/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "arla-foods",
+    "name": "Arla Foods",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "phenom",
+    "careers_url": "https://jobs.arla.com/gb/en/search-results",
+    "scrape_url": "https://jobs.arla.com/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "AFOAFJGB",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "nature-conservancy",
+    "name": "The Nature Conservancy",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "phenom",
+    "careers_url": "https://careers.tnc.org/us/en/search-results",
+    "scrape_url": "https://careers.tnc.org/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "THUTNCUS",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "republic-services",
+    "name": "Republic Services",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "phenom",
+    "careers_url": "https://jobs.republicservices.com/us/en/search-results",
+    "scrape_url": "https://jobs.republicservices.com/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "REPUBLUS",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "waste-connections",
+    "name": "Waste Connections",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "phenom",
+    "careers_url": "https://careers.wasteconnections.com/us/en/search-results",
+    "scrape_url": "https://careers.wasteconnections.com/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "WCGWCUUS",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "newmont",
+    "name": "Newmont",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "phenom",
+    "careers_url": "https://jobs.newmont.com/us/en/search-results",
+    "scrape_url": "https://jobs.newmont.com/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "NMCNMCUS",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "agnico-eagle",
+    "name": "Agnico Eagle",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "phenom",
+    "careers_url": "https://jobs.agnicoeagle.com/ca/en/search-results",
+    "scrape_url": "https://jobs.agnicoeagle.com/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "AEMAEMUS",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "nypl",
+    "name": "New York Public Library",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "pinpoint",
+    "careers_url": "https://nypl.pinpointhq.com/",
+    "scrape_url": "https://nypl.pinpointhq.com/postings.json",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "pinpoint",
+      "slug": "nypl"
+    },
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "onterris",
+    "name": "Onterris",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "ats": "workday",
+    "careers_url": "https://onterris.wd1.myworkdayjobs.com/ONT",
+    "scrape_url": "https://onterris.wd1.myworkdayjobs.com/wday/cxs/onterris/ONT/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "sector_expand"
   }
 ]

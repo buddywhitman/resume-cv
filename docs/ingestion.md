@@ -496,6 +496,16 @@ Configured targets by `scrape_method`: `jazzhr_api` 7,069, `hiringthing_html` 4,
 Zwayam, Zoho Recruit, Kula, Darwinbox) landed on 2026-10-15; `niche_ats` and the seed-to-board discovery on
 2026-12-08. Targets are configured, not necessarily live: compare with the board counts above.
 
+## Employers in thin fields (2027-01-01)
+
+42 boards for fields with few roles: childcare, museums and libraries, mining and metals, oil field
+services, waste and water, farming and food, conservation and aid, ambulance services, casinos and live
+shows, language work. About 12,900 open roles between them on the day; `woodside-energy` was pointed at
+its working SuccessFactors feed. The 163 employers looked at, with what was found for each, are in
+`scraper/scripts/coverage/niche_candidates.json`. Left out: Cargill, Co-op (UK), Terracon, Nutrien, Teck
+and Davey Tree (robots.txt disallows the listing endpoint), SWCA, PRG and Severn Trent (unreachable),
+Persefoni (no open roles), Corteva (the reader finds none).
+
 ## Niche startups and more ATS vendors (2026-12-08)
 
 - **New readers** (`scraper/niche_ats.py`, `scrape_method: niche_ats`, target `board: {vendor, slug}`):

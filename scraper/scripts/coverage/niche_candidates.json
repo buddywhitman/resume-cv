@@ -1,0 +1,114 @@
+{
+  "_note": "Candidate employers for the fields added in January 2027 (subfields.py). Each is only a careers page: the board it really uses is detected and verified before anything is added. See .claude/skills/expand-sector-coverage.",
+  "farming": [
+    ["corteva", "Corteva Agriscience", "https://careers.corteva.com/", "us"], ["syngenta", "Syngenta", "https://jobs.syngenta.com/", "ch"],
+    ["cargill", "Cargill", "https://careers.cargill.com/", "us"], ["bunge", "Bunge", "https://jobs.bunge.com/", "us"],
+    ["land-olakes", "Land O'Lakes", "https://careers.landolakesinc.com/", "us"], ["nutrien", "Nutrien", "https://jobs.nutrien.com/", "ca"],
+    ["driscolls", "Driscoll's", "https://www.driscolls.com/about/careers", "us"], ["taylor-farms", "Taylor Farms", "https://www.taylorfarms.com/careers/", "us"],
+    ["dole", "Dole Food Company", "https://www.dole.com/careers", "us"], ["bayer-crop", "AeroFarms", "https://www.aerofarms.com/careers/", "us"],
+    ["indigo-ag", "Indigo Ag", "https://www.indigoag.com/join-us", "us"], ["farmers-business-network", "Farmers Business Network", "https://www.fbn.com/careers", "us"],
+    ["carbon-robotics", "Carbon Robotics", "https://carbonrobotics.com/careers", "us"], ["bowery", "Plenty", "https://www.plenty.ag/careers/", "us"],
+    ["genus-pic", "Genus", "https://www.genusplc.com/careers/", "uk"], ["fonterra", "Fonterra", "https://careers.fonterra.com/", "nz"],
+    ["arla-foods", "Arla Foods", "https://jobs.arla.com/", "dk"], ["ninjacart", "Ninjacart", "https://www.ninjacart.com/careers/", "in"],
+    ["dehaat", "DeHaat", "https://agrevolution.in/careers", "in"], ["waycool", "WayCool Foods", "https://waycool.in/careers/", "in"],
+    ["cropin", "Cropin", "https://www.cropin.com/careers", "in"], ["upl", "UPL", "https://www.upl-ltd.com/careers", "in"],
+    ["costa-group", "Costa Group", "https://costagroup.com.au/careers/", "au"]
+  ],
+  "forestry_fishing": [
+    ["weyerhaeuser", "Weyerhaeuser", "https://www.weyerhaeuser.com/careers/", "us"], ["rayonier", "Rayonier", "https://www.rayonier.com/careers/", "us"],
+    ["mowi", "Mowi", "https://mowi.com/careers/", "no"], ["cooke", "Cooke Aquaculture", "https://www.cookeseafood.com/careers/", "ca"],
+    ["trident-seafoods", "Trident Seafoods", "https://www.tridentseafoods.com/careers/", "us"], ["davey-tree", "Davey Tree", "https://jobs.davey.com/", "us"],
+    ["bartlett-tree", "Bartlett Tree Experts", "https://www.bartlett.com/careers", "us"], ["forestry-england", "Forestry England", "https://www.forestryengland.uk/careers", "uk"],
+    ["salmar", "SalMar", "https://www.salmar.no/en/career/", "no"], ["asplundh", "Asplundh", "https://www.asplundh.com/careers/", "us"]
+  ],
+  "conservation": [
+    ["nature-conservancy", "The Nature Conservancy", "https://www.nature.org/en-us/about-us/careers/", "us"], ["wwf-us", "World Wildlife Fund", "https://www.worldwildlife.org/about/careers", "us"],
+    ["audubon", "National Audubon Society", "https://www.audubon.org/about/jobs", "us"], ["wcs", "Wildlife Conservation Society", "https://www.wcs.org/about-us/careers", "us"],
+    ["conservation-international", "Conservation International", "https://www.conservation.org/about/careers", "us"], ["national-trust", "National Trust", "https://www.nationaltrustjobs.org.uk/", "uk"],
+    ["rspb", "RSPB", "https://www.rspb.org.uk/helping-nature/what-you-can-do/work-for-us", "uk"], ["san-diego-zoo", "San Diego Zoo Wildlife Alliance", "https://sandiegozoowildlifealliance.org/about/jobs", "us"],
+    ["earthjustice", "Earthjustice", "https://earthjustice.org/about/jobs", "us"], ["sierra-club", "Sierra Club", "https://www.sierraclub.org/careers", "us"],
+    ["parks-australia", "Zoos Victoria", "https://www.zoo.org.au/careers/", "au"], ["humane-world", "Humane World for Animals", "https://www.humaneworld.org/en/careers", "us"]
+  ],
+  "environment": [
+    ["tetra-tech", "Tetra Tech", "https://www.tetratech.com/careers/", "us"], ["swca", "SWCA Environmental Consultants", "https://www.swca.com/careers/", "us"],
+    ["erm", "ERM", "https://www.erm.com/careers/", "uk"], ["ramboll", "Ramboll", "https://www.ramboll.com/careers", "dk"],
+    ["trc-companies", "TRC Companies", "https://www.trccompanies.com/careers/", "us"], ["montrose", "Montrose Environmental", "https://montrose-env.com/careers/", "us"],
+    ["terracon", "Terracon", "https://www.terracon.com/careers/", "us"], ["langan", "Langan", "https://www.langan.com/careers", "us"],
+    ["geosyntec", "Geosyntec", "https://www.geosyntec.com/careers", "us"], ["watershed", "Watershed", "https://watershed.com/careers", "us"],
+    ["persefoni", "Persefoni", "https://www.persefoni.com/careers", "us"], ["sylvera", "Sylvera", "https://www.sylvera.com/careers", "uk"],
+    ["climeworks", "Climeworks", "https://climeworks.com/careers", "ch"], ["ecovadis", "EcoVadis", "https://ecovadis.com/careers/", "fr"],
+    ["south-pole", "South Pole", "https://www.southpole.com/careers", "ch"], ["pachama", "Normative", "https://normative.io/careers/", "se"]
+  ],
+  "water_waste": [
+    ["waste-management", "WM", "https://careers.wm.com/", "us"], ["republic-services", "Republic Services", "https://jobs.republicservices.com/", "us"],
+    ["veolia-na", "Veolia North America", "https://www.veolianorthamerica.com/careers", "us"], ["american-water", "American Water", "https://careers.amwater.com/", "us"],
+    ["clean-harbors", "Clean Harbors", "https://careers.cleanharbors.com/", "us"], ["thames-water", "Thames Water", "https://www.thameswater.co.uk/careers", "uk"],
+    ["biffa", "Biffa", "https://careers.biffa.co.uk/", "uk"], ["suez", "SUEZ", "https://www.suez.com/en/careers", "fr"],
+    ["severn-trent", "Severn Trent", "https://www.severntrent.com/careers/", "uk"], ["waste-connections", "Waste Connections", "https://careers.wasteconnections.com/", "us"],
+    ["cleanaway", "Cleanaway", "https://www.cleanaway.com.au/careers/", "au"], ["recykal", "Recykal", "https://recykal.com/careers/", "in"]
+  ],
+  "mining": [
+    ["newmont", "Newmont", "https://jobs.newmont.com/", "us"], ["rio-tinto", "Rio Tinto", "https://jobs.riotinto.com/", "au"],
+    ["bhp", "BHP", "https://www.bhp.com/careers", "au"], ["freeport", "Freeport-McMoRan", "https://jobs.fcx.com/", "us"],
+    ["barrick", "Barrick", "https://jobs.barrick.com/", "ca"], ["teck", "Teck Resources", "https://jobs.teck.com/", "ca"],
+    ["anglo-american", "Anglo American", "https://www.angloamerican.com/careers", "uk"], ["vulcan-materials", "Vulcan Materials", "https://jobs.vulcanmaterials.com/", "us"],
+    ["martin-marietta", "Martin Marietta", "https://jobs.martinmarietta.com/", "us"], ["agnico", "Agnico Eagle", "https://jobs.agnicoeagle.com/", "ca"],
+    ["vedanta", "Vedanta", "https://www.vedantalimited.com/eng/careers.php", "in"], ["kobold-metals", "KoBold Metals", "https://www.koboldmetals.com/careers", "us"],
+    ["south32", "South32", "https://careers.south32.net/", "au"], ["peabody", "Peabody", "https://www.peabodyenergy.com/Careers", "us"]
+  ],
+  "oil_gas": [
+    ["slb", "SLB", "https://careers.slb.com/", "us"], ["halliburton", "Halliburton", "https://jobs.halliburton.com/", "us"],
+    ["baker-hughes", "Baker Hughes", "https://careers.bakerhughes.com/", "us"], ["weatherford", "Weatherford", "https://careers.weatherford.com/", "us"],
+    ["transocean", "Transocean", "https://www.deepwater.com/careers", "us"], ["kinder-morgan", "Kinder Morgan", "https://www.kindermorgan.com/Careers", "us"],
+    ["cairn", "Woodside Energy", "https://www.woodside.com/careers", "au"], ["petronas", "PETRONAS", "https://careers.petronas.com/", "my"],
+    ["nov", "NOV", "https://www.nov.com/careers", "us"], ["patterson-uti", "Patterson-UTI", "https://www.patenergy.com/careers/", "us"]
+  ],
+  "childcare": [
+    ["bright-horizons", "Bright Horizons", "https://careers.brighthorizons.com/", "us"], ["kindercare", "KinderCare", "https://careers.kindercare.com/", "us"],
+    ["learning-care-group", "Learning Care Group", "https://careers.learningcaregroup.com/", "us"], ["primrose", "Primrose Schools", "https://www.primroseschools.com/careers", "us"],
+    ["goddard", "Goddard School", "https://www.goddardschool.com/careers", "us"], ["busy-bees", "Busy Bees Nurseries", "https://jobs.busybeeschildcare.co.uk/", "uk"],
+    ["g8-education", "G8 Education", "https://g8education.edu.au/careers/", "au"], ["goodstart", "Goodstart Early Learning", "https://careers.goodstart.org.au/", "au"],
+    ["guidepost", "Guidepost Montessori", "https://guidepostmontessori.com/careers", "us"], ["vivvi", "Vivvi", "https://vivvi.com/careers", "us"],
+    ["wonderschool", "Wonderschool", "https://www.wonderschool.com/careers", "us"], ["klay", "KLAY Preschools", "https://www.klayschools.com/careers/", "in"],
+    ["eurokids", "EuroKids", "https://www.eurokidsindia.com/careers.php", "in"], ["kids-planet", "Kids Planet", "https://www.kidsplanetdaynurseries.co.uk/careers/", "uk"]
+  ],
+  "library_museums": [
+    ["met-museum", "The Metropolitan Museum of Art", "https://www.metmuseum.org/about-the-met/career-opportunities", "us"], ["moma", "The Museum of Modern Art", "https://www.moma.org/about/careers/", "us"],
+    ["getty", "Getty", "https://jobs.getty.edu/", "us"], ["nypl", "New York Public Library", "https://www.nypl.org/careers", "us"],
+    ["british-museum", "British Museum", "https://www.britishmuseum.org/our-work/careers", "uk"], ["tate", "Tate", "https://www.tate.org.uk/about-us/working-at-tate", "uk"],
+    ["va-museum", "Victoria and Albert Museum", "https://www.vam.ac.uk/info/jobs", "uk"], ["amnh", "American Museum of Natural History", "https://www.amnh.org/about/careers", "us"],
+    ["brooklyn-library", "Brooklyn Public Library", "https://www.bklynlibrary.org/careers", "us"], ["art-institute-chicago", "Art Institute of Chicago", "https://www.artic.edu/about-us/jobs-internships-and-volunteer-opportunities", "us"],
+    ["science-museum", "Science Museum Group", "https://www.sciencemuseumgroup.org.uk/work-us/", "uk"], ["lsc-libraries", "LAC Group", "https://lac-group.com/careers/", "us"]
+  ],
+  "performing_arts": [
+    ["cirque", "Cirque du Soleil", "https://www.cirquedusoleil.com/jobs", "ca"], ["live-nation", "Live Nation", "https://www.livenationentertainment.com/careers/", "us"],
+    ["lincoln-center", "Lincoln Center", "https://www.lincolncenter.org/lincoln-center-at-home/page/careers", "us"], ["kennedy-center", "Carnegie Hall", "https://www.carnegiehall.org/About/Careers", "us"],
+    ["national-theatre", "National Theatre", "https://www.nationaltheatre.org.uk/about-us/careers/", "uk"], ["royal-opera", "Royal Ballet and Opera", "https://www.rbo.org.uk/about/careers", "uk"],
+    ["blue-man", "Feld Entertainment", "https://www.feldentertainment.com/careers/", "us"], ["steppenwolf", "Steppenwolf Theatre", "https://www.steppenwolf.org/about/careers/", "us"],
+    ["atg", "ATG Entertainment", "https://careers.atgentertainment.com/", "uk"], ["prg", "PRG", "https://www.prg.com/careers", "us"]
+  ],
+  "language": [
+    ["lionbridge", "Lionbridge", "https://careers.lionbridge.com/", "us"], ["transperfect", "TransPerfect", "https://careers.transperfect.com/", "us"],
+    ["languageline", "LanguageLine Solutions", "https://www.languageline.com/careers", "us"], ["rws", "RWS", "https://www.rws.com/about/careers/", "uk"],
+    ["welocalize", "Welocalize", "https://www.welocalize.com/careers/", "us"], ["propio", "Propio Language Services", "https://propio.com/careers/", "us"],
+    ["cyracom", "AMN Language Services", "https://www.amnhealthcare.com/careers/", "us"], ["deepl", "DeepL", "https://www.deepl.com/careers", "de"],
+    ["unbabel", "Unbabel", "https://unbabel.com/careers/", "pt"], ["sorenson", "Sorenson", "https://sorenson.com/careers/", "us"], ["rev", "Rev", "https://www.rev.com/careers", "us"], ["purple", "Purple Communications", "https://www.zvrs.com/careers", "us"]
+  ],
+  "casino_funeral": [
+    ["mgm-resorts", "MGM Resorts", "https://careers.mgmresorts.com/", "us"], ["caesars", "Caesars Entertainment", "https://careers.caesars.com/", "us"],
+    ["penn", "PENN Entertainment", "https://careers.pennentertainment.com/", "us"], ["wynn", "Wynn Resorts", "https://www.wynnjobs.com/", "us"],
+    ["las-vegas-sands", "Las Vegas Sands", "https://careers.sands.com/", "us"], ["evolution-gaming", "Evolution", "https://careers.evolution.com/", "lv"],
+    ["draftkings", "DraftKings", "https://careers.draftkings.com/", "us"], ["boyd", "Boyd Gaming", "https://www.boydcareers.com/", "us"],
+    ["sci", "Service Corporation International", "https://careers.sci-corp.com/", "us"], ["dignity", "Dignity Funerals", "https://www.dignityplc.co.uk/careers/", "uk"],
+    ["co-op-funeral", "Co-op", "https://jobs.coop.co.uk/", "uk"], ["park-lawn", "Park Lawn", "https://www.parklawncorp.com/careers", "ca"], ["carriage", "Carriage Services", "https://www.carriageservices.com/careers/", "us"]
+  ],
+  "community_emergency": [
+    ["ymca-usa", "YMCA of the USA", "https://www.ymca.org/careers", "us"], ["salvation-army", "The Salvation Army", "https://www.salvationarmyusa.org/about-us/careers/", "us"],
+    ["red-cross", "American Red Cross", "https://www.redcross.org/about-us/careers.html", "us"], ["barnardos", "Barnardo's", "https://www.barnardos.org.uk/work-with-us", "uk"],
+    ["shelter", "Shelter", "https://england.shelter.org.uk/what_we_do/jobs", "uk"], ["habitat", "Habitat for Humanity", "https://www.habitat.org/about/careers", "us"],
+    ["goodwill", "Volunteers of America", "https://www.voa.org/careers/", "us"], ["catholic-relief", "Catholic Relief Services", "https://www.crs.org/about/careers", "us"],
+    ["world-vision", "World Vision", "https://www.wvi.org/careers", "uk"], ["compassion", "Compassion International", "https://www.compassion.com/jobs/", "us"],
+    ["gmr", "Global Medical Response", "https://www.globalmedicalresponse.com/careers", "us"], ["falck", "Falck", "https://www.falck.com/careers/", "dk"],
+    ["pratham", "Pratham", "https://www.pratham.org/about-us/work-with-us/", "in"], ["teach-for-india", "Teach For India", "https://www.teachforindia.org/careers", "in"], ["akshaya-patra", "Akshaya Patra", "https://www.akshayapatra.org/careers", "in"]
+  ]
+}
