@@ -3,6 +3,7 @@ own table, everything defaults to enabled. Real database, cleaned up after each 
 import os
 import sys
 import unittest
+from unittest import mock
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -71,6 +72,22 @@ class NotificationPrefs(unittest.TestCase):
         for f in ("digest", "reminder_email", "activation_email", "campaign_email", "role_alerts", "intel_alerts"):
             with open(os.path.join(here, f + ".py"), encoding="utf-8") as fh:
                 self.assertIn("notification_prefs.may_email(", fh.read(), f)
+
+    def test_every_category_has_a_working_off_link(self):
+        """The "Turn off reminders" link answered "not valid" until January 2027."""
+        import dashboard
+        import email_unsubscribe as eu
+        for cat in np.CATEGORIES:
+            h, out = mock.Mock(), []
+            h.wfile.write = out.append
+            conn = psycopg2.connect(_DSN)
+            with mock.patch.object(dashboard, "db_pool", mock.Mock(getconn=lambda: conn)):
+                dashboard.DashboardHandler._handle_unsubscribe(h, self.email, cat, eu.token(self.email, cat))
+            conn.close()
+            h.send_response.assert_called_once_with(200)
+            self.assertIn(eu.SCOPES[cat].encode(), out[0])
+            with self.conn.cursor() as cur:
+                self.assertFalse(np.may_email(cur, self.clerk, cat, self.email), cat)
 
     def test_all_prefs_matches_is_enabled_cell_by_cell(self):
         """all_prefs reads in two statements what is_enabled reads one cell at a time; the

@@ -2,11 +2,8 @@
 auth email, which never offer it (those are not marketing, and the user did not ask to stop
 account activity by muting a newsletter).
 
-Two scopes:
-  * "campaign": announcements like the v1.0 release. Opting out here is forever, for every
-    future campaign, until the person signs up again.
-  * "digest": the quarterly/monthly/weekly job digest email. Opting out here only turns off the email
-    channel of the digest; Telegram digests (a separate, explicit toggle) are untouched.
+SCOPES holds every kind that can be turned off. Opting out of "campaign" is forever, for every
+future one, until the person signs up again; "digest" only turns off the email channel.
 
 The link in every email carries a signed token, so unsubscribing needs no sign-in: a token
 proves the click came from that email's own message, not a reused or scraped link. Tokens
@@ -17,6 +14,15 @@ message at all.
 import hashlib
 import hmac
 import os
+
+# scope -> what the page says will stop. A link whose scope is not here is refused.
+SCOPES = {
+    "campaign": "offers and announcements",
+    "digest": "emails with roles for you",
+    "reminders": "reminders about your tracker",
+    "role_alerts": "new-role alert emails",
+    "intel_alerts": "hiring surge alert emails",
+}
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS email_unsubscribes (
