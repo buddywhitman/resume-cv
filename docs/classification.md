@@ -163,6 +163,22 @@
 
 
 
+## Remote, hybrid or on-site: the board's own field first (2027-01-01)
+
+Twelve vendors say it themselves (Ashby, Lever, SmartRecruiters, Workable, Recruitee, Kula, Breezy, BambooHR, Pinpoint,
+Oracle, Eightfold and some Workday boards). `with_workplace` puts that answer on the main place, "Austin, TX (Hybrid)",
+because the location is what every later pass keeps, and `classify_work_arrangement` reads it before any other word. The
+card hides the suffix and shows the mode. Traps:
+
+- Ashby's `isRemote` is **true on hybrid roles** (1,267 of 1,878 roles on nine boards). Read `workplaceType`; the flag counts only without it.
+- SmartRecruiters with both flags false is a default, not "on site".
+- A location that differs only in this suffix must replace the stored one (`PLACE_SQL`), or an old "(Remote)" stays for good.
+
+For boards without the field, the wording rules (`_WORK_DESC`) claim a mode only from words about the job. "WFH stipend", "one day of
+remote work per week" and "work from anywhere for 4 weeks" are not remote jobs. Scored against the employers' own field on
+116 boards the rules were not written from: 585 of 1,470 roles placed correctly (517 before), 90% right when they say something.
+About half of all postings never mention it, and those stay unspecified.
+
 ## A specialty is not a doctor (2027-01-01)
 
 A medical specialty in a title is where somebody works or what they sell, unless the title also names a doctor. Of 1,767

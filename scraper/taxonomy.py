@@ -1216,6 +1216,56 @@ for _path, _extra in {
                        "pharma sales", "pharmaceutical sales"],
 }.items():
     _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
+# The commonest titles that had no category at all in 15,913 read from 260 boards on 1 January 2027: everyday French,
+# German, Dutch, Spanish, Portuguese and Italian jobs, and some plain English ones.
+for _path, _extra in {
+    "healthcare/nursing": ["infirmier", "infirmiere", "infirmier diplome d'etat", "aide soignant", "aide soignante", "cadre de sante",
+                           "pflegefachkraft", "pflegefachperson", "pflegefachfrau", "pflegefachmann", "pflegekraft", "pflegehelfer", "krankenpfleger",
+                           "krankenschwester", "altenpfleger", "gesundheits und krankenpfleger", "verpleegkundige", "verzorgende",
+                           "enfermera", "enfermero", "enfermeiro", "enfermeira", "infermiere", "infermiera", "pielegniarka"],
+    "healthcare/allied_health": ["orthophoniste", "kinesitherapeute", "masseur kinesitherapeute", "ergotherapeute", "psychomotricien",
+                                 "manipulateur en electroradiologie", "heilerziehungspfleger", "physiotherapeut", "sozialarbeiter", "sozialpadagoge",
+                                 "ergotherapeut", "logopade", "fisioterapeuta"],
+    "healthcare/physician": ["facharzt", "assistenzarzt", "oberarzt", "chefarzt", "medecin", "medico", "arzt"],
+    "business/sales/retail_sales": ["conseiller de vente", "conseillere de vente", "conseiller de mode", "agent de ventes", "asesor de venta",
+                                    "asesor de ventas", "asistente de ventas", "assistente de vendas", "assistente de venda", "consultor de vendas",
+                                    "verkoopmedewerker", "addetto vendita", "addetto alla vendita", "addetto a vendita", "addetto vendite",
+                                    "verkaufsmitarbeiter", "asistent vanzari", "asistent prodeje", "asistent ka prodeje", "asistent ka predaja"],
+    "business/sales": ["account director", "specialist seller", "gebietsverkaufsleiter", "kam", "commercial excellence"],
+    "hospitality/retail_ops": ["hote de caisse", "hotesse de caisse", "directeur magasin", "directeur de magasin", "directeur adjoint magasin",
+                               "responsable magasin", "filialleitung", "stellvertretende filialleitung", "filialleiter", "gerente de tienda"],
+    "operations/maritime_aviation/ground_ops": ["agentes de rampa", "agente de rampa", "agentes de pasaje", "agente de pasaje", "ramp agent"],
+    "operations/supply_chain/procurement": ["supply manager", "global supply manager", "acheteur", "acheteuse", "einkaufer", "comprador", "commodity manager"],
+    "operations/supply_chain/planning": ["master scheduler"],
+    "operations/supply_chain/warehouse": ["manutentionnaire", "team member packing", "reachtruckchauffeur", "heftruckchauffeur", "materials associate", "material coordinator", "materials coordinator"],
+    "operations/manufacturing/prod_ops": ["press operator", "bindery operator", "mitarbeiter endmontage", "produktionsmitarbeiter", "operateur de production"],
+    "operations/manufacturing/ehs": ["eh&s specialist", "eh&s manager"],
+    "trades/mech_trade": ["tuyauteur", "chaudronnier", "soudeur", "sheet metal worker", "schweisser", "industriemechaniker"],
+    "trades/construction": ["light equipment operator", "heavy equipment operator"],
+    "trades/security_services": ["luftsicherheitskontrollpersonal", "ordningsvakt", "ordningsvakter", "vaktare", "mobiel surveillant"],
+    "trades/cleaning": ["agent de proprete", "chef d'equipe proprete", "reinigungskraft", "schoonmaker"],
+    "engineering/it_support/sysadmin": ["systems administrator", "it systems administrator", "network administrator", "administrateur systemes"],
+    "engineering/core_eng/mechanical": ["structural analyst"],
+    "product/program": ["program management", "project management", "charge de projet", "charge de projets", "directeur de projet", "gerant de projets"],
+    "business/customer/cs": ["client success", "client success specialist"],
+    "people/hr_ops": ["benefits specialist", "personalverrechner"],
+    "people/comp_ben": ["compensation manager", "compensation analyst", "benefits manager", "global benefits"],
+    "people/recruiting": ["charge de recrutement", "candidate experience specialist"],
+    "finance/tax": ["steuerberater", "steuerfachangestellter", "steuerfachangestellte"],
+    "finance/accounting": ["controleur de gestion", "intercompany"],
+    "finance/fin_ops": ["kyc officer", "payments & settlement"],
+    "finance/credit_risk": ["collection specialist", "credit collection", "collections specialist", "collection manager", "lending collections"],
+    "business/marketing/performance": ["paid social"],
+    "legal": ["juriste"],
+    "operations/supply_chain": ["inventory manager"],
+    "trades": ["laborer", "labourer", "general laborer", "general labourer"],
+    "trades/driving": ["autonomous vehicle operator"],
+    "trades/auto_trade": ["autotechnicus", "autototechnicus"],
+    "hospitality": ["live dealer", "casino dealer", "table games dealer"],
+    "hospitality/beauty_wellness": ["friseur", "friseurin", "coiffeur", "coiffeuse", "fitness coach"],
+    "operations/admin": ["centralist", "agent administratif", "assistant administratif", "assistante administrative"],
+}.items():
+    _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
 # Indian titles. ABM/TBM are pharma field-sales roles and an Indian bank's "Relationship
 # Manager - CASA" sells accounts: sales, whatever industry they sit in. Not bare "asm" (also
 # assistant store manager), "rsm", "cmo" (chief marketing officer) or "colourist" (hair).
@@ -1493,6 +1543,9 @@ _CLINICIAN_RE = re.compile(r"\b(?:doctor|physician|consultant|registrar|fellow|s
 # French "chef" is a head of something except in a kitchen: "Chef de programme", "Chef.fe d'équipe DSP". Chef de projet,
 # de produit and de chantier are jobs we know by name and keep.
 _CHEF_FE_RE = re.compile(r"\bchef\s?(?:[.·/-]fe|\(fe\)|/cheffe|fe)(?!\w)", re.I)
+# Endings for both genders: "Agent·e de ventes", "Chargé(e) de projets", "Laborant*in", "Mitarbeiter/in".
+_GENDER_RE = re.compile(r"(?<=[a-zà-ÿ]{3})(?:[·.•](?:e|ère|ere|rice|trice|se|euse|ne)|\((?:e|ère|rice|trice|se|euse|ne|in|innen|a)\)|"
+                        r"[/*:_](?:in|innen|rice|trice|euse|ère|e|a|ka))(?![a-zà-ÿ])", re.I)
 _FRENCH_HEAD_RE = re.compile(r"\bchef\s*(?:principale?\s+|adjointe?\s+)?(?:(?:de\s+|d['’]\s*)(?!partie|cuisine|rang|p[aâ]tissi|salle|bar\b|"
                              r"projets?\b|produits?\b|chantier)|,\s*(?:strat[eé]gie|excellence|marketing|d[eé]veloppement))", re.I)
 
@@ -1579,7 +1632,7 @@ def filter_skills(skills, category_path: str, title: str = ""):
 
 
 def classify_category(title: str, description: str = "") -> str:
-    title = _FRENCH_HEAD_RE.sub("responsable ", _CHEF_FE_RE.sub("chef", title or ""))
+    title = _FRENCH_HEAD_RE.sub("responsable ", _GENDER_RE.sub("", _CHEF_FE_RE.sub("chef", title or "")))
     if _TEST_ROLE_RE.search(title or ""):
         return "engineering/software/qa"
     path = _classify_category(title, description)

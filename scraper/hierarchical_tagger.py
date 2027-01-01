@@ -136,7 +136,7 @@ WORK_ARRANGEMENTS = {
     # remote working in their location string were tagged "unspecified" - the Work-mode
     # filter simply couldn't see them.
     "remote": re.compile(
-        r"\b(remote|work\s+from\s+home|wfh|anywhere|virtual|home[\s-]?based|"
+        r"\b(remote(?![\s-]+(?:sensing|friendly|monitoring))|work\s+from\s+home|wfh|anywhere|virtual|home[\s-]?based|"
         r"home\s?office|telecommut\w*|telework\w*|fully[\s-]?remote|"
         r"remoto|teletrabajo|t[ée]l[ée]travail|thuiswerk\w*|zdaln\w+)\b"
         r"|リモート|在宅勤務|远程|재택", re.I),
@@ -152,50 +152,112 @@ WORK_ARRANGEMENTS = {
 # and USAJOBS' own "Telework eligible No / Remote job No". Those tagged on-site clinical roles
 # remote (about 15% of healthcare), and remote roles count as a match for every city. So the
 # broad patterns read only the title and location; a description has to describe the job.
+# The label most job pages print: "Workplace type: Hybrid", "Work Location: Remote", "Lieu de travail : sur site".
+_WORK_LABEL = (r"\b(?:work(?:ing|place)?\s+(?:location|type|mode|model|arrangement|setting|style)|workplace|location(?:\s+type)?|"
+               r"remote\s+type|arbeitsort|arbeitsmodell|lieu\s+de\s+travail|modalidad(?:\s+de\s+trabajo)?|modalidade)\s*[:\-\u2013]\s*"
+               r"(?:fully\s+|100\s*%\s*)?")
+# 1-4 office or home days is hybrid; five is simply on-site.
+_DAYS = (r"\b(?:[1-4]|one|two|three|four|deux|trois|zwei|drei)(?:\s*(?:-|\u2013|to|or|\u00e0|bis)\s*(?:[1-4]|two|three|four))?\+?\s+"
+         r"(?:\([1-4]\)\s+)?(?:days?|jours?|tage?)")
+_A_WEEK = r"\s*(?:(?:a|per|each|every|par|pro|/)\s*|/)(?:week|semaine|woche)"
+_OUR_OFFICE = r"(?:in|at|from|out\s+of)\s+(?:the\s+|our\s+|an?\s+)(?:[\w.,&'-]+\s+){0,4}?(?:office|site|studio|hub|hq|headquarters|lab)s?\b"
+_ONSITE = r"(?:in[\s-]?office|on[\s-]?site|in[\s-]person|in\s+the\s+office)"
+_HOME = r"(?:(?:from|at)\s+home|remote(?:ly)?|t[\u00e9e]l[\u00e9e]travail|home[\s-]?office|wfh)"
+_ONE_TO_FOUR = rf"(?:\s*\(?(?:for\s+|up\s+to\s+|at\s+least\s+|a\s+minimum\s+of\s+|minimum\s+|around\s+|about\s+|on\s+average\s+)*{_DAYS})"
+
 _WORK_DESC = {
-    # 1-4 office days is hybrid; five is simply on-site and is matched below instead.
     "hybrid": re.compile(
-        r"\bhybrid\s+(?:role|position|work\w*|schedule|model|arrangement|opportunity|basis|"
-        r"setup|set-up|environment|policy|pattern)\b|"
-        r"\b[1-4]\s*(?:(?:-|to|or)\s*[1-4]\s*)?days?\s+(?:a|per|each)\s+week\s+(?:in|at|from)\s+"
-        r"(?:the\s+|our\s+)?(?:office|site|studio|hub)\b|"
-        r"\b[1-4]\s*(?:(?:-|to|or)\s*[1-4]\s*)?days?\s+(?:in|at|from)\s+(?:the\s+|our\s+)?office\b|"
-        # "three days a week in the office", "in-office 3 days per week", "3 days a week on site"
-        r"\b(?:one|two|three|four)\s+(?:\([1-4]\)\s+)?days?\s+(?:(?:a|per|each)\s+week\s+)?(?:in|at|from)\s+"
-        r"(?:the\s+|our\s+)?office\b|"
-        r"\b(?:in[\s-]office|on[\s-]?site|in\s+the\s+office)\s+(?:[1-4]|one|two|three|four)\s+days?\s+(?:a|per|each)\s+week\b|"
-        r"\b(?:[1-4]|one|two|three|four)\s+days?\s+(?:a|per|each)\s+week\s+(?:in[\s-]office|on[\s-]?site)\b|"
-        r"\b(?:split|mix|combination|balance)\s+(?:of\s+)?(?:time\s+)?(?:between\s+)?(?:working\s+)?"
-        r"(?:from\s+)?(?:home|remote(?:ly)?)\s+and\s+(?:in[\s-]office|on[\s-]?site|(?:the\s+)?office)\b|"
-        r"\bpart(?:ly|ially)\s+remote\b|\bmobiles\s+arbeiten\b", re.I),
+        rf"{_WORK_LABEL}hybrid\b|#li-hybrid\b|"
+        r"\bhybrid[\s-]+(?:role|position|work\w*|schedule|model|arrangement|opportunity|basis|setup|set-up|policy|pattern|remote)\b|"
+        rf"{_DAYS}(?:{_A_WEEK})?\s+{_OUR_OFFICE}|{_DAYS}{_A_WEEK}\s+(?:of\s+)?(?:working\s+|work\s+)?(?:{_ONSITE}|{_HOME})|"
+        rf"{_DAYS}\s+(?:of\s+|working\s+|de\s+)*{_HOME}(?:\s+work(?:ing)?)?\b|"
+        rf"\b{_ONSITE}(?:\s+(?:at|in)\s+[^.;:]{{3,45}}?,?)?{_ONE_TO_FOUR}{_A_WEEK}|\b{_HOME}(?:\s+work(?:ing)?)?{_ONE_TO_FOUR}|"
+        r"\b(?:up\s+to\s+)?[1-8]0\s*%\s+(?:remote|home[\s-]?office|t[\u00e9e]l[\u00e9e]travail|in[\s-]office)\b|"
+        r"\b(?:split|mix|combination|balance|blend)\s+(?:\w+\s+){0,3}?(?:between\s+|of\s+)?(?:working\s+)?(?:from\s+)?"
+        r"(?:home|remote(?:ly)?)\s+and\s+(?:in[\s-]office|on[\s-]?site|(?:the\s+|our\s+)?office)\b|"
+        r"\bpart(?:ly|ially)\s+remote\b|\bmobiles\s+arbeiten\b|\bt[\u00e9e]l[\u00e9e]travail\s+partiel\b", re.I),
+    # Only words about the job. "WFH stipend", "flexibility of remote working", "some team members work remotely" and
+    # "work from anywhere for 4 weeks" are perks at offices: of 131 hybrid and on-site roles read as remote against the
+    # employers' own field (1 January 2027), almost all were one of those.
     "remote": re.compile(
-        r"\b(?:fully|100\s*%|completely|entirely)[\s-]+remote\b|"
-        r"\bremote[\s-]+(?:role|position|job|opportunity|work(?:er|ing)?|first|based|employee)\b|"
-        r"\bthis\s+(?:is\s+an?\s+)?(?:role|position|job)\s+is\s+(?:fully\s+)?remote\b|"
-        r"\bwork(?:ing)?\s+(?:from\s+home|remotely)\b|\bwfh\b|\btelecommut\w*\b|"
-        r"\b(?:role|position|job)\s+can\s+be\s+(?:performed|done|based)\s+remotely\b|"
-        r"\bwork\s+from\s+anywhere\b|\bremote(?:ly)?\s+(?:within|from|anywhere|in)\s+(?:the\s+)?[a-z]", re.I),
+        rf"#li-remote\b|{_WORK_LABEL}remote\b(?!\s*(?:/|or)\s*(?:on|in|hybrid))|"
+        r"\b(?:fully|100\s*%|completely|entirely)[\s-]+(?:remote|distributed)\b(?!\s+(?:exercise|interview|process|onboarding|assessment))|"
+        r"\bremote[\s-]+(?:role|position|job|opportunity|first|based|employee|contract)\b|"
+        r"\b(?:role|position|job|opportunity)\s+is\s+(?:\w+\s+){0,2}?remote\b(?!\s*(?:/|or)\s*(?:on|in|hybrid))|"
+        r"\bopen\s+to\s+remote\s+(?:candidates|applicants)\b|"
+        r"\b(?:role|position|job)\s+can\s+be\s+(?:performed|done|based|worked)\s+remotely\b|"
+        r"\b(?:will|can|must|you)\s+work\s+(?:fully\s+)?(?:remotely|from\s+home)\b"
+        r"(?!\s+(?:when|some|part|occasional|if|as\s+needed|on\s+(?:mon|tue|wed|thu|fri)|and\s+(?:in|at|from)))|"
+        r"\bwork(?:ing)?[\s-]+from[\s-]+home\s+(?:role|position|job|opportunity)\b|\bwfh\s+(?:role|position|job)\b|\btelecommut(?:e|ing)\s+(?:role|position|job)\b|"
+        r"\bwork\s+from\s+anywhere\b(?!\s*(?:\(|for\b|up\s+to|weeks?|days?|month|polic|\d|one|two|three|four))|"
+        r"\bremote(?:ly)?\s+(?:within|from|anywhere|in)\s+(?:the\s+)?[a-z]|"
+        r"\b(?:trabajo|trabalho)\s+(?:100\s*%\s*)?remoto\b|\b100\s*%\s*(?:home[\s-]?office|t[\u00e9e]l[\u00e9e]travail|remoto)\b|"
+        r"\bt[\u00e9e]l[\u00e9e]travail\s+complet\b", re.I),
     # Bare "onsite" in a description is too often a perk ("onsite gym", "onsite parking"),
     # so the description has to say the JOB is on site, or that the person must be.
     "on_site": re.compile(
+        rf"#li-on-?site\b|{_WORK_LABEL}(?:on[\s-]?site|in[\s-]person|in[\s-]office|office[\s-]based|sur\s+site|vor\s+ort)\b|"
         r"\b(?:fully|100\s*%|entirely)\s+(?:on[\s-]?site|in[\s-]office|office[\s-]based|in[\s-]person)\b|"
-        r"\b(?:on[\s-]?site|in[\s-]person|in[\s-]office|office[\s-]based)\s+(?:role|position|job|work\w*|basis|only)\b|"
+        r"\b(?:on[\s-]?site|in[\s-]person|in[\s-]office|office[\s-]based)\s+(?:role|position|job|basis|only|presence|culture)\b|"
+        r"\b(?:on[\s-]?site|in[\s-]office|office[\s-]based)\s+work\w*\b|"
+        r"\b(?:hospital|clinic|warehouse|plant|factory|store|site|school|lab|laboratory|campus|restaurant)[\s-]based\s+(?:role|position|job)\b|"
         r"\bthis\s+(?:is\s+an?\s+)?(?:role|position|job)\s+is\s+(?:based\s+)?(?:fully\s+)?"
         r"(?:on[\s-]?site|in[\s-]office|in[\s-]person|office[\s-]based)\b|"
-        r"\bwork(?:ing)?\s+from\s+(?:the\s+|our\s+)?office\b|\bwfo\b|"
-        r"\b(?:5|five)\s+days\s+(?:a|per)\s+week\s+(?:in|at|from)\s+(?:the\s+|our\s+)?office\b|"
-        r"\b(?:in[\s-]office|on[\s-]?site|in\s+the\s+office)\s+(?:5|five)\s+days\s+(?:a|per)\s+week\b|"
-        r"\b(?:5|five)\s+days\s+(?:a|per)\s+week\s+(?:in[\s-]office|on[\s-]?site)\b|"
+        r"\bwork(?:ing)?\s+(?:from\s+(?:the\s+|our\s+)?office|in[\s-]person|on[\s-]?site\s+(?:in|at|from)\s+(?:the|our)?)\b|\bwfo\b|"
+        r"\((?:on[\s-]?site|in[\s-]office|in[\s-]person)\)|"
+        r"\bwork\s+is\s+performed\s+(?:in|at)\s+(?:an?|our|the)\s+(?:\w+\s+){0,2}?(?:warehouse|plant|factory|hospital|clinic|office|store|kitchen|laborator\w+|manufacturing)\b|"
+        rf"\b(?:5|five)\s+days\s*(?:{_A_WEEK})?\s+(?:{_OUR_OFFICE}|{_ONSITE})|"
+        rf"\b{_ONSITE}\s+(?:5|five)\s+days{_A_WEEK}|"
+        rf"\b{_OUR_OFFICE}\s+(?:5|five)\s+days{_A_WEEK}|"
         r"\bmust\s+(?:be\s+able\s+to\s+)?(?:work|report)\s+(?:on[\s-]?site|in[\s-]person|in\s+(?:the|our)\s+office)\b|"
         r"\b(?:vor\s+ort|presencial)\b", re.I),
 }
 _WORK_NEGATED = re.compile(
     r"\b(?:telework\s+eligible|remote\s+job|remote\s+work|remote)\s*[:\-]?\s*no\b|"
-    r"\bnot\s+(?:a\s+)?(?:remote|hybrid)\b|\bno\s+(?:remote|hybrid)\b|"
+    r"\bnot\s+(?:an?\s+)?(?:remote|hybrid)\b|\bno\s+(?:remote|hybrid)\b|"
+    r"\b(?:if|unless|isn['\u2019]t)\s+(?:\w+\s+){0,4}?(?:remote|hybrid)(?:\s+or\s+(?:remote|hybrid))?\b(?:\s+(?:role|position|job|work\w*|schedule|setup))?|"
+    r"\b(?:not|cannot|can['\u2019]?t|unable\s+to|don['\u2019]t)\s+(?:currently\s+)?(?:be\s+)?(?:eligible|available|suitable|open|accommodate|offer|support|provide|allow)\s+"
+    r"(?:for\s+|to\s+|as\s+)?(?:an?\s+)?(?:\w+[\s-]+){0,2}?(?:remote|hybrid)\b[\s-]*\w*|"
+    r"\b(?:experience|expertise|comfortable|success|background)\s+(?:with|of|in|managing|leading|working\s+in)\s+(?:an?\s+)?(?:\w+\s+){0,2}?(?:hybrid|remote)(?:\s*(?:/|or|and)\s*(?:hybrid|remote))?[\s-]+\w+|"
     r"\b(?:remote|hybrid)\s+(?:work\s+)?(?:is\s+)?not\s+(?:available|possible|permitted|an\s+option|offered)\b", re.I)
 
 
+_WORKPLACE_LABEL = {"remote": "Remote", "hybrid": "Hybrid", "on_site": "On-site"}
+_MARKED_RE = re.compile(r"\((remote|hybrid|on-site)\)", re.I)
+
+
+def workplace_type(raw) -> str:
+    """'remote', 'hybrid', 'on_site' or '' for what a board's own workplace field says: "OnSite", "ORA_HYBRID",
+    "Hybrid Job", "remote-location". '' when it says nothing, or something else."""
+    w = re.sub(r"[^a-z]", "", str(raw or "").lower())
+    if "hybrid" in w:
+        return "hybrid"
+    if "remote" in w:
+        return "" if re.search(r"no[nt]?remote|eligible|optional|occasional|partial|possible", w) else "remote"
+    return "on_site" if re.search(r"onsite|inoffice|inperson|officebased", w) else ""
+
+
+def with_workplace(location: str, raw) -> str:
+    """The location with the board's own workplace type on its main place: "Austin, TX (Hybrid); Denver, CO".
+
+    It travels in the location because that is what every later pass keeps and reads: a description is fetched and
+    replaced on its own schedule. Nothing is added when the text says it already."""
+    kind, where = workplace_type(raw), (location or "").strip()
+    if not kind:
+        return where
+    main, sep, rest = where.partition(";")
+    if kind.replace("_", "") in re.sub(r"[^a-z]", "", main.lower()):
+        return where
+    label = _WORKPLACE_LABEL[kind]
+    return f"{main} ({label}){sep}{rest}" if main else ("Remote" if kind == "remote" else "")
+
+
 def classify_work_arrangement(title: str, location: str = "", description: str = "") -> str:
+    # The employer's own field beats every word around it: a "Remote Sensing Engineer" in "Austin, TX (On-site)".
+    marked = {m.lower().replace("-", "_") for m in _MARKED_RE.findall(location or "")}
+    for kind in ("hybrid", "remote", "on_site"):
+        if kind in marked:
+            return kind
     head = f"{title or ''} {location or ''}"
     for w_id, pat in WORK_ARRANGEMENTS.items():
         if pat.search(head):
