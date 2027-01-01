@@ -9916,6 +9916,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json(cached, cache_control=_PUBLIC_CACHE)
             return
 
+        # Type a job in onboarding, get the fields it belongs to ("phlebotomist").
+        elif path == "/api/taxonomy/find":
+            q = (query.get("q") or [""])[0][:80]
+            self.send_json({"q": q, "fields": taxonomy.find_fields(q)}, cache_control=_PUBLIC_CACHE)
+            return
+
         # Click counts backing "sort onboarding cards by popularity". Nested
         # {step: {option: clicks}} rather than a flat table - the client looks up by
         # (step, option) at render time and a nested dict is one key lookup instead of a

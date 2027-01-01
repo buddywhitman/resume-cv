@@ -1432,6 +1432,7 @@ def _fold(text: str) -> str:
 # phrase -> [paths]. Built once; the same phrase may legitimately belong to several nodes
 # (a role that is honestly both), in which case each gets credit.
 _KW_INDEX: dict[str, list[str]] = {}
+CATEGORY_RANK = {p: i for i, p in enumerate(CATEGORY_INDEX)}
 for _path, _node in CATEGORY_INDEX.items():
     for _kw in _node["kw"]:
         _KW_INDEX.setdefault(" ".join(_fold(_kw).split()), []).append(_path)
@@ -1674,6 +1675,36 @@ def refine_category(path: str, title: str) -> str:
     """The speciality of `path` the title names ("Registered Nurse - ICU" in nursing is intensive
     care), or `path`. It only ever goes deeper, so a role never leaves its field here."""
     return subfields.refine(path, _fold(title or "")) if path else path
+
+
+def find_fields(query: str, limit: int = 6) -> list:
+    """The fields a typed job or subject belongs to, best first: [{path, name, trail}]. What
+    the title classifier makes of the whole text leads, then fields named like it, then fields
+    one of whose job titles starts with it ("phleb" finds Phlebotomists)."""
+    q = " ".join(_TOKEN_RE.findall(_fold(query or "")))
+    if len(q) < 2:
+        return []
+    score: dict[str, float] = {}
+
+    def add(path, s):
+        if path and s > score.get(path, 0):
+            score[path] = s
+    add(classify_category(q), 10)
+    for path, node in CATEGORY_INDEX.items():
+        name = " ".join(_TOKEN_RE.findall(_fold(node["name"])))
+        if (" " + name).find(" " + q) >= 0:
+            add(path, 9 - 0.1 * path.count("/") if name.startswith(q) else 7)
+    if len(q) >= 3:
+        for phrase, paths in _KW_INDEX.items():
+            if phrase.startswith(q):
+                for p in paths:                     # the closest phrase to what was typed wins
+                    add(refine_category(p, phrase), 6 - min(len(phrase) - len(q), 30) / 10)
+    out = []
+    for path in sorted(score, key=lambda p: (-score[p], CATEGORY_RANK[p]))[:limit]:
+        parts = path.split("/")
+        trail = [CATEGORY_INDEX["/".join(parts[:i])]["name"] for i in range(1, len(parts))]
+        out.append({"path": path, "name": CATEGORY_INDEX[path]["name"], "trail": trail})
+    return out
 
 
 def category_candidates(title: str, description: str = "", k: int = 3) -> list:

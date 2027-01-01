@@ -10767,6 +10767,40 @@ function skillHitsHTML(q){
   if (!exact && q.length > 1) html += '<button type="button" class="opt" data-skillhit="' + esc(q) + '" data-skillnew="1" aria-pressed="' + skillIsPicked(q) + '">+ Add \u201c' + esc(q) + '\u201d</button>';
   return html;
 }
+// Type a job to find its field. The server answers, because it holds the job titles behind
+// each field; the page only has the fields' names.
+var _fieldHits = [], _fieldT = null;
+function fieldHitsHTML(){
+  return _fieldHits.map(function(f){
+    return '<button type="button" class="opt" data-fieldhit="' + esc(f.path) + '" aria-pressed="' + (state.profile.categories.indexOf(f.path) > -1) + '">' +
+           esc(f.name) + (f.trail.length ? '<small>' + esc(f.trail.join(" \u203a ")) + '</small>' : "") + '</button>';
+  }).join("");
+}
+document.addEventListener("input", function(e){
+  if (!e.target || e.target.id !== "obFieldQ") return;
+  var q = state.ob.fieldQ = e.target.value;
+  clearTimeout(_fieldT);
+  _fieldT = setTimeout(function(){
+    var show = function(hits){
+      if (state.ob.fieldQ !== q) return;          // a later keystroke has its own answer coming
+      _fieldHits = hits;
+      var box = $("obFieldHits");
+      if (!box) return;
+      box.innerHTML = hits.length || q.trim().length < 3 ? fieldHitsHTML()
+        : '<div class="hint">' + esc(tl("No field by that name. Try another word, or add it at the bottom.")) + '</div>';
+    };
+    if (q.trim().length < 2) { show([]); return; }
+    fetch("/api/taxonomy/find?q=" + encodeURIComponent(q.trim())).then(function(r){ return r.ok ? r.json() : { fields: [] }; })
+      .then(function(d){ show(d.fields || []); }).catch(function(){ show([]); });
+  }, 160);
+});
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest ? e.target.closest("[data-fieldhit]") : null;
+  if (!b || !CASCADES.catCascade) return;
+  CASCADES.catCascade.toggle(b.getAttribute("data-fieldhit"));
+  var box = $("obFieldHits");
+  if (box) box.innerHTML = fieldHitsHTML();
+});
 document.addEventListener("input", function(e){
   if (!e.target || e.target.id !== "obSkillQ") return;
   state.ob.skillQ = e.target.value;
@@ -11201,7 +11235,9 @@ function renderOnboard(){
     body = head("What kind of work do you want?",
                 "Pick a broad area, then narrow it if you like. Picking a broad one keeps its general roles too - they just rank below your exact matches, never disappear.") +
       (TAX_READY
-        ? '<div class="casc-all" id="catCascadeAll"></div><div class="cascade" id="catCascade"></div><div class="casc-narrow-wrap" id="catCascadeNarrow"></div><div class="casc-picked" id="catCascadePicked"></div>' +
+        ? '<div class="ob-search"><input type="search" class="field" id="obFieldQ" placeholder="Type a job: nurse, welder, cabin crew\u2026" aria-label="Find a field by job title" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(state.ob.fieldQ || "") + '">' +
+          '<div class="opts" id="obFieldHits" aria-live="polite">' + fieldHitsHTML() + '</div></div>' +
+          '<div class="casc-all" id="catCascadeAll"></div><div class="cascade" id="catCascade"></div><div class="casc-narrow-wrap" id="catCascadeNarrow"></div><div class="casc-picked" id="catCascadePicked"></div>' +
           '<div class="block"><div class="opts" data-kbd-group="opts">' + otherChips("fields") + '</div>' +
           '<div class="hint">Nothing here fits? Type it - we look for it on the next run and add it to the taxonomy if it keeps coming up.</div></div>'
         : '<div class="casc-empty">Loading the role taxonomy…</div>');

@@ -173,6 +173,20 @@ async def run():
                             await page.wait_for_selector("#obBody h2:has-text(\"Here's what we read\")", timeout=10000)
                     print("  [OK] 2c. Skills / Places / Field rows each detour and come back to the summary.")
 
+                    # A job typed on the field step finds its field; a tap picks it, a second drops it.
+                    await open_confirm(page, tmpdir)
+                    await edit_row(page, "categories")
+                    await page.locator("#obFieldQ").fill("phleb")
+                    hit = page.locator('[data-fieldhit="healthcare/allied_health/lab"]')
+                    await hit.wait_for(timeout=10000)
+                    for want in (True, False):
+                        await hit.click()
+                        picked = "Medical Laboratory" in await page.locator("#catCascadePicked").inner_text()
+                        assert picked is want and await hit.get_attribute("aria-pressed") == str(want).lower(), (want, picked)
+                    await page.locator("#obFieldQ").fill("xyzzy")
+                    await page.wait_for_selector("#obFieldHits .hint", timeout=10000)
+                    print("  [OK] 2d. A typed job finds its field and toggles it; an unknown one says so.")
+
                     # ---- 3. Select all / Clear all ------------------------------------
                     keys = await open_confirm(page, tmpdir)
                     assert "categories" in keys, keys
