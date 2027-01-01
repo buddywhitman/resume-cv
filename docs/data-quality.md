@@ -266,3 +266,11 @@ not move its hash, and the headline index keeps the days in which boards were st
 2026-12.
 
 Tests: `tests/test_read_ledger.py` (Postgres).
+
+## The employer behind an Unstop role (January 2027)
+
+Unstop's public API answers our crawler with 403 (its `robots.txt` allows the path; the refusal comes from CloudFront), so
+its roles are read from its pages, which name the employer only in the link. `role_identity.employer_from_link` takes what
+follows the title's words (`hr-internship-innovynex-solutions-private-limited-1903223`) and leaves the name alone when the
+link does not start with the title. It runs on every new role and, for stored ones, at the start of `dedupe_roles.py`. We
+do not change our User-Agent to get past the refusal; access is a question for Unstop.

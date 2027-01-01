@@ -132,10 +132,10 @@ class Conduct(unittest.TestCase):
 
 
 class DisallowLogging(unittest.TestCase):
-    def test_a_blocked_host_warns_once_then_drops_to_debug(self):
+    def test_a_blocked_host_is_noted_once_as_info_then_debug(self):
         import unittest.mock as m
         cp._warned_hosts.clear()
-        with m.patch.object(cp.log, "warning") as w, m.patch.object(cp.log, "debug") as d:
+        with m.patch.object(cp.log, "info") as w, m.patch.object(cp.log, "debug") as d:
             cp._note_disallowed("https://blocked.example/a")
             cp._note_disallowed("https://blocked.example/b")
             cp._note_disallowed("https://other.example/a")

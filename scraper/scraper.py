@@ -1765,6 +1765,7 @@ class JobPosting:
             self.title = clean_job_title(self.title)
         if self.location and "," in self.location:      # "San Francisco, California, , United States"
             self.location = re.sub(r"\s*,(?:\s*,)+", ",", self.location).strip(" ,")
+        self.company = role_identity.employer_from_link(self.company, self.title, self.url)
         known = known_fingerprints_ctx.get()
         if known:
             self.compute_fingerprint()
