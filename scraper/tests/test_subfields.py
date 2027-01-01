@@ -84,6 +84,23 @@ class TheFieldStays(unittest.TestCase):
             self.assertNotEqual(t.classify_category(title).split("/")[0], root, title)
 
 
+class FindAField(unittest.TestCase):
+    """Type a job, get its field (/api/taxonomy/find)."""
+
+    def test_a_job_title_leads_to_its_field(self):
+        for q, want in {"phleb": "healthcare/allied_health/lab", "gram sevak": "public/local_gov", "ICU": "healthcare/nursing/icu",
+                        "dairy": "environment/farming/livestock", "cabin crew": "operations/maritime_aviation/aviation_crew",
+                        "boulanger": "hospitality/fnb/bakery", "Data": "data_ai/data"}.items():
+            self.assertEqual(t.find_fields(q)[0]["path"], want, q)
+
+    def test_answers_are_short_and_carry_their_parents(self):
+        hit = t.find_fields("phleb")[0]
+        self.assertEqual(hit["trail"], ["Healthcare & Life Sciences", "Allied Health & Therapy"])
+        self.assertLessEqual(len(t.find_fields("a manager of engineering")), 6)
+        for nothing in ("", " ", "x", "xyzzy", "%%%"):
+            self.assertEqual(t.find_fields(nothing), [], nothing)
+
+
 class FieldsOfStudy(unittest.TestCase):
     def test_a_resume_names_the_new_degrees(self):
         from resume_parser import _guess_field_of_study as g

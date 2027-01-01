@@ -1784,6 +1784,9 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 .ob-search .field{width:100%;min-height:48px;border:var(--bd);background:var(--surface);padding:10px 14px;font-weight:700;font-size:var(--fs-16)}
 .ob-search .opts{margin-top:10px}
 .ob-search .opts:empty{margin:0}
+.ob-search+.casc-all{margin-top:16px}
+.ob-search [data-fieldhit]{text-align:left}
+.ob-search .opt small{display:block;margin-top:2px;font-size:var(--fs-12);font-weight:500;opacity:.75}
 @media (max-width:700px){
   .ob{padding:18px 18px 24px}
   .ob .step{font-size:var(--fs-13);color:var(--muted)}
