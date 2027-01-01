@@ -597,6 +597,39 @@ class TestEmployerBrowser(unittest.TestCase):
         self.assertGreaterEqual(phone.evaluate(self.VISIBLE), 7)
         self.assertTrue(phone.evaluate("document.documentElement.scrollWidth <= innerWidth"))
 
+    def test_team_packet(self):
+        org, made = self.workspace(people=500)
+        page = self.signed_in()
+        page.locator("#teamOpen").click()
+        page.locator("#member").select_option(label="analyst@fixture.invalid · analyst")
+        page.locator("#scope").select_option("assigned")
+        page.locator("#assignments select").select_option("interviewer")
+        page.locator("#accessSave").click()
+        expect(page.locator("#accessStatus")).to_contain_text("Access saved")
+        self.assert_contrast(page, "#team")
+        page.locator("#teamClose").click()
+        claims = [{"text": f"Built pipeline {i}", "lane": "private", "state": "self",
+                   "facts": [], "note": "Removed an extra copy from the import."} for i in range(5)]
+        with self.control.cursor() as cur:
+            cur.execute("""INSERT INTO evidence_requests (id,org_id,ashby_job_id,application_id,token_hash,
+                           expires_at,shared_at,status,snapshot) VALUES (%s,%s,%s,%s,'fixture',NOW()+interval '1 day',
+                           NOW(),'shared',%s)""", (str(uuid4()), org, self.job, made[0], json.dumps({"claims": claims})))
+        self.open_row(page, made[0])
+        expect(page.locator(".packet .ev-claim")).to_have_count(5)
+        self.assertTrue(page.evaluate("""[...document.querySelectorAll('.packet .ev-claim,.packet ol li,#drawerChecks li')]
+                        .every(n => n.getBoundingClientRect().bottom <= drawerBody.getBoundingClientRect().bottom)"""))
+        self.assert_contrast(page, "#drawer")
+        for width in (320, 390, 768, 1440):
+            page.set_viewport_size({"width": width, "height": 900})
+            self.assertTrue(page.evaluate("""[drawer, drawerBody, drawerFoot].every(n => n.scrollWidth <= n.clientWidth)"""), width)
+        person = self.signed_in("analyst", viewport={"width": 390, "height": 844})
+        self.open_row(person, made[0])
+        expect(person.locator(".packet ol li")).to_have_count(2)
+        expect(person.locator("#drawerFoot form")).to_have_count(0)
+        person.locator(".packet textarea").fill("Explained the rollback plan.")
+        person.get_by_role("button", name="Save & see debrief").click()
+        expect(person.locator(".packet q").last).to_have_text("Explained the rollback plan.")
+
     def test_queue_works_without_a_mouse(self):
         _, made = self.workspace(people=30)
         page = self.signed_in()

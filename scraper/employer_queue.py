@@ -19,7 +19,7 @@ import employer_pilot as pilot
 import evidence_share
 
 PAGE = 25
-DECIDES = ("org_admin", "analyst")
+
 CLOSED = {"archived", "hired", "rejected", "accepted"}
 OUTCOMES = ("meet", "hold", "decline")
 MIN_TIMED = 10          # below this many timed decisions no median is shown
@@ -28,6 +28,145 @@ _LATEST = """SELECT DISTINCT ON (d.application_id) d.application_id,d.id,d.kind,
              WHERE d.org_id=%s AND d.ashby_job_id=%s AND d.kind = ANY(%s)
                AND NOT EXISTS (SELECT 1 FROM employer_decisions u WHERE u.undoes=d.id)
              ORDER BY d.application_id,d.id DESC"""
+
+
+READ = {"queue", "applicant", "answers", "names", "ats"}
+EDIT = READ | {"decide", "ask-evidence"}
+ADMIN = {"team", "set-access", "start", "confirm-start", "setup", "form", "sync", "save-role", "preview-role"}
+PERMISSIONS = {"org_admin": ADMIN | EDIT | {"export"}, "viewer": READ, "analyst": EDIT,
+               "talent_lead": EDIT, "compliance": READ | {"export"}, "recruiter": EDIT,
+               "hiring_manager": READ | {"decide"}, "interviewer": READ | {"interview"}}
+
+
+def _scope(conn, seat):
+    if seat["role"] == "org_admin":
+        return {**seat, "scope": "org_admin"}
+    with conn.cursor() as cur:
+        cur.execute("""SELECT s.scope,m.ashby_job_id,m.duty FROM employer_scopes s
+                       JOIN organization_members p ON p.id=s.member_id AND p.org_id=%s
+                       LEFT JOIN employer_role_members m ON m.member_id=p.id AND m.org_id=p.org_id
+                       WHERE p.id=%s""", (seat["org_id"], seat["member_id"]))
+        rows = cur.fetchall()
+    return {**seat, "scope": rows[0][0] if rows else seat["role"],
+            "duties": {job: duty for _, job, duty in rows if job}}
+
+
+def duty(seat, role):
+    scope = seat.get("scope", seat["role"])
+    return seat["duties"].get(role) if scope == "assigned" else scope
+
+
+def can(seat, action, role=None):
+    return action in PERMISSIONS.get(duty(seat, role), ())
+
+
+def team(conn, seat, fields):
+    with conn.cursor() as cur:
+        cur.execute("""SELECT p.id,p.email,p.role,COALESCE(s.scope,'original') AS scope,
+                              COALESCE(jsonb_object_agg(m.ashby_job_id,m.duty)
+                                  FILTER (WHERE m.ashby_job_id IS NOT NULL),'{}') AS duties
+                       FROM organization_members p LEFT JOIN employer_scopes s ON s.member_id=p.id
+                       LEFT JOIN employer_role_members m ON m.member_id=p.id AND m.org_id=p.org_id
+                       WHERE p.org_id=%s AND p.is_active AND NOT p.suspended AND 'employers'=ANY(p.workspaces)
+                         AND p.invited_by NOT IN ('','clerk')
+                       GROUP BY p.id,s.scope ORDER BY p.email""", (seat["org_id"],))
+        members = pilot._rows(cur)
+        cur.execute("SELECT ashby_job_id,title FROM employer_roles WHERE org_id=%s ORDER BY title,ashby_job_id",
+                    (seat["org_id"],))
+        return {"members": members, "roles": [{"id": k, "title": t} for k, t in cur.fetchall()]}
+
+
+def set_access(conn, seat, fields):
+    member, scope, duties = fields.get("member"), fields.get("scope"), fields.get("duties", {})
+    if type(member) is not int or scope not in ("assigned", "talent_lead", "compliance", "original"):
+        raise ValueError("Choose a seat and its access.")
+    if not isinstance(duties, dict) or (scope != "assigned" and duties):
+        raise ValueError("Choose duties only for assigned roles.")
+    with conn.cursor() as cur:
+        cur.execute("""SELECT id FROM organization_members WHERE org_id=%s AND id=%s AND role<>'org_admin'
+                       AND is_active AND NOT suspended AND 'employers'=ANY(workspaces)
+                       AND invited_by NOT IN ('','clerk') FOR UPDATE""", (seat["org_id"], member))
+        if not cur.fetchone():
+            raise PermissionError
+        cur.execute("SELECT ashby_job_id FROM employer_roles WHERE org_id=%s", (seat["org_id"],))
+        valid = {r[0] for r in cur.fetchall()}
+        if any(k not in valid or v not in ("recruiter", "hiring_manager", "interviewer") for k, v in duties.items()):
+            raise ValueError("Choose a role and a duty on this team.")
+        cur.execute("DELETE FROM employer_scopes WHERE member_id=%s", (member,))
+        if scope != "original":
+            cur.execute("INSERT INTO employer_scopes VALUES (%s,%s)", (member, scope))
+            cur.executemany("INSERT INTO employer_role_members VALUES (%s,%s,%s,%s)",
+                            [(seat["org_id"], job, member, value) for job, value in duties.items()])
+    conn.commit()
+    return {"ok": True}
+
+
+PROMPTS = {
+    "private": "Without sharing confidential details, what trade-off did you make?",
+    "code": "How did you check for regressions?",
+    "research": "What result would change your conclusion?",
+    "writing": "What did readers do differently after this?",
+    "explain": "What part was yours, and how did you work with the author?",
+    "unchecked": "Could you walk us through the work in your own words?",
+    "backed": "What changed after your contribution shipped?",
+}
+FOLLOW_UP = [
+    "Which part of a recent project did you own?",
+    "What alternative did you rule out, and why?",
+    "How did you check that the change helped?",
+    "What feedback made you change course?",
+    "Which assumption would you test first today?",
+    "What did you hand over to the next person?",
+]
+
+
+def _panel(cur, seat, app, job, shared):
+    claims = (shared.get("evidence") or {}).get("claims", [])[:5]
+    prompts = []
+    for claim in claims:
+        topic = claim["state"] if claim["state"] in ("explain", "unchecked", "backed") else claim["lane"]
+        prompts.append(f'“{claim["text"]}” · {PROMPTS.get(topic, FOLLOW_UP[0])}')
+    prompts.extend(FOLLOW_UP)
+    cur.execute("""SELECT m.member_id FROM employer_role_members m JOIN organization_members p
+                     ON p.id=m.member_id AND p.org_id=m.org_id
+                   WHERE m.org_id=%s AND m.ashby_job_id=%s AND m.duty='interviewer' AND p.is_active
+                     AND NOT p.suspended AND 'employers'=ANY(p.workspaces) AND p.role<>'org_admin'
+                   ORDER BY m.member_id""", (seat["org_id"], job))
+    members = [r[0] for r in cur.fetchall()]
+    mine = seat["member_id"]
+    interviewing = can(seat, "interview", job)
+    cur.execute("""SELECT actor_member_id,actor_label,note,at FROM employer_interviews
+                   WHERE org_id=%s AND application_id=%s AND (%s OR EXISTS (
+                     SELECT 1 FROM employer_interviews WHERE org_id=%s AND application_id=%s AND actor_member_id=%s))
+                   ORDER BY at""", (seat["org_id"], app, not interviewing, seat["org_id"], app, mine))
+    notes = pilot._rows(cur)
+    if interviewing:
+        if mine not in members:
+            raise PermissionError
+        offset = members.index(mine) * 2
+        # Exhaust the prompts before repeating a topic on larger panels.
+        prompts = [prompts[i % len(prompts)] for i in (offset, offset + 1)]
+    return {"questions": prompts[:3], "can_submit": interviewing and not notes,
+            "notes": [{"by": n["actor_label"], "note": n["note"], "at": n["at"]} for n in notes]}
+
+
+def interview(conn, seat, fields):
+    app = pilot._application_id(fields.get("application_id"))
+    note = fields.get("note")
+    if not isinstance(note, str) or not 1 <= len(note.strip()) <= 4000:
+        raise ValueError("Add a job-related observation, up to 4,000 characters.")
+    with conn.cursor() as cur:
+        row = _application(cur, seat, app, "interview")
+        panel = _panel(cur, seat, app, row["ashby_job_id"], evidence_share.for_employer(cur, seat["org_id"], app))
+        if fields.get("questions") != panel["questions"]:
+            raise ValueError("The interview plan changed. Reopen the applicant.")
+        cur.execute("""INSERT INTO employer_interviews (org_id,application_id,actor_member_id,actor_label,note)
+                       VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING 1""",
+                    (seat["org_id"], app, seat["member_id"], seat["email"], note.strip()))
+        if not cur.fetchone():
+            raise ValueError("Your observations are already saved.")
+    conn.commit()
+    return {"ok": True}
 
 
 def _is_open(status):
@@ -143,7 +282,10 @@ def _filters(fields, now):
 def queue(conn, seat, fields):
     """One page of the queue, what the filters could be, and what each would release if removed."""
     now = datetime.now(timezone.utc)
-    all_roles = roles(conn, seat["org_id"])
+    seat = _scope(conn, seat)
+    if fields.get("role") and not can(seat, "queue", fields["role"]):
+        raise PermissionError
+    all_roles = [r for r in roles(conn, seat["org_id"]) if can(seat, "queue", r["ashby_job_id"])]
     active = [role for role in all_roles if role["active"]]
     wanted = fields.get("role")
     role = next((r for r in active if r["ashby_job_id"] == wanted), None) if wanted else (active or [None])[0]
@@ -155,7 +297,8 @@ def queue(conn, seat, fields):
         "last_sync": r["last_sync"], "sync_state": r["sync_state"], "closed_at": r["closed_at"],
     } for r in all_roles if r["active"] or seat["role"] == "org_admin"],
         "role": role and role["ashby_job_id"], "rows": [], "total": 0, "pages": 0, "page": 1,
-        "can_decide": seat["role"] in DECIDES}
+        "can_decide": bool(role and can(seat, "decide", role["ashby_job_id"])),
+        "restricted": seat["scope"] == "assigned"}
     if not role:
         return result
     rows = _rows(conn, seat["org_id"], role)
@@ -176,7 +319,7 @@ def queue(conn, seat, fields):
         "stages": sorted(stages, key=lambda name: (-stages[name], name)),
         "reasons": role["policy"].get("reasons") or pilot.DEFAULT_REASONS,
         "metrics": metrics(conn, seat["org_id"], role["ashby_job_id"]),
-        "people": _people(conn, seat["org_id"]) if seat["role"] in DECIDES else [],
+        "people": _people(conn, seat["org_id"], role["ashby_job_id"]) if result["can_decide"] else [],
         "rows": [{"id": row["id"], "days": _days(row["since"], now), "stage": row["stage"],
                   "requirements": {k: v for k, v in row["requirements"].items() if v},
                   "evidence": row["evidence"], "links": row["links"], "referral": row["referral"],
@@ -203,15 +346,19 @@ def metrics(conn, org_id, job_id):
     return {"decisions": decisions, "median_seconds": round(median) if timed >= MIN_TIMED else None}
 
 
-def _people(conn, org_id):
+def _people(conn, org_id, job):
     with conn.cursor() as cur:
-        cur.execute("""SELECT id,email FROM organization_members
-                       WHERE org_id=%s AND is_active AND NOT suspended AND 'employers'=ANY(workspaces)
-                       ORDER BY email""", (org_id,))
+        cur.execute("""SELECT p.id,p.email FROM organization_members p
+                       LEFT JOIN employer_scopes s ON s.member_id=p.id
+                       LEFT JOIN employer_role_members m ON m.member_id=p.id AND m.org_id=p.org_id AND m.ashby_job_id=%s
+                       WHERE p.org_id=%s AND p.is_active AND NOT p.suspended AND 'employers'=ANY(p.workspaces)
+                         AND p.invited_by NOT IN ('','clerk')
+                         AND (p.role='org_admin' OR s.scope IS NULL OR s.scope<>'assigned' OR m.member_id IS NOT NULL)
+                       ORDER BY p.email""", (job, org_id))
         return [{"id": member, "label": email} for member, email in cur.fetchall()]
 
 
-def _application(cur, seat, app):
+def _application(cur, seat, app, action="applicant"):
     cur.execute("""SELECT a.ashby_job_id,r.title,r.policy,a.ats_status,a.ats_stage,a.submitted_at,
                           a.referral_verified,a.findings,a.updated_at
                    FROM employer_applications a JOIN employer_roles r
@@ -220,6 +367,8 @@ def _application(cur, seat, app):
     row = pilot._rows(cur)
     if not row:
         raise ValueError("This application is no longer here. It may have been removed from the ATS.")
+    if not can(seat, action, row[0]["ashby_job_id"]):
+        raise PermissionError
     return row[0]
 
 
@@ -246,13 +395,10 @@ def open_applicant(conn, seat, fields):
         _log(cur, seat, app, "open")
         past = history(cur, seat["org_id"], app)
         shared = evidence_share.for_employer(cur, seat["org_id"], app)
-        start = None
-        if seat["role"] == "org_admin" and row["referral_verified"]:
-            cur.execute("""SELECT actual_start,state FROM employer_start_commissions
-                           WHERE org_id=%s AND application_id=%s""", (seat["org_id"], app))
-            found = cur.fetchone()
-            hired = str(row["ats_status"]).casefold() in ("hired", "accepted")
-            start = {"date": found[0], "state": found[1]} if found else {"can_confirm": hired}
+        job = row["ashby_job_id"]
+        panel = _panel(cur, seat, app, job, shared)
+        if duty(seat, job) == "interviewer" and panel["can_submit"]:
+            past = []
     conn.commit()
     findings, policy = row["findings"], row["policy"]
     return {"id": app, "role": row["title"], "stage": row["ats_stage"] or row["ats_status"],
@@ -260,7 +406,22 @@ def open_applicant(conn, seat, fields):
             "days": _days(row["submitted_at"], datetime.now(timezone.utc)),
             "referral": row["referral_verified"], "requirements": findings.get("eligibility") or [],
             "evidence": pilot.evidence_status(findings, policy), "links": findings.get("input_links") or [],
-            "shared": shared, "history": past, "start": start}
+            "shared": shared, "history": past, "panel": panel, "job": job,
+            "can_decide": can(seat, "decide", job), "can_export": can(seat, "export", job),
+            "can_ask": can(seat, "ask-evidence", job)}
+
+
+def start_status(conn, seat, fields):
+    app = pilot._application_id(fields.get("app"))
+    with conn.cursor() as cur:
+        row = _application(cur, seat, app, "start")
+        if not row["referral_verified"]:
+            raise ValueError("No verified referral.")
+        cur.execute("""SELECT actual_start,state FROM employer_start_commissions
+                       WHERE org_id=%s AND application_id=%s""", (seat["org_id"], app))
+        found = cur.fetchone()
+        hired = str(row["ats_status"]).casefold() in ("hired", "accepted")
+        return {"date": found[0], "state": found[1]} if found else {"can_confirm": hired}
 
 
 def _live(org_key, app, policy=None, want_link=False):
@@ -298,9 +459,9 @@ def names(conn, seat, fields):
     """Names for one page of the queue. Only for applications this organisation holds; not stored."""
     asked = [pilot._application_id(app) for app in str(fields.get("ids") or "").split(",") if app][:PAGE]
     with conn.cursor() as cur:
-        cur.execute("""SELECT application_id FROM employer_applications
-                       WHERE org_id=%s AND application_id = ANY(%s)""", (seat["org_id"], asked))
-        mine = [row[0] for row in cur.fetchall()]
+        cur.execute("""SELECT a.application_id,a.ashby_job_id FROM employer_applications a JOIN employer_roles r
+                       USING (org_id,ashby_job_id) WHERE org_id=%s AND r.active AND a.application_id = ANY(%s)""", (seat["org_id"], asked))
+        mine = [app for app, job in cur.fetchall() if can(seat, "names", job)]
     conn.commit()
     org_key = seat["org_key"]
     missing = [app for app in mine if not pilot.held_live(org_key, app).get("name")]
@@ -380,13 +541,13 @@ def decide(conn, seat, fields):
     note = " ".join(str(fields.get("note") or "").split("\r")).strip()[:4000] or None
     reason = assignee = assignee_label = undoes = None
     with conn.cursor() as cur:
-        row = _application(cur, seat, app)
+        row = _application(cur, seat, app, "decide")
         if kind == "decline":
             reason = str(fields.get("reason") or "")
             if reason not in (row["policy"].get("reasons") or pilot.DEFAULT_REASONS):
                 raise ValueError("Choose a job-related reason from this role's list.")
         elif kind == "assign":
-            person = next((p for p in _people(conn, seat["org_id"]) if p["id"] == fields.get("assignee")), None)
+            person = next((p for p in _people(conn, seat["org_id"], row["ashby_job_id"]) if p["id"] == fields.get("assignee")), None)
             if not person:
                 raise ValueError("Choose someone with a seat in this workspace.")
             assignee, assignee_label = person["id"], person["label"]
@@ -422,6 +583,7 @@ def export(conn, seat, fields):
     app = pilot._application_id(fields.get("app"))
     with conn.cursor() as cur:
         row = _application(cur, seat, app)
+        interviews = _panel(cur, seat, app, row["ashby_job_id"], {})["notes"]
         _log(cur, seat, app, "export")
         past = history(cur, seat["org_id"], app)
         cur.execute("""SELECT actor_label,what,at FROM employer_access_log
@@ -436,7 +598,7 @@ def export(conn, seat, fields):
             "came_through_employed": row["referral_verified"],
             "requirements": findings.get("eligibility") or [], "links_as_typed": findings.get("input_links") or [],
             "form_could_not_be_read": bool(findings.get("form_unavailable")),
-            "evidence": shared, "decisions": past, "opened_by": opened,
+            "evidence": shared, "decisions": past, "interviews": interviews, "opened_by": opened,
             "not_stored_here": "The applicant's name, contact details, answers and résumé stay in the ATS."}
 
 
@@ -467,28 +629,35 @@ def setup_form(conn, seat, fields):
     return {"questions": pilot.ats_questions(seat["org_key"], job), "policy": saved and saved[0]}
 
 
-ADMIN_VIEWS = {"export", "setup", "form"}
-
-
 def read(conn, seat, fields):
     view = fields.get("view") or "queue"
-    if view in ADMIN_VIEWS and seat["role"] != "org_admin":
-        raise PermissionError
-    views = {"queue": queue, "names": names, "applicant": open_applicant, "answers": answers,
-             "ats": ats_link, "export": export, "setup": setup_roles, "form": setup_form}
-    if view not in views:
+    if view == "queue":
+        return queue(conn, seat, fields)
+    seat = _scope(conn, seat)
+    views = {"names": names, "applicant": open_applicant, "answers": answers, "start": start_status,
+             "ats": ats_link, "export": export, "setup": setup_roles, "form": setup_form, "team": team}
+    if not isinstance(view, str) or view not in views:
         raise ValueError("Unknown view.")
+    if view in ADMIN | {"export"} and not can(seat, view):
+        raise PermissionError
     return views[view](conn, seat, fields)
 
 
 def write(conn, seat, actor, fields, pool, base_url=""):
     action = fields.get("action")
-    if seat["role"] not in (DECIDES if action in ("decide", "ask-evidence") else ("org_admin",)):
-        raise PermissionError
+    seat = _scope(conn, seat)
+    if action == "interview":
+        return interview(conn, seat, fields)
     if action == "ask-evidence":
+        if not can(seat, action, pilot._role_id(fields.get("role"))):
+            raise PermissionError
         return evidence_share.ask(conn, seat, fields, base_url)
     if action == "decide":
         return decide(conn, seat, fields)
+    if not isinstance(action, str) or not can(seat, action):
+        raise PermissionError
+    if action == "set-access":
+        return set_access(conn, seat, fields)
     if action == "save-role":
         pilot.save_role(conn, seat["org_id"], fields)
     elif action == "preview-role":

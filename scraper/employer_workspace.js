@@ -180,7 +180,7 @@ function empty(text, action, run) {
 }
 function renderEmpty(role) {
   const admin = seat.role === 'org_admin';
-  if (!role) return admin ? empty('No role is set up yet.', 'Set up a role', openSetup) : empty('Your admin is connecting the ATS.');
+  if (!role) return admin ? empty('No role is set up yet.', 'Set up a role', openSetup) : empty(data.restricted ? 'No roles assigned. Ask your admin for access.' : 'Your admin is connecting the ATS.');
   if (!role.last_sync) return admin ? empty('No applications read yet.', 'Sync now', sync) : empty('No applications read yet. Your admin can start the first sync.');
   if (!data.applications) return empty('No applications for ' + role.title + ' yet. Last read ' + when(role.last_sync) + '.');
   const best = data.relax?.[0];
@@ -367,12 +367,17 @@ async function fillDrawer(id, note) {
   ui('drawerAts').textContent = 'Open in ' + providerName(id);
   ui('drawerAts').onclick = () => openAts(id);
   const body = ui('drawerBody');
-  add(body, 'h3', 'Requirements');
-  const checks = add(body, 'ul');
+  body.scrollTop = 0;
+  const packet = add(body, 'div', '', 'packet');
+  const criteria = add(packet, 'section');
+  add(criteria, 'h3', 'Requirements');
+  const checks = add(criteria, 'ul');
   checks.id = 'drawerChecks';
   for (const check of app.requirements) factRow(checks, check.criterion, CHECK_WORDS[check.status]);
-  if (!app.requirements.length) add(body, 'p', 'No requirements are set for this role.', 'muted');
-  const ask = add(body, 'div');
+  if (!app.requirements.length) add(criteria, 'p', 'No requirements are set for this role.', 'muted');
+  const ask = add(criteria, 'div');
+  evidenceBlock(add(packet, 'section'), app);
+  interviewBlock(add(packet, 'section'), app);
   add(body, 'h3', 'Links');
   if (app.evidence !== 'links') add(body, 'p', EVIDENCE_WORDS[app.evidence], 'muted');
   else {
@@ -387,21 +392,56 @@ async function fillDrawer(id, note) {
     }
     add(body, 'p', EVIDENCE_WORDS.links, 'muted');
   }
-  evidenceBlock(add(body, 'div'), app);
   const past = add(body, 'div');
   past.id = 'drawerHistory';
   renderHistory(app.history);
-  if (app.start) startBlock(body, app);
-  if (seat.role === 'org_admin') {
+  if (app.referral && seat.role === 'org_admin') {
+    const host = add(body, 'div');
+    read({view: 'start', app: id}).then(start => startBlock(host, {...app, start}))
+      .catch(error => add(host, 'p', error.message, 'note-bar'));
+  }
+  if (app.can_export) {
     const button = add(add(body, 'p'), 'button', 'Download this applicant’s file');
     button.type = 'button';
     button.style.marginTop = '1.2rem';
     button.onclick = () => download(id).catch(showError);
   }
-  if (data.can_decide) decisionBar(app, note);
+  if (app.can_decide && app.job === data.role) decisionBar(app, note);
+  else if (app.can_decide) add(body, 'p', 'Open this person from their role to record a decision.', 'note-bar');
   if (app.requirements.length || seat) live(id, checks, ask).catch(error => {
     if (opened?.id === id) add(ask, 'p', 'The answers could not be read from ' + providerName(id) + ' just now. ' + error.message, 'note-bar');
   });
+}
+function interviewBlock(host, app) {
+  const {questions, notes, can_submit} = app.panel;
+  add(host, 'h3', 'Interview guide');
+  const list = add(host, 'ol');
+  for (const item of questions) add(list, 'li', item);
+  if (can_submit) {
+    const form = add(host, 'form');
+    const label = add(form, 'label', 'Your observations');
+    const note = add(label, 'textarea');
+    note.required = true;
+    note.maxLength = 4000;
+    note.placeholder = 'What did they show? What would you follow up on?';
+    add(form, 'p', 'Save once to reveal the team’s notes. Leave out personal details.', 'muted');
+    const status = add(form, 'p');
+    status.setAttribute('role', 'alert');
+    const submit = add(form, 'button', 'Save & see debrief', 'primary');
+    form.onsubmit = async event => {
+      event.preventDefault();
+      submit.disabled = true;
+      try {
+        await write({action: 'interview', application_id: app.id, note: note.value, questions});
+        if (opened === app) await fillDrawer(app.id);
+      } catch (error) { status.textContent = error.message; submit.disabled = false; }
+    };
+  }
+  if (notes.length) {
+    add(host, 'h3', 'Debrief');
+    const grid = add(host, 'ul');
+    for (const n of notes) factRow(grid, n.by, when(n.at), n.note);
+  }
 }
 function evidenceBlock(host, app) {
   const {asked_at, shared_at, evidence, expired} = app.shared;
@@ -415,7 +455,7 @@ function evidenceBlock(host, app) {
   }
   if (status === 'expired') add(host, 'p', 'Asked ' + when(asked_at) + '. The link has run out without an answer.', 'muted');
   else if (status !== 'not_asked') { add(host, 'p', status === 'asked' ? 'Asked ' + when(asked_at) + '. You can decide without it.' : 'Chose not to share. You can decide without it.', 'muted'); return; }
-  if (!data.can_decide) { add(host, 'p', 'Not asked.', 'muted'); return; }
+  if (!app.can_ask) { add(host, 'p', 'Not asked.', 'muted'); return; }
   if (status === 'not_asked') add(host, 'p', 'You send each person a private link from ' + providerName(app.id) + '. They choose what you see, and can say no.', 'muted');
   const fail = add(host, 'p', '', 'note-bar');
   fail.setAttribute('role', 'alert');
@@ -426,7 +466,7 @@ function evidenceBlock(host, app) {
   const go = async fields => {
     fail.hidden = true;
     try {
-      const reply = await write({action: 'ask-evidence', role: data.role, ...fields});
+      const reply = await write({action: 'ask-evidence', role: app.job, ...fields});
       await read({view: 'names', ids: reply.links.map(l => l.id).slice(0, 25).join(',')}).then(r => { for (const [id, name] of Object.entries(r.names)) names.set(id, name); }).catch(() => {});
       row.remove();
       add(out, 'p', reply.links.length === 1 ? 'One link. It is shown only now and works for ' + reply.days + ' days.' : reply.links.length + ' links. They are shown only now and work for ' + reply.days + ' days.').style.margin = '.6rem 0';
@@ -801,8 +841,73 @@ async function finishSetup(id, message) {
   await load();
   say(message);
 }
+async function openTeam() {
+  const {members, roles} = await read({view: 'team'});
+  const member = ui('member'), scope = ui('scope'), jobs = ui('assignments');
+  const status = ui('accessStatus'), save = ui('accessSave');
+  const selected = () => members[member.selectedIndex];
+  member.replaceChildren();
+  for (const p of members) member.add(new Option(p.email + ' · ' + p.role, p.id));
+  const details = () => {
+    status.textContent = '';
+    jobs.hidden = scope.value !== 'assigned';
+    ui('accessHint').textContent = {
+      assigned: 'Recruiters can request evidence and decide. Managers can decide. Interviewers can leave independent notes. Unassigned roles stay hidden.',
+      original: selected().role === 'viewer' ? 'Read all roles.' : 'Review, decide and request evidence across all roles.',
+      talent_lead: 'Review, decide and request evidence across all roles.',
+      compliance: 'Read and export applicant files across all roles.',
+      org_admin: 'All roles, setup, team access and start confirmations.'
+    }[scope.value];
+  };
+  const render = () => {
+    const p = selected();
+    const admin = p.role === 'org_admin';
+    scope.disabled = save.disabled = admin;
+    scope.replaceChildren();
+    const choices = admin ? {org_admin: 'Organisation admin'} : {
+      original: 'Original access · ' + p.role, assigned: 'Selected roles only',
+      talent_lead: 'Talent lead', compliance: 'Compliance'};
+    for (const [value, text] of Object.entries(choices)) scope.add(new Option(text, value));
+    if (!admin) scope.value = p.scope;
+    jobs.replaceChildren();
+    if (!roles.length) add(jobs, 'p', 'Set up a role before assigning duties.');
+    for (const role of roles) {
+      const select = add(add(jobs, 'label', role.title), 'select');
+      select.dataset.job = role.id;
+      for (const [value, text] of Object.entries({'': 'No access', recruiter: 'Recruiter', hiring_manager: 'Hiring manager', interviewer: 'Interviewer'})) select.add(new Option(text, value));
+      select.value = p.duties[role.id] || '';
+      select.onchange = details;
+    }
+    details();
+  };
+  member.onchange = render;
+  scope.onchange = details;
+  ui('teamForm').onsubmit = async event => {
+    event.preventDefault();
+    const p = selected();
+    const duties = {};
+    if (!jobs.hidden) for (const select of jobs.querySelectorAll('select')) {
+      if (select.value) duties[select.dataset.job] = select.value;
+    }
+    const changes = {scope: scope.value, duties};
+    const controls = [member, scope, save, ...jobs.querySelectorAll('select')];
+    controls.forEach(el => el.disabled = true);
+    status.textContent = 'Saving…';
+    try {
+      await write({action: 'set-access', member: p.id, ...changes});
+      Object.assign(p, changes);
+      status.textContent = 'Access saved for ' + p.email + '.';
+    } catch (error) { status.textContent = error.message; }
+    finally { controls.forEach(el => el.disabled = false); }
+  };
+  render();
+  ui('team').showModal();
+}
 function wireSetup() {
   const admin = seat.role === 'org_admin';
+  ui('teamOpen').hidden = !admin;
+  ui('teamOpen').onclick = () => openTeam().catch(showError);
+  ui('teamClose').onclick = () => ui('team').close();
   ui('setupOpen').hidden = !admin;
   if (!admin) return address({setup: null});
   ui('setupOpen').onclick = openSetup;

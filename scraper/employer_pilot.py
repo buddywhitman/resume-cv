@@ -45,6 +45,29 @@ CREATE TABLE IF NOT EXISTS employer_applications (
     PRIMARY KEY (org_id, application_id),
     FOREIGN KEY (org_id, ashby_job_id) REFERENCES employer_roles(org_id, ashby_job_id)
 );
+-- Employer duties are separate from the seat used by Hiring Intel. No scope row = original seat.
+CREATE TABLE IF NOT EXISTS employer_scopes (
+    member_id INTEGER PRIMARY KEY REFERENCES organization_members(id) ON DELETE CASCADE,
+    scope TEXT NOT NULL CHECK (scope IN ('assigned','talent_lead','compliance'))
+);
+CREATE TABLE IF NOT EXISTS employer_role_members (
+    org_id INTEGER NOT NULL,
+    ashby_job_id TEXT NOT NULL,
+    member_id INTEGER NOT NULL REFERENCES employer_scopes(member_id) ON DELETE CASCADE,
+    duty TEXT NOT NULL CHECK (duty IN ('recruiter','hiring_manager','interviewer')),
+    PRIMARY KEY (member_id,org_id,ashby_job_id),
+    FOREIGN KEY (org_id,ashby_job_id) REFERENCES employer_roles(org_id,ashby_job_id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS employer_interviews (
+    org_id INTEGER NOT NULL,
+    application_id TEXT NOT NULL,
+    actor_member_id INTEGER NOT NULL,
+    actor_label TEXT NOT NULL,
+    note TEXT NOT NULL,
+    at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (org_id,application_id,actor_member_id),
+    FOREIGN KEY (org_id,application_id) REFERENCES employer_applications(org_id,application_id) ON DELETE CASCADE
+);
 ALTER TABLE employer_roles ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ;
 -- Where the ATS's incremental read left off (ats_token) and when everyone was last read (full_sync_at).
 ALTER TABLE employer_roles ADD COLUMN IF NOT EXISTS ats_token TEXT;
