@@ -32,9 +32,27 @@ class SameRole(unittest.TestCase):
         self.assertEqual(R.match({**copy, "location_scope": None}, [post(id=7)]), (7, "repost"))
         self.assertEqual(R.match({**copy, "location_scope": "us"}, [post(id=7)]), (None, None))
 
+    def test_a_repost_of_one_place_yields_to_a_role_open_in_several(self):
+        own = post(id=7, location_scope="multiple", location_scopes=["india", "us"])
+        copy = post(is_aggregator=True, target_id="linkedin")
+        for scope, want in (("us", 7), ("india", 7), (None, 7), ("uk", None)):
+            self.assertEqual(R.match({**copy, "location_scope": scope, "location_scopes": [scope] if scope else []}, [own])[0], want, scope)
+
     def test_a_repost_stands_for_nothing(self):
         self.assertEqual(R.match(post(), [post(id=7, is_aggregator=True)]), (None, None))
         self.assertEqual(R.match(post(is_aggregator=True), [post(id=7, is_aggregator=True)]), (None, None))
+
+    def test_a_role_filed_under_its_job_board_gets_the_employer_its_link_names(self):
+        def name(title, link, company="Unstop (Internships)"):
+            return R.employer_from_link(company, title, "https://unstop.com/internships/" + link)
+        self.assertEqual(name("HR Internship", "hr-internship-innovynex-solutions-private-limited-1903223"), "Innovynex Solutions Private Limited")
+        self.assertEqual(name("IT Internship", "it-intern-mrk-vista-1903265"), "Mrk Vista")
+        self.assertEqual(name("Founders Office - Operations Intern", "operations-intern-unscene-1902870"), "Unscene")
+        self.assertEqual(name("Sales Internship", "sales-internship-sales-mart-1"), "Sales Mart")       # a title word, used once
+        for title, link in (("HR Internship", "hr-internship-1903223"), ("Analyst", "something-else-co-12")):
+            self.assertEqual(name(title, link), "Unstop (Internships)")                                # says nothing: no guess
+        self.assertEqual(name("HR Internship", "hr-internship-acme-1", "Acme Labs"), "Acme Labs")
+        self.assertEqual(R.employer_from_link("Unstop", "HR Internship", "https://example.com/internships/hr-internship-acme-1"), "Unstop")
 
     def test_two_openings_with_one_title_are_two_roles(self):
         """A shop chain hires many "Store Associate"s. Only the same requisition in the same place on another board is a copy."""
@@ -71,6 +89,22 @@ class Stored(unittest.TestCase):
         j.location_scope, j.is_aggregator = "india", agg
         j.compute_fingerprint()
         return j
+
+    def test_a_stored_role_gains_its_other_places_and_never_swaps_its_own(self):
+        url = "https://jobs.ashbyhq.com/onerole/1"
+        def read(location):
+            j = self.S.JobPosting(target_id=self.OWN, company="Onerole Works Ltd", title="Quantum Plumber", url=url, location=location, job_id="", posted_at=None)
+            j.compute_fingerprint()
+            self.db.insert_many([j])
+            with self.db.conn.cursor() as cur:
+                cur.execute("SELECT location, location_scope, location_scopes FROM jobs WHERE target_id = %s", (self.OWN,))
+                rows = cur.fetchall()
+            self.assertEqual(len(rows), 1)
+            return rows[0]
+        self.assertEqual(read(""), ("", "unspecified", []))
+        self.assertEqual(read("San Francisco"), ("San Francisco", "us", ["us"]))
+        self.assertEqual(read("San Francisco; Bengaluru"), ("San Francisco; Bengaluru", "multiple", ["india", "us"]))
+        self.assertEqual(read("Berlin")[0], "San Francisco; Bengaluru", "another main place is not an addition")
 
     def q(self, sql, *args):
         with self.db.conn.cursor() as cur:
@@ -117,6 +151,14 @@ class Stored(unittest.TestCase):
         self.q("UPDATE jobs SET is_active = FALSE WHERE target_id = %s RETURNING 1", self.OWN)
         self.db.touch_seen(self.AGG, [copy])                    # the employer's own is gone: the copy is all there is
         self.assertEqual(self.live(), {self.AGG})
+
+    def test_the_nightly_pass_names_a_role_stored_under_its_job_board(self):
+        self.db.insert_many([self.job(self.AGG, "https://board.test/v/1", agg=True)])
+        link = "https://unstop.com/internships/data-engineer-onerole-labs-77"
+        self.q("UPDATE jobs SET company = 'Unstop (Internships)', title = 'Data Engineer', url = %s WHERE target_id = %s RETURNING 1", link, self.AGG)
+        self.assertGreaterEqual(self._nightly()["named"], 1)
+        self.assertEqual(self.q("SELECT company FROM jobs WHERE url = %s", link), [("Onerole Labs",)])
+        self.assertEqual(self._nightly()["named"], 0)
 
     def test_a_copy_somebody_clicked_is_left_alone(self):
         ids = self._two()

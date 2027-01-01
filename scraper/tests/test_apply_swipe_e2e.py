@@ -5,6 +5,7 @@ tab goes there, and Back returns to the next card. One swipe, no second button, 
 Run: python tests/test_apply_swipe_e2e.py          (spawns dashboard.py on a scratch port)
 """
 import asyncio
+import json
 import os
 import re
 import subprocess
@@ -29,14 +30,18 @@ async def deck(browser, how):
     # /go answers with a redirect to the employer, which a test must not follow: it stands in for their page here.
     await ctx.route("**/go/*", lambda r: r.fulfill(status=200, content_type="text/html", body="<p>employer</p>"))
     page = await ctx.new_page()
-    sent = []
+    sent, tracker = [], {}
 
     async def post(route):
         if route.request.method == "POST":
             sent.append(route.request.url.split("/api/")[1].split("?")[0])
+            if sent[-1] == "user/applications":
+                row = json.loads(route.request.post_data)
+                tracker[row["job_id"]] = {"job_id": row["job_id"], "status": row["status"], "history": []}
             await route.fulfill(status=200, content_type="application/json", body='{"success": true, "status": "visited", "history": []}')
         else:
-            await route.continue_()
+            await route.fulfill(status=200, content_type="application/json",
+                                body=json.dumps({"success": True, "applications": list(tracker.values()), "statuses": []}))
     await page.route("**/api/user/applications*", post)
     await page.route("**/api/apply/claim*", post)
     await page.route("**/api/job/*/live", lambda r: r.fulfill(status=200, content_type="application/json", body='{"state": "open"}'))
@@ -61,6 +66,13 @@ async def card(page):
     return await page.locator("#swipeStage .swipe-card").get_attribute("data-job")
 
 
+async def came_back(page, seconds, tell=True):
+    """The person returns to our page this long after pressing Apply."""
+    await page.evaluate("""([s, tell]) => { const k = 'guaq.askApplied', p = JSON.parse(localStorage.getItem(k) || 'null');
+        if (p) { p.at = Date.now() - s * 1000; localStorage.setItem(k, JSON.stringify(p)); }
+        if (tell) document.dispatchEvent(new Event('visibilitychange')); }""", [seconds, tell])
+
+
 async def run(browser):
     ctx, page, sent = await deck(browser, "front")
     job = await card(page)
@@ -73,6 +85,27 @@ async def run(browser):
     assert "application page" in says and "You apply there" in says and not re.search("applied|applying", says, re.I), says
     await page.wait_for_function("j => document.querySelector('#swipeStage .swipe-card').dataset.job !== j", arg=job)
     assert sent.count("user/applications") == 1, sent
+
+    # Back within seconds: nobody has applied yet, so nothing is asked. A minute later it is asked, once.
+    await page.evaluate("clearTimeout(toast._t); document.getElementById('toast').classList.remove('on')")
+    await came_back(page, 5)
+    assert not await page.locator("#toast.act").count()
+    await came_back(page, 60)
+    await page.wait_for_selector("#toast.act [data-ask-applied=yes]", timeout=5000)
+    await page.wait_for_timeout(300)        # it rises into place
+    box = await page.locator("#toast.act [data-ask-applied=yes]").bounding_box()
+    bar = await page.locator("#toast").bounding_box()
+    assert box["height"] >= 40 and bar["x"] >= 0 and bar["x"] + bar["width"] <= 390, (box, bar)
+    under = await page.evaluate("b => [...document.querySelectorAll('[data-swipe]')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.top < b.y + b.height && r.bottom > b.y && r.left < b.x + b.width && r.right > b.x; }).map(e => e.outerHTML.slice(0, 90) + JSON.stringify(e.getBoundingClientRect()))", bar)
+    assert not under, f"the question {bar} covers {under}"
+    if os.environ.get("SHOT"):
+        await page.screenshot(path=os.environ["SHOT"])
+    await page.locator("#toast [data-ask-applied=yes]").tap()
+    await page.wait_for_function("() => document.getElementById('toast').textContent.includes('Marked as applied')")
+    assert sent.count("user/applications") == 2, sent
+    await came_back(page, 120)
+    await page.wait_for_timeout(300)
+    assert not await page.locator("#toast.act").count(), "asked twice"
     await ctx.close()
 
     ctx, page, sent = await deck(browser, "refused")
@@ -86,6 +119,11 @@ async def run(browser):
     await page.wait_for_selector("#swipeStage .swipe-card", timeout=30000)
     assert await card(page) != job, "Back should land on the next card"
     assert await page.locator("#toastOpen").count() == 0
+    # The iPhone path reloads the feed, so the role is remembered across the page. "No" asks why.
+    await came_back(page, 60, tell=False)
+    await page.reload(wait_until="domcontentloaded")
+    await page.locator("#toast.act [data-ask-applied=no]").tap(timeout=15000)
+    await page.wait_for_selector("#shWhy.on")
     await ctx.close()
 
 

@@ -87,6 +87,39 @@ def header_html(st: dict | None = None) -> str:
         f'</a></td></tr>'
     )
 
+def letter_html(subject: str, intro: str, rows: list[tuple[str, str, str]], cta: tuple[str, str],
+                unsub: tuple[str, str], more: tuple[str, str] | None = None, why: str = "", postal: str = "") -> str:
+    """One short letter: a sentence, roles as (url, title, line under it), one button, and a way out.
+    `more` is a quieter second link, `unsub` the (label, url) that stops this kind of email."""
+    st = STYLE
+    cards = "".join(
+        f'<tr class="email-card-row"><td style="padding:12px 28px;border-bottom:1px dashed {st["ink"]}33">'
+        f'<a href="{_e(url)}" class="email-text-main" style="font-family:{st["font_body"]};font-size:16px;font-weight:700;'
+        f'color:{st["ink"]};text-decoration:none">{_e(title)}</a>'
+        f'<div class="email-company" style="font-family:{st["font_body"]};font-size:14px;color:{st["muted"]};margin-top:2px">'
+        f'{_e(line)}</div></td></tr>' for url, title, line in rows)
+    second = (f'<p style="margin:14px 0 0;font-family:{st["font_body"]};font-size:15px"><a href="{_e(more[1])}" '
+              f'class="email-text-main" style="color:{st["ink"]}">{_e(more[0])}</a></p>') if more else ""
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">'
+            f'{EMAIL_DARK_MODE_CSS}<title>{_e(subject)}</title></head>'
+            f'<body class="email-bg" style="margin:0;padding:0;background:{st["cream"]}">'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="email-bg" '
+            f'style="background:{st["cream"]};padding:24px 12px"><tr><td align="center">'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="email-card" '
+            f'style="max-width:600px;background:{st["cream"]};border:{st["border"]}">{header_html(st)}'
+            f'<tr><td style="padding:24px 28px 10px"><p class="email-text-main" style="margin:0;font-family:{st["font_body"]};'
+            f'font-size:16px;line-height:1.5;color:{st["ink"]}">{_e(intro)}</p></td></tr>{cards}'
+            f'<tr><td style="padding:20px 28px 24px"><a href="{_e(cta[1])}" class="email-btn-primary" '
+            f'style="display:inline-block;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};'
+            f'background:{st["lime"]};text-decoration:none;padding:12px 18px;border:{st["border"]}">{_e(cta[0])}</a>{second}</td></tr>'
+            f'<tr><td class="email-footer-band" style="padding:14px 28px;background:{st["ink"]};color:{st["cream"]};'
+            f'font-family:{st["font_body"]};font-size:12px;line-height:1.6">{_e(why)} '
+            f'<a href="{_e(unsub[1])}" style="color:{st["cream"]};text-decoration:underline">{_e(unsub[0])}</a>'
+            f'{"<br>" + _e(postal) if postal else ""}</td></tr></table></td></tr></table></body></html>')
+
+
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS digest_sends (
     clerk_id   TEXT NOT NULL,

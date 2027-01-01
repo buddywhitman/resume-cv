@@ -12,6 +12,7 @@ the one-tap field chips) changes what is listed.
 from __future__ import annotations
 
 import html
+import logging
 import os
 import re
 from datetime import datetime, timezone
@@ -19,6 +20,7 @@ from datetime import datetime, timezone
 import job_hubs
 import taxonomy
 
+log = logging.getLogger("job_scraper.instant_feed")
 # Sending "/" visitors here is off until the owner has tried the page: NOW_REDIRECT=1 turns it on.
 REDIRECT_ON = os.getenv("NOW_REDIRECT", "") == "1"
 MIN_ROLES = 10          # keep widening until there are at least this many
@@ -69,6 +71,9 @@ def country_name(scope: str | None) -> str:
     return job_hubs.PLACES[scope][1] if scope in job_hubs.PLACES else ""
 
 
+STEP_ROWS = 120          # read per step: enough to fill the page after repeats and one employer's flood are dropped
+
+
 def _city_patterns(city: str) -> list:
     low = city.lower()
     names = {low}
@@ -79,30 +84,30 @@ def _city_patterns(city: str) -> list:
 
 
 def steps(scope: str | None, city: str | None, field: str, early: bool) -> list:
-    """(heading, always, conditions, parameters) from the nearest match to the widest. A step
+    """(heading, always, conditions, parameters, the same in words for live_query.place_rows) from the nearest match to the widest. A step
     with always=False only runs while the page is still short of MIN_ROLES."""
     place = country_name(scope)
     label = FIELDS[field][0] if field else ""
-    lvl = [("role_type IN %s", [EARLY])] if early else []
+    lvl = [("role_type IN %s", [EARLY], {"levels": EARLY})] if early else []
     cat = []
     if field:
         path = FIELDS[field][1]
-        cat = [("(category_path = %s OR category_path LIKE %s)", [path, path + "/%"])]
+        cat = [("(category_path = %s OR category_path LIKE %s)", [path, path + "/%"], {"category": path})]
     here = []
     if scope:
         here = [("(location_scope = %s OR (location_scope = 'multiple' AND location_scopes @> ARRAY[%s]))",
-                 [scope, scope])]
-    remote = [("location_scope = 'remote'", [])]
+                 [scope, scope], {"scope": scope})]
+    remote = [("location_scope = 'remote'", [], {"own_scope": "remote"})]
 
     def step(heading, always, *groups):
-        conds = [c for g in groups for c, _p in g]
-        prm = [p for g in groups for _c, ps in g for p in ps]
-        return heading, always, conds, prm
+        conds = [c for g in groups for c, _p, _w in g]
+        prm = [p for g in groups for _c, ps, _w in g for p in ps]
+        return heading, always, conds, prm, {k: v for g in groups for _c, _p, w in g for k, v in w.items()}
 
     out = []
     if scope and city:
         out.append(step(f"In {city}", True, here, lvl, cat,
-                        [("location ILIKE ANY(%s)", [_city_patterns(city)])]))
+                        [("location ILIKE ANY(%s)", [_city_patterns(city)], {"places": [p.strip("%") for p in _city_patterns(city)]})]))
     if scope:
         heading = f"Elsewhere in {place}" if city else f"In {place}"
         out.append(step(heading if place else "Near you", True, here, lvl, cat))
@@ -117,16 +122,32 @@ def steps(scope: str | None, city: str | None, field: str, early: bool) -> list:
     return out
 
 
-def fetch(cur, scope: str | None, city: str | None, field: str, early: bool) -> list:
-    """[(heading, [row, ...]), ...], newest first within a step, no role or employer flood twice."""
+def fetch(cur, scope: str | None, city: str | None, field: str, early: bool, ix=None) -> list:
+    """[(heading, [row, ...]), ...], newest first within a step, no role or employer flood twice. With the feed index
+    (`ix`) the roles are chosen in memory and read by id: a reel lands here, and each place was a walk over every role."""
     cur.execute("SET LOCAL statement_timeout = %s", (f"{STATEMENT_TIMEOUT_MS}ms",))
-    seen_ids, seen_titles, per_company, sections, total = set(), set(), {}, [], 0
-    for heading, always, conds, prm in steps(scope, city, field, early):
+    seen_ids, seen_titles, per_company, sections, total, slow = set(), set(), {}, [], 0, 0
+    for heading, always, conds, prm, what in steps(scope, city, field, early):
         if total >= WANT_ROLES or (not always and total >= MIN_ROLES):
             break
         where = " AND ".join([job_hubs.LIVE_DIRECT] + conds)
-        cur.execute(f"SELECT {_COLS} FROM jobs_now WHERE {where} ORDER BY scraped_at DESC, id DESC LIMIT 120",
-                    prm)
+        if ix is not None:
+            import live_query
+            ids = live_query.newest_of(ix, live_query.place_rows(ix, **what), STEP_ROWS)
+            if not ids:
+                continue
+            where, prm = "is_active AND id = ANY(%s)", [ids]
+        cur.execute("SAVEPOINT step")
+        try:
+            cur.execute(f"SELECT {_COLS} FROM jobs_now WHERE {where} ORDER BY scraped_at DESC, id DESC LIMIT {STEP_ROWS}",
+                        prm)
+        except Exception as e:  # noqa: BLE001 - one slow step costs its own section, never the page
+            cur.execute("ROLLBACK TO SAVEPOINT step")
+            log.warning("/now skipped a step for %s: %s", scope, type(e).__name__)
+            slow += 1
+            if slow > 1:
+                break           # the database is struggling: show what there is
+            continue
         picked = []
         for row in cur.fetchall():
             jid, title, company = row[0], (row[1] or "").strip().lower(), (row[2] or "").strip().lower()
@@ -144,6 +165,8 @@ def fetch(cur, scope: str | None, city: str | None, field: str, early: bool) -> 
                 sections[-1][1].extend(picked)
             else:
                 sections.append((heading, picked))
+    if slow and not sections:
+        raise TimeoutError("no step answered")      # not an empty place: the caller must not keep this answer
     return sections
 
 

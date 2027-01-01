@@ -41,7 +41,7 @@ FILTERS = [
     ("location-scope", "us, india, uk, remote, ..."),
     ("city", "city name; matched as a substring, with synonyms"),
     ("work-mode", "remote, hybrid, on_site"),
-    ("tech", "technology in the stack (repeatable)"),
+    ("tech", "a skill the posting names, e.g. python or autocad (comma-separated)"),
     ("visa", "stated | likely | refused"),
     ("yoe-min", "minimum years of experience"),
     ("yoe-max", "maximum years of experience"),
@@ -54,7 +54,8 @@ FILTERS = [
 
 def add_filters(p):
     for name, help_text in FILTERS:
-        p.add_argument("--" + name, help=help_text)
+        # `tech` is the name every version of the API knows; people look for --skills.
+        p.add_argument(*(["--skills", "--tech"] if name == "tech" else ["--" + name]), dest=name.replace("-", "_"), help=help_text)
     p.add_argument("--campus", choices=["true", "false"], help="campus/early-careers board")
     p.add_argument("--active", choices=["true", "false"], default=None,
                    help="live postings only (default true)")

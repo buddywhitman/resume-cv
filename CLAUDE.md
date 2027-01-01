@@ -52,7 +52,7 @@ python tests/run_fast_tests.py --list             # list all covered unit module
 python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_risk_engine tests.test_client_scripts
 
 # Integration suites (needs a reachable Postgres: DATABASE_URL / .env):
-python tests/run_integration_tests.py             # runs all 18 DB/server integration suites
+python tests/run_integration_tests.py             # runs every DB/server integration suite
 python tests/test_multi_domain_ingestion.py       # plain script, writes to CI Postgres service
 python -m unittest tests.test_e2e_all_personas     # spawns its own dashboard.py on a scratch port
 python -m unittest tests.test_auth_security        # spawns dashboard.py with ENABLE_DEV_BYPASS=false - the real prod posture
@@ -61,7 +61,7 @@ python -m unittest tests.test_record_target_health_drift  # asserts drift classi
 TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e  # needs dashboard.py already running
 
 # Browser E2E suites (Playwright):
-python tests/run_browser_e2e.py                   # orchestrates all 15 Playwright browser E2E suites
+python tests/run_browser_e2e.py                   # orchestrates every Playwright browser E2E suite
 python tests/run_browser_e2e.py <pattern>         # run specific suite (e.g. mobile, filters, contrast)
 
 # Persona feed audit - builds the profile a real person would have after onboarding, asks /api/jobs for their feed, and checks EVERY returned row against what they are eligible for. Needs a populated database, so run it against production, not CI:
@@ -110,7 +110,7 @@ Each doc below is scoped to one area and self-contained - open only the one you 
 - **[docs/classification.md](docs/classification.md)** - regex/keyword tagging, no LLMs:
   `role_type` seniority ladder (`new_grad` vs `junior`, ADR 012), eligibility signals
   (`work_arrangement`/`visa_supported`/`education_req`), location scope classification
-  (ADR 016), `sector_adapters.py`/`hierarchical_tagger.py`/`taxonomy.py`'s 236-node category
+  (ADR 016), `sector_adapters.py`/`hierarchical_tagger.py`/`taxonomy.py` + `subfields.py`'s 720-node category
   tree, `suitability_scorer.py`'s TF-IDF matching, `skill_syncer.py`, and `inference.py`'s
   probabilistic visa-sponsorship priors (a deduction must never pass for a fact).
 - **[docs/dashboard.md](docs/dashboard.md)** - the feed model (profile = exact set, filter-pane chips narrow their own section for one visit) and `feed_index.py`, the in-memory engine that answers every feed request without a per-click SQL query; `dashboard.py` + `dashboard_template.html`:

@@ -167,6 +167,11 @@ maintenance.sh {daily|weekly|monthly}
 Each job has its own timeout so one wedged tool can't hold the lock all day, and the
 whole run logs to `~/ops/logs/employed-maintenance.log`.
 
+Each step is also an Axiom event in `employed-server` (from `python axiom_sink.py <event> key=value`, run in the worker):
+`maintenance_step` has `profile`, `step`, `rc` and `seconds`; `maintenance_run` closes the run with `outcome`
+(`ok`, `failed` with the steps in `failed`, or `skipped` because a scrape was young). No `maintenance_run` in a day means
+the script did not run or was cut off.
+
 ## Backup retention
 
 `pg_backup.sh` keeps 3 daily + 1 weekly dumps and prunes **by count, not age** - an age

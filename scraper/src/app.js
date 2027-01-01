@@ -1381,6 +1381,13 @@ function claimCampusSeat(){
 async function authFetch(url, opts){
   opts = opts || {};
   // A demo link is read-only: say that, not "sign in", when something would be saved or made.
+  if (window.GUAQ_DEMO && opts.method === "POST" && String(url).indexOf("/api/intel/lm_") === 0) {
+    // A read whose list of companies or skills went in the body. A demo only answers GET, and its lists are short enough for one.
+    var asked = JSON.parse(opts.body || "{}"), qs = new URLSearchParams();
+    Object.keys(asked.params || {}).forEach(function(k){ [].concat(asked.params[k]).forEach(function(v){ if (v !== "" && v != null) qs.append(k, v); }); });
+    if ((asked.companies || []).length) qs.set("companies_nl", [].concat(asked.companies).join("\n"));
+    url += (url.indexOf("?") < 0 ? "?" : "&") + qs; opts = {};
+  }
   if (window.GUAQ_DEMO && opts.method === "POST" && String(url).indexOf("/api/intel/") === 0) {
     return new Response(JSON.stringify({ error: "read_only_demo", message: "This is a read-only demo. Your own workspace saves and shares this." }), { status: 403, headers: { "Content-Type": "application/json" } });
   }
@@ -4349,6 +4356,9 @@ var UI_PHRASES = {"We keep a copy of the text with your name and contact details
   "Removed.":["Retiré.", "Entfernt.", "Eliminado.", "Removido.", "Rimosso.", "Verwijderd.", "削除しました。", "已移除。", "삭제했습니다.", "Удалено.", "تمت الإزالة.", "Dihapus.", "Đã xóa.", "Kaldırıldı.", "Usunięto."],
   "Removed from saved":["Retiré des enregistrés", "Aus Gespeichertem entfernt", "Eliminado de guardados", "Removido dos salvos", "Rimosso dai salvati", "Verwijderd uit opgeslagen", "保存済みから削除しました", "已从收藏中移除", "저장 목록에서 삭제했습니다", "Удалено из сохранённых", "تمت الإزالة من المحفوظات", "Dihapus dari tersimpan", "Đã xóa khỏi mục đã lưu", "Kayıtlılardan kaldırıldı", "Usunięto z zapisanych"],
   "Status updated.":["Statut mis à jour.", "Status aktualisiert.", "Estado actualizado.", "Status atualizado.", "Stato aggiornato.", "Status bijgewerkt.", "ステータスを更新しました。", "状态已更新。", "상태를 업데이트했습니다.", "Статус обновлён.", "تم تحديث الحالة.", "Status diperbarui.", "Đã cập nhật trạng thái.", "Durum güncellendi.", "Status zaktualizowany."],
+  "Yes":["Oui", "Ja", "Sí", "Sim", "Sì", "Ja", "はい", "是", "예", "Да", "نعم", "Ya", "Có", "Evet", "Tak"],
+  "No":["Non", "Nein", "No", "Não", "No", "Nee", "いいえ", "否", "아니요", "Нет", "لا", "Tidak", "Không", "Hayır", "Nie"],
+  "Did you apply to {co}?":["Avez-vous postulé chez {co} ?", "Haben Sie sich bei {co} beworben?", "¿Has solicitado el puesto en {co}?", "Candidatou-se à {co}?", "Ti sei candidato presso {co}?", "Heb je gesolliciteerd bij {co}?", "{co}に応募しましたか？", "您申请了 {co} 吗？", "{co}에 지원했나요?", "Вы откликнулись в {co}?", "هل تقدمت إلى {co}؟", "Apakah Anda sudah melamar ke {co}?", "Bạn đã ứng tuyển vào {co} chưa?", "{co} şirketine başvurdunuz mu?", "Czy aplikowano do {co}?"],
   "Marked as applied.":["Marqué comme postulé.", "Als beworben markiert.", "Marcado como solicitado.", "Marcado como candidatura enviada.", "Segnato come candidato.", "Gemarkeerd als gesolliciteerd.", "応募済みにしました。", "已标记为已申请。", "지원 완료로 표시했습니다.", "Отмечено как «откликнулся».", "تم وضع علامة تم التقديم.", "Ditandai sudah dilamar.", "Đã đánh dấu là đã ứng tuyển.", "Başvuruldu olarak işaretlendi.", "Oznaczono jako aplikowano."],
   "Sign in to get your referral link.":["Connectez-vous pour obtenir votre lien de parrainage.", "Melden Sie sich an, um Ihren Empfehlungslink zu erhalten.", "Inicia sesión para obtener tu enlace de referido.", "Entre para obter seu link de indicação.", "Accedi per ottenere il tuo link di invito.", "Log in om je verwijzingslink te krijgen.", "紹介リンクを取得するにはサインインしてください。", "请登录以获取你的推荐链接。", "추천 링크를 받으려면 로그인하세요.", "Войдите, чтобы получить реферальную ссылку.", "سجّل الدخول للحصول على رابط الإحالة.", "Masuk untuk mendapatkan tautan referral Anda.", "Hãy đăng nhập để nhận liên kết giới thiệu.", "Davet bağlantınızı almak için giriş yapın.", "Zaloguj się, aby otrzymać link polecający."],
   "Your code is not ready yet. Try again in a moment.":["Votre code n'est pas encore prêt. Réessayez dans un instant.", "Ihr Code ist noch nicht bereit. Versuchen Sie es gleich erneut.", "Tu código aún no está listo. Inténtalo de nuevo en un momento.", "Seu código ainda não está pronto. Tente novamente em instantes.", "Il tuo codice non è ancora pronto. Riprova tra poco.", "Je code is nog niet klaar. Probeer het zo opnieuw.", "コードの準備がまだできていません。しばらくしてからお試しください。", "你的代码尚未就绪，请稍后再试。", "코드가 아직 준비되지 않았습니다. 잠시 후 다시 시도하세요.", "Ваш код ещё не готов. Повторите чуть позже.", "رمزك ليس جاهزًا بعد. حاول مرة أخرى بعد قليل.", "Kode Anda belum siap. Coba lagi sebentar lagi.", "Mã của bạn chưa sẵn sàng. Hãy thử lại sau giây lát.", "Kodunuz henüz hazır değil. Birazdan tekrar deneyin.", "Twój kod nie jest jeszcze gotowy. Spróbuj za chwilę."],
@@ -4825,13 +4835,24 @@ window.addEventListener("load", function(){
 //
 // Hidden until the data lands (see the `hidden` attribute in the markup). A placeholder
 // price shown to someone about to pay, then swapped, is worse than a beat of nothing.
-// A "See Pro plans" link from a public hub page (?plans=1): the pricing table for a visitor,
+// A "See Pro plans" link from a public hub page or an email (?plans=1): the pricing table for a visitor,
 // the plan sheet for someone already signed in. Once per load.
-var WANT_PLANS = /[?&]plans=1(&|$)/.test(location.search);
+var WANT_PLANS = /[?&]plans=1(&|$)/.test(location.search),
+    PLANS_FROM = /[?&]utm_medium=email(&|$)/.test(location.search) ? "email" : "hub";
+// "Turn it back on" in an email (?billing=1): the billing portal, after signing in if that is needed.
+var WANT_BILLING = /[?&]billing=1(&|$)/.test(location.search);
+try { if (!WANT_BILLING) WANT_BILLING = sessionStorage.getItem("guaq.wantBilling") === "1"; } catch (e) {}
+function openWantedBilling(signedIn){
+  if (!WANT_BILLING) return;
+  WANT_BILLING = false;
+  try { sessionStorage[signedIn ? "removeItem" : "setItem"]("guaq.wantBilling", "1"); } catch (e) {}
+  if (signedIn) openBillingPortal();
+  else if (/[?&]billing=1(&|$)/.test(location.search)) window.openClerkAuth("sign-in");
+}
 function openWantedPlans(signedIn){
   if (!WANT_PLANS) return;
   WANT_PLANS = false;
-  if (signedIn) { openPaywall("hub"); return; }
+  if (signedIn) { openPaywall(PLANS_FROM); return; }
   var sec = $("pricing");
   if (sec && !sec.hidden) sec.scrollIntoView();
 }
@@ -7256,7 +7277,17 @@ function renderTierCta(){
   if (typeof PRICING !== "undefined" && PRICING) renderPricing();
 }
 
+// A renewal that failed puts the plan on hold; the billing portal restarts it, so nobody should buy a second one.
+function renderPausedPlan(){
+  var box = $("payPaused");
+  if (!box) return;
+  var plan = state.planTier === "free" ? state.pausedPlan : "";
+  box.hidden = !plan;
+  if (plan) $("payPausedSay").textContent = tl("Your {plan} plan is paused because the last renewal did not go through.").replace("{plan}", tierName(plan));
+}
+
 function renderPricing(){
+  renderPausedPlan();
   var box = $("pricingBox");
   if (!box) return;
   if (!PRICING || !PRICING.plans) {
@@ -9233,10 +9264,11 @@ function renderProfile(){
   // Which plan, not just "Active". Someone paying ₹799 for Ultimate and someone paying
   // ₹399 for Pro both read "Active", and the difference between them is the whole
   // question they open this card to answer.
-  $("planLabel").textContent = state.paid ? tierName(state.planTier) : "Free preview";
+  $("planLabel").textContent = state.paid ? tierName(state.planTier)
+    : state.pausedPlan ? tl("{plan}, paused").replace("{plan}", tierName(state.pausedPlan)) : "Free preview";
   // The portal is the only place a paid plan can be changed or cancelled.
   var billingBtn = $("pfBilling");
-  if (billingBtn) billingBtn.style.display = (state.planTier === "pro" || state.planTier === "ultimate") ? "" : "none";
+  if (billingBtn) billingBtn.style.display = (state.planTier === "pro" || state.planTier === "ultimate" || state.pausedPlan) ? "" : "none";
   // A Pro user was being pitched Pro's own benefits ("unlock every listing"). What is
   // left to sell them is what Ultimate adds; an Ultimate user sees no band at all.
   var bandTitle = $("pfBandTitle"), bandCopy = $("pfBandCopy");
@@ -9609,6 +9641,7 @@ function applyOpened(j, surface){
   // was. Fire-and-forget - a failed tracking call must never stand between someone and
   // the career page tab that already opened.
   var kept = trackApplication(id, "visited", "", "apply_click");
+  lsSet(ASK_APPLIED.key, JSON.stringify({ id: id, co: j.co, at: Date.now() }));
   state.seen++;
   // No paywall on an Apply that is allowed: interrupting someone on their way to an
   // employer's page is the worst moment to sell. The plans sheet opens only at the free limit.
@@ -10108,9 +10141,50 @@ function fetchApplications(){
       (res.applications || []).forEach(function(a){ state.applications[a.job_id] = a; });
       state.applicationStatuses = res.statuses || [];
       if (state.screen === "saved") renderSaved();
+      askApplied();
     })
     .catch(function(err){ console.warn("loading applications failed:", err); });
 }
+// "Did you apply?", asked when someone comes back from the employer's page. It was only on the Saved tab, and
+// about 1 opened role in 20 got an answer (Dec 2026). One role, once, in the bar at the bottom: no button
+// is covered, it leaves by itself, and the question stays on the Saved tab. Three left unanswered in a row and it
+// rests for a week. The role is kept in localStorage because an iPhone goes to the employer in this same tab.
+var ASK_APPLIED = { key: "guaq.askApplied", quiet: "guaq.askAppliedQuiet", after: 25e3, until: 12 * 36e5, shown: 12e3 };
+function askApplied(){
+  var p = null, q = null, now = Date.now();
+  try { p = JSON.parse(lsGet(ASK_APPLIED.key) || "null"); q = JSON.parse(lsGet(ASK_APPLIED.quiet) || "null"); } catch (e) {}
+  q = q || { n: 0, at: 0 };
+  if (!p || document.visibilityState === "hidden" || now - p.at < ASK_APPLIED.after) return;
+  function done(){ try { localStorage.removeItem(ASK_APPLIED.key); } catch (e) {} }
+  var a = state.applications[p.id];
+  if (!a) return;                       // the tracker has not loaded yet; it calls this again
+  if (now - p.at > ASK_APPLIED.until || a.status !== "visited" || (q.n >= 3 && now - q.at < 7 * 864e5)) { done(); return; }
+  if (document.querySelector(".sheet.on")) return;
+  var el = $("toast");
+  if (el.classList.contains("on")) { clearTimeout(askApplied._t); askApplied._t = setTimeout(askApplied, 3000); return; }
+  done();
+  lsSet(ASK_APPLIED.quiet, JSON.stringify({ n: q.n >= 3 ? 1 : q.n + 1, at: now }));
+  el.onclick = null;
+  el.innerHTML = esc(tl("Did you apply to {co}?").replace("{co}", p.co)) +
+    '<button type="button" data-ask-applied="yes">' + esc(tl("Yes")) + '</button><button type="button" data-ask-applied="no">' + esc(tl("No")) + "</button>";
+  el.classList.add("on", "act");
+  function hide(){ el.classList.remove("on", "act"); }
+  Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){
+    b.onclick = function(e){
+      e.stopPropagation(); hide(); clearTimeout(toast._t);
+      lsSet(ASK_APPLIED.quiet, JSON.stringify({ n: 0, at: 0 }));
+      if (b.dataset.askApplied === "no") { openWhy(p.id); return; }
+      trackApplication(p.id, "applied", "", "apply_return").then(function(res){
+        toast(res && res.success ? tl("Marked as applied.") : (res && res.error) || "Couldn't save that - check your connection and try again.");
+      });
+    };
+  });
+  clearTimeout(toast._t);
+  toast._t = setTimeout(hide, ASK_APPLIED.shown);
+  track("apply_asked", { job_id: p.id, minutes: Math.round((now - p.at) / 6e4) });
+}
+document.addEventListener("visibilitychange", askApplied);
+window.addEventListener("pageshow", function(e){ if (e.persisted) askApplied(); });
 
 function untrackApplication(jobId){
   return authFetch("/api/user/applications/remove", {
@@ -10693,6 +10767,40 @@ function skillHitsHTML(q){
   if (!exact && q.length > 1) html += '<button type="button" class="opt" data-skillhit="' + esc(q) + '" data-skillnew="1" aria-pressed="' + skillIsPicked(q) + '">+ Add \u201c' + esc(q) + '\u201d</button>';
   return html;
 }
+// Type a job to find its field. The server answers, because it holds the job titles behind
+// each field; the page only has the fields' names.
+var _fieldHits = [], _fieldT = null;
+function fieldHitsHTML(){
+  return _fieldHits.map(function(f){
+    return '<button type="button" class="opt" data-fieldhit="' + esc(f.path) + '" aria-pressed="' + (state.profile.categories.indexOf(f.path) > -1) + '">' +
+           esc(f.name) + (f.trail.length ? '<small>' + esc(f.trail.join(" \u203a ")) + '</small>' : "") + '</button>';
+  }).join("");
+}
+document.addEventListener("input", function(e){
+  if (!e.target || e.target.id !== "obFieldQ") return;
+  var q = state.ob.fieldQ = e.target.value;
+  clearTimeout(_fieldT);
+  _fieldT = setTimeout(function(){
+    var show = function(hits){
+      if (state.ob.fieldQ !== q) return;          // a later keystroke has its own answer coming
+      _fieldHits = hits;
+      var box = $("obFieldHits");
+      if (!box) return;
+      box.innerHTML = hits.length || q.trim().length < 3 ? fieldHitsHTML()
+        : '<div class="hint">' + esc(tl("No field by that name. Try another word, or add it at the bottom.")) + '</div>';
+    };
+    if (q.trim().length < 2) { show([]); return; }
+    fetch("/api/taxonomy/find?q=" + encodeURIComponent(q.trim())).then(function(r){ return r.ok ? r.json() : { fields: [] }; })
+      .then(function(d){ show(d.fields || []); }).catch(function(){ show([]); });
+  }, 160);
+});
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest ? e.target.closest("[data-fieldhit]") : null;
+  if (!b || !CASCADES.catCascade) return;
+  CASCADES.catCascade.toggle(b.getAttribute("data-fieldhit"));
+  var box = $("obFieldHits");
+  if (box) box.innerHTML = fieldHitsHTML();
+});
 document.addEventListener("input", function(e){
   if (!e.target || e.target.id !== "obSkillQ") return;
   state.ob.skillQ = e.target.value;
@@ -11127,7 +11235,9 @@ function renderOnboard(){
     body = head("What kind of work do you want?",
                 "Pick a broad area, then narrow it if you like. Picking a broad one keeps its general roles too - they just rank below your exact matches, never disappear.") +
       (TAX_READY
-        ? '<div class="casc-all" id="catCascadeAll"></div><div class="cascade" id="catCascade"></div><div class="casc-narrow-wrap" id="catCascadeNarrow"></div><div class="casc-picked" id="catCascadePicked"></div>' +
+        ? '<div class="ob-search"><input type="search" class="field" id="obFieldQ" placeholder="Type a job: nurse, welder, cabin crew\u2026" aria-label="Find a field by job title" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(state.ob.fieldQ || "") + '">' +
+          '<div class="opts" id="obFieldHits" aria-live="polite">' + fieldHitsHTML() + '</div></div>' +
+          '<div class="casc-all" id="catCascadeAll"></div><div class="cascade" id="catCascade"></div><div class="casc-narrow-wrap" id="catCascadeNarrow"></div><div class="casc-picked" id="catCascadePicked"></div>' +
           '<div class="block"><div class="opts" data-kbd-group="opts">' + otherChips("fields") + '</div>' +
           '<div class="hint">Nothing here fits? Type it - we look for it on the next run and add it to the taxonomy if it keeps coming up.</div></div>'
         : '<div class="casc-empty">Loading the role taxonomy…</div>');
@@ -13303,9 +13413,9 @@ window.showSuspended = function(susp, email){
 // five minutes, so switching tabs, changing a filter back, or reloading costs nothing.
 var IA = window.IA = { tab: "", settings: null, cache: {}, ctl: {}, tickers: null, built: {},
                        compare: [], roleOffset: 0, wl: "default" };
-var IA_TABS = [["overview", "Overview"], ["watchlist", "Watchlist"], ["screener", "Screen"], ["compare", "Compare"],
+var IA_TABS = [["brief", "Brief"], ["overview", "Overview"], ["watchlist", "Watchlist"], ["screener", "Screen"], ["name", "Name"], ["compare", "Compare"],
                ["movers", "Movers"], ["sectors", "Sectors"], ["geography", "Geography"], ["visa", "Visa & labour"],
-               ["skills", "Skills & vendors"], ["roles", "Role explorer"], ["news", "News"], ["data", "Data & API"],
+               ["skills", "Skills & vendors"], ["roles", "Role explorer"], ["news", "News"], ["evidence", "Evidence"], ["data", "Data & API"],
                ["settings", "Settings"]];
 // Days the corpus itself changed (re-tags, coverage pushes). Drawn on every time chart so
 // a step on those dates is read as our method changing, not employer behaviour.
@@ -13504,7 +13614,7 @@ function iaMetaOf(el){ while (el && !el._ans) el = el.parentElement; return el ?
 // cols: [{key, label, fmt(row)->html, num:true, csv(row)}]. Click a header to sort.
 // Phones stack table rows and hide the header, so column sorting moves to this control (hidden on wide screens).
 function iaSortBar(shown, sortKey, dir, n){
-  if (shown.length < 2 || n < 2) return "";
+  if (shown.length < 2 || n < 5) return "";     // four rows are read, not sorted
   return "<div class='ia-sortbar'><label>Sort by <select class='ia-sortsel' aria-label='Sort rows by'>" + (sortKey ? "" : "<option value='' selected disabled>Choose a column</option>") +
     shown.map(function(c){ return "<option value='" + esc(c.key) + "'" + (sortKey === c.key ? " selected" : "") + ">" + esc(c.label || iaNice(c.key)) + "</option>"; }).join("") +
     "</select></label><button type='button' class='ia-btn ia-sortdir' aria-label='Reverse sort order'>" + (dir > 0 ? "Ascending" : "Descending") + "</button></div>";
@@ -13615,14 +13725,19 @@ function iaLine(el, series, opts){
   });
   [0, Math.floor((dates.length - 1) / 2), dates.length - 1].forEach(function(i, n, arr){
     if (n > 0 && i === arr[n - 1]) return;
-    svg.push("<text class='ia-ax' x='" + x(i).toFixed(1) + "' y='" + (H - 6) + "' text-anchor='" + (n === 0 ? "start" : n === 2 ? "end" : "middle") + "'>" + esc(String(dates[i]).slice(5)) + "</text>");
+    svg.push("<text class='ia-ax' x='" + x(i).toFixed(1) + "' y='" + (H - 6) + "' text-anchor='" + (n === 0 ? "start" : n === 2 ? "end" : "middle") + "'>" + esc(opts.xfmt ? opts.xfmt(dates[i]) : String(dates[i]).slice(5)) + "</text>");
+  });
+  (opts.gaps || []).forEach(function(d){       // days nobody read: a band, so a hole in the line is never taken for a quiet day
+    var i = dates.indexOf(d), w = dates.length < 2 ? 4 : (W - ml - mr) / (dates.length - 1); if (i < 0) return;
+    var a = Math.max(ml, x(i) - w / 2), z = Math.min(W - mr, x(i) + w / 2);
+    svg.push("<rect class='ia-gap' x='" + a.toFixed(1) + "' width='" + (z - a).toFixed(1) + "' y='" + mt + "' height='" + (H - mt - mb) + "'><title>" + esc(d + ": " + tl("not read")) + "</title></rect>");
   });
   if (opts.ref !== undefined && opts.ref > lo && opts.ref < hi)
     svg.push("<line class='ia-base' x1='" + ml + "' x2='" + (W - mr) + "' y1='" + y(opts.ref).toFixed(1) + "' y2='" + y(opts.ref).toFixed(1) + "'/>");
   var annot = (opts.marks ? [] : IA_ANNOT).concat(opts.marks || []);      // a chart with its own marks shows those alone
   annot.forEach(function(a){
     var i = dates.indexOf(a.d); if (i < 0) return;
-    svg.push("<line class='ia-annot' x1='" + x(i).toFixed(1) + "' x2='" + x(i).toFixed(1) + "' y1='" + mt + "' y2='" + (H - mb) + "'><title>" + esc(a.d + ": " + a.t) + "</title></line>");
+    svg.push("<line class='ia-annot" + (a.c ? " m-" + a.c : "") + "' x1='" + x(i).toFixed(1) + "' x2='" + x(i).toFixed(1) + "' y1='" + mt + "' y2='" + (H - mb) + "'><title>" + esc(a.d + ": " + a.t) + "</title></line>");
   });
   var ends = [];
   series.forEach(function(s){
@@ -13668,7 +13783,7 @@ function iaLine(el, series, opts){
         esc(p && p.v !== null && p.v !== undefined ? (opts.yfmt ? opts.yfmt(p.v) : iaFmt(p.v)) : "–") + "</b></div>";
     }).join("");
     var an = annot.filter(function(a){ return a.d === dates[i]; }).map(function(a){ return "<div class='ia-tipnote'>" + esc(a.t) + "</div>"; }).join("");
-    tip.innerHTML = "<div class='ia-tipd'>" + esc(dates[i]) + "</div>" + rows + an;
+    tip.innerHTML = "<div class='ia-tipd'>" + esc(opts.xfmt ? opts.xfmt(dates[i]) : dates[i]) + "</div>" + rows + an;
     tip.style.display = "block";
     var left = (x(i) / W) * r.width;
     tip.style.left = Math.min(Math.max(0, left + 12), r.width - tip.offsetWidth - 4) + "px";
@@ -13889,7 +14004,7 @@ function iaShow(tab, opt){
   var pp = iaPersonaOf(tab);
   if (pp && pp !== IA.persona) { IA.persona = pp; IA.f = iaLoadFilters(pp); iaBuildChrome(); }
   if (IA.evd) iaEvHide();
-  var changed = tab !== IA.tab;
+  var changed = tab !== IA.tab, y = window.scrollY;      // read before the next tab shows: a shorter one clamps it
   IA.tab = tab;
   if (opt.tp) IA.tp = opt.tp; else if (changed && !opt.keepTp) IA.tp = {};
   if (opt.fresh && IA_EXT[tab]) { var fs = iaSec(tab); if (fs) { fs._load = null; fs.innerHTML = ""; } }
@@ -13900,13 +14015,14 @@ function iaShow(tab, opt){
   document.querySelectorAll("#intelScreen > section[data-itab]").forEach(function(s){ s.hidden = s.getAttribute("data-itab") !== tab; });
   try { sessionStorage.setItem("guaq.itab", tab); } catch (e) {}
   iaBuildFilters();
-  iaHashWrite(!opt.nopush && changed);
+  iaHashWrite(!opt.nopush && changed, y);
   workspaceAnalytics();
   if (changed || !IA._counted) { IA._counted = true; iaCount("open"); }
   var fn = IA_EXT[tab] || { overview: iaRenderOverview, watchlist: iaRenderWatchlist, compare: iaRenderCompare, movers: iaRenderMovers, sectors: iaRenderSectors, skills: iaRenderSkills, data: iaRenderData,
              geography: iaRenderGeography, visa: iaRenderVisa, roles: iaRenderRoles, news: iaRenderNews,
              settings: iaRenderSettings }[tab];
   if (fn) fn();
+  iaFamilyRow(tab);
   iaBarExtras();
   iaLayer(IA._layer && IA._layer.el, false);
   window.scrollTo(0, 0);
@@ -14001,7 +14117,7 @@ function iaRenderWatchlist(){
   var sec = iaSec("watchlist");
   if (!IA.built.watchlist) {
     IA.built.watchlist = true;
-    sec.innerHTML = "<div class='ia-head'><h3>Watchlists</h3><p class='sub'>Your tickers and employers, with same-store change. Click a row to compare.</p></div>" +
+    sec.innerHTML = "<div class='ia-head'><h3>Watchlists</h3><p class='sub'>Your tickers and employers, with same-store change. Click a row for its postings.</p></div>" +
       "<div class='ia-controls'><label class='ia-f'><span>List</span><select id='iaWlSel'></select></label>" +
       "<label class='ia-f'><span>Add a ticker or employer</span><span id='iaWlEnt'></span></label>" +
       "<label class='ia-f'><span>New list</span><input id='iaWlNew' maxlength='60' placeholder='List name'></label><button type='button' class='ia-btn' id='iaWlCreate'>Create</button>" +
@@ -14047,7 +14163,7 @@ function iaRenderWatchlist(){
       { key: "chg7", label: "7-day", num: true, fmt: function(r){ return r.chg7 == null ? iaMark(r) : iaDiv(r.chg7, max) + " " + iaPct(r.chg7); } },
       { key: "spark", label: "Trend", fmt: function(r){ return iaSpark(r.spark); }, csv: function(){ return ""; } },
       { key: "rm", label: "", fmt: function(r){ return "<button type='button' class='ia-btn ia-rm' data-k='" + esc(r.key) + "' aria-label='Remove " + esc(r.name) + "'>Remove</button>"; }, csv: function(){ return ""; } }
-    ], rows, { sortKey: "level", csv: "watchlist_" + w.id, onRow: function(r){ IA.compare = [r.key]; IA.built.compareLoaded = false; iaShow("compare"); } });
+    ], rows, { sortKey: "level", csv: "watchlist_" + w.id, onRow: function(r){ iaEvOpen(bfQs(r.key, "opened"), null); } });
     body.querySelectorAll(".ia-rm").forEach(function(b){
       b.onclick = function(ev){
         ev.stopPropagation();
@@ -14149,7 +14265,7 @@ function iaEarnings(){
   iaGet("earnings", {}).then(function(d){
     if (d.available === false) { up.innerHTML = "<div class='intel-note'>" + esc(d.message || "Not available right now.") + "</div>"; return; }
     function chg(r, k, f){ var v = ((r.pre || {})[k] || {})[f]; return v == null ? null : Number(v); }
-    var pick = function(r){ IA.compare = ["T:" + r.symbol]; IA.built.compareLoaded = false; iaShow("compare"); };
+    var pick = function(r){ iaCompareAdd("T:" + r.symbol); };
     var base = [
       { key: "symbol", label: "Ticker" },
       { key: "report_date", label: "Report" },
@@ -14200,7 +14316,7 @@ function iaRenderSectors(){
         { key: "inferred_companies", label: "Inferred employers", num: true }
       ];
       iaTable(tbl, cols, rows, { sortKey: "open_roles", csv: "sectors_" + level, empty: "No classified employers yet.",
-        onRow: function(r){ IA.compare = [keyOf(r)]; IA.built.compareLoaded = false; iaShow("compare"); } });
+        onRow: function(r){ iaCompareAdd(keyOf(r)); } });
       $("iaSeNote").textContent = (d.note || "") + " As of " + (d.as_of || "–") + ".";
       var top = rows.filter(function(r){ return r.open_roles > 0; }).slice(0, 8);
       if (!top.length) { chart.innerHTML = "<div class='intel-note'>No classified employers yet.</div>"; return; }
@@ -14388,8 +14504,8 @@ function iaRenderData(){
     python: "# pip not needed: download guaq_client.py from " + base + "/docs\nfrom guaq_client import Guaq\n\ng = Guaq(api_key=\"guaq_sk_...\")\nnvda = g.intel(\"series\", entity=\"T:NVDA\", days=90)\nmovers = g.intel(\"movers\", kind=\"country\", group=\"sector\", days=7)\nskills = g.intel(\"skill_trends\", days=30)\n\n# Mirror a dataset (skips files whose sha256 already matches)\ng.download_dataset(\"company_daily\", dest=\"./employed\", since=\"2026-10-01\")",
     cli: "export GUAQ_API_KEY=guaq_sk_...\nguaq intel series --entity T:NVDA --days 90\nguaq intel sectors --level industry --days 30\nguaq intel skill_trends --days 30\nguaq datasets\nguaq datasets company_daily --download ./employed --since 2026-10-01",
     polars: "import polars as pl\n\n# After g.download_dataset(\"company_daily\", dest=\"./employed\")\ndf = pl.scan_parquet(\"./employed/company_daily/**/*.parquet\", hive_partitioning=True)\n(df.filter(pl.col(\"ticker\") == \"NVDA\")\n   .select(\"date\", \"company\", \"open_roles\", \"coverage_step\")\n   .sort(\"date\")\n   .collect())",
-    duckdb: "-- After downloading company_daily and entity_map\nSELECT date, sector, SUM(open_roles) AS roles\nFROM read_parquet('employed/company_daily/**/*.parquet', hive_partitioning = true)\nWHERE sector IS NOT NULL AND NOT coverage_step\nGROUP BY ALL\nORDER BY date, sector;",
-    pandas: "import pandas as pd\n\n# pyarrow reads the Hive tree as one table; date comes from the folder names\ndf = pd.read_parquet(\"./employed/ticker_features\")\ndf[df[\"symbol\"] == \"MSFT\"].sort_values(\"date\").tail()"
+    duckdb: "-- After downloading company_daily. Same employers on both days, so a board we added is not counted as hiring.\nWITH d AS (\n  SELECT * FROM read_parquet('employed/company_daily/**/*.parquet', hive_partitioning = true)\n), ours AS (\n  SELECT DISTINCT company FROM d\n  WHERE (coverage_step OR first_seen) AND date > (SELECT MAX(date) FROM d) - 28\n)\nSELECT n.sector, SUM(w.open_roles) AS roles_before, SUM(n.open_roles) AS roles_now,\n       ROUND(100.0 * SUM(n.open_roles) / NULLIF(SUM(w.open_roles), 0) - 100, 1) AS change_pct\nFROM d n JOIN d w ON w.company = n.company AND w.date = n.date - 28\nWHERE n.date = (SELECT MAX(date) FROM d) AND n.observed AND w.observed\n  AND n.sector IS NOT NULL AND n.company NOT IN (SELECT company FROM ours)\nGROUP BY ALL\nORDER BY change_pct DESC;",
+    pandas: "import pandas as pd\n\n# After g.download_dataset(\"ticker_features\", dest=\"./employed\"). date comes from the folder names.\ndf = pd.read_parquet(\"./employed/ticker_features\")\n\n# Only what was known at a moment: join prices to rows on or before it\nknown = df[df[\"knowledge_ts\"] <= pd.Timestamp(\"2026-12-15\", tz=\"UTC\")]\nprint(known[known[\"symbol\"] == \"MSFT\"].sort_values(\"date\").tail())"
   };
   var langs = [["curl", "curl"], ["python", "Python client"], ["cli", "CLI"], ["polars", "polars"], ["duckdb", "DuckDB"], ["pandas", "pandas"]];
   function showLang(l){
@@ -14433,7 +14549,7 @@ function iaRenderData(){
       { key: "bytes", label: "Size", num: true, fmt: function(r){ return r.bytes == null ? "–" : (r.bytes / 1048576).toFixed(1) + " MB"; } }
     ], rows, { empty: "No dataset has been built on this server yet." });
     $("iaDaSetsNote").textContent = "Hive layout: <dataset>/date=YYYY-MM-DD/part-0.parquet, zstd, one file per day; the date lives in the folder name, not in the file. " +
-      "Every file has a sha256 in the catalog, so a mirror only fetches what changed. " +
+      "Every file has a sha256 in the catalog, so a mirror only fetches what changed. A finished day is never rewritten: a correction is a separate file under revisions, and knowledge_ts on each row says when we knew it. " +
       (d.r2 ? "Downloads are served from object storage through short-lived signed links." : "Files are served directly by this server.") +
       (d.generated ? " Catalog built " + d.generated + "." : "");
     var epRows = Object.keys(d.endpoints || {}).map(function(n){ return { name: n, desc: d.endpoints[n] }; });
@@ -14571,7 +14687,7 @@ function loadMovers(){
       { key: "score", label: "Score", num: true }
     ];
     var pfx = { ticker: "T:", sector: "S:", industry: "I:" }[group] || "";
-    var onRow = group === "market" ? null : function(r){ IA.compare = [pfx + r.group]; IA.built.compareLoaded = false; iaShow("compare"); };
+    var onRow = group === "market" ? null : function(r){ iaCompareAdd(pfx + r.group); };
     iaTable(up, cols, d.surges || [], { csv: "surges_" + kind + "_" + group, onRow: onRow, empty: "No surges above the minimum in this window.", win: d });
     iaTable(dn, cols, d.declines || [], { csv: "declines_" + kind + "_" + group, onRow: onRow, empty: "No declines above the minimum in this window.", win: d });
     iaTable($("iaMvNew"), cols.slice(0, 3), d.appeared || [], { csv: "appeared_" + kind, onRow: onRow, empty: "Nothing new above the minimum.", win: d });
@@ -14600,6 +14716,9 @@ function iaRenderGeography(){
     ent.querySelector("input").onchange = loadGeo;
     $("iaGeoViews").appendChild(iaViewBar("geography", function(){ return { entity: ent.value(), level: $("iaGeoLevel").value, days: $("iaGeoDays").value }; },
       function(p){ ent.querySelector("input").value = p.entity || ""; $("iaGeoLevel").value = p.level || "country"; $("iaGeoDays").value = p.days || "30"; loadGeo(); }));
+  }
+  if (IA.geoSeed) {
+    var gi = IA.geoEnt.querySelector("input"); gi.value = iaEntityLabel(IA.geoSeed); gi.setAttribute("data-key", IA.geoSeed); IA.geoSeed = "";
   }
   loadGeo();
 }
@@ -14924,9 +15043,11 @@ var IA_PERSONAS = {
   vc:   { name: "Private markets: VC, PE, angels", short: "Private markets", home: "vc_home",
          blurb: "For venture, private equity, angels, accelerators, family offices and corporate development. How each private portfolio company hires against its peers, which private companies are breaking out, what your thesis looks like on the map, and who is newly competing for your talent.",
          groups: [["Portfolio", ["vc_home", "vc_companies", "vc_company", "vc_peers"]], ["Deal flow", ["vc_screener", "vc_map", "vc_radar"]]] },
-  quant:{ name: "Public markets: funds, quant, research", short: "Public markets", home: "overview",
+  quant:{ name: "Public markets: funds, quant, research", short: "Public markets", home: "brief",
          blurb: "For hedge funds, HFT and quant desks, banks, equity research and macro. Listed tickers, same-store hiring indices, movers, sectors, visa breaks, datasets and the API.",
-         groups: [["Public markets", ["overview", "watchlist", "screener", "compare", "movers", "sectors", "skills"]]] }
+         groups: [["Public markets", ["brief", "overview", "watchlist", "screener", "name", "compare", "movers", "sectors", "skills", "evidence"]]],
+         // Compare is a section of Name. Places and Data stay tools every audience shares; here they are sections too.
+         sub: { compare: "name" }, tools: { geography: "name", data: "evidence" } }
 };
 var IA_TOOLS = ["roles", "geography", "visa", "news", "data", "settings"];
 var IA_EXT_TABS = [
@@ -14950,7 +15071,23 @@ function iaAudienceTabs(p){
   all.forEach(function(t){ if (out.indexOf(t) < 0) out.push(t); });
   return out.filter(function(t){ return !(P.sub || {})[t]; });
 }
-function iaParentTab(t){ for (var p in IA_PERSONAS) if ((IA_PERSONAS[p].sub || {})[t]) return IA_PERSONAS[p].sub[t]; return t; }
+// The rows of sections drawn at the top of a page and of the pages that belong to it.
+var IA_FAMILY = { name: [["name", "One name"], ["compare", "Compare"], ["geography", "Places"]], evidence: [["evidence", "Coverage and changes"], ["data", "Data and API"]] };
+function iaOwnTools(){ var own = IA_PERSONAS[IA.persona].tools || {}; return IA_TOOLS.filter(function(t){ return !own[t]; }); }
+function iaFamilyRow(tab){
+  var sec = iaSec(tab), old = sec && sec.querySelector(".ia-fam"), fam = IA.persona === "quant" && IA_FAMILY[iaParentTab(tab)];
+  if (old) old.remove();
+  if (!sec || !fam) return;
+  sec.insertAdjacentHTML("afterbegin", "<div class='ia-seg ia-fam' role='group' aria-label='Sections'>" + fam.map(function(f){ return "<button type='button' data-fam='" + f[0] + "' aria-pressed='" + (f[0] === tab) + "'>" + esc(tl(f[1])) + "</button>"; }).join("") + "</div>");
+  sec.querySelectorAll(".ia-fam button").forEach(function(b){ b.onclick = function(){
+    var to = b.getAttribute("data-fam"), k = IA.nameKey; if (to === tab) return;
+    if (k && to === "compare" && IA.compare.indexOf(k) < 0 && IA.compare.length < 8) { IA.compare.push(k); IA.built.compareLoaded = false; }     // the name goes along: nobody types it twice
+    if (k && to === "geography") IA.geoSeed = k;
+    iaShow(to);
+    var on = document.querySelector("[data-itab='" + to + "'] .ia-fam [aria-pressed='true']"); if (on) on.focus({ preventScroll: true });
+  }; });
+}
+function iaParentTab(t){ var P = IA_PERSONAS[IA.persona] || {}, own = (P.sub || {})[t] || (P.tools || {})[t]; if (own) return own; for (var p in IA_PERSONAS) if ((IA_PERSONAS[p].sub || {})[t]) return IA_PERSONAS[p].sub[t]; return t; }
 // The tab a person lands on: universities open on the tab of the desk they said they sit at.
 var EDU_DESKS = [["leadership", "Leadership", "edu_home"], ["dean", "Dean or director", "edu_insights"], ["hod", "Head of department", "edu_curriculum"], ["faculty", "Faculty", "edu_curriculum"], ["placement", "Placement office", "edu_outreach"]];
 function iaHome(p){ var d = p === "edu" ? EDU_DESKS.filter(function(x){ return x[0] === iaPrefs("edu").desk; })[0] : null; return d ? d[2] : IA_PERSONAS[p].home; }
@@ -14961,7 +15098,7 @@ function iaPersonaOf(tab){
 }
 function iaTabFilters(tab){
   if (!IA_EXT[tab]) return [];
-  if (tab === "screener") return [];       // ranks the whole listed universe; the page carries its own controls
+  if (["screener", "brief", "name", "evidence"].indexOf(tab) >= 0) return [];       // the whole listed universe, or the reader's list: the page carries its own controls
   if (tab.indexOf("gov_") === 0) return ["region", "peers", "function", "level", "education", "sector"];
   if (tab === "vc_company" || tab === "vc_home") return [];      // whole companies: events and records are not filtered
   if (tab.indexOf("vc_") === 0) return ["region", "function", "sector"];
@@ -15045,7 +15182,7 @@ function iaHashRead(){
   return out;
 }
 function iaHashBase(h){ var i = String(h).indexOf("?"); if (i < 0) return h; var q = new URLSearchParams(h.slice(i + 1)); q.delete("d"); q = q.toString(); return h.slice(0, i) + (q ? "?" + q : ""); }
-function iaHashWrite(push){
+function iaHashWrite(push, y){
   var q = new URLSearchParams(), vis = iaTabFilters(IA.tab);
   vis.forEach(function(k){ if ((IA.f[k] || []).length) q.set("f." + k, (k === "prog" ? IA.f[k].map(eduProgWrite) : IA.f[k]).join("|")); });
   Object.keys(IA.tp).forEach(function(k){ if (IA.tp[k] !== "" && IA.tp[k] != null) q.set("t." + k, IA.tp[k]); });
@@ -15055,7 +15192,7 @@ function iaHashWrite(push){
   IA.hashBase = iaHashBase(h);
   if (location.hash === h) return;
   try {
-    if (push) history.replaceState(Object.assign({}, history.state, { iaY: Math.round(window.scrollY) }), "");     // Back returns to this height
+    if (push) history.replaceState(Object.assign({}, history.state, { iaY: Math.round(y == null ? window.scrollY : y) }), "");     // Back returns to this height
     history[push ? "pushState" : "replaceState"]({ ia: 1 }, "", location.pathname + location.search + h);
   } catch (e) {}
 }
@@ -15499,9 +15636,9 @@ function iaBuildChrome(){
   // Only this audience's pages, in the order its tour walks them; the tools every audience
   // shares sit in a collapsed group under them (open when one of them is the current page).
   function sideHTML(){
-    var own = iaAudienceTabs(IA.persona), toolOn = IA_TOOLS.indexOf(IA.tab) >= 0;
+    var own = iaAudienceTabs(IA.persona), tools = iaOwnTools(), toolOn = tools.indexOf(IA.tab) >= 0;
     return "<div class='ia-sgrp' role='group' aria-label='" + esc(P.short) + " pages'>" + own.map(item).join("") + "</div>" +
-      "<details class='ia-sgrp ia-side-more'" + (toolOn ? " open" : "") + "><summary class='ia-sh'>More tools</summary>" + IA_TOOLS.map(item).join("") + "</details>";
+      "<details class='ia-sgrp ia-side-more'" + (toolOn ? " open" : "") + "><summary class='ia-sh'>More tools</summary>" + tools.map(item).join("") + "</details>";
   }
   if (nav) {
     nav.innerHTML = sideHTML();
@@ -15623,7 +15760,7 @@ function iaCurTab(tab){
   var c = $("iaCurTab"); if (c) c.textContent = iaTabLabel(tab);
   var dn = $("iaDrawerNav"); if (dn) dn.querySelectorAll("[data-itab]").forEach(function(b){ b.setAttribute("aria-current", b.getAttribute("data-itab") === iaParentTab(tab) ? "true" : "false"); });
   // A shared tool reached by link or Back still shows where you are: unfold "More tools".
-  if (IA_TOOLS.indexOf(tab) >= 0) document.querySelectorAll("#iaNav .ia-side-more, #iaDrawerNav .ia-side-more").forEach(function(d){ d.open = true; });
+  if (iaOwnTools().indexOf(tab) >= 0) document.querySelectorAll("#iaNav .ia-side-more, #iaDrawerNav .ia-side-more").forEach(function(d){ d.open = true; });
 }
 // The sticky header's height, so the sticky filter bar sits right under it.
 function iaMeasure(){
@@ -15746,6 +15883,7 @@ function iaEvChips(d){
 function iaEvLoad(qs){
   var el = iaEvEl(), b = $("iaEvB"), rows = [];
   $("iaEvT").textContent = "Postings"; $("iaEvC").innerHTML = ""; $("iaEvN").textContent = ""; $("iaEvCsv").hidden = true;
+  var bp = iaEvParams(qs); if (bp.brief) { bfEvLoad(qs, bp); return; }
   iaLoad(b, function(){ return iaGet("lm_roles", Object.assign(iaEvParams(qs), { limit: 25 }), "ev"); }, function(d){
     if (IA.evd !== qs) return;
     el._d = d; rows = d.roles || [];
@@ -15774,6 +15912,7 @@ function iaEvLoad(qs){
 }
 function iaEvCsv(){
   var qs = IA.evd, d = iaEvEl()._d, btn = $("iaEvCsv"), all = [], cap = Math.min(d.total, 500); if (!qs) return;
+  var bp = iaEvParams(qs); if (bp.brief) { bfEvCsv(bp, d, btn); return; }
   btn.disabled = true;
   (function next(){
     iaGet("lm_roles", Object.assign(iaEvParams(qs), { limit: 100, offset: all.length })).then(function(x){
@@ -16182,9 +16321,11 @@ var IA_TOURS = {
   ],
   quant: [
     { sel: "#iaPersonas", title: "Your workspace", body: "Switch workspace here. Universities, Government and Private markets each have their own pages." },
-    { sel: "#iaNav|#iaBurger", title: "Your pages", body: "Overview, watchlist, screener, compare, movers, sectors and skills. The tools every workspace shares are under More tools." },
+    { sel: "#iaNav|#iaBurger", title: "Your pages", body: "Brief, overview, watchlist, screener, name, movers, sectors, skills and evidence. Compare and places are inside Name. The tools every workspace shares are under More tools." },
+    { tab: "brief", sel: "[data-itab='brief'] .bf-paste|[data-itab='brief'] [data-tour='table']", title: "Your names, unusual ones first", body: "Paste up to 50 tickers or employers. Press any name or number to see the postings opened and closed behind it, and the reads they rest on." },
     { tab: "overview", sel: "[data-itab='overview'] [data-iacard='ov-index']", title: "Same-store hiring index", body: "Change is measured only over employers read on both days, then chained, so coverage growth never reads as hiring." },
-    { tab: "data", sel: "[data-itab='data']", title: "Datasets and API", body: "Export panels and use the API with your key from Data & API." }
+    { tab: "name", sel: "[data-itab='name'] .ia-controls", title: "One name in full", body: "Its line against the sector, events and report dates, what it hires for, and which employers stand behind the ticker." },
+    { tab: "evidence", sel: "[data-itab='evidence'] .bf-paste", title: "Check your universe", body: "Paste up to 1,000 tickers for a verdict on each. Below: read quality by day, our own changes, every price test. Datasets and the API are one tab along." }
   ]
 };
 function iaTour(persona, auto){
@@ -17690,6 +17831,7 @@ iaTab("edu_outreach", function(sec){
 // Both live in the filter bar and in the URL, so every tab, a reload, Back and a copied link agree.
 var GOV_MAX_PEERS = 5, GOV_ANYWHERE = { country: null, state: null, city: null, region: null };
 var GOV_GRADE = { good: "Good base", usable: "Usable base", thin: "Thin base", too_few: "Too few roles" };
+var GOV_MIN_KNOWN = 0.2;     // a share read from fewer of the roles than this says who we know, not who is there
 var GOV_WITHHELD = { thin_base: "too few roles or employers to give a change", place_unreadable: "our daily record cannot place enough of these roles",
   short_history: "needs 30 days of history", none: "no daily record for this view" };
 function govIs(tab){ return String(tab || "").indexOf("gov_") === 0; }
@@ -17883,7 +18025,7 @@ function govChange(d){
   var c = d.change, ok = (d.base || {}).shares_ok;
   if (!c) return { v: "–", s: GOV_WITHHELD.none };
   var why = c.withheld || (ok ? "" : "thin_base");
-  if (why) return { v: "–", s: GOV_WITHHELD[why] + (c.before != null ? ": " + govNum(c.before) + " then, " + govNum(c.after) + " now" : "") };
+  if (why) return { v: "–", s: GOV_WITHHELD[why] + (c.before != null && why === "thin_base" ? ": " + govNum(c.before) + " then, " + govNum(c.after) + " now" : "") };
   return { v: iaChg(c.change), s: govNum(c.before) + " to " + govNum(c.after) + " at the same employers, " + iaDayAfter(c.since, 0) + " to " + iaDayAfter(c.as_of, 0) + ((c.filters_not_applied || []).length ? "; all " + c.filters_not_applied.map(function(k){ return k === "level" ? "levels" : k === "function" ? "functions" : k === "education" ? "degrees" : k; }).join(" and ") : "") };
 }
 // "None since 25 Nov on 80 days read": silence that can be told from missing data.
@@ -17896,9 +18038,9 @@ iaTab("gov_home", function(sec){
     govBase(sec, d);
     if (!d.total) { govNothing(out, d); return; }
     var known = d.total ? (f.known_roles || 0) / d.total : 0;
-    out.innerHTML = govFilterNote(d) + iaKpis([{ k: "Advertised roles", v: govNum(d.total), s: d.share_of_market != null && ok ? iaPc(d.share_of_market, 1) + " of the roles we read" : "on employers' own careers pages" },
+    out.innerHTML = govFilterNote(d) + iaKpis([{ k: "Advertised roles", v: govNum(d.total), s: d.share_of_market != null && ok ? (d.share_of_market < 0.0005 ? "under 0.1%" : iaPc(d.share_of_market, 1)) + " of the roles we read" : "on employers' own careers pages" },
       { k: "30-day change", v: ch.v, s: ch.s, scope: (c.filters_not_applied || []).length ? govFilterText(c.filters_not_applied) : null }, { k: "Employers hiring", v: govNum(b.employers), s: b.top_employer && ok ? "the largest has " + iaPc(b.top_employer.share) + " of the roles" : "" },
-      { k: "Roles at foreign employers", v: ok ? iaPc(f.foreign_share) : "–", s: ok ? "of the " + iaPc(known) + " of roles whose employer's headquarters is on record" : "too few roles to give a share" }], govCtx(d)) +
+      { k: "Roles at foreign employers", v: ok && known >= GOV_MIN_KNOWN ? iaPc(f.foreign_share) : "–", s: !ok ? "too few roles to give a share" : known >= GOV_MIN_KNOWN ? "of the " + iaPc(known) + " of roles whose employer's headquarters is on record" : "the employer's headquarters is on record for only " + iaPc(known) + " of these roles" }], govCtx(d)) +
       (b.grade === "too_few" ? "" : "<div class='gov-wide'>" + iaCard("ghLn", "New roles seen each week") + iaCard("ghCh", "What changed", { sub: c.since ? "Employers, since " + govDate(c.since) + "." : "" }) + "</div><div class='ia-two'>" + iaCard("ghFn", "Function") + iaCard("ghSc", "Sector of the employer") + "</div>") +
       "<div class='ia-two'>" + iaCard("ghEm", "Largest employers") + (b.grade === "too_few" ? "" : iaCard("ghLv", "Experience asked")) + "</div>" + iaCard("ghBr", "One-page briefs", { sub: "A page to hand to a minister or a committee: this region, its peers, what changed. Freeze one to keep its figures as they are on a date." });
     govBriefs($("ghBr"));
@@ -17912,7 +18054,8 @@ iaTab("gov_home", function(sec){
     $("ghLv").insertAdjacentHTML("beforeend", "<p class='sub ia-small'>Entry is intern, graduate or junior, or 0 to 1 years asked. Experienced is a senior title, or 5 years or more." + ((IA.f.level || []).length ? " All levels are shown here, whatever the Level filter says." : "") + "</p>");
     var li = (c.arrived || []).slice(0, 3).map(function(r){ return "<li><b>" + esc(r.company) + "</b> arrived: " + esc(govNum(r.roles)) + (r.roles === 1 ? " role" : " roles") + " now, none on any of the " + esc(r.days_read_before) + " days we read it before " + esc(iaDayAfter(r.first_seen, 0)) + ".</li>"; })
       .concat((c.quiet || []).slice(0, 2).map(function(r){ return "<li><b>" + esc(r.company) + "</b> has gone quiet: " + esc(govNum(r.roles_before)) + " roles before, no roles seen since " + esc(iaDayAfter(r.last_seen, 0)) + ".</li>"; }));
-    $("ghCh").innerHTML = (li.length ? "<ul class='gov-list'>" + li.join("") + "</ul>" : iaEmpty("No employer arrived or went quiet.", govNone(c, "it"))) +
+    $("ghCh").innerHTML = (li.length ? "<ul class='gov-list'>" + li.join("") + "</ul>" : c && c.arrived_total == null ? iaEmpty("Not known here yet", "Our daily record does not name places this small, so it cannot say who arrived or went quiet.")
+      : iaEmpty("No employer arrived or went quiet.", govNone(c, "it"))) +
       (li.length ? "<div class='ia-row'><button type='button' class='ia-btn' data-v='arrived'>All arrivals (" + esc(govNum(c.arrived_total)) + ")</button><button type='button' class='ia-btn' data-v='quiet'>All gone quiet (" + esc(govNum(c.quiet_total)) + ")</button></div>" : "");
     $("ghCh").querySelectorAll("[data-v]").forEach(function(x){ x.onclick = function(){ iaShow("gov_fdi"); iaTPset({ v: x.getAttribute("data-v") }); IA_EXT.gov_fdi(); }; });
     if (ok) govLines($("ghLn"), [IA.f.region].concat(govPeers().slice(0, 3).map(function(p){ return [p]; })));
@@ -18206,6 +18349,42 @@ iaTab("gov_forecast", function(sec){
   };
 });
 
+// "2026-10" is October 2026, "2026-Q3" is Q3 2026.
+function govPeriod(p){
+  var m = /^(\d{4})-(Q\d|\d\d)$/.exec(p || ""); if (!m) return String(p || "");
+  return (m[2].charAt(0) === "Q" ? m[2] : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m[2] - 1]) + " " + m[1];
+}
+// What a statistical office publishes, beside our own line. Two charts with their own axes: the office estimates open
+// vacancies from a survey, we count adverts, and a ratio of the two would mean nothing.
+function govOfficial(el, d){
+  var o = d.official || {}, F = o.figures || [], places = IA.f.region || [], sub = !o.at_this_level && places.some(function(p){ return govKind(p) !== "country"; });
+  var india = places.some(function(p){ return /^(country:india|state:in-)/.test(p); });
+  if (!F.length) {
+    el.innerHTML = iaEmpty("No official vacancy figures here.", india ? "We found no official count of vacancies for India or its states. EPFO counts payroll additions and PLFS counts people in work or looking for it." : "");
+    return;
+  }
+  var said = function(f){ return govNum(f.value) + " vacancies, " + govPeriod(f.period) + (f.flag ? " (" + f.flag + ")" : "") + (f.rse != null ? ", relative standard error " + f.rse + "%" : ""); };
+  var note = function(f){
+    return "<p class='sub ia-small'>" + esc(f.counts || "") + (f.seasonally_adjusted === true ? " Adjusted for the season." : f.seasonally_adjusted === false ? " Not adjusted for the season." : "") +
+      (f.earlier ? " First published as " + esc(govNum(f.earlier.value)) + ", read " + esc(govDate(f.earlier.retrieved_at)) + "." : "") +
+      " " + esc(f.credit) + " Last checked " + esc(govDate(f.checked_at)) + ". <a href='" + esc(f.url) + "' target='_blank' rel='noopener'>Open the source</a></p>";
+  };
+  var lead = (sub ? "<p class='gov-lead'><b>No official figure at this level.</b> These are for the whole country.</p>" : "");
+  if (F.length === 1) {
+    var f = F[0], nm = iaRegionLabel(f.region);
+    el.innerHTML = lead + "<p class='gov-lead'><b>" + esc(nm) + ":</b> " + esc(said(f)) + "</p><div class='ia-two'><div><div class='sec-h'>Open vacancies, official</div><div id='gvO1'></div></div>" +
+      "<div><div class='sec-h'>New roles we saw each week</div><div id='gvO2'></div></div></div>" + note(f) +
+      "<p class='sub ia-small'>Compare the direction, not the size. The office counts every kind of employer; we count roles advertised on employers' own careers pages." +
+      (govFilterText() ? " Your filters apply to our line and not to the official one." : "") + "</p>";
+    iaLine($("gvO1"), [{ name: nm, slot: 1, points: f.points.map(function(p){ return { d: p.period, v: p.value }; }) }], { title: "Open vacancies, official", zero: true, marks: [], xfmt: govPeriod, yfmt: function(v){ return iaFmt(Math.round(v)); } });
+    govLines($("gvO2"), [[f.region]]);
+    return;
+  }
+  el.innerHTML = lead + "<div id='gvOt'></div>" + F.filter(function(f, i){ return F.findIndex(function(g){ return g.source === f.source; }) === i; }).map(note).join("");
+  govTable($("gvOt"), [iaCol("place", "Country", "t"), Object.assign(iaCol("value", "Open vacancies", "n"), { fmt: function(r){ return esc(govNum(r.value)); } }), iaCol("period", "Period", "t"), iaCol("flag", "Note", "t"), iaCol("name", "Source", "t")],
+    F.map(function(f){ return { place: iaRegionLabel(f.region), value: f.value, period: govPeriod(f.period), flag: f.flag || "", name: f.name }; }), { csv: "official_vacancies", all: true }, d);
+}
+
 iaTab("gov_evidence", function(sec){
   sec.innerHTML = govHead("Evidence base", "What the figures for this region rest on, and what they leave out.") + "<div id='gvOut'></div>" + iaHow(["live", "same", "src", "flow"]);
   return function(){
@@ -18216,8 +18395,9 @@ iaTab("gov_evidence", function(sec){
         $("gvOut").innerHTML = iaKpis([{ k: "Advertised roles", v: govNum(d.total), s: "on employers' own careers pages" }, { k: "Employers", v: govNum(b.employers), s: d.boards != null ? "read from " + govNum(d.boards) + " careers boards" : "" },
           { k: "Independent employers", v: govNum(Math.round(b.effective_employers)), s: "what " + govNum(b.employers) + " come to once size is counted" }, { k: "Days read", v: govNum(p.days), s: p.first ? govDate(p.first) + " to " + govDate(p.last) : "no daily record yet" }], govCtx(d)) +
           "<div class='ia-two'><div class='card ia-card' data-tour='grade'><div class='sec-h'>How the base is graded</div><div id='gvG'></div></div>" + iaCard("gvK", "What postings say") + "</div>" +
-          "<div class='ia-two'>" + iaCard("gvT", "Largest employers", { sub: "The ten largest hold " + iaPc(b.top10_share) + " of the roles." }) + iaCard("gvB", "Days our own reading changed") + "</div>" +
-          "<div class='card ia-card'><div class='sec-h'>Who is not in these figures</div><ul class='gov-list'><li>Informal and own-account work, and small firms without a careers page.</li><li>Jobs filled through agencies, referrals, job fairs or notice boards.</li><li>Employers whose site we cannot read yet, some of them large.</li><li>Large cities are over-represented: that is where employers with careers pages advertise.</li><li>These are advertised roles, not vacancies, hires or jobs created." + (IA.f.region.some(function(p){ return /^(country:india|state:in-)/.test(p); }) ? " We found no official count of vacancies for Indian states to set beside them." : "") + "</li></ul></div>";
+          "<div class='ia-two'>" + iaCard("gvT", "Largest employers", { sub: "The ten largest hold " + iaPc(b.top10_share) + " of the roles." }) + iaCard("gvB", "Days our own reading changed") + "</div>" + iaCard("gvO", "Official vacancy figures") +
+          "<div class='card ia-card'><div class='sec-h'>Who is not in these figures</div><ul class='gov-list'><li>Informal and own-account work, and small firms without a careers page.</li><li>Jobs filled through agencies, referrals, job fairs or notice boards.</li><li>Employers whose site we cannot read yet, some of them large.</li><li>Large cities are over-represented: that is where employers with careers pages advertise.</li><li>These are advertised roles, not vacancies, hires or jobs created." + "</li></ul></div>";
+        govOfficial($("gvO"), d);
         $("gvG").innerHTML = "<table class='ia-table gov-grade'><thead><tr><th>Base</th><th class='num'>Roles</th><th class='num'>Employers</th><th class='num'>Independent</th><th>What we show</th></tr></thead><tbody>" +
           (d.grades || []).map(function(g){ return "<tr" + (g.grade === b.grade ? " class='on'" : "") + "><td>" + esc(GOV_GRADE[g.grade]) + "</td><td class='num'>" + g.roles + "+</td><td class='num'>" + g.employers + "+</td><td class='num'>" + g.effective_employers + "+</td><td>Shares and changes</td></tr>"; }).join("") +
           "<tr" + (b.grade === "thin" ? " class='on'" : "") + "><td>Thin base</td><td class='num'>31+</td><td class='num'>any</td><td class='num'>any</td><td>Counts and names only</td></tr><tr" + (b.grade === "too_few" ? " class='on'" : "") + "><td>Too few roles</td><td class='num'>30 or fewer</td><td class='num'>any</td><td class='num'>any</td><td>The postings only</td></tr></tbody></table>" +
@@ -18227,7 +18407,8 @@ iaTab("gov_evidence", function(sec){
         var KN = { tagging: "how we read skills or titles changed", new_boards: "many boards added", coverage_steps: "many boards read differently" };
         $("gvB").innerHTML = (d.breaks || []).length ? "<ul class='gov-list'>" + d.breaks.slice(-8).map(function(x){ return "<li><b>" + esc(govDate(x.d)) + "</b> " + esc((x.kinds || []).map(function(k){ return KN[k] || k; }).join(", ")) + "</li>"; }).join("") + "</ul><p class='sub ia-small'>A step on one of these days is ours, not the employers'." + (d.breaks_complete ? "" : " Board changes are still being counted; only re-reads are listed.") + "</p>" : iaEmpty("None in the record we hold.", "");
         var all = [["Roles", b.roles], ["Employers", b.employers], ["Independent employers", b.effective_employers], ["Careers boards", d.boards], ["Base", GOV_GRADE[b.grade]], ["Largest employer share", b.top_employer ? b.top_employer.share : ""], ["Ten largest share", b.top10_share], ["First day read", p.first], ["Last day read", p.last], ["Days read", p.days], ["First full week", d.first_week]]
-          .concat((d.known || []).map(function(k){ return [k.label + " known", k.share]; })).concat((d.breaks || []).map(function(x){ return ["Reading changed", x.d + " " + (x.kinds || []).join(" ")]; })).map(function(x){ return { k: x[0], v: x[1] == null ? "" : x[1] }; });
+          .concat((d.known || []).map(function(k){ return [k.label + " known", k.share]; })).concat((d.breaks || []).map(function(x){ return ["Reading changed", x.d + " " + (x.kinds || []).join(" ")]; }))
+          .concat(((d.official || {}).figures || []).map(function(f){ return ["Official vacancies, " + iaRegionLabel(f.region) + ", " + govPeriod(f.period) + " (" + f.name + ")", f.value]; })).map(function(x){ return { k: x[0], v: x[1] == null ? "" : x[1] }; });
         var m = [["Region", govName()], ["Filters", govFilterText() || "none"], ["As of", String(d.as_of).slice(0, 10)]];
         $("gvOut").insertAdjacentHTML("beforeend", "<p class='sub ia-small'>States come from the location text, or from the city's state in GeoNames (geonames.org, CC BY 4.0).</p>");
         iaCsvBtn($("gvOut"), "evidence", [{ key: "k", label: "Measure" }, { key: "v", label: "Value" }].concat(m.map(function(x){ return { key: "_" + x[0], label: x[0], csv: function(){ return x[1]; } }; })), all);
@@ -18391,7 +18572,7 @@ iaTab("vc_home", function(sec){
   function draw(d){
     var c = d.companies || {}, ev = d.events || [], n = d.counts || {}, look = (n.suggested || 0) + (n.ambiguous || 0), miss = (n.not_covered || 0), h = "";
     var span = $("vwDays") ? $("vwDays").value : "7";
-    h += "<div class='ia-wk-bar'><span>" + esc(iaN(c.matched) + (c.matched === 1 ? " company, " : " companies, ") + iaN(c.read) + " read in the last 7 days") + ". As of " + esc(iaDayAfter(d.as_of, 0)) + ".</span>" +
+    h += "<div class='ia-wk-bar'><span>" + esc(iaN(c.matched) + (c.matched === 1 ? " company, " : " companies, ") + iaN(c.read) + " read in the last 7 days") + "." + (d.as_of ? " As of " + esc(iaDayAfter(d.as_of, 0)) + "." : "") + "</span>" +
       (look || miss ? " <button type='button' class='ia-numlink' id='vwLook'>" + esc([look ? look + (look === 1 ? " name needs a look" : " names need a look") : "", miss ? miss + " not covered yet" : ""].filter(Boolean).join(", ")) + "</button>" : "") +
       "<span class='ia-wk-ctl'><label class='ia-f'><span>Last</span><select id='vwDays'>" + SPANS.map(function(x){ return "<option value='" + x[0] + "'" + (String(d.days) === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label> <button type='button' class='ia-btn' id='vwManage'>Manage companies</button></span></div>";
     if (d.events_blank) h += iaEmpty("Events are being prepared", "They are computed once a day. Come back tomorrow; the movers below are live.");
@@ -18935,12 +19116,7 @@ iaTab("screener", function(sec){
   function save(){ var o = {}; Object.keys(SC_KEYS).forEach(function(k){ o[k] = S[k] === SC_KEYS[k] ? "" : S[k]; }); iaTPset(o); }
   function set(k, v){ S[k] = v; page = 1; more = []; save(); sync(); load(); }
   function params(p){ return { view: S.view, index: S.index, sector: S.sector, country: S.country, days: S.days, min_roles: S.min, q: S.q.trim(), page: p, limit: scPhone() ? 20 : 50 }; }
-  // A name joins the comparison the reader is building; it never replaces it.
-  function open(t){
-    var k = "T:" + t;
-    if (IA.compare.indexOf(k) < 0) { if (IA.compare.length >= 8) { toast(tl("Eight at most on one chart.")); return; } IA.compare.push(k); }
-    IA.built.compareLoaded = false; iaShow("compare");
-  }
+  function open(t){ iaCompareAdd("T:" + t); }
   var FILTER = { min_roles: "Minimum open roles", country: "Country", index: "Index", sector: "Sector", view: "Show", q: "Search" };
   function empty(el){
     var r = (d.relax || [])[0];
@@ -19007,6 +19183,411 @@ iaTab("screener", function(sec){
   $("scQ").oninput = iaDebounce(function(){ set("q", $("scQ").value); }, 300);
   $("scViews").appendChild(iaViewBar("screener", function(){ return S; }, function(p){ Object.keys(SC_KEYS).forEach(function(k){ S[k] = p[k] == null || p[k] === "" ? SC_KEYS[k] : p[k]; }); set("view", S.view); }));
   return load;
+});
+
+// Brief: one week of the reader's own names, unusual ones first, and the postings behind every number
+// (market_brief.py). The address names the list (t.list), the window, the chips and the as-of day; never the
+// names in it. A list is private to its owner ("<id>.<owner tag>") or shared with an organisation ("s_<id>").
+var BF_WIN = [["7", "7 days"], ["28", "28 days"], ["90", "90 days"]], BF_MAX = 50;
+var BF_EV = { fall: "Hiring fall", freeze: "Openings stopped" };
+var BF_FLAG = { unusual: "Unusual", stopped: "Openings stopped", off: "Not measured" };
+function bfTag(){ var s = iaClerk(), h = 5381; for (var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+function bfDeskUrl(){ return "/api/markets/lists?clerk_id=" + encodeURIComponent(iaClerk()) + iaScopeQS(); }
+function bfPost(body){
+  return authFetch("/api/markets/lists" + iaScopeQS().replace(/^&/, "?"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ clerk_id: iaClerk() }, body)) })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ if (!r.ok) throw iaFail(r, d); return d; }); });
+}
+// Pasted text to entity keys: a ticker or a listed name becomes T:<ticker>, anything else stays as typed and the
+// server says when it knows no such employer. A comma splits a line of tickers, never "Acme, Inc" on its own line.
+function bfParse(text){
+  var lines = String(text || "").split(/[\n;]+/).map(function(s){ return s.trim(); }).filter(Boolean), out = [];
+  var tick = /^\$?[A-Z0-9]{1,10}([.\-][A-Z0-9]{1,4})?$/;
+  lines.forEach(function(l){
+    var parts = l.split(/[,\t]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+    if (parts.length > 1 && lines.length > 1 && !parts.every(function(p){ return tick.test(p); })) parts = [l];
+    parts.forEach(function(p){ var w = p.split(/\s+/); out = out.concat(w.length > 1 && w.every(function(x){ return tick.test(x); }) ? w : [p]); });
+  });
+  var seen = {};
+  return out.map(function(p){
+    if (/^[TPSIMEFNC]:/.test(p)) return p;
+    var q = p.replace(/^\$/, ""), l = q.toLowerCase();
+    var hit = (IA.tickers || []).filter(function(t){ return String(t.ticker).toLowerCase() === l; })[0] || (IA.tickers || []).filter(function(t){ return String(t.name || "").toLowerCase() === l; })[0];
+    return hit ? "T:" + hit.ticker : tick.test(q) && q.length <= 6 ? "T:" + q : q;
+  }).filter(function(k){ var s = k.toLowerCase(); if (seen[s]) return false; seen[s] = 1; return true; });
+}
+function bfNames(keys){ return keys.slice().sort().join("\n") + "\n"; }     // one per line: a name may hold a comma
+// only: {function | country | city | skill | kind: value} keeps the postings behind one figure of the Name page.
+var BF_ONLY = ["function", "country", "city", "skill", "kind"];
+function bfOnly(p){ var o = {}; BF_ONLY.forEach(function(k){ if (p && p[k]) o[k] = p[k]; }); return o; }
+function bfQs(key, state, days, only){ return iaQS(Object.assign({ brief: 1, entity: key, state: state, days: days || 7 }, bfOnly(only))).slice(1); }
+function bfBtn(html, key, state, days, label, only){ return "<button type='button' class='ia-ev' data-ev='" + esc(bfQs(key, state, days, only)) + "' aria-haspopup='dialog' aria-label='" + esc(label) + "'>" + html + "</button>"; }
+function bfEvText(e){
+  var b = e.basis || {};
+  if (e.type === "mass_removal") return iaFmt(b.before - b.after) + " of " + iaFmt(b.before) + " roles gone in a week";
+  if (e.type === "surge" || e.type === "fall") return "Open roles " + iaFmt(b.before) + " to " + iaFmt(b.after) + " in a week (" + iaPct(e.magnitude) + ")";
+  if (e.type === "freeze") return iaFmt(b.opened_2w) + (b.opened_2w === 1 ? " role" : " roles") + " opened in 2 weeks, about " + iaFmt(Math.round(b.expected_2w)) + " expected";
+  if (e.type === "new_geography") return "First roles in " + iaNice(b.place) + ": " + iaFmt(b.roles);
+  if (e.type === "leadership_hiring") return iaFmt(b.lead_now) + " lead and executive roles open, " + iaFmt(b.lead_before) + " four weeks before";
+  return "";
+}
+// A name joins the comparison the reader is building; it never replaces it.
+function iaCompareAdd(k){
+  if (IA.compare.indexOf(k) < 0) { if (IA.compare.length >= 8) { toast(tl("Eight at most on one chart.")); return; } IA.compare.push(k); }
+  IA.built.compareLoaded = false; iaShow("compare");
+}
+iaTab("brief", function(sec){
+  var S = { list: iaTP("list", ""), days: iaTP("days", "7"), chips: String(iaTP("chips", "")).split("|").filter(Boolean) };
+  var linked = iaTP("asof", ""), d = null, temp = null, desk = IA.bfDesk || null;
+  sec.innerHTML = iaHead("Brief", "What changed at your names, and the postings behind every number.") +
+    "<div class='ia-controls'>" + iaField("List", "<select id='bfL'></select>") + "<div class='ia-f'><span>Window</span><div class='ia-seg bf-seg' id='bfW' role='group' aria-label='Window'>" + BF_WIN.map(function(w){ return "<button type='button' data-v='" + w[0] + "'>" + esc(tl(w[1])) + "</button>"; }).join("") + "</div></div>" +
+    "<button type='button' class='ia-btn' id='bfE'>Edit names</button><button type='button' class='ia-btn' id='bfS' hidden></button><button type='button' class='ia-btn' id='bfC'>Copy link</button></div>" +
+    "<div id='bfBox'></div><p class='sc-line' id='bfLine' aria-live='polite'></p><div id='bfK'></div><div class='ia-fchips' id='bfChips' role='group' aria-label='Active filters' hidden></div>" +
+    "<div class='card ia-card' id='bfTc' data-tour='table'><div id='bfT'></div></div><div class='bf-grid' id='bfG' hidden></div>" +
+    iaHow(["same", "A name is unusual when this week stands out from its own earlier weeks after testing every listed name we read together, at a false discovery rate of 10%. A name that is not listed is measured and not tested.", "Opened and closed are the postings we saw appear and go. A posting that goes may be filled, cancelled or moved: we do not know which."]);
+  function mine(){ return iaS("watchlists") || []; }
+  function shared(){ return (desk && desk.lists) || []; }
+  function idOf(l){ return l.shared ? "s_" + l.id : l.id + "." + bfTag(); }
+  // The list the address names, the reader's own first list with names in it, or {private: true}.
+  function cur(){
+    if (temp) return temp;
+    var all = mine().concat(shared());
+    if (S.list) return all.filter(function(l){ return idOf(l) === S.list; })[0] || { priv: true, entities: [] };
+    var own = mine().filter(function(l){ return l.id === IA.wl && l.entities.length; })[0] || all.filter(function(l){ return l.entities.length; })[0];
+    return own || mine()[0] || { id: "default", name: "My watchlist", entities: [] };
+  }
+  function save(l){ iaTPset({ list: l.priv ? S.list : temp ? "" : idOf(l), days: S.days === "7" ? "" : S.days, chips: S.chips.join("|"), asof: d && d.as_of || "" }); }
+  function bar(l){
+    var opt = function(x){ return "<option value='" + esc(idOf(x)) + "'>" + esc(x.name) + " (" + x.entities.length + ")</option>"; };
+    $("bfL").innerHTML = (l.priv ? "<option value=''>Private list</option>" : temp ? "<option value=''>Pasted names</option>" : "") + (shared().length ? "<optgroup label='Yours'>" + mine().map(opt).join("") + "</optgroup><optgroup label='Shared with your organisation'>" + shared().map(opt).join("") + "</optgroup>" : mine().map(opt).join("")) + "<option value='+'>New list…</option>";
+    $("bfL").value = l.priv || temp ? "" : idOf(l);
+    $("bfW").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.days)); });
+    var can = !!(desk && desk.shared && desk.can_write), sb = $("bfS");
+    $("bfE").hidden = !!l.priv || (l.shared && !can);
+    $("bfC").hidden = !!l.priv || !!temp || !l.entities.length;
+    sb.hidden = !!l.priv || !!temp || !can || !l.entities.length;
+    sb.textContent = l.shared ? "Stop sharing" : "Share with my organisation";
+  }
+  function box(l, fresh){          // the paste box: the empty state, and the editor of a list
+    var el = $("bfBox"), none = !l.entities.length;
+    el.innerHTML = "<form class='card ia-card bf-paste'><div class='sec-h'>" + esc(fresh ? "New list" : none ? "Whose hiring do you want to follow?" : "Names in " + l.name) + "</div>" +
+      (fresh ? "<label class='ia-f'><span>List name</span><input id='bfN' maxlength='60' required></label>" : "") +
+      "<label class='ia-f'><span>Paste tickers or employers, one per line, up to " + BF_MAX + "</span><textarea id='bfP' rows='" + (none ? 6 : 8) + "' placeholder='NVDA&#10;INFY&#10;Stripe'></textarea></label>" +
+      "<div class='sc-foot'><button type='submit' class='ia-btn ia-primary'>" + (none || fresh ? "Show the brief" : "Save names") + "</button>" + (none && !fresh ? "" : "<button type='button' class='ia-btn' id='bfX'>Cancel</button>") + "<span class='sub ia-small' id='bfM' role='status'></span></div></form>";
+    if (!fresh) $("bfP").value = l.entities.map(function(k){ return k.slice(0, 2) === "T:" ? k.slice(2) : k; }).join("\n");
+    if ($("bfX")) $("bfX").onclick = function(){ el.innerHTML = ""; $("bfE").focus(); };
+    el.querySelector("form").onsubmit = function(ev){
+      ev.preventDefault();
+      var keys = bfParse($("bfP").value), msg = $("bfM"), name = fresh ? $("bfN").value.trim() : l.name;
+      if (!keys.length) { msg.textContent = tl("Paste at least one name."); $("bfP").focus(); return; }
+      if (keys.length > BF_MAX) { msg.textContent = "That is " + keys.length + " names. A list holds " + BF_MAX + "."; return; }
+      this.querySelector("[type=submit]").disabled = true;
+      var done = function(id){ el.innerHTML = ""; temp = null; S.list = id; S.chips = []; load(); };
+      if (l.shared && !fresh) { bfPost({ id: l.id, name: name, entities: keys }).then(function(){ return loadDesk(true); }).then(function(){ done(S.list); }).catch(function(e){ msg.textContent = e.message; el.querySelector("[type=submit]").disabled = false; }); return; }
+      var s = JSON.parse(JSON.stringify(IA.settings || {})), id = fresh ? (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 32) || "list") : l.id;
+      s.watchlists = s.watchlists || [];
+      while (fresh && s.watchlists.some(function(w){ return w.id === id; })) id += "-2";
+      var w = s.watchlists.filter(function(x){ return x.id === id; })[0];
+      if (w) w.entities = keys; else s.watchlists.push({ id: id, name: name, entities: keys });
+      iaSaveSettings(s, true).then(function(){ IA.wl = id; done(id + "." + bfTag()); }).catch(function(){ done(""); temp = { id: "", name: name, entities: keys }; load(); });   // not saved (a demo, a read-only seat): still shown
+    };
+    if (!none || fresh) (fresh ? $("bfN") : $("bfP")).focus();
+  }
+  function kept(r){
+    var by = {}; S.chips.forEach(function(c){ var i = c.indexOf(":"); (by[c.slice(0, i)] = by[c.slice(0, i)] || []).push(c.slice(i + 1)); });
+    var flags = [r.unusual ? "unusual" : "", r.openings_stopped ? "stopped" : "", (d.not_measured || []).some(function(x){ return x.key === r.key; }) ? "off" : ""];
+    return (!by.sector || by.sector.indexOf(r.sector) >= 0) && (!by.flag || by.flag.some(function(f){ return flags.indexOf(f) >= 0; }));
+  }
+  function chip(c, on){ if (on && S.chips.indexOf(c) < 0) S.chips.push(c); if (!on) S.chips = S.chips.filter(function(x){ return x !== c; }); save(cur()); table(); }
+  function flagBtns(r){
+    return [r.unusual ? "unusual" : "", r.openings_stopped ? "stopped" : ""].filter(Boolean).map(function(f){ return "<button type='button' class='ia-tag sc-flag bf-c' data-c='flag:" + f + "' aria-label='" + esc("Show only: " + BF_FLAG[f]) + "'>" + esc(tl(BF_FLAG[f])) + "</button>"; }).join("");
+  }
+  function name(r){ return r.ticker || iaNice2(r.name); }
+  function chg(r){ var h = scChange(r.change); return h === "–" ? h : bfBtn(h, r.key, "opened", d.days, name(r) + ": change over " + d.days + " days, open the postings behind it"); }
+  function num(r, state, n){ return !n ? iaFmt(n) : bfBtn(iaFmt(n), r.key, state, d.days, name(r) + ": " + n + " " + (state === "open" ? "open" : state) + ", open the postings"); }
+  function who(r){ return "<button type='button' class='sc-open ia-ev' data-ev='" + esc(bfQs(r.key, "opened", d.days)) + "' aria-haspopup='dialog'><b>" + esc(name(r)) + "</b>" + (r.ticker ? " <span class='ia-sub'>" + esc(iaNice2(r.name)) + "</span>" : "") + "</button>"; }
+  var cols = function(){ return [
+    { key: "name", label: "Name", fmt: who, csv: name }, { key: "company", label: "Employer", csvOnly: true, csv: function(r){ return r.name; } },
+    { key: "flag", label: "Flag", fmt: function(r){ return flagBtns(r) || "–"; }, csv: function(r){ return r.unusual ? "unusual" : r.openings_stopped ? "openings stopped" : ""; } },
+    { key: "sector", label: "Sector", fmt: function(r){ return r.sector ? "<button type='button' class='bf-c bf-s' data-c='" + esc("sector:" + r.sector) + "' aria-label='" + esc("Show only " + iaNice(r.sector)) + "'>" + esc(iaNice(r.sector)) + "</button>" : "–"; } },
+    { key: "open_roles", label: "Open roles", num: true, fmt: function(r){ return num(r, "open", r.open_roles); } },
+    { key: "spark", label: "8 weeks", fmt: function(r){ return iaSpark((r.spark || []).map(function(v){ return { v: v }; })); }, csv: function(r){ return (r.spark || []).join(" "); } },
+    { key: "chg_pct", label: d.days + " days", num: true, fmt: chg },
+    { key: "opened", label: "Opened", num: true, fmt: function(r){ return num(r, "opened", r.change.opened); }, csv: function(r){ return r.change.opened; } },
+    { key: "closed", label: "Closed", num: true, fmt: function(r){ return num(r, "closed", r.change.closed); }, csv: function(r){ return r.change.closed; } },
+    { key: "q", label: "q", num: true, fmt: scQ },
+    { key: "before", label: "Base", csvOnly: true, csv: function(r){ return r.change.before; } }, { key: "mark", label: "Withheld because", csvOnly: true, csv: function(r){ return r.change.mark_text || ""; } }]; };
+  function table(all){
+    var el = $("bfT"), rows = (d.rows || []).filter(kept), shown = cols().filter(function(c){ return !c.csvOnly; }), cb = $("bfChips");
+    cb.hidden = !S.chips.length;
+    cb.innerHTML = S.chips.map(function(c){ var i = c.indexOf(":"), l = c.slice(0, i) === "flag" ? tl(BF_FLAG[c.slice(i + 1)] || "") : iaNice(c.slice(i + 1)); return "<button type='button' class='ia-fchip on' data-c='" + esc(c) + "' aria-label='" + esc("Remove filter " + l) + "'>" + esc(l) + " <span aria-hidden='true'>\u00d7</span></button>"; }).join("");
+    cb.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ chip(b.getAttribute("data-c"), false); var n = $("bfChips").querySelector("button") || $("bfT").querySelector("button"); if (n) n.focus(); }; });
+    if (!rows.length) { el.innerHTML = (d.rows || []).length ? iaEmpty("No names match", "Remove a filter above.") : iaEmpty("None of these names is in the index", "The reasons are below."); return; }
+    el.innerHTML = (scPhone()
+      ? "<ul class='sc-list bf-list'>" + rows.slice(0, all ? rows.length : 20).map(function(r){ var c = r.change; return "<li><div class='l'>" + who(r) + flagBtns(r) + "</div><div class='r'>" + chg(r) + "</div><small>" + num(r, "open", r.open_roles) + " open · " + num(r, "opened", c.opened) + " opened · " + num(r, "closed", c.closed) + " closed</small></li>"; }).join("") + "</ul>"
+      : "<div class='ia-tablewrap' tabindex='0'><table class='ia-table sc-table'><thead><tr>" + shown.map(function(x){ return "<th" + (x.num ? " class='num'" : "") + (x.key === "q" ? " title='" + esc(tl("False discovery rate over every name tested this week. 0.10 or less is flagged.")) + "'" : "") + ">" + esc(tl(x.label)) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        rows.map(function(r){ return "<tr>" + shown.map(function(x){ return "<td" + (x.num ? " class='num'" : "") + ">" + x.fmt(r) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>") +
+      "<div class='sc-foot'><span class='ia-sub'>" + iaFmt(rows.length) + " of " + iaFmt(d.rows.length) + " names</span>" + (scPhone() && !all && rows.length > 20 ? "<button type='button' class='ia-btn' id='bfAll'>Show all</button>" : "") + (iaCan("export") ? "<button type='button' class='ia-btn' id='bfCsv'>Download CSV</button>" : "") + "</div>";
+    el.querySelectorAll(".bf-c").forEach(function(b){ b.onclick = function(){ chip(b.getAttribute("data-c"), true); }; });
+    if ($("bfAll")) $("bfAll").onclick = function(){ table(true); el.querySelectorAll(".sc-open")[20].focus(); };
+    if ($("bfCsv")) $("bfCsv").onclick = function(){ iaCsv("brief_" + d.as_of, cols(), rows); };
+  }
+  function news(items){ return items.map(function(i){ var u = iaHref(i.link || i.url); return "<li><time datetime='" + esc(i.published || "") + "'>" + esc(iaDayAfter(iso(i.published || i.fetched_at), 0)) + "</time><div><b>" + esc(i.name || "") + "</b> " + (u === "#" ? esc(i.title) : "<a href='" + esc(u) + "' target='_blank' rel='noopener noreferrer'>" + esc(i.title) + "</a>") + (i.source ? " <span class='ia-sub'>" + esc(i.source) + "</span>" : "") + "</div></li>"; }).join(""); }
+  function iso(v){ var t = new Date(v); return isNaN(t) ? "" : t.toISOString(); }
+  function cards(){
+    var g = $("bfG"), ev = d.events || [], off = d.not_measured || [], rep = d.reports || [];
+    var evLi = function(e){ return "<li><time datetime='" + esc(e.date) + "'>" + esc(iaDayAfter(e.date, 0)) + "</time><div><button type='button' class='sc-open ia-ev' data-ev='" + esc(bfQs(e.key, "opened", d.days)) + "' aria-haspopup='dialog'><b>" + esc(iaNice2(e.name)) + "</b></button> " + esc(tl(BF_EV[e.type] || (IA_EV[e.type] || [iaNice(e.type)])[0])) + ". <span class='ia-sub'>" + esc(bfEvText(e)) + "</span></div></li>"; };
+    g.hidden = false;
+    g.innerHTML = iaCard("bfEv", "Events in the last " + (d.events_days || 28) + " days") + iaCard("bfOff", "Not measured") + iaCard("bfRep", "Coming reports") + iaCard("bfNews", "Headlines");
+    $("bfEv").innerHTML = !ev.length ? iaEmpty("Nothing new seen", "No unusual week, new place or run of senior hiring at these names.") : "<ul class='bf-ul'>" + ev.slice(0, 8).map(evLi).join("") + "</ul>" + (ev.length > 8 ? "<button type='button' class='ia-btn' id='bfEvM'>Show all " + ev.length + "</button>" : "");
+    if ($("bfEvM")) $("bfEvM").onclick = function(){ $("bfEv").innerHTML = "<ul class='bf-ul'>" + ev.map(evLi).join("") + "</ul>"; $("bfEv").querySelectorAll("button")[8].focus(); };
+    $("bfOff").innerHTML = !off.length ? iaEmpty("Every name was measured", "") : "<ul class='bf-ul bf-off'>" + off.map(function(x){ return "<li><b>" + esc(iaNice2(x.name)) + "</b><span class='ia-sub'>" + esc(x.why || "") + "</span></li>"; }).join("") + "</ul>";
+    $("bfRep").innerHTML = !d.reports_available ? iaEmpty("The earnings calendar is not reachable", "Everything else here is complete.") : !rep.length ? iaEmpty("No report in the next 45 days", "Of the listed names here, on the calendar we read.") :
+      "<ul class='bf-ul'>" + rep.map(function(r){ return "<li><time datetime='" + esc(r.report_date) + "'>" + esc(iaDayAfter(r.report_date, 0)) + "</time><div><b>" + esc(r.symbol) + "</b> <span class='ia-sub'>" + (r.days_to_report === 0 ? "today" : r.days_to_report === 1 ? "tomorrow" : "in " + r.days_to_report + " days") + "</span></div></li>"; }).join("") + "</ul>";
+    var hl = d.headlines || [];
+    $("bfNews").innerHTML = "<ul class='bf-ul' id='bfNl'>" + news(hl) + "</ul>" + ((d.rows || []).length ? "<div class='ia-controls bf-nw'>" + iaField("Headlines for", "<select id='bfNs'>" + d.rows.map(function(r){ return "<option value='" + esc(r.key) + "'>" + esc(name(r)) + "</option>"; }).join("") + "</select>") + "<button type='button' class='ia-btn' id='bfNb'>Get</button></div><p class='sub ia-small' id='bfNm' role='status'>" + (hl.length ? "" : esc(tl("None fetched yet for these names."))) + "</p>" : "");
+    if ($("bfNb")) $("bfNb").onclick = function(){
+      var b = this, k = $("bfNs").value, n = $("bfNs").selectedOptions[0].textContent; b.disabled = true; $("bfNm").textContent = tl("Loading…");
+      iaGet("news", { entity: k }).then(function(x){ var it = (x.items || []).slice(0, 5).map(function(i){ return Object.assign({ name: n, fetched_at: x.fetched_at }, i); }); $("bfNl").innerHTML = news(it); $("bfNm").textContent = it.length ? "" : x.error || "No recent headline for " + n + "."; b.disabled = false; }, function(e){ $("bfNm").textContent = e.message; b.disabled = false; });
+    };
+  }
+  function top(l){
+    var n = d.numbers || {}, c = n.change || {}, was = linked && linked !== d.as_of ? " This link was made on figures as of " + linked + "." : "";
+    $("bfLine").innerHTML = (d.quiet ? "<b>A quiet week.</b> Nothing unusual at these names and nothing new seen." : "<b>" + iaFmt(n.unusual) + "</b> of " + iaFmt(n.tested) + " tested names " + (n.unusual === 1 ? "is" : "are") + " unusual this week.") +
+      (d.not_measured.length ? " " + iaFmt(d.not_measured.length) + (d.not_measured.length === 1 ? " was" : " were") + " not measured." : "") + " <span class='ia-sub'>As of " + esc(d.as_of || "–") + "." + esc(was) + "</span>";
+    $("bfK").innerHTML = iaKpis([{ k: "Open roles", v: iaFmt(n.open_roles), s: "at " + iaFmt(d.rows.length) + (d.rows.length === 1 ? " name" : " names") },
+      { k: "Change, " + d.days + " days", v: c.before == null ? "–" : c.chg_pct == null ? iaFmt(c.before) + " to " + iaFmt(c.after) : iaPct(c.chg_pct), s: c.before == null ? "no employer read at both ends" : iaFmt(c.before) + " to " + iaFmt(c.after) + " on the same " + iaFmt(c.employers) + " of " + iaFmt(c.of) + " employers" },
+      { k: "Unusual this week", v: iaFmt(n.unusual), s: "of " + iaFmt(n.tested) + " tested" }, { k: "Measured", v: iaFmt(n.measured) + " of " + iaFmt(d.names), s: "names read at both ends" }]);
+  }
+  function clear(on){ ["bfK", "bfChips", "bfTc", "bfG"].forEach(function(i){ $(i).hidden = on; }); if (on) $("bfLine").textContent = $("bfT").innerHTML = ""; }
+  function loadDesk(again){
+    if (desk && !again) return Promise.resolve(desk);
+    return authFetch(bfDeskUrl()).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(x){ return desk = IA.bfDesk = x || { lists: [], can_write: false, shared: false }; });
+  }
+  function load(){
+    var ready = desk ? Promise.resolve() : loadDesk();
+    if (!desk) { clear(false); $("bfG").hidden = true; $("bfT").innerHTML = iaSkel(6); }
+    ready.then(function(){
+      var l = cur(); bar(l); d = null;
+      if (l.priv) { clear(true); $("bfBox").innerHTML = "<div class='card ia-card' id='bfPriv'>" + iaEmpty("This list is private", "Ask the person who sent the link to share the list with your organisation.") + "<button type='button' class='ia-btn' id='bfO'>Open my own list</button></div>"; $("bfO").onclick = function(){ S.list = ""; S.chips = []; $("bfBox").innerHTML = ""; load(); }; return; }
+      if (!l.entities.length) { clear(true); box(l); return; }
+      clear(false); $("bfG").hidden = true; $("bfChips").hidden = true; $("bfK").innerHTML = ""; $("bfLine").textContent = "";
+      iaLoad($("bfT"), function(){ return iaGet("brief", { entity: bfNames(l.entities), days: S.days }, "bf"); }, function(x){ d = x; top(l); table(); cards(); save(l); });
+    });
+  }
+  $("bfL").onchange = function(){ if (this.value === "+") { bar(cur()); box({ name: "", entities: [] }, true); return; } temp = null; S.list = this.value; S.chips = []; linked = ""; $("bfBox").innerHTML = ""; var m = mine().filter(function(l){ return idOf(l) === S.list; })[0]; if (m) IA.wl = m.id; load(); };
+  $("bfW").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ S.days = b.getAttribute("data-v"); load(); }; });
+  $("bfE").onclick = function(){ box(cur()); };
+  $("bfC").onclick = function(){
+    var say = cur().shared ? "Link copied. Your organisation can open it." : "Link copied. This list is private to you until you share it.", u = location.href;
+    try { navigator.clipboard.writeText(u).then(function(){ toast(say); }, function(){ window.prompt("Copy this link", u); }); } catch (e) { window.prompt("Copy this link", u); }
+  };
+  $("bfS").onclick = function(){
+    var l = cur(), b = this; b.disabled = true;
+    (l.shared ? bfPost({ id: l.id, remove: true }).then(function(){ return ""; }) : bfPost({ name: l.name, entities: l.entities }).then(function(x){ return "s_" + x.list.id; }))
+      .then(function(id){ return loadDesk(true).then(function(){ S.list = id; toast(id ? "Shared with your organisation" : "No longer shared"); load(); }); })
+      .catch(function(e){ toast(e.message); }).then(function(){ b.disabled = false; });
+  };
+  return load;
+});
+// The drawer behind a row: the postings of its own window, the reads they rest on, and how they add up.
+var BF_ST = [["opened", "Opened"], ["closed", "Closed"], ["open", "Open now"]];
+function bfEvRow(r){
+  var u = iaHref(r.url), t = iaNice2(r.title), day = function(v){ return iaDayAfter(v, 0); };
+  return "<li><div class='ia-ev-t'>" + (u !== "#" ? "<a href='" + esc(u) + "' target='_blank' rel='noopener noreferrer'>" + esc(t) + "</a>" : "<b>" + esc(t) + "</b>") + "</div><div class='ia-ev-m'>" + [iaNice2(r.company), r.location || "Place not stated", r.level ? iaNice(r.level) : ""].filter(Boolean).map(function(x){ return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" +
+    "<div class='ia-ev-w'>First seen " + esc(day(r.first_seen)) + (r.open ? ", last seen " + esc(day(r.last_seen)) : ", closed " + esc(day(r.closed_on)) + (r.reason ? ": " + esc(r.reason) : "")) + "</div></li>";
+}
+function bfEvLoad(qs, p){
+  var el = iaEvEl(), b = $("iaEvB"), rows = [];
+  var only = bfOnly(p), part = Object.keys(only)[0];
+  var ask = function(o){ return iaGet("brief_roles", Object.assign({ entity: p.entity + "\n", state: p.state, days: p.days, limit: 25, offset: o || null }, only), o ? null : "ev"); };
+  iaLoad(b, function(){ return ask(0); }, function(d){
+    if (IA.evd !== qs) return;
+    el._d = d; rows = d.roles || [];
+    $("iaEvT").textContent = d.ticker || iaNice2(d.name);
+    $("iaEvC").innerHTML = "<span class='ia-tag'>" + esc(d.days + " days to " + iaDayAfter(d.as_of, 0)) + "</span>" + (d.ticker ? "<span class='ia-tag'>" + esc(iaNice2(d.name)) + "</span>" : "") + (part ? "<span class='ia-tag on'>" + esc(nmLabel(part, only[part])) + "</span>" : "");
+    $("iaEvCsv").hidden = !rows.length || !iaCan("export");
+    var c = d.change || {}, cos = d.employers || [];
+    b.innerHTML = (part ? "<p class='bf-tie'>" + esc(d.tie.text) + "</p>" : "<p class='bf-tie'><b>" + (c.before == null ? "–" : iaFmt(c.before) + " to " + iaFmt(c.after) + " roles") + "</b> " + scChange(c) + "<br>" + esc(d.tie.text) + "</p>") +
+      (part === "kind" ? "" : "<div class='ia-seg' role='group' aria-label='Postings'>" + BF_ST.map(function(s){ return "<button type='button' data-s='" + s[0] + "' aria-pressed='" + (s[0] === d.state) + "'>" + esc(tl(s[1])) + " " + iaFmt(d.counts[s[0]]) + "</button>"; }).join("") + "</div>") +
+      (rows.length ? "<ul class='ia-ev-l'>" + rows.map(bfEvRow).join("") + "</ul><button type='button' class='ia-btn' id='iaEvM'></button>" : iaEmpty("None in this window", "")) +
+      "<details class='ia-sub bf-reads'><summary>The reads behind it</summary><div class='ia-tablewrap' tabindex='0'><table class='ia-table'><thead><tr><th>Employer</th><th>Read</th><th class='num'>Roles</th></tr></thead><tbody>" +
+      cos.slice(0, 40).map(function(x){ return "<tr><td>" + esc(iaNice2(x.company)) + "</td><td>" + esc(iaDayAfter(x.from, 0) + " and " + iaDayAfter(x.to, 0)) + "</td><td class='num'>" + (x.compared ? iaFmt(x.before) + " to " + iaFmt(x.after) : esc(tl("left out"))) + "</td></tr>"; }).join("") + "</tbody></table></div>" + (cos.length > 40 ? "<p class='sub ia-small'>And " + (cos.length - 40) + " more employers.</p>" : "") +
+      "<div class='ia-tablewrap' tabindex='0'><table class='ia-table'><thead><tr><th>Day</th><th class='num'>Read completely</th><th class='num'>In part</th></tr></thead><tbody>" + (d.reads || []).map(function(x){ return "<tr><td>" + esc(iaDayAfter(x.date, 0)) + "</td><td class='num'>" + iaFmt(x.complete) + " of " + iaFmt(x.employers) + "</td><td class='num'>" + iaFmt(x.partial) + "</td></tr>"; }).join("") + "</tbody></table></div></details>" +
+      "<div class='sc-foot'>" + (IA.tab === "name" ? "" : "<button type='button' class='ia-btn' id='bfNm1'>Open its page</button>") + "<button type='button' class='ia-btn' id='bfCmp'>Add to comparison</button></div>";
+    b.scrollTop = 0;
+    if ($("bfNm1")) $("bfNm1").onclick = function(){ iaNameOpen(d.key); };
+    $("bfCmp").onclick = function(){ iaCompareAdd(d.key); };
+    b.querySelectorAll("[data-s]").forEach(function(s){ s.onclick = function(){
+      IA.evd = bfQs(p.entity, s.getAttribute("data-s"), p.days, only); iaHashWrite(false);
+      bfEvLoad(IA.evd, iaEvParams(IA.evd)); el._seg = s.getAttribute("data-s");
+    }; });
+    if (el._seg) { var on = b.querySelector("[data-s='" + el._seg + "']"); el._seg = ""; if (on) on.focus(); }
+    function more(){
+      var m = $("iaEvM"); if (!m) return;
+      m.hidden = rows.length >= d.total; m.disabled = false; m.textContent = "Show " + Math.min(25, d.total - rows.length) + " more";
+      m.onclick = function(){ m.disabled = true; ask(rows.length).then(function(n){
+        if (IA.evd !== qs) return;
+        var first = rows.length; rows = rows.concat(n.roles || []); b.querySelector(".ia-ev-l").insertAdjacentHTML("beforeend", (n.roles || []).map(bfEvRow).join(""));
+        if (!(n.roles || []).length) { m.hidden = true; return; }
+        more(); var a = b.querySelectorAll(".ia-ev-l>li")[first]; a = a && a.querySelector("a"); if (a) a.focus();
+      }).catch(function(e){ m.disabled = false; toast((e && e.message) || "Could not load more."); }); };
+    }
+    more();
+  });
+}
+function bfEvCsv(p, d, btn){
+  var all = [], cap = Math.min(d.total, 500); btn.disabled = true;
+  (function next(){
+    iaGet("brief_roles", Object.assign({ entity: p.entity + "\n", state: p.state, days: p.days, limit: 100, offset: all.length || null }, bfOnly(p))).then(function(x){
+      all = all.concat(x.roles || []);
+      if (all.length < cap && (x.roles || []).length) { next(); return; }
+      btn.disabled = false; if (d.total > cap) toast("The file holds the newest " + all.length + " of " + d.total + ".");
+      iaCsv("postings_" + (d.ticker || "employer") + "_" + p.state, [["Title", "title"], ["Employer", "company"], ["Location", "location"], ["Level", "level"], ["First seen", "first_seen"], ["Last seen", "last_seen"], ["Closed on", "closed_on"], ["Reason", "reason"], ["Link", "url"]].map(function(c){ return { label: c[0], key: c[1] }; }), all);
+    }).catch(function(e){ btn.disabled = false; toast((e && e.message) || "Could not download."); });
+  })();
+}
+
+// ---- Name: one company on one screen ----------------------------------------------------------
+function iaNameOpen(k){ IA.nameKey = k; iaShow("name", { tp: { n: k } }); }
+var NM_KIND = { growth: "New seats (our proxy)", replacement: "Replacements (our proxy)" };
+function nmLabel(field, v){
+  if (field === "kind") return tl(NM_KIND[v] || v);
+  if (field === "country") return /^[a-z]{2}$/i.test(v) ? countryName(v.toLowerCase()) : v === "unspecified" ? tl("Place not stated") : iaNice(v);
+  if (field === "skill") return v === v.toLowerCase() && v.length > 3 ? iaNice(v) : v;
+  return iaNice(v);
+}
+function nmPp(v){ return v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1); }
+var NM_MARK = { ours: "Our own change", event: "Event", report: "Report date" };
+iaTab("name", function(sec){
+  var S = {}, d = null;
+  sec.innerHTML = iaHead("Name", "One company: its hiring line, what moved, and who is behind the ticker.") +
+    "<div class='ia-controls'>" + "<label class='ia-f'><span>Ticker or employer</span><span id='nmEnt'></span></label>" +
+    "<div class='ia-f'><span>Window</span><div class='ia-seg bf-seg' id='nmW' role='group' aria-label='Window'>" + ["30", "90", "180"].map(function(w){ return "<button type='button' data-v='" + w + "'>" + w + " days</button>"; }).join("") + "</div></div></div>" +
+    "<div id='nmOut' data-tour='name'></div>" +
+    iaHow(["same", "The sector line is the median, day by day, of the other listed names in the same sector that had at least 30 roles when the window opened.",
+      "Shares are of the roles open now. A shift is the last 7 days against the 28 before, in points of share; it is left out when our own reading or tagging changed inside those weeks.",
+      "Growth against replacement is our proxy, not something an employer states. Its rule and both counts are on the card."]);
+  $("nmEnt").appendChild(iaEntityInput("Ticker (NVDA) or company", function(k){ set(k); }));
+  $("nmW").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ S.days = b.getAttribute("data-v"); load(); }; });
+  function first(){ var w = iaWatchlist(); return (w && w.entities[0]) || ((IA.tickers || [])[0] ? "T:" + IA.tickers[0].ticker : ""); }
+  function set(k){ S.key = IA.nameKey = k; load(); }
+  function who(){ return d.ticker || iaNice2(d.name); }
+  function open(n, state, only, label, days){ return !n ? iaFmt(n) : bfBtn(iaFmt(n), d.key, state, days || 7, who() + ", " + label + ": " + iaFmt(n) + ", open the postings", only); }
+  function card(id, c, field, head){
+    var rows = c.rows || [];
+    if (!rows.length) { $(id).innerHTML = iaEmpty("Nothing to show", "No open role here carries this."); return; }
+    iaTable($(id), [{ key: "key", label: head, fmt: function(r){ var t = r.label || nmLabel(field, r.key); return esc(t) + (r.category ? " <span class='ia-sub'>" + esc(r.category) + "</span>" : ""); }, csv: function(r){ return r.label || r.key; } },
+      { key: "roles", label: "Open roles", num: true, fmt: function(r){ var o = {}; o[field] = r.key; return open(r.roles, "open", o, r.label || nmLabel(field, r.key)); } },
+      { key: "share", label: "Share", num: true, fmt: function(r){ return r.share == null ? "–" : r.share.toFixed(1) + "%"; } },
+      { key: "shift_pp", label: "Shift, points", num: true, fmt: function(r){ return esc(nmPp(r.shift_pp)); } }], rows, { all: true, csv: "name_" + field });
+    $(id).insertAdjacentHTML("beforeend", "<p class='sub ia-small'>" + (c.groups > rows.length ? "The largest of " + iaFmt(c.groups) + ", and any that moved most. " : "") + (c.why ? esc(c.why.charAt(0).toUpperCase() + c.why.slice(1)) + "." : "") + "</p>");
+  }
+  function marks(){
+    return d.change_log.filter(function(c){ return c.in_window; }).map(function(c){ return { d: c.date, t: "Our own change: " + c.what, c: "ours" }; })
+      .concat(d.board_changes.map(function(c){ return { d: c.date, t: "Our own change: " + c.what, c: "ours" }; }))
+      .concat(d.events.map(function(e){ return { d: e.date, t: "Event: " + bfEvText(e), c: "event" }; }))
+      .concat(d.reports.filter(function(r){ return r.past; }).map(function(r){ return { d: r.date, t: "Earnings report", c: "report" }; }));
+  }
+  function draw(){
+    var o = $("nmOut"), e = d.entities, g = d.growth, c7 = d.changes["7"] || {}, line = d.line, next = d.reports.filter(function(r){ return !r.past; })[0];
+    var chg = function(n){ var c = d.changes[n]; if (!c) return null; return { k: "Change, " + n + " days", v: c.chg_pct == null ? "–" : iaPct(c.chg_pct), s: c.chg_pct == null ? c.mark_text || "not measured" : iaFmt(c.before) + " to " + iaFmt(c.after) + " on the same employers", ev: c.chg_pct == null ? "" : bfQs(d.key, "opened", n) }; };
+    o.innerHTML = "<div class='nm-id'><h4>" + esc(iaNice2(d.name)) + (d.ticker ? " <span class='ia-tag'>" + esc(d.ticker) + "</span>" : "") + "</h4><p class='sub ia-small'>" +
+        esc([d.exchange, d.sector && iaNice(d.sector), d.industry && d.industry !== d.sector ? iaNice(d.industry) : "", d.indices.map(function(x){ return x.index; }).join(", ")].filter(Boolean).join(" · ")) + "</p></div>" +
+      (e.mostly_not_issuer ? "<p class='nm-warn' role='note'><b>" + Math.round(e.not_issuer_share * 100) + "% of these roles belong to an entity that is not the issuer.</b> Read the line as that entity's hiring. The employers are listed below.</p>" : "") +
+      iaKpis([{ k: "Open roles", v: iaFmt(e.open_roles), s: "at " + iaFmt(e.rows.length) + (e.rows.length === 1 ? " employer" : " employers"), ev: e.open_roles ? bfQs(d.key, "open", 7) : "" }].concat(["7", "28", "90"].map(chg).filter(Boolean))) +
+      iaCard("nmL", "Same-store hiring line", { sub: d.unread_days ? iaFmt(d.unread_days) + " of " + iaFmt(line.length) + " days were not read completely." : "Every day in this window was read completely." }) +
+      "<div class='bf-grid'>" + iaCard("nmF", "What it hires for") + iaCard("nmP", "Where") + iaCard("nmS", "Skills and vendors") + iaCard("nmG", "Growth against replacement") + "</div>" +
+      iaCard("nmE", "Employers and boards behind " + (d.ticker || "this name")) +
+      "<div class='bf-grid'>" + iaCard("nmV", "Events and reports") + iaCard("nmC", "Our own changes") + "</div>";
+    var pts = function(k){ return line.map(function(p){ return { d: p.d, v: p[k] }; }); }, med = line.some(function(p){ return p.median != null; });
+    iaLine($("nmL"), line.length ? [{ name: who(), slot: 1, points: pts("index") }].concat(med ? [{ name: "Sector median", slot: 3, points: pts("median") }] : []) : [],
+      { title: who() + " same-store index", ref: 100, marks: marks(), gaps: line.filter(function(p){ return p.read === "none"; }).map(function(p){ return p.d; }), empty: "No measured day in this window." });
+    if (line.length) $("nmL").insertAdjacentHTML("beforeend", "<div class='ia-legend nm-marks'>" + Object.keys(NM_MARK).map(function(k){ return "<span><i class='m-" + k + "'></i>" + esc(tl(NM_MARK[k])) + "</span>"; }).join("") + "<span><i class='m-gap'></i>" + esc(tl("Not read")) + "</span></div>" +
+      "<p class='sub ia-small'>" + (d.sector_line.why ? "No sector line: " + esc(d.sector_line.why) + "." : "Sector median of " + iaFmt(d.sector_line.names) + " other names.") + "</p>");
+    card("nmF", d.functions, "function", "Function"); card("nmS", d.skills, "skill", "Skill or vendor");
+    var pl = $("nmP"); pl.innerHTML = "<div class='ia-seg' role='group' aria-label='Level'><button type='button' data-l='countries' aria-pressed='true'>Countries</button><button type='button' data-l='cities' aria-pressed='false'>Cities</button></div><div id='nmPt'></div>";
+    pl.querySelectorAll("[data-l]").forEach(function(b){ b.onclick = function(){
+      pl.querySelectorAll("[data-l]").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); var l = b.getAttribute("data-l"); card("nmPt", d[l], l === "cities" ? "city" : "country", l === "cities" ? "City" : "Country"); }; });
+    card("nmPt", d.countries, "country", "Country");
+    $("nmG").innerHTML = "<p><span class='ia-tag inf'>Our proxy</span> <span class='sub'>Roles opened in the last " + g.days + " days.</span></p>" +
+      (g.why ? iaEmpty("No split shown", g.why.charAt(0).toUpperCase() + g.why.slice(1) + ".") : "<div class='nm-two'><div><b>" + open(g.growth, "opened", { kind: "growth" }, "new seats", g.days) + "</b><span>New seats</span></div><div><b>" + open(g.replacement, "opened", { kind: "replacement" }, "replacements", g.days) + "</b><span>Replacements</span></div></div>") +
+      "<p class='sub ia-small'>" + esc(g.rule) + "</p>";
+    iaTable($("nmE"), [{ key: "company", label: "Employer", fmt: function(r){ return esc(iaNice2(r.company)) + (r.issuer ? "" : " <span class='ia-tag warn'>" + esc(tl("Not the issuer")) + "</span>"); } }, { key: "roles", label: "Open roles", num: true, fmt: function(r){ return iaFmt(r.roles); } },
+      { key: "share", label: "Share", num: true, fmt: function(r){ return r.share == null ? "–" : Math.round(r.share * 100) + "%"; } }, { key: "boards", label: "Read from", fmt: function(r){ return esc((r.boards || []).slice(0, 3).join(", ") || "–") + (r.board_count > 1 ? " <span class='ia-sub'>" + r.board_count + " boards</span>" : ""); }, csv: function(r){ return (r.boards || []).join("; "); } },
+      { key: "last_complete_read", label: "Last read completely", fmt: function(r){ return r.last_complete_read ? esc(iaDayAfter(r.last_complete_read, 0)) : "–"; } }], e.rows, { csv: "employers_behind_" + who(), limit: 8 });
+    var li = function(x){ return "<li><time datetime='" + esc(x.d) + "'>" + esc(iaDayAfter(x.d, 0)) + "</time><div>" + x.h + "</div></li>"; };
+    var ev = d.events.map(function(x){ return { d: x.date, h: "<b>" + esc(iaNice(x.type)) + "</b> " + esc(bfEvText(x)) }; }).concat(d.reports.map(function(r){ return { d: r.date, h: "<b>Earnings report</b>" + (r.past ? "" : " <span class='ia-sub'>coming</span>") }; })).sort(function(a, b){ return a.d < b.d ? 1 : -1; });
+    $("nmV").innerHTML = (ev.length ? "<ul class='bf-ul'>" + ev.slice(0, 12).map(li).join("") + "</ul>" : iaEmpty("Nothing in this window", "No unusual week, new place or run of senior hiring.")) +
+      (d.reports_available ? next || !d.ticker ? "" : "<p class='sub ia-small'>No coming report on the calendar we read.</p>" : "<p class='sub ia-small'>The earnings calendar is not reachable, so no report date is drawn.</p>");
+    var log = d.change_log.concat(d.board_changes.map(function(b){ return { date: b.date, what: b.what, in_window: true }; })).sort(function(a, b){ return a.date < b.date ? 1 : -1; });
+    $("nmC").innerHTML = "<ul class='bf-ul'>" + log.map(function(x){ return li({ d: x.date, h: esc(x.what) + " <span class='ia-sub'>" + (x.in_window ? "on the chart" : "before this window") + "</span>" }); }).join("") + "</ul>";
+    o.insertAdjacentHTML("beforeend", "<p class='sub ia-small'>As of " + esc(d.as_of) + ". " + esc(d.note) + "</p>");
+  }
+  function load(){
+    var k = S.key; iaTPset({ n: k, days: S.days === "90" ? "" : S.days });
+    $("nmW").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.days)); });
+    if (!k) { $("nmOut").innerHTML = iaEmpty("Choose a name", "Type a ticker or an employer above."); return; }
+    iaLoad($("nmOut"), function(){ return iaGet("name", { entity: k + "\n", days: S.days }, "nm"); }, function(x){ d = x; draw(); });
+  }
+  return function(){ S.key = IA.nameKey = iaTP("n", "") || IA.nameKey || first(); S.days = iaTP("days", "90"); load(); };
+});
+
+// ---- Evidence: how complete the data is, what we changed, and what we tested -------------------
+var EV_V = { complete: "ok", partial: "warn", no_board: "", not_listed: "", ambiguous: "bad" }, EV_MAX = 1000, EV_BATCH = 200;
+iaTab("evidence", function(sec){
+  var S = {}, res = null, seen = "";
+  sec.innerHTML = iaHead("Evidence", "How completely we read, what we changed ourselves, and every test we ran.") +
+    "<div class='card ia-card'><div class='ia-cardhead'><div class='sec-h'>Check your universe</div></div><form class='bf-paste' id='evF'><label class='ia-f'><span>Paste tickers or names, one per line, up to " + EV_MAX.toLocaleString() + "</span><textarea id='evP' rows='5' placeholder='NVDA US&#10;INFY IN&#10;BARC.L'></textarea></label>" +
+    "<div class='sc-foot'><button type='submit' class='ia-btn ia-primary'>Check coverage</button><span class='sub ia-small' id='evM' role='status'></span></div></form><div id='evR'></div></div>" +
+    "<div id='evOut' data-tour='evidence'></div>";
+  function verdicts(){
+    var c = {}; res.rows.forEach(function(r){ c[r.verdict] = (c[r.verdict] || 0) + 1; });
+    var keys = Object.keys(res.verdicts), rows = seen ? res.rows.filter(function(r){ return r.verdict === seen; }) : res.rows;
+    $("evR").innerHTML = "<div class='ia-seg' role='group' aria-label='Verdict'><button type='button' data-v='' aria-pressed='" + !seen + "'>All " + iaFmt(res.rows.length) + "</button>" + keys.map(function(k){ return "<button type='button' data-v='" + k + "' aria-pressed='" + (seen === k) + "'>" + esc(tl(res.verdicts[k])) + " " + iaFmt(c[k] || 0) + "</button>"; }).join("") + "</div><div id='evT'></div><p class='sub ia-small'>" + esc(res.note) + "</p>";
+    $("evR").querySelectorAll("[data-v]").forEach(function(b){ b.onclick = function(){ seen = b.getAttribute("data-v"); verdicts(); $("evR").querySelector("[aria-pressed='true']").focus(); }; });
+    iaTable($("evT"), [{ key: "input", label: "Pasted" }, { key: "verdict", label: "Verdict", fmt: function(r){ return "<span class='ia-tag nm-v " + EV_V[r.verdict] + "'>" + esc(tl(res.verdicts[r.verdict])) + "</span>"; }, csv: function(r){ return res.verdicts[r.verdict]; } },
+      { key: "ticker", label: "Our symbol", fmt: function(r){ return r.key && r.verdict !== "no_board" ? "<button type='button' class='sc-open evO' data-k='" + esc(r.key) + "'>" + esc(r.ticker || iaNice2(r.name)) + "</button>" : esc(r.ticker || "–"); }, csv: function(r){ return r.ticker || ""; } },
+      { key: "roles", label: "Open roles", num: true, fmt: function(r){ return iaFmt(r.roles); } }, { key: "detail", label: "Why", fmt: function(r){ return esc(r.detail || "–"); } }], rows, { csv: "universe_check_" + res.as_of, limit: 25, empty: "None with this verdict." });
+  }
+  $("evR").onclick = function(e){ var b = e.target.closest(".evO"); if (b) iaNameOpen(b.getAttribute("data-k")); };
+  $("evF").onsubmit = function(e){
+    e.preventDefault();
+    var had = {}, names = $("evP").value.split(/[\n\t;]+/).map(function(x){ return x.trim(); }).filter(function(x){ if (!x || had[x]) return false; had[x] = 1; return true; }), m = $("evM"), btn = this.querySelector("button");
+    if (names.length === 1 && names[0].indexOf(",") > 0) names = names[0].split(",").map(function(x){ return x.trim(); }).filter(Boolean);
+    if (!names.length) { m.textContent = tl("Paste at least one name."); $("evP").focus(); return; }
+    if (names.length > EV_MAX) { m.textContent = "That is " + iaFmt(names.length) + " names. One check holds " + iaFmt(EV_MAX) + "."; return; }
+    btn.disabled = true; m.textContent = "Checking " + iaFmt(names.length) + (names.length === 1 ? " name…" : " names…");
+    var parts = []; for (var i = 0; i < names.length; i += EV_BATCH) parts.push(names.slice(i, i + EV_BATCH));
+    Promise.all(parts.map(function(p){ return iaGet("check_names", { names: p.join("\n") + "\n" }); })).then(function(a){
+      res = Object.assign({}, a[0], { rows: [].concat.apply([], a.map(function(x){ return x.rows; })) }); seen = ""; m.textContent = iaFmt(res.rows.length) + " checked, as of " + iaDayAfter(res.as_of, 0) + "."; verdicts();
+    }).catch(function(x){ m.textContent = (x && x.message) || "Could not check these names."; }).then(function(){ btn.disabled = false; });
+  };
+  function draw(d){
+    var last = d.read[0] || {}, pt = d.price_tests, pv = d.provenance, runs = pt.runs || [];
+    $("evOut").innerHTML = iaKpis([{ k: "Employers read completely", v: last.complete_share == null ? "–" : iaPc(last.complete_share, 1), s: last.date ? "on " + iaDayAfter(last.date, 0) : "" }, { k: "Boards answered", v: iaFmt(last.boards_ok) + " of " + iaFmt(last.boards_tried), s: "tried that day" },
+        { k: "Changes of ours on record", v: iaFmt(d.changes.length), s: d.changes[0] ? "the last on " + iaDayAfter(d.changes[0].date, 0) : "" }, { k: "Price tests run", v: iaFmt(runs.reduce(function(a, r){ return a + (r.tests || 0); }, 0)), s: runs.length ? iaFmt(runs.reduce(function(a, r){ return a + (r.effects || 0); }, 0)) + " found an effect" : "none recorded yet" }]) +
+      iaCard("evQ", "Read quality by day") + iaCard("evC", "Our own changes", { sub: "These days are drawn on the Name chart and are in the method_changes dataset." }) + iaCard("evI", "Coverage by index") + iaCard("evD", "Datasets") + iaCard("evP2", "Every price test we ran") + iaCard("evS", "How we collect");
+    iaLine($("evQ"), [{ name: "Read completely", slot: 1, points: d.read.map(function(r){ return { d: r.date, v: r.complete_share == null ? null : Math.round(r.complete_share * 1000) / 10 }; }) }],
+      { title: "Share of employers read completely, percent", yfmt: function(v){ return Number(v).toFixed(1) + "%"; }, marks: d.changes.map(function(c){ return { d: c.date, t: "Our own change: " + c.what, c: "ours" }; }), empty: "No day on record yet." });
+    $("evQ").insertAdjacentHTML("beforeend", "<details class='ia-sub bf-reads'><summary>Day by day</summary><div id='evQt'></div></details>");
+    iaTable($("evQt"), [{ key: "date", label: "Day" }, { key: "employers", label: "Employers", num: true, fmt: function(r){ return iaFmt(r.employers); } }].concat([["complete", "Complete"], ["partial", "Partly"], ["failed", "Failed"], ["not_read", "Not read"], ["boards_ok", "Boards answered"], ["boards_tried", "Boards tried"], ["open_roles", "Open roles"]].map(function(c){
+      return { key: c[0], label: c[1], num: true, fmt: function(r){ return iaFmt(r[c[0]]); } }; })), d.read, { csv: "read_quality", limit: 10 });
+    $("evC").innerHTML = "<ul class='bf-ul'>" + d.changes.map(function(c){ return "<li><time datetime='" + esc(c.date) + "'>" + esc(iaDayAfter(c.date, 0)) + "</time><div>" + esc(c.what) + " <span class='ia-sub'>Affects " + esc(c.affects) + "</span></div></li>"; }).join("") + "</ul>";
+    iaTable($("evI"), [{ key: "index", label: "Index" }].concat([["size", "Members"], ["listed", "In our registry"], ["mapped", "With an employer"], ["with_roles", "With open roles"], ["read", "Read completely this week"]].map(function(c){ return { key: c[0], label: c[1], num: true, fmt: function(r){ return iaFmt(r[c[0]]); } }; })).concat([{ key: "as_of", label: "Membership as of" }]), d.indices, { sortKey: "with_roles", csv: "index_coverage", empty: "No index covered yet." });
+    iaTable($("evD"), [{ key: "name", label: "Dataset", fmt: function(r){ return "<b>" + esc(r.name) + "</b><span class='ia-sub nm-b'>" + esc(r.description) + "</span>"; } }, { key: "first_date", label: "First day", fmt: function(r){ return esc(r.first_date || (r.built ? "–" : "Not built here")); } }, { key: "first_knowledge_date", label: "First known", fmt: function(r){ return esc(r.first_knowledge_date || "–"); } },
+      { key: "last_date", label: "Last day", fmt: function(r){ return esc(r.last_date || "–"); } }, { key: "corrections", label: "Corrections", num: true }], d.datasets, { csv: "datasets", limit: 20 });
+    $("evD").insertAdjacentHTML("beforeend", "<p class='sub ia-small'>First known is the day we stored the first row. Rows for earlier days were computed later and are marked.</p>");
+    var n4 = function(v){ return v == null ? "–" : Number(v).toFixed(3); };
+    $("evP2").innerHTML = !runs.length ? iaEmpty("No run recorded yet", "Each run is listed here, whether or not it finds anything.") : (pt.hypotheses.length ? "<ul class='nm-hyp'>" + pt.hypotheses.map(function(h){ return "<li>" + esc(typeof h === "string" ? h : h.text || h.name || JSON.stringify(h)) + "</li>"; }).join("") + "</ul>" : "") + (pt.stop ? "<p class='sub ia-small'>" + esc(pt.stop) + "</p>" : "") + "<div id='evPt'></div><div class='sec-h ia-small'>Runs</div><div id='evPr'></div>" + (pt.method ? "<p class='sub ia-small'>" + esc(pt.method) + "</p>" : "");
+    if (runs.length) {
+      iaTable($("evPt"), [{ key: "signal", label: "Signal", fmt: function(r){ return esc(iaNice(r.signal || r.type)); }, csv: function(r){ return r.signal || r.type; } }, { key: "horizon", label: "Days ahead", num: true }, { key: "effect", label: "Effect", num: true, fmt: function(r){ return n4(r.effect); } }, { key: "p", label: "p", num: true, fmt: function(r){ return n4(r.p); } }, { key: "q", label: "q", num: true, fmt: function(r){ return n4(r.q); } },
+        { key: "dates", label: "Weeks", num: true, fmt: function(r){ return iaFmt(r.dates); } }, { key: "verdict", label: "Result", fmt: function(r){ return esc(r.verdict || "–"); } }], pt.latest, { all: true, csv: "price_tests", empty: "The last run tested nothing: too few dates." });
+      iaTable($("evPr"), [{ key: "date", label: "Run on" }, { key: "tests", label: "Tests", num: true, fmt: function(r){ return iaFmt(r.tests); } }, { key: "effects", label: "Found an effect", num: true, fmt: function(r){ return iaFmt(r.effects); } }, { key: "left_out", label: "Rows left out as backfilled", num: true, fmt: function(r){ return iaFmt(r.left_out); } }], runs, { csv: "price_test_runs" });
+    }
+    var old = (Date.now() - Date.parse(pv.reviewed)) / 864e5 > 120;
+    $("evS").innerHTML = "<ul class='nm-pv'>" + pv.statements.map(function(s){ return "<li>" + esc(s.text) + "<details class='ia-sub'><summary>What it rests on</summary>" + (s.setting ? "<div>Setting <code>" + esc(s.setting) + "</code></div>" : "") + (s.test ? "<div>Test <code>" + esc(s.test) + "</code></div>" : "") + "</details></li>"; }).join("") + "</ul><p class='sub ia-small'>Owner: " + esc(pv.owner) + ". Last reviewed " + esc(pv.reviewed) + (old ? ", so a review is due" : "") + ". More on the reader at <a href='/bot'>/bot</a>.</p>";
+  }
+  return function(){ if (S.ok) return; iaLoad($("evOut"), function(){ return iaGet("evidence", { days: 90 }, "ev2"); }, function(d){ S.ok = true; draw(d); }); };
 });
 
 // Why an employer has no rank (lm_screener `not_ranked`), in the row and in words.
@@ -20754,8 +21335,10 @@ async function bootApp(){
         }
         state.paid = !!prof.is_pro;
         state.planTier = prof.plan_tier || (prof.is_pro ? "pro" : "free");
+            state.pausedPlan = prof.paused_plan || "";
         renderPricing();
         handleUpgradeReturn();
+        openWantedBilling(true);
       })
       .catch(function(){})
       .then(function(){ paintAvatar(); renderTierCta(); refreshNotifBadge(); renderFilters(); renderProfile(); fetchBackendJobs(); });
@@ -20829,6 +21412,7 @@ async function bootApp(){
         resumePendingCheckout();
         resumePendingApply();
         openWantedPlans(true);
+        openWantedBilling(true);
 
         // Only show the org switcher for users who actually belong to an organization -
         // mounting it unconditionally gave every individual user a second, redundant
@@ -20959,6 +21543,7 @@ async function bootApp(){
             }
             state.paid = !!prof.is_pro;
             state.planTier = prof.plan_tier || (prof.is_pro ? "pro" : "free");
+            state.pausedPlan = prof.paused_plan || "";
             state.campusSeat = prof.campus_seat || null;
             renderTierCta();
             claimCampusSeat();
@@ -21083,6 +21668,7 @@ async function bootApp(){
         $("view-app").style.display = "none";
         ensureLandingLight();
         $("obWrap").classList.remove("on");
+        openWantedBilling(false);
         if (!openAuthFromUrl()) offerGoogleOneTap();   // /sign-in opens Clerk instead
         // Clerk answered and nobody is signed in: not a returning session any more.
         setHadSession(false);

@@ -8,7 +8,7 @@
 | 7+ years, or "led a team" | `role_type=senior` or `lead_exec` |
 | Backend, frontend, ML, data, devops, security | `category` prefix under `engineering/...` (check `api_meta` for the exact tree) |
 | Finance, law, life sciences, marketing, design | `domain=finance`, `law_policy`, `life_sciences`, `marketing`, `design_media` |
-| Named stack (Kubernetes, Rust, PyTorch) | `tech=kubernetes,rust,pytorch`; do not require every tech, use the strongest two |
+| Named skills (Kubernetes, Rust, AutoCAD) | `skills=kubernetes,rust`; a role naming any one of them matches, so use the strongest two |
 | "Open to relocate" or a named country | `location_scope=<country bucket>`; add `city` only if the user named one |
 | "Remote only" | `work_mode=remote` and `location_scope=remote` |
 | Needs sponsorship | `visa=likely` (broad) and `visa=stated` (strict); present them separately |

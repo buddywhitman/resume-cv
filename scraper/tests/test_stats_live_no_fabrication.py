@@ -6,8 +6,11 @@ that copy now reads from. A query failure must read as absent (0), never as a
 specific, confident, wrong number.
 """
 import os
+import sys
 import re
 import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 DASHBOARD_PY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dashboard.py")
 
@@ -40,8 +43,26 @@ class TestStatsLiveHasNoHardcodedFallback(unittest.TestCase):
         """Three uncached full-table scans (COUNT DISTINCT company especially) on
         every landing-page load is real load for no reason -- these numbers don't need
         to be fresher than a minute for a marketing ticker."""
-        self.assertIn("get_cached_response(\"stats_live\"", self.handler_src)
-        self.assertIn("set_cached_response(\"stats_live\"", self.handler_src)
+        self.assertIn('_kept_public("stats_live"', self.handler_src)
+
+    def test_nobody_waits_for_a_new_count_and_a_failed_one_is_not_kept(self):
+        import time
+        from unittest import mock
+        import dashboard as d
+        good = ({"total_jobs": 7}, True)
+        with mock.patch.dict(d._SWR, clear=True):
+            with mock.patch.object(d, "_build_stats_live", return_value=(d.STATS_ABSENT, False)):
+                self.assertIsNone(d._kept_public("stats_live"))
+            with mock.patch.object(d, "_build_stats_live", return_value=good):
+                self.assertEqual(d._kept_public("stats_live"), good[0])
+            d._SWR["stats_live"]["at"] = 1.0                 # long expired
+            slow = lambda: (time.sleep(0.5), ({"total_jobs": 8}, True))[1]   # noqa: E731
+            with mock.patch.object(d, "_build_stats_live", side_effect=slow):
+                t0 = time.time()
+                self.assertEqual(d._kept_public("stats_live"), good[0])
+                self.assertLess(time.time() - t0, 0.3)
+                time.sleep(0.8)
+                self.assertEqual(d._kept_public("stats_live"), {"total_jobs": 8})
 
 
 if __name__ == "__main__":

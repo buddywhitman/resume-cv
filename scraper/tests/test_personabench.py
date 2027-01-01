@@ -27,7 +27,7 @@ def row(**kw):
 class TestGrid(unittest.TestCase):
     def test_size_and_shape(self):
         g = G.build()
-        self.assertEqual(len(g), 15 * 6 * 3)
+        self.assertEqual(len(g), 16 * 6 * 3)
         for spec in g.values():
             p = spec["profile"]
             for k in ("categories", "exp", "education", "work_auth", "location_countries", "field_of_study"):

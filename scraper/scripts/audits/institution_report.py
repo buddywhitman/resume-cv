@@ -47,7 +47,7 @@ FIELDS = {"engineering": "Engineering and software", "data_ai": "Data and AI", "
           "design": "Design", "media": "Media", "business": "Business, sales and marketing",
           "finance": "Finance", "legal": "Legal", "people": "People and HR", "operations": "Operations",
           "healthcare": "Healthcare", "education": "Education", "hospitality": "Hospitality",
-          "trades": "Skilled trades"}
+          "trades": "Skilled trades", "environment": "Agriculture and environment"}
 # Boilerplate or mis-tagged strings: they come from employer footers (or "safe" matching SAFe),
 # so showing them to a curriculum team would be wrong. ponytail: fix in the tagger, then delete.
 NOISE = ["safe", "diversity and inclusion", "data protection", "partnerships", "social media strategy"]

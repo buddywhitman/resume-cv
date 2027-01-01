@@ -276,6 +276,11 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 | `lifecycle` | Days open, same-day closes, repost rate |
 | `signals` | Change over 7, 28 and 90 days on the same employers, `z_7d` once 12 weeks that do not overlap exist, and dated events (surge, fall, mass_removal, freeze, new_geography, leadership_hiring) with q and basis; `entity` required. Changes across a change of ours are blank and say why |
 | `screener` | Every ticker's change over 7 days and N days with before and after counts, the reason a change is withheld, and z and q from a test over all listed names; percentiles need a group of 8. `days`, `min_roles`, `sector`, `country`, `index` (exact tag, e.g. `Nifty 50`), `sort`, `limit` |
+| `brief` | One week (or 28 or 90 days) for up to 50 names: four numbers, a row per name with unusual ones first, `not_measured` with a reason each, dated events, reports due in 45 days, headlines already held, and `quiet` |
+| `brief_roles` | The postings behind one row: `state` opened, closed or open over the same two reads as the change, with first seen, last seen, reason and link, the reads by day, and `tie`, the sentence that adds them up |
+| `name` | One name in full: same-store line with the state of each day's read, sector median, our own dated changes, events, report dates, mix of functions, places and skills, growth against replacement (our proxy, with its rule and both counts), and the employers and boards behind the ticker |
+| `evidence` | Read quality by day, our own changes, coverage by index, datasets with the first day each was known, every price test run, and provenance statements with the setting or test each rests on |
+| `check_names` | A verdict for each of up to 1,000 pasted names: read completely, partly read, no board, not listed, ambiguous |
 | `movers` | Largest same-store changes |
 | `signals` | Per ticker: change, dated events that survived the week's test, and how the mix moved (hiring signals, not price predictions) |
 | `series` | Daily same-store index for an entity, a dimension or the market |
@@ -458,6 +463,24 @@ at p < 0.05 that are not near a coverage change (`visa_breaks`), and the largest
 rates over 90 days (`lifecycle`, 20+ closed roles, daily-rotating feeds left out). Admin only,
 kept six hours (`?fresh=1` rebuilds). `python reel_pack.py > reel-pack-YYYY-MM-DD.json` prints the
 same pack from the database for the Monday drop.
+
+## Official figures (`official_stats.py`, 2026-12-31)
+
+The Evidence tab of the government workspace shows what a statistical office publishes beside our own weekly line. Two charts, two
+axes, never a ratio: an office estimates open vacancies from a survey of every kind of employer, we count adverts on careers pages.
+
+| Source | Covers | Published | Note |
+|---|---|---|---|
+| US Bureau of Labor Statistics, JOLTS | United States | monthly | The state series ended in December 2025, so a US state shows the country's figure |
+| Statistics Canada, 14-10-0432-01 | Canada | monthly | Provinces are in the file; we have no province level to set them beside |
+| Eurostat, `jvs_q_r21` | 31 European countries | quarterly | Replaced `jvs_q_nace2`, which stopped at 2025-Q4 |
+
+- `official_stats` keeps every revision as its own row with the day we read it. The page shows the latest and the first.
+- The loader runs weekly (`ops/edge-node/bin/maintenance.sh`), reads robots.txt first and says who we are. An office that does not
+  answer changes nothing: its last figure stays, with the day it was last checked, and the job reports the failure.
+- India: we found no official count of vacancies. EPFO and DPIIT refuse automated requests, so we do not read them. Figures a person
+  reads from a publication go in with `--file figures.csv --apply`; a PLFS figure is refused without its relative standard error.
+- Australia's jobsandskills.gov.au refuses automated requests too. The UK's ONS is not read yet.
 
 ## Seat roles
 

@@ -86,9 +86,9 @@
             "schema": { "type": "string" }
           },
           {
-            "name": "tech",
+            "name": "skills",
             "in": "query",
-            "description": "Technology token overlap against tech_stack (e.g. python, react, rust).",
+            "description": "Skills the posting names, in any field (e.g. python, autocad, financial modeling). Comma-separated; a role naming any of them matches. `tech` is the older name and still works.",
             "schema": { "type": "string" }
           },
           {
@@ -303,7 +303,7 @@
       "get": {
         "summary": "Hiring intelligence and persona analytics",
         "operationId": "getIntel",
-        "description": "Organisation seats only. Same-store hiring trends, and the lm_* persona analytics from the live index (docs at /docs#ep-intel; GET /v1/intel lists parameters per endpoint).",
+        "description": "Organisation seats only. Same-store hiring trends, and the lm_* persona analytics from the live index (docs at /docs#ep-intel; GET /v1/intel lists parameters per endpoint). Every answer carries data_note: what the counts do and do not show.",
         "parameters": [
           {
             "name": "name",
@@ -327,6 +327,11 @@
                 "lifecycle",
                 "signals",
                 "screener",
+                "brief",
+                "brief_roles",
+                "name",
+                "evidence",
+                "check_names",
                 "earnings",
                 "roles",
                 "facets",
@@ -533,7 +538,7 @@
       "get": {
         "summary": "Market signals over the live index",
         "operationId": "getSignal",
-        "description": "Organisation seats only; an individual Pro or Ultimate key gets 403 upgrade_required.",
+        "description": "Organisation seats only; an individual Pro or Ultimate key gets 403 upgrade_required. Every answer carries data_note: what the counts do and do not show.",
         "parameters": [
           {
             "name": "name",
@@ -657,7 +662,7 @@
       "get": {
         "summary": "Dataset catalog",
         "operationId": "listDatasets",
-        "description": "Team and Enterprise organisations. Daily point-in-time Parquet panels in a Hive layout (<dataset>/date=YYYY-MM-DD/part-0.parquet). Lists every dataset with its partitions, rows, bytes and sha256.",
+        "description": "Team and Enterprise organisations. Daily point-in-time Parquet panels in a Hive layout (<dataset>/date=YYYY-MM-DD/part-0.parquet). Lists every dataset with its partitions, rows, bytes and sha256. A partition with final=true never changes; corrections are listed under revisions.",
         "responses": {
           "200": {
             "description": "The catalog",
@@ -740,7 +745,7 @@
             "name": "file",
             "in": "path",
             "required": true,
-            "description": "The partition path from the catalog, e.g. date=2026-12-01/part-0.parquet",
+            "description": "A path from the catalog, e.g. date=2026-12-01/part-0.parquet, snapshot.parquet, or a path listed under revisions",
             "schema": {
               "type": "string"
             }
@@ -888,8 +893,10 @@
           "visa_supported": { "type": ["boolean", "null"], "description": "Explicit sponsorship statement" },
           "visa_likelihood": { "type": ["number", "null"], "description": "Inferred sponsorship probability (0-1)" },
           "visa_basis": { "type": ["string", "null"], "description": "Reasoning for visa likelihood" },
+          "visa_quote": { "type": ["string", "null"], "description": "The posting's own sentence on sponsorship. One posting (/v1/jobs/{id}) only; null when the posting says nothing or the answer came from a form field" },
           "relocation_supported": { "type": "boolean", "description": "Whether relocation assistance is offered" },
-          "tech_stack": { "type": "array", "items": { "type": "string" }, "description": "Technology skill tokens" },
+          "skills": { "type": "array", "items": { "type": "string" }, "description": "Skills the posting names, in any field" },
+          "tech_stack": { "type": "array", "items": { "type": "string" }, "description": "The same list as skills, under its older name" },
           "org_type": { "type": ["string", "null"], "description": "startup, midsize, or mnc" },
           "is_campus": { "type": "boolean", "description": "Whether sourced from early careers portal" },
           "target_id": { "type": "string", "description": "Source board identifier" },

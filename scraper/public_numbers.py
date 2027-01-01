@@ -92,6 +92,14 @@ def build(cur, ix=None) -> dict:
     return out
 
 
+# The distinct days of the panel, one index step per day: COUNT(DISTINCT) read its millions of rows (18 s on 30 Dec 2026).
+PANEL_DAYS_SQL = """WITH RECURSIVE d AS (
+    (SELECT snapshot_date AS day FROM company_daily ORDER BY snapshot_date LIMIT 1)
+    UNION ALL
+    SELECT (SELECT snapshot_date FROM company_daily WHERE snapshot_date > d.day ORDER BY snapshot_date LIMIT 1) FROM d WHERE d.day IS NOT NULL)
+SELECT COUNT(day) FROM d"""
+
+
 def build_b2b(cur, ix=None) -> dict:
     """The live-countable figures of the B2B page (b2b_pages.LIVE_KEYS), same definitions as build()
     and the landing page: boards are distinct non-aggregator target_ids with a live posting,
@@ -102,7 +110,7 @@ def build_b2b(cur, ix=None) -> dict:
     if boards is None:
         cur.execute(BOARDS_SQL)
         boards = cur.fetchone()[0]
-    cur.execute("SELECT COUNT(DISTINCT snapshot_date) FROM company_daily")
+    cur.execute(PANEL_DAYS_SQL)
     days = cur.fetchone()[0]
     # Roles first seen in the last 24 hours (scraped_at is first seen; docs/liveness.md).
     if ix is not None:

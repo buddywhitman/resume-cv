@@ -7,6 +7,12 @@ A demo link opens the B2B workspaces for a prospect without a sign-in, on produc
 **In the ops console:** Pipelines, "Demo links": name, workspace, region (or companies), days. The list shows how often
 each link was opened, and "End" stops one at once. It uses `/api/admin/demo`, open to a console session only.
 
+**From the prospect's document:** choose the workspace, then "Their syllabus or company list" (PDF with a text layer,
+DOCX, TXT or CSV, up to 15 MB). University: `syllabus_parser.py` reads the programmes, you untick what to leave out, and
+the demo opens on them. Private markets: names that are employers we read are added to the companies box to check. The
+document is not stored. The link keeps the programmes, with their courses and skills, or the company names, and its row
+stays in `demo_links` after it expires. `/api/admin/demo/document` does the reading and writes nothing.
+
 **On the server:**
 
 ```bash
@@ -34,6 +40,8 @@ computed and remembered. The employers workspace needs a connected hiring system
 
 - `demo_links.start` runs at every boot. It makes the role, grants `READABLE`, and lists every table the role can reach.
   If there is one more than there should be, demos stay off and the log says "demo links are off" with the reason.
+- The workspace sends long lists of companies or skills in a POST. In a demo `authFetch` turns those reads into GETs, so the
+  rule that a demo never POSTs has no exception.
 - **Adding a table a workspace reads:** add it to `READABLE` only if it holds no person, account or organisation. Without
   it, the card that needs it fails in demos and works for customers.
 - `test_demo_links` reads every other table as the demo role and expects a refusal. `test_demo_workspace_e2e` opens a

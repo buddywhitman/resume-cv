@@ -258,6 +258,8 @@ async def main():
                 await browser.close()
         except Exception:
             for n, page in enumerate(PAGES):          # what each person was looking at
+                if page.is_closed():
+                    continue
                 print(n, page.url, await page.evaluate("""() => [...document.querySelectorAll('.ia-on,.toast.show,[role=dialog],[aria-modal=true]')]
                     .filter(e => e.getClientRects().length).map(e => (e.id || e.className) + ': ' + e.innerText.slice(0, 160))"""))
             raise

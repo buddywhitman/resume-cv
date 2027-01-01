@@ -99,6 +99,12 @@ PENDING_SQL = """
     LIMIT %s
 """
 
+# "Remote" and nothing else: the posting's page often says whose residents may apply (scraper.page_remote_places),
+# and nothing read it before 2026-12-31. Workday answers from its own API, which has no such field.
+BARE_REMOTE_SQL = PENDING_SQL.replace("refreshed_at IS NULL", """(refreshed_at IS NULL OR refreshed_at < COALESCE(
+          (SELECT applied_at FROM schema_migrations WHERE step = 3), 'epoch'))
+      AND location ~* '^[[:space:]]*(fully[[:space:]]+)?remote[[:space:]]*$' AND url NOT LIKE '%%myworkdayjobs.com%%'""")
+
 _WORD_RE = re.compile(r"[a-z][a-z0-9+#]{3,}")
 
 
@@ -283,6 +289,7 @@ def main():
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--limit", type=int, default=400)
     ap.add_argument("--concurrency", type=int, default=10)
+    ap.add_argument("--bare-remote", action="store_true", help='only roles whose place is just "Remote"')
     ap.add_argument("--restore", default="")
     ap.add_argument("--dsn", default=DB_DSN)
     # Relay mode (docs/deployment/actions-offload.md): the network-heavy middle runs on
@@ -331,7 +338,7 @@ def main():
             cur.execute(PENDING_SQL.replace("WHERE is_active = TRUE", "WHERE jobs.id = ANY(%s) AND is_active = TRUE"),
                         [list(fetched), len(fetched) or 1])
         else:
-            cur.execute(PENDING_SQL, [args.limit])
+            cur.execute(BARE_REMOTE_SQL if args.bare_remote else PENDING_SQL, [args.limit])
         rows = [dict(r) for r in cur.fetchall()]
     print(f"postings not yet re-read: {len(rows)} (limit {args.limit})")
     if not rows:
@@ -372,7 +379,9 @@ def main():
             evidence = new.pop("_evidence", None)
             if text and row.get("fingerprint"):
                 desc_rows.append((row["fingerprint"], text, "refresh", evidence))
-            row["_title_field"] = taxonomy.classify_category(row["title"] or "")
+            # The title's own field, or the speciality it names inside the stored one.
+            row["_title_field"] = taxonomy.classify_category(row["title"] or "") \
+                or taxonomy.refine_category(row.get("category_path") or "", row["title"] or "")
             diff = changes(row, new)
             if not diff:
                 continue

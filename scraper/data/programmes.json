@@ -377,11 +377,12 @@
    "group": "Sciences",
    "functions": [
     "engineering",
-    "public"
+    "public",
+    "environment"
    ],
    "categories": [
     "engineering/core_eng",
-    "public/development"
+    "environment/env_science"
    ],
    "skills": [
     "qgis",
@@ -645,14 +646,14 @@
    "name": "Agriculture, food & forestry",
    "group": "Agriculture & food",
    "functions": [
+    "environment",
     "operations",
-    "healthcare",
-    "public"
+    "healthcare"
    ],
    "categories": [
+    "environment/farming",
     "operations/manufacturing",
-    "healthcare/biotech",
-    "public/development"
+    "healthcare/biotech"
    ],
    "skills": [
     "food safety",
@@ -692,7 +693,7 @@
     "public"
    ],
    "categories": [
-    "education/higher_ed"
+    "education/library"
    ],
    "skills": [],
    "topics": [
@@ -2182,11 +2183,14 @@
    ],
    "functions": [
     "engineering",
-    "public"
+    "public",
+    "environment"
    ],
    "categories": [
-    "operations/manufacturing/ehs",
-    "public/development"
+    "environment/env_science",
+    "environment/water_waste",
+    "environment/sustainability",
+    "operations/manufacturing/ehs"
    ],
    "skills": [
     "environmental impact assessment",
@@ -2382,13 +2386,13 @@
     "food technology"
    ],
    "functions": [
+    "environment",
     "operations",
-    "healthcare",
-    "public"
+    "healthcare"
    ],
    "categories": [
+    "operations/manufacturing/food_mfg",
     "operations/manufacturing/quality",
-    "operations/manufacturing/prod_ops",
     "healthcare/biotech"
    ],
    "skills": [
@@ -3117,7 +3121,7 @@
    ],
    "categories": [
     "healthcare/physician/dental",
-    "healthcare/allied_health"
+    "healthcare/allied_health/dental_team"
    ],
    "skills": [
     "patient care",
@@ -3315,8 +3319,7 @@
     "healthcare"
    ],
    "categories": [
-    "healthcare/allied_health",
-    "healthcare/emergency"
+    "healthcare/allied_health/physio"
    ],
    "skills": [
     "physiotherapy",
@@ -3402,8 +3405,7 @@
     "healthcare"
    ],
    "categories": [
-    "healthcare/allied_health",
-    "healthcare/emergency"
+    "healthcare/allied_health/occupational"
    ],
    "skills": [
     "occupational therapy",
@@ -3475,8 +3477,7 @@
     "healthcare"
    ],
    "categories": [
-    "healthcare/allied_health",
-    "healthcare/emergency"
+    "healthcare/allied_health/lab"
    ],
    "skills": [
     "clinical chemistry",
@@ -3539,8 +3540,7 @@
     "healthcare"
    ],
    "categories": [
-    "healthcare/allied_health",
-    "healthcare/emergency"
+    "healthcare/allied_health/imaging"
    ],
    "skills": [
     "diagnostic imaging",
@@ -3601,8 +3601,7 @@
     "healthcare"
    ],
    "categories": [
-    "healthcare/allied_health",
-    "healthcare/emergency"
+    "healthcare/allied_health/optometry"
    ],
    "skills": [
     "patient assessment",
@@ -3640,8 +3639,7 @@
     "healthcare"
    ],
    "categories": [
-    "healthcare/allied_health",
-    "healthcare/emergency"
+    "healthcare/allied_health/speech"
    ],
    "skills": [
     "speech therapy",
@@ -3694,7 +3692,8 @@
    ],
    "categories": [
     "healthcare/emergency",
-    "healthcare/allied_health"
+    "healthcare/allied_health/cardio_resp",
+    "healthcare/allied_health/theatre_tech"
    ],
    "skills": [
     "bls",
@@ -3880,7 +3879,7 @@
     "healthcare"
    ],
    "categories": [
-    "healthcare/allied_health"
+    "healthcare/allied_health/nutrition"
    ],
    "skills": [
     "patient assessment",
@@ -3988,8 +3987,7 @@
     "healthcare"
    ],
    "categories": [
-    "healthcare/allied_health",
-    "healthcare/emergency"
+    "healthcare/allied_health/podiatry_po"
    ],
    "skills": [
     "patient assessment",
@@ -5101,11 +5099,13 @@
    ],
    "functions": [
     "engineering",
-    "public"
+    "public",
+    "environment"
    ],
    "categories": [
     "engineering/core_eng/geospatial",
-    "engineering/core_eng/energy"
+    "environment/mining/mine_geology",
+    "environment/env_science"
    ],
    "skills": [
     "qgis",
@@ -7253,7 +7253,7 @@
     "media"
    ],
    "categories": [
-    "media/creator"
+    "media/performing"
    ],
    "skills": [],
    "topics": [
@@ -7338,10 +7338,10 @@
    ],
    "skills": [
     "content writing",
-    "copywriting"
+    "copywriting",
+    "translation"
    ],
    "topics": [
-    "translation",
     "editing"
    ],
    "specialisations": [
@@ -7629,12 +7629,12 @@
     "public"
    ],
    "categories": [
-    "education/higher_ed"
+    "education/library"
    ],
-   "skills": [],
-   "topics": [
+   "skills": [
     "cataloguing"
    ],
+   "topics": [],
    "specialisations": [],
    "preset_id": null
   },
@@ -7783,7 +7783,8 @@
     "healthcare"
    ],
    "categories": [
-    "public/development"
+    "healthcare/allied_health/social_work",
+    "public/community"
    ],
    "skills": [
     "case management",
@@ -7920,19 +7921,28 @@
    ],
    "aliases": [],
    "functions": [
-    "operations",
-    "healthcare",
-    "public"
+    "environment"
    ],
    "categories": [
-    "operations/manufacturing",
-    "healthcare/biotech",
-    "public/development"
+    "environment/farming",
+    "trades/landscaping"
    ],
    "skills": [
     "lab techniques",
     "food safety",
-    "advanced excel"
+    "advanced excel",
+    "crop management",
+    "agronomy",
+    "soil testing",
+    "irrigation systems",
+    "pest management",
+    "livestock care",
+    "environmental impact assessment",
+    "environmental sampling",
+    "esg reporting",
+    "carbon accounting",
+    "wastewater treatment",
+    "water quality testing"
    ],
    "topics": [
     "research methodology"
@@ -7964,7 +7974,7 @@
      "topics": []
     }
    ],
-   "preset_id": null
+   "preset_id": "agriculture"
   },
   {
    "id": "forestry",
@@ -7989,12 +7999,11 @@
    ],
    "aliases": [],
    "functions": [
-    "public",
-    "operations"
+    "environment"
    ],
    "categories": [
-    "public/development",
-    "trades/landscaping"
+    "environment/forestry_fishing",
+    "environment/conservation"
    ],
    "skills": [
     "qgis",
@@ -8177,9 +8186,9 @@
     "operations"
    ],
    "categories": [
-    "engineering/core_eng/energy",
-    "engineering/core_eng/geospatial",
-    "operations/manufacturing/prod_ops"
+    "environment/mining",
+    "environment/oil_gas",
+    "operations/manufacturing/metal_mfg"
    ],
    "skills": [
     "autocad",
@@ -8500,12 +8509,13 @@
     "animal husbandry"
    ],
    "functions": [
-    "operations",
-    "public"
+    "environment",
+    "operations"
    ],
    "categories": [
-    "operations/manufacturing",
-    "public/development"
+    "environment/farming/livestock",
+    "environment/forestry_fishing/fisheries",
+    "operations/manufacturing/food_mfg"
    ],
    "skills": [
     "quality assurance",
@@ -8719,6 +8729,7 @@
    ],
    "categories": [
     "data_ai/research/physical_sci",
+    "environment/env_science",
     "engineering/core_eng/marine_eng"
    ],
    "skills": [
@@ -8797,9 +8808,10 @@
     "education",
     "media/journalism"
    ],
-   "skills": [],
+   "skills": [
+    "translation"
+   ],
    "topics": [
-    "translation",
     "technical writing"
    ],
    "specialisations": [

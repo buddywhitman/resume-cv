@@ -751,7 +751,47 @@ ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS funding_last_round_on DATE
 ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS funding_total_usd BIGINT;
 ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS funding_source TEXT;
 ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS funding_as_of DATE;
+
+-- What we believed about an employer, and since when. company_entities holds today's answer
+-- only, so a dataset built from it put today's ticker into past days. Rows are appended when an
+-- answer changes and never updated: `knowledge_ts` is when we first believed it, and it holds
+-- until the employer's next row (`valid_to` in company_entity_history).
+CREATE TABLE IF NOT EXISTS company_entity_versions (
+    raw_company   TEXT NOT NULL,
+    knowledge_ts  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    canonical TEXT, ticker TEXT, exchange TEXT, country TEXT, parent TEXT, business_unit TEXT,
+    method TEXT, sector TEXT, industry TEXT, sector_source TEXT, market_cap_usd BIGINT,
+    cap_band TEXT, employees INTEGER, employee_band TEXT, founded_year INTEGER, size_as_of DATE,
+    funding_stage TEXT, funding_last_round TEXT, funding_last_round_on DATE,
+    funding_total_usd BIGINT, funding_source TEXT, funding_as_of DATE, reviewed BOOLEAN,
+    PRIMARY KEY (raw_company, knowledge_ts)
+);
+CREATE OR REPLACE VIEW company_entity_history AS
+SELECT (knowledge_ts AT TIME ZONE 'UTC')::date AS valid_from,
+       (LEAD(knowledge_ts) OVER (PARTITION BY raw_company ORDER BY knowledge_ts) AT TIME ZONE 'UTC')::date AS valid_to,
+       v.*          -- last: a replaced view may only gain columns at the end
+FROM company_entity_versions v;
 """
+
+VERSIONED = ("canonical", "ticker", "exchange", "country", "parent", "business_unit", "method", "sector",
+             "industry", "sector_source", "market_cap_usd", "cap_band", "employees", "employee_band",
+             "founded_year", "size_as_of", "funding_stage", "funding_last_round", "funding_last_round_on",
+             "funding_total_usd", "funding_source", "funding_as_of", "reviewed")
+
+
+def record_versions(conn) -> int:
+    """Append a row for every employer whose answer differs from the last one stored."""
+    now = [f"e.{c}" if c != "reviewed" else "(e.reviewed_by IS NOT NULL)" for c in VERSIONED]
+    with conn.cursor() as cur:
+        cur.execute(f"""
+            INSERT INTO company_entity_versions (raw_company, {", ".join(VERSIONED)})
+            SELECT e.raw_company, {", ".join(now)}
+            FROM company_entities e
+            LEFT JOIN (SELECT DISTINCT ON (raw_company) * FROM company_entity_versions
+                       ORDER BY raw_company, knowledge_ts DESC) v USING (raw_company)
+            WHERE v.raw_company IS NULL
+               OR ({", ".join(now)}) IS DISTINCT FROM ({", ".join("v." + c for c in VERSIONED)})""")
+        return cur.rowcount
 
 
 # ---------------------------------------------------------------------------
@@ -958,5 +998,6 @@ def refresh(conn, limit: int = 0) -> dict:
                   f.get("funding_stage"), f.get("last_round"), f.get("last_round_on"),
                   f.get("funding_total_usd"), FUNDING_SOURCE if f else None,
                   FUNDING_AS_OF if f else None))
+    stats["changed"] = record_versions(conn)
     conn.commit()
     return stats

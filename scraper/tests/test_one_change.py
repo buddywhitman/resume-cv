@@ -40,6 +40,9 @@ class OneChange(unittest.TestCase):
         market_export.write_features = lambda conn, out, **k: rows.extend(out) or len(rows)
         self.addCleanup(setattr, market_export, "write_features", orig)
         prev, stale = market_export.previous_rows, market_export.delete_stale
+        known = market_export.published_symbols
+        market_export.published_symbols = lambda *a, **k: set()
+        self.addCleanup(setattr, market_export, "published_symbols", known)
         market_export.previous_rows, market_export.delete_stale = (lambda *a, **k: {}), (lambda *a, **k: 0)
         try:
             market_export.export_all(self.conn, object(), dry_run=False)

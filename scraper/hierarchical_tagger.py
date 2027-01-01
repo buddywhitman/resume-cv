@@ -1,6 +1,7 @@
 import re
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List, Optional, Tuple
 
+import inference
 from sector_adapters import (
     DOMAIN_MATCHERS as _SHARED_DOMAIN_MATCHERS,
     _extend_with_intl as _add_intl,
@@ -135,7 +136,7 @@ WORK_ARRANGEMENTS = {
     # remote working in their location string were tagged "unspecified" - the Work-mode
     # filter simply couldn't see them.
     "remote": re.compile(
-        r"\b(remote|work\s+from\s+home|wfh|anywhere|virtual|home[\s-]?based|"
+        r"\b(remote(?![\s-]+(?:sensing|friendly|monitoring))|work\s+from\s+home|wfh|anywhere|virtual|home[\s-]?based|"
         r"home\s?office|telecommut\w*|telework\w*|fully[\s-]?remote|"
         r"remoto|teletrabajo|t[ée]l[ée]travail|thuiswerk\w*|zdaln\w+)\b"
         r"|リモート|在宅勤務|远程|재택", re.I),
@@ -151,43 +152,112 @@ WORK_ARRANGEMENTS = {
 # and USAJOBS' own "Telework eligible No / Remote job No". Those tagged on-site clinical roles
 # remote (about 15% of healthcare), and remote roles count as a match for every city. So the
 # broad patterns read only the title and location; a description has to describe the job.
+# The label most job pages print: "Workplace type: Hybrid", "Work Location: Remote", "Lieu de travail : sur site".
+_WORK_LABEL = (r"\b(?:work(?:ing|place)?\s+(?:location|type|mode|model|arrangement|setting|style)|workplace|location(?:\s+type)?|"
+               r"remote\s+type|arbeitsort|arbeitsmodell|lieu\s+de\s+travail|modalidad(?:\s+de\s+trabajo)?|modalidade)\s*[:\-\u2013]\s*"
+               r"(?:fully\s+|100\s*%\s*)?")
+# 1-4 office or home days is hybrid; five is simply on-site.
+_DAYS = (r"\b(?:[1-4]|one|two|three|four|deux|trois|zwei|drei)(?:\s*(?:-|\u2013|to|or|\u00e0|bis)\s*(?:[1-4]|two|three|four))?\+?\s+"
+         r"(?:\([1-4]\)\s+)?(?:days?|jours?|tage?)")
+_A_WEEK = r"\s*(?:(?:a|per|each|every|par|pro|/)\s*|/)(?:week|semaine|woche)"
+_OUR_OFFICE = r"(?:in|at|from|out\s+of)\s+(?:the\s+|our\s+|an?\s+)(?:[\w.,&'-]+\s+){0,4}?(?:office|site|studio|hub|hq|headquarters|lab)s?\b"
+_ONSITE = r"(?:in[\s-]?office|on[\s-]?site|in[\s-]person|in\s+the\s+office)"
+_HOME = r"(?:(?:from|at)\s+home|remote(?:ly)?|t[\u00e9e]l[\u00e9e]travail|home[\s-]?office|wfh)"
+_ONE_TO_FOUR = rf"(?:\s*\(?(?:for\s+|up\s+to\s+|at\s+least\s+|a\s+minimum\s+of\s+|minimum\s+|around\s+|about\s+|on\s+average\s+)*{_DAYS})"
+
 _WORK_DESC = {
-    # 1-4 office days is hybrid; five is simply on-site and is matched below instead.
     "hybrid": re.compile(
-        r"\bhybrid\s+(?:role|position|work\w*|schedule|model|arrangement|opportunity|basis|"
-        r"setup|set-up|environment|policy|pattern)\b|"
-        r"\b[1-4]\s*(?:(?:-|to|or)\s*[1-4]\s*)?days?\s+(?:a|per|each)\s+week\s+(?:in|at|from)\s+"
-        r"(?:the\s+|our\s+)?(?:office|site|studio|hub)\b|"
-        r"\b[1-4]\s*(?:(?:-|to|or)\s*[1-4]\s*)?days?\s+(?:in|at|from)\s+(?:the\s+|our\s+)?office\b|"
-        r"\b(?:split|mix|combination|balance)\s+(?:of\s+)?(?:time\s+)?(?:between\s+)?(?:working\s+)?"
-        r"(?:from\s+)?(?:home|remote(?:ly)?)\s+and\s+(?:in[\s-]office|on[\s-]?site|(?:the\s+)?office)\b|"
-        r"\bpart(?:ly|ially)\s+remote\b|\bmobiles\s+arbeiten\b", re.I),
+        rf"{_WORK_LABEL}hybrid\b|#li-hybrid\b|"
+        r"\bhybrid[\s-]+(?:role|position|work\w*|schedule|model|arrangement|opportunity|basis|setup|set-up|policy|pattern|remote)\b|"
+        rf"{_DAYS}(?:{_A_WEEK})?\s+{_OUR_OFFICE}|{_DAYS}{_A_WEEK}\s+(?:of\s+)?(?:working\s+|work\s+)?(?:{_ONSITE}|{_HOME})|"
+        rf"{_DAYS}\s+(?:of\s+|working\s+|de\s+)*{_HOME}(?:\s+work(?:ing)?)?\b|"
+        rf"\b{_ONSITE}(?:\s+(?:at|in)\s+[^.;:]{{3,45}}?,?)?{_ONE_TO_FOUR}{_A_WEEK}|\b{_HOME}(?:\s+work(?:ing)?)?{_ONE_TO_FOUR}|"
+        r"\b(?:up\s+to\s+)?[1-8]0\s*%\s+(?:remote|home[\s-]?office|t[\u00e9e]l[\u00e9e]travail|in[\s-]office)\b|"
+        r"\b(?:split|mix|combination|balance|blend)\s+(?:\w+\s+){0,3}?(?:between\s+|of\s+)?(?:working\s+)?(?:from\s+)?"
+        r"(?:home|remote(?:ly)?)\s+and\s+(?:in[\s-]office|on[\s-]?site|(?:the\s+|our\s+)?office)\b|"
+        r"\bpart(?:ly|ially)\s+remote\b|\bmobiles\s+arbeiten\b|\bt[\u00e9e]l[\u00e9e]travail\s+partiel\b", re.I),
+    # Only words about the job. "WFH stipend", "flexibility of remote working", "some team members work remotely" and
+    # "work from anywhere for 4 weeks" are perks at offices: of 131 hybrid and on-site roles read as remote against the
+    # employers' own field (1 January 2027), almost all were one of those.
     "remote": re.compile(
-        r"\b(?:fully|100\s*%|completely|entirely)[\s-]+remote\b|"
-        r"\bremote[\s-]+(?:role|position|job|opportunity|work(?:er|ing)?|first|based|employee)\b|"
-        r"\bthis\s+(?:is\s+an?\s+)?(?:role|position|job)\s+is\s+(?:fully\s+)?remote\b|"
-        r"\bwork(?:ing)?\s+(?:from\s+home|remotely)\b|\bwfh\b|\btelecommut\w*\b|"
-        r"\b(?:role|position|job)\s+can\s+be\s+(?:performed|done|based)\s+remotely\b|"
-        r"\bwork\s+from\s+anywhere\b|\bremote(?:ly)?\s+(?:within|from|anywhere|in)\s+(?:the\s+)?[a-z]", re.I),
+        rf"#li-remote\b|{_WORK_LABEL}remote\b(?!\s*(?:/|or)\s*(?:on|in|hybrid))|"
+        r"\b(?:fully|100\s*%|completely|entirely)[\s-]+(?:remote|distributed)\b(?!\s+(?:exercise|interview|process|onboarding|assessment))|"
+        r"\bremote[\s-]+(?:role|position|job|opportunity|first|based|employee|contract)\b|"
+        r"\b(?:role|position|job|opportunity)\s+is\s+(?:\w+\s+){0,2}?remote\b(?!\s*(?:/|or)\s*(?:on|in|hybrid))|"
+        r"\bopen\s+to\s+remote\s+(?:candidates|applicants)\b|"
+        r"\b(?:role|position|job)\s+can\s+be\s+(?:performed|done|based|worked)\s+remotely\b|"
+        r"\b(?:will|can|must|you)\s+work\s+(?:fully\s+)?(?:remotely|from\s+home)\b"
+        r"(?!\s+(?:when|some|part|occasional|if|as\s+needed|on\s+(?:mon|tue|wed|thu|fri)|and\s+(?:in|at|from)))|"
+        r"\bwork(?:ing)?[\s-]+from[\s-]+home\s+(?:role|position|job|opportunity)\b|\bwfh\s+(?:role|position|job)\b|\btelecommut(?:e|ing)\s+(?:role|position|job)\b|"
+        r"\bwork\s+from\s+anywhere\b(?!\s*(?:\(|for\b|up\s+to|weeks?|days?|month|polic|\d|one|two|three|four))|"
+        r"\bremote(?:ly)?\s+(?:within|from|anywhere|in)\s+(?:the\s+)?[a-z]|"
+        r"\b(?:trabajo|trabalho)\s+(?:100\s*%\s*)?remoto\b|\b100\s*%\s*(?:home[\s-]?office|t[\u00e9e]l[\u00e9e]travail|remoto)\b|"
+        r"\bt[\u00e9e]l[\u00e9e]travail\s+complet\b", re.I),
     # Bare "onsite" in a description is too often a perk ("onsite gym", "onsite parking"),
     # so the description has to say the JOB is on site, or that the person must be.
     "on_site": re.compile(
+        rf"#li-on-?site\b|{_WORK_LABEL}(?:on[\s-]?site|in[\s-]person|in[\s-]office|office[\s-]based|sur\s+site|vor\s+ort)\b|"
         r"\b(?:fully|100\s*%|entirely)\s+(?:on[\s-]?site|in[\s-]office|office[\s-]based|in[\s-]person)\b|"
-        r"\b(?:on[\s-]?site|in[\s-]person|in[\s-]office|office[\s-]based)\s+(?:role|position|job|work\w*|basis|only)\b|"
+        r"\b(?:on[\s-]?site|in[\s-]person|in[\s-]office|office[\s-]based)\s+(?:role|position|job|basis|only|presence|culture)\b|"
+        r"\b(?:on[\s-]?site|in[\s-]office|office[\s-]based)\s+work\w*\b|"
+        r"\b(?:hospital|clinic|warehouse|plant|factory|store|site|school|lab|laboratory|campus|restaurant)[\s-]based\s+(?:role|position|job)\b|"
         r"\bthis\s+(?:is\s+an?\s+)?(?:role|position|job)\s+is\s+(?:based\s+)?(?:fully\s+)?"
         r"(?:on[\s-]?site|in[\s-]office|in[\s-]person|office[\s-]based)\b|"
-        r"\bwork(?:ing)?\s+from\s+(?:the\s+|our\s+)?office\b|\bwfo\b|"
-        r"\b(?:5|five)\s+days\s+(?:a|per)\s+week\s+(?:in|at|from)\s+(?:the\s+|our\s+)?office\b|"
+        r"\bwork(?:ing)?\s+(?:from\s+(?:the\s+|our\s+)?office|in[\s-]person|on[\s-]?site\s+(?:in|at|from)\s+(?:the|our)?)\b|\bwfo\b|"
+        r"\((?:on[\s-]?site|in[\s-]office|in[\s-]person)\)|"
+        r"\bwork\s+is\s+performed\s+(?:in|at)\s+(?:an?|our|the)\s+(?:\w+\s+){0,2}?(?:warehouse|plant|factory|hospital|clinic|office|store|kitchen|laborator\w+|manufacturing)\b|"
+        rf"\b(?:5|five)\s+days\s*(?:{_A_WEEK})?\s+(?:{_OUR_OFFICE}|{_ONSITE})|"
+        rf"\b{_ONSITE}\s+(?:5|five)\s+days{_A_WEEK}|"
+        rf"\b{_OUR_OFFICE}\s+(?:5|five)\s+days{_A_WEEK}|"
         r"\bmust\s+(?:be\s+able\s+to\s+)?(?:work|report)\s+(?:on[\s-]?site|in[\s-]person|in\s+(?:the|our)\s+office)\b|"
         r"\b(?:vor\s+ort|presencial)\b", re.I),
 }
 _WORK_NEGATED = re.compile(
     r"\b(?:telework\s+eligible|remote\s+job|remote\s+work|remote)\s*[:\-]?\s*no\b|"
-    r"\bnot\s+(?:a\s+)?(?:remote|hybrid)\b|\bno\s+(?:remote|hybrid)\b|"
+    r"\bnot\s+(?:an?\s+)?(?:remote|hybrid)\b|\bno\s+(?:remote|hybrid)\b|"
+    r"\b(?:if|unless|isn['\u2019]t)\s+(?:\w+\s+){0,4}?(?:remote|hybrid)(?:\s+or\s+(?:remote|hybrid))?\b(?:\s+(?:role|position|job|work\w*|schedule|setup))?|"
+    r"\b(?:not|cannot|can['\u2019]?t|unable\s+to|don['\u2019]t)\s+(?:currently\s+)?(?:be\s+)?(?:eligible|available|suitable|open|accommodate|offer|support|provide|allow)\s+"
+    r"(?:for\s+|to\s+|as\s+)?(?:an?\s+)?(?:\w+[\s-]+){0,2}?(?:remote|hybrid)\b[\s-]*\w*|"
+    r"\b(?:experience|expertise|comfortable|success|background)\s+(?:with|of|in|managing|leading|working\s+in)\s+(?:an?\s+)?(?:\w+\s+){0,2}?(?:hybrid|remote)(?:\s*(?:/|or|and)\s*(?:hybrid|remote))?[\s-]+\w+|"
     r"\b(?:remote|hybrid)\s+(?:work\s+)?(?:is\s+)?not\s+(?:available|possible|permitted|an\s+option|offered)\b", re.I)
 
 
+_WORKPLACE_LABEL = {"remote": "Remote", "hybrid": "Hybrid", "on_site": "On-site"}
+_MARKED_RE = re.compile(r"\((remote|hybrid|on-site)\)", re.I)
+
+
+def workplace_type(raw) -> str:
+    """'remote', 'hybrid', 'on_site' or '' for what a board's own workplace field says: "OnSite", "ORA_HYBRID",
+    "Hybrid Job", "remote-location". '' when it says nothing, or something else."""
+    w = re.sub(r"[^a-z]", "", str(raw or "").lower())
+    if "hybrid" in w:
+        return "hybrid"
+    if "remote" in w:
+        return "" if re.search(r"no[nt]?remote|eligible|optional|occasional|partial|possible", w) else "remote"
+    return "on_site" if re.search(r"onsite|inoffice|inperson|officebased", w) else ""
+
+
+def with_workplace(location: str, raw) -> str:
+    """The location with the board's own workplace type on its main place: "Austin, TX (Hybrid); Denver, CO".
+
+    It travels in the location because that is what every later pass keeps and reads: a description is fetched and
+    replaced on its own schedule. Nothing is added when the text says it already."""
+    kind, where = workplace_type(raw), (location or "").strip()
+    if not kind:
+        return where
+    main, sep, rest = where.partition(";")
+    if kind.replace("_", "") in re.sub(r"[^a-z]", "", main.lower()):
+        return where
+    label = _WORKPLACE_LABEL[kind]
+    return f"{main} ({label}){sep}{rest}" if main else ("Remote" if kind == "remote" else "")
+
+
 def classify_work_arrangement(title: str, location: str = "", description: str = "") -> str:
+    # The employer's own field beats every word around it: a "Remote Sensing Engineer" in "Austin, TX (On-site)".
+    marked = {m.lower().replace("-", "_") for m in _MARKED_RE.findall(location or "")}
+    for kind in ("hybrid", "remote", "on_site"):
+        if kind in marked:
+            return kind
     head = f"{title or ''} {location or ''}"
     for w_id, pat in WORK_ARRANGEMENTS.items():
         if pat.search(head):
@@ -312,12 +382,28 @@ _SKILL_SKIP_WORDS = {"c", "r", "go", "nx", "spring", "sketch", "unity", "assembl
 # Parenthesised acronyms that are not skill names on their own.
 # GCP is Google Cloud for a developer and Good Clinical Practice for a trial coordinator: the
 # acronym alone says nothing, so only the spelled-out name matches the clinical skill.
-_SKILL_SKIP_ACRONYMS = {"STA", "PMS", "CPT", "SAP", "DFT", "PLM", "GCP"}
+_SKILL_SKIP_ACRONYMS = {"STA", "PMS", "CPT", "SAP", "DFT", "PLM", "GCP",
+                        # "dem" is German for "the", and NPS is also the National Park Service.
+                        # "sen" is a word in Swedish, Polish and Turkish.
+                        "DEM", "NPS", "SEN"}
 
 # key -> (pattern, hint tokens). A hint is a whole word that every match must contain;
 # the gate below checks it against the posting's word set, so a skill the text never
 # mentions costs one set lookup.
 _SKILL_EXTRAS = {
+    "net promoter score": (r"\bnet\s+promoter\b|\bnps\s+(?:scores?|surveys?|results?|targets?|programs?|programmes?)\b"
+                           r"|\b(?:csat|ces)\b\W+(?:and\s+|or\s+)?nps\b|\bnps\b\W+(?:and\s+|or\s+)?(?:csat|ces)\b",
+                           ("promoter", "nps")),
+    "special educational needs": (r"\bspecial\s+education(?:al)?\s+needs\b|\bsen\b[\s/]+(?:teach\w*|school\w*|pupils?|students?"
+                                  r"|support|department|provision|tutors?|lead|coordinator|experience|needs|children)\b"
+                                  r"|\bsend\s+(?:teach\w+|schools?|pupils|provision|department|coordinator|tutors?)\b",
+                                  ("special", "sen", "send")),
+    # The test library, not the Polish for "is".
+    "jest": (r"\bjest\b[\s\S]{0,60}\b(?:javascript|typescript|react|redux|angular|vue|svelte|node|cypress|mocha|jasmine|enzyme|vitest|playwright|selenium|storybook|webpack|testing\s+library|unit[\s-]+test\w*|rtl)\b"
+             r"|\b(?:javascript|typescript|react|redux|angular|vue|svelte|node|cypress|mocha|jasmine|enzyme|vitest|playwright|selenium|storybook|webpack|testing\s+library|unit[\s-]+test\w*|rtl)\b[\s\S]{0,60}\bjest\b", ("jest",)),
+    # The animation tool, not the French for a river bank.
+    "rive": (r"\brive\b.{0,80}\b(?:lottie|figma|framer|after\s+effects|spline)\b"
+             r"|\b(?:lottie|figma|framer|after\s+effects|spline)\b.{0,80}\brive\b", ("rive",)),
     "r": (r"\br\s+(?:programming|language|studio)\b|\brstudio\b"
           r"|\b(?:python|sql|sas|stata|matlab)\s*(?:,|/|or|and)\s*r\b(?![&-])", ("r", "rstudio")),
     # "rag" is also a cleaning rag; the retrieval technique names a pipeline or its neighbours.
@@ -586,7 +672,7 @@ _WILL_SPONSOR_RE = re.compile(
 
 
 def _visa_segments(text: str):
-    """Sentences and bullets, lower-cased. A line that only continues the one before
+    """Sentences and bullets, as written. A line that only continues the one before
     ("Visa Sponsorship:" then "No") is joined back on first."""
     text = text.replace("\u2019", "'").replace("\xa0", " ").replace("\u200b", "")
     text = re.sub(r"\bun-(?=able|willing)", "un", text, flags=re.I)
@@ -596,7 +682,7 @@ def _visa_segments(text: str):
     text = re.sub(r"([:,/])[ \t]*\n\s*|[ \t]*\n[ \t]*(?=[a-z(])", lambda m: (m.group(1) or "") + " ", text)
     text = _FORM_WIDGET_RE.sub("\n", text)
     for seg in re.split(r"(?<=[.!?])\s+|[\n;•●▪◦|]+", text):
-        seg = " ".join(seg.split()).lower()
+        seg = " ".join(seg.split())
         if seg:
             yield seg
 
@@ -612,21 +698,51 @@ def detect_visa_support(text: str):
     A refusal anywhere wins over an offer anywhere. Questions are skipped for both: they
     state nothing.
     """
-    offered = False
-    for seg in _visa_segments(text or ""):
+    return _visa_statement(text)[0]
+
+
+VISA_QUOTE_MAX = 300
+
+
+def visa_quote(text: str, supported) -> Optional[str]:
+    """The sentence the posting's visa tag rests on, in the employer's words, or None when the
+    text no longer says what the tag says (the tag may come from a form field, not the text)."""
+    verdict, said = _visa_statement(text)
+    if supported is None or verdict is not supported or not said:
+        return None
+    if len(said) <= VISA_QUOTE_MAX:
+        return said
+    # A page with no punctuation is one long "sentence": keep the words around the statement.
+    m = re.search(r"sponsor|visa|citizen|authori[sz]", said, re.I)
+    start = max(0, (m.start() if m else 0) - VISA_QUOTE_MAX // 2)
+    end = start + VISA_QUOTE_MAX
+    cut = said[start:end]
+    if start:
+        cut = "… " + cut.partition(" ")[2]
+    if end < len(said):
+        cut = cut.rpartition(" ")[0] + " …"
+    return cut
+
+
+def _visa_statement(text: str):
+    """(verdict, the sentence that decided it)."""
+    offer = None
+    for said in _visa_segments(text or ""):
+        seg = said.lower()
         if not _has_any(seg, _VISA_HINTS) or _QUESTION_RE.search(seg):
             continue
         hedged = _HEDGE_RE.search(seg)
         fixed = NO_VISA_KEYWORDS.search(seg)
         if fixed and not (hedged and "sponsor" in fixed.group(0)):
-            return False
+            return False, said
         seg = _NOT_VISA_SPONSOR_RE.sub(" ", seg)
         claim = _APPLICANT_NOT_RE.sub(" ", seg)
         refusal = _NEGATED_SPONSOR_RE.search(claim)
         if refusal and not hedged and not _about_something_else(claim, refusal):
-            return False
-        offered = offered or _states_offer(claim)
-    return True if offered else None
+            return False, said
+        if offer is None and _states_offer(claim):
+            offer = said
+    return (True, offer) if offer is not None else (None, None)
 
 
 def _about_something_else(claim: str, m) -> bool:
@@ -937,7 +1053,22 @@ CLEARANCE_PATTERNS = {
 _CLEARANCE_NEGATED = re.compile(
     r"\bno\s+(?:security\s+)?clearance\s+(?:is\s+)?(?:required|needed)\b"
     r"|\b(?:does\s+not|doesn't|will\s+not|won't)\s+require\s+(?:a|an|any)?\s*(?:security\s+)?clearance\b"
-    r"|\b(?:security\s+)?clearance\s+(?:is\s+)?not\s+(?:required|needed)\b", re.I)
+    r"|\b(?:security\s+)?clearance\s+(?:is\s+)?not\s+(?:required|needed)\b"
+    # Checks that share the word and are open to anybody: police and child-safety records, a
+    # medical, customs paperwork, and the UK's BPSS identity check.
+    r"|\b(?:dbs|crb|bpss|baseline\s+personnel\s+security\s+standard|police|criminal(?:\s+(?:record|history|background))?|"
+    r"background(?:\s+check)?|fingerprint|child\s+(?:abuse|protection)|working\s+with\s+children|medical|health|"
+    r"customs|site)\s+(?:check\s+)?clearances?\b", re.I)
+
+def classify_clearance(text: str) -> str:
+    """The security clearance `text` asks for: ts_sci, ts, secret or none."""
+    low = (text or "").lower()
+    if _has_any(low, ("secret", "clearance", "sci", "nv1", "nv2", "public trust", "vetting", "cleared", "polygraph")):
+        low = inference.CLEARANCE_OPTIONAL_RE.sub(" ", _CLEARANCE_NEGATED.sub(" ", low))
+        for level, pat in CLEARANCE_PATTERNS.items():
+            if pat.search(low):
+                return level
+    return "none"
 
 
 # A domain that only the DESCRIPTION supports is boilerplate in some categories: a restaurant
@@ -959,11 +1090,11 @@ DOMAIN_CLAIM_CATEGORIES = {
     "data": {"data_ai", "finance", "product", "healthcare", "business/bd_strategy",
              "business/consulting"},
     "security": {"engineering", "data_ai", "trades/security_services", "public", "legal"},
-    "life_sciences": {"healthcare", "data_ai", "education/higher_ed", "operations", "business",
+    "life_sciences": {"healthcare", "data_ai", "education/higher_ed", "operations", "business", "environment",
                       "engineering", "product", "public", "hospitality/beauty_wellness"},
     "hr_people": {"people", "education/coaching", "business", "legal"},
     "design_media": {"design", "media", "business/marketing", "business/comms", "product",
-                     "education/edtech", "engineering", "data_ai"},
+                     "education/edtech", "engineering", "data_ai", "trades/crafts"},
     "tech": {"engineering", "data_ai", "product", "business", "finance", "design", "media",
              "operations", "education/edtech", "people"},
     # Added after reading 310 real descriptions against their stored tags (a wellbeing
@@ -971,14 +1102,14 @@ DOMAIN_CLAIM_CATEGORIES = {
     "finance": {"finance", "business", "legal", "operations", "data_ai", "product", "people"},
     "marketing": {"business", "design", "media", "product", "people", "hospitality/travel",
                   "hospitality/events"},
-    "hardware_engineering": {"engineering", "trades", "operations", "product", "data_ai", "design"},
+    "hardware_engineering": {"engineering", "trades", "operations", "product", "data_ai", "design", "environment"},
 }
 # Neutral home when the title names no domain. Categories with no domain bucket of their own
 # (hospitality, trades, education) land in the broad domains the fallbacks already use.
 DOMAIN_CATEGORY_HOME = {
     "hospitality": "operations", "trades": "operations", "operations": "operations",
     "education": "business", "healthcare": "life_sciences", "media": "business",
-    "public": "operations", "people": "hr_people", "legal": "law_policy", "finance": "finance",
+    "public": "operations", "environment": "operations", "people": "hr_people", "legal": "law_policy", "finance": "finance",
     "business": "business", "product": "product", "engineering": "tech", "data_ai": "data",
     "design": "design_media",
 }
@@ -989,11 +1120,22 @@ def _category_in(category_path: str, allowed) -> bool:
     return parts[0] in allowed or "/".join(parts[:2]) in allowed
 
 
+# "SAP Buyer" buys and "Salesforce Account Manager" sells: the product is the tool, not the work.
+_BUSINESS_SOFTWARE_RE = re.compile(r"\b(?:salesforce|sap|erp|oracle|netsuite|workday|dynamics\s+365)\b", re.I)
+_USES_SOFTWARE = ("finance", "operations", "people", "business/sales", "business/customer", "business/marketing")
+
+
 def reconcile_domain(domain: str, title: str, category_path: str) -> str:
     """The domain a posting should carry given its title and its (title-derived) category.
 
     Returns `domain` unchanged unless it is a description-only claim in a category where such
     claims are boilerplate (DOMAIN_CLAIM_CATEGORIES). See the note above that table."""
+    if domain == "tech" and _BUSINESS_SOFTWARE_RE.search(title or "") and _category_in(category_path, _USES_SOFTWARE):
+        work = tag_job_hierarchical(_BUSINESS_SOFTWARE_RE.sub(" ", title))["primary_domain"]
+        if work != "tech":
+            return work if work != "unspecified" else DOMAIN_CATEGORY_HOME[category_path.split("/")[0]]
+    if domain == "unspecified" and category_path:
+        return DOMAIN_CATEGORY_HOME.get(category_path.split("/")[0], domain)
     allowed = DOMAIN_CLAIM_CATEGORIES.get(domain)
     if not allowed or not category_path or _category_in(category_path, allowed):
         return domain
@@ -1410,7 +1552,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                               r"|\bpost[\s-]?graduate\s+(?:degree|diploma)\b"
                               # es/pt/fr/de/it and CJK equivalents
                               r"|\bmaestr[íi]a\b|\bmestrado\b|\bma[îi]trise\b"
-                              r"|\bmagister\b|\blaurea\s+magistrale\b|\bdiplom\b"
+                              r"|\bmagister\b|\blaurea\s+magistrale\b|\bdiplom\b|\bbac\s*\+\s*5\b"
                               r"|修士|석사|硕士", re.I),
         "bachelors": re.compile(r"\bbachelor'?s?\b|\bb\.?sc\b|\bb\.?\s?tech\b|\bll\.?b\b"
                                 r"|\bundergraduate\s+degree\b|\bb\.?e\.?\s+degree\b|\bbaccalaureate\s+degree\b"
@@ -1426,7 +1568,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                                 r"pharmacy|biology|chemistry|commerce|information)\b"
                                 r"|\b(?:any\s+graduate|graduate\s+in\s+any\s+(?:discipline|stream))\b"
                                 r"|\blicenciatura\b|\bgraduaç[ãa]o\b|\blicence\b"
-                                r"|\blaurea\s+triennale\b|\bbakkalaureus\b"
+                                r"|\blaurea\s+triennale\b|\bbakkalaureus\b|\bbac\s*\+\s*[34]\b"
                                 r"|学士|학사|学士学位", re.I),
         # Vocational routes: ITI/NCVT (India), NVQ/BTEC/City & Guilds (UK), Cert III/IV
         # and TAFE (Australia), trade school (US).
@@ -1437,7 +1579,11 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                               r"|\btrade\s+(?:school|certificate|qualification|certification)\b"
                               r"|\bnvq\s+(?:level\s*)?[2-5]\b|\bcity\s*(?:&|and)\s*guilds\b|\bbtec\b"
                               r"|\bcert(?:ificate)?\s+(?:iii|iv|3|4)\b|\btafe\b"
-                              r"|\bpost[\s-]?secondary\s+(?:education|diploma|certificate|qualification)\b", re.I),
+                              r"|\bpost[\s-]?secondary\s+(?:education|diploma|certificate|qualification)\b"
+                              # A finished trade training: journeyman papers, German Ausbildung, French bac+2.
+                              r"|\bjourney(?:man|person|worker)(?:['’]s)?\s+(?:licen[cs]e|card|certificate|certification|papers)\b"
+                              r"|\b(?:completed|finished|served)\s+(?:an?\s+|your\s+)?apprenticeship\b|\btime[\s-]served\b"
+                              r"|\babgeschlossene[rn]?\s+(?:\S+\s+){0,2}\w*ausbildung\b|\bbac\s*\+\s*2\b", re.I),
         # Requirement phrasing only: a bare "high school" is as often the subject of the
         # job ("High School Maths Teacher", "work with high school students").
         "high_school": re.compile(r"\bhigh\s+school\s+(?:diploma|graduate|education|degree|equivalent|"
@@ -1465,6 +1611,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                            "llb", "ll.b", "llm", "ll.m", "mca", "m.com", "b.com", "bcom",
                            "bba", "bca", "mbbs", "pgdm", "graduate", "iti", "ncvt", "scvt",
                            "vocational", "trade ", "nvq", "guilds", "btec", "cert", "tafe",
+                           "journey", "apprenticeship", "time-served", "time served", "ausbildung", "bac+", "bac +",
                            "secondary", "10th", "12th", "tenth", "twelfth", "matricul",
                            "gcse", "b.s", "bs ", "bs/", "b.a", "ba ", "ba/", "m.s", "ms ",
                            "ms/", "b.e", "be/", "m.e", "me/", "m.d", "md ", "jd ",
@@ -1480,14 +1627,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # 9. Clearance Requirement
     # "none" unless the posting names one: silence about clearance means none is needed,
     # so this is a decided value on every row, not an unknown.
-    clearance_req = "none"
-    if _has_any(text_all, ("secret", "clearance", "sci", "nv1", "nv2", "public trust",
-                           "vetting", "cleared", "polygraph")):
-        clr_text = _CLEARANCE_NEGATED.sub(" ", text_all)
-        for clr_lvl, pat in CLEARANCE_PATTERNS.items():
-            if pat.search(clr_text):
-                clearance_req = clr_lvl
-                break
+    clearance_req = classify_clearance(text_all)
 
     # 10. Employment Type
     # The vocabulary lives in taxonomy.py, because the onboarding offers these as choices

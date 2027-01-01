@@ -24,7 +24,7 @@ class TestBoardTaxonomy(unittest.TestCase):
     def test_all_six_boards_exist(self):
         expected = {"board_ib", "board_igcse", "board_cbse", "board_icse",
                     "board_american", "board_state"}
-        got = {c.rsplit("/", 1)[1] for c in self.children}
+        got = {c.rsplit("/", 1)[1] for c in self.children if "/board_" in c}
         self.assertEqual(got, expected)
 
     def test_realistic_titles_classify_to_the_right_board(self):
@@ -34,7 +34,7 @@ class TestBoardTaxonomy(unittest.TestCase):
             ("CBSE Hindi Teacher", "education/school_teaching/board_cbse"),
             ("ICSE Mathematics Teacher", "education/school_teaching/board_icse"),
             ("AP Biology Teacher", "education/school_teaching/board_american"),
-            ("PGT Physics Teacher", "education/school_teaching"),  # no board named
+            ("PGT Physics Teacher", "education/school_teaching/stem_teacher"),  # no board named
         ]
         for title, expect in cases:
             with self.subTest(title=title):

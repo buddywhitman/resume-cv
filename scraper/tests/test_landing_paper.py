@@ -104,5 +104,17 @@ class LandingSampleEndpoint(unittest.TestCase):
         self.assertIn("NOT COALESCE(is_aggregator, FALSE)", sql)
 
 
+class FallbackFonts(unittest.TestCase):
+    """Without them the headline is set in Windows' wide weight-800 face until the web font arrives, takes two
+    lines, then one, and the buttons jump 86px (0.33 layout shift reproduced, 0.005 with them)."""
+
+    def test_every_web_font_names_its_stand_in(self):
+        css = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "app.css"),
+                   encoding="utf-8").read()
+        for web, stand_in in (("Bricolage Grotesque", "Bricolage Fallback"), ("Hanken Grotesk", "Hanken Fallback")):
+            self.assertRegex(css, r"@font-face\{font-family:'%s'[^}]*size-adjust" % stand_in)
+            self.assertEqual(css.count("'%s'," % web), css.count("'%s','%s'," % (web, stand_in)))
+
+
 if __name__ == "__main__":
     unittest.main()

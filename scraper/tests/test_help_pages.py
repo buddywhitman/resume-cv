@@ -120,6 +120,9 @@ class Pages(unittest.TestCase):
         for t, (aud, label, _p) in C.TABS.items():
             # Skip labels that are a word of an allowed label ("Compare" in "Compare concepts").
             if aud not in (None, "university") and label not in own:
+                self.assertNotIn(f"<td>{label}</td>", body)
+                if label == "Evidence":          # an ordinary word in this guide's own prose
+                    continue
                 self.assertNotIn(label, text, f"{label} ({aud}) leaked into the universities guide")
 
     def test_llms_and_sitemap_cover_every_page(self):

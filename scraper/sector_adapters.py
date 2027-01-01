@@ -479,6 +479,9 @@ TOP_100_COUNTRY_MATCHERS = {
 # classify_market_location_scope() for the 646-row misfire the general version caused.
 # Only consulted when the very next token is a US state, so 'Mexico, DF' or
 # 'Peru, Lima' are untouched.
+# Two-word places whose last word is a country somewhere else. Every New Mexico role that did not
+# also say "US" was filed under Mexico until 1 January 2027.
+_NOT_THE_LAST_WORD = {"new mexico", "nuevo mexico", "new england"}
 US_TOWNS_NAMED_AFTER_COUNTRIES = {
     "holland", "jordan", "mexico", "chile", "lebanon", "peru", "china", "denmark",
     "norway", "poland", "cuba", "egypt", "sweden", "wales", "ghana", "malta",
@@ -768,7 +771,29 @@ _NOT_A_COUNTRY_WORD = frozenset({
 })
 
 
+# "USA VA Vienna": the feed wrote country and state, so the town's name decides nothing (it read as Austria).
+_US_STATE_PREFIX_RE = re.compile(r"^\s*USA?[\s-]+([A-Z]{2})[\s-]+[A-Z]")
+
+# "United States Utah Roy" (no commas to split on), "Washington D.C." (the comma form was already read).
+_US_WORDS_RE = re.compile(r"^\s*united\s+states\b(?!\s+(?:minor|virgin))|\bwashington,?\s+d\.?\s?c\b", re.I)
+
+
 def classify_market_location_scope(location_str: str) -> str:
+    """Market code for a scraped location string: a country written in front the way feeds do
+    ("USA VA Arlington", "CHN-Xinjiang-Urumqi"), else what `_scope_from_text` reads."""
+    import place_resolver
+    m = _US_STATE_PREFIX_RE.match(location_str or "")
+    if m and m.group(1).lower() in US_STATE_CODES:
+        return "us"
+    got = _scope_from_text(location_str)
+    if got != "unspecified":
+        return got
+    if _US_WORDS_RE.search(location_str or ""):
+        return "us"
+    return place_resolver.prefix_scope(location_str) or got
+
+
+def _scope_from_text(location_str: str) -> str:
     """Market code for a scraped location string.
 
     Returns an ISO-ish country code ('us', 'india', 'uk', 'de', 'cn', ...), 'remote' for
@@ -828,6 +853,9 @@ def classify_market_location_scope(location_str: str) -> str:
     seg_toks = list(toks)
     for t in list(toks):
         words = t.split()
+        if " ".join(words[-2:]) in _NOT_THE_LAST_WORD:
+            toks.append("united states")
+            continue        # "Dulce, New Mexico" is the US: the last word alone names another country
         for n in (2, 3):
             if len(words) > n:
                 toks.append(" ".join(words[-n:]))
@@ -877,6 +905,8 @@ def classify_market_location_scope(location_str: str) -> str:
         t = toks[idx]
         if idx in weak:
             continue
+        if t == "benin" and "nigeria" in toks:
+            continue  # 'Benin-Stadt, Nigeria' is Benin City
         if t in _ADDED_COUNTRY_NAMES and state_named:
             continue  # 'Jamaica, NY' -> Queens, not Jamaica
         if t in COUNTRY_ALIASES:
@@ -888,6 +918,8 @@ def classify_market_location_scope(location_str: str) -> str:
             if (t in US_TOWNS_NAMED_AFTER_COUNTRIES and idx < len(seg_toks) and nxt
                     and (nxt in US_STATE_CODES or nxt in US_STATE_NAMES)):
                 continue  # 'Holland, MI' -> Michigan; step 2 resolves it to 'us'
+            if t in US_TOWNS_NAMED_AFTER_COUNTRIES and idx >= len(seg_toks) and state_named:
+                continue  # 'East Jordan, Michigan': the country is only the last word of a town
             return COUNTRY_ALIASES[t]
 
     # 2. A US state or Canadian province qualifier ('Hawthorne, CA', 'Sydney, Nova Scotia').

@@ -34,6 +34,12 @@ source /home/buddywhitman/ops/bin/notify.sh   # email via Resend; ntfy best-effo
 FAILED=()
 
 log() { echo "$(date -Iseconds) [$PROFILE] $*" >> "$LOG"; }
+# The same facts as an Axiom event, sent from the worker, which has the token. No event for a day
+# means this script did not run. Never fails the run.
+report() {
+  timeout 30 docker exec job-scraper-worker python axiom_sink.py "$1" "profile=$PROFILE" "${@:2}" >/dev/null 2>&1 \
+    || log "event $1 not sent"
+}
 
 case "$PROFILE" in daily|weekly|monthly) ;; *)
   echo "usage: $0 {daily|weekly|monthly}" >&2; exit 2 ;;
@@ -52,7 +58,8 @@ W=job-scraper-worker
 YIELD_H=6
 SCRAPE_AGE=$(docker exec "$W" sh -c 'ps -eo etimes,args | awk "/[s]craper.py/ {print \$1; exit}"' 2>/dev/null)
 if [ -n "$SCRAPE_AGE" ] && [ "$SCRAPE_AGE" -lt $((YIELD_H * 3600)) ]; then
-  log "scrape in progress (${SCRAPE_AGE}s old) - skipping this tick"; exit 0
+  log "scrape in progress (${SCRAPE_AGE}s old) - skipping this tick"
+  report maintenance_run outcome=skipped "scrape_age_s=$SCRAPE_AGE"; exit 0
 fi
 
 # CPU budget (docs/deployment/edge_node.md, "CPU budget"). These jobs run inside the
@@ -76,13 +83,15 @@ run() {
   local mins="$1"; shift
   wait_for_headroom 75 600
   log "START $name (host busy $(host_busy_pct)%)"
+  local began=$SECONDS rc=0
   if timeout "${mins}m" docker exec "$RUN_C" nice -n 15 python "$@" >> "$LOG" 2>&1; then
     log "OK    $name"
   else
-    local rc=$?
+    rc=$?
     log "FAIL  $name (rc=$rc)"
     FAILED+=("$name(rc=$rc)")
   fi
+  report maintenance_step "step=$name" "rc=$rc" "seconds=$((SECONDS - began))"
 }
 
 case "$PROFILE" in
@@ -106,6 +115,11 @@ case "$PROFILE" in
     # later looks like a market event. Idempotent: re-running ORs `observed`, never
     # downgrades it.
     run panel_snapshot      15 -c "import psycopg2,os;from market_panel import write_daily_snapshot;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(write_daily_snapshot(c,notes='maintenance backstop'))"
+    # Roles that say only "Remote": read the country their page names, 500 a day, each once.
+    run remote_countries    15 refresh_postings.py --bare-remote --limit 500 --concurrency 3 --apply
+    # Roles whose text names no country: read it from the feed's own prefix or the posting's link, else
+    # deduce it from an employer with 90% of its placed roles in one country (place_resolver.py).
+    run infer_locations     15 retag_jobs.py --infer-locations --apply
     # Overnight halvings and doublings are held back until somebody looks: ask 40 of the pages
     # behind each fall whether they are gone, and put the confirmed ones back (market_panel.py).
     run panel_steps         10 market_panel.py --adjudicate
@@ -130,7 +144,7 @@ case "$PROFILE" in
     # who have not unsubscribed from intel_alerts, at most one email a day each.
     run intel_alerts        10 intel_alerts.py --send
     # Bulk daily Parquet panels for /v1/datasets (and the R2 mirror when R2_* is set).
-    # Rewrites the newest two panel days; read-only against both databases. See docs/datasets.md.
+    # Finishes any of the last 14 panel days; read-only against both databases. See docs/datasets.md.
     run datasets            90 datasets.py
     # Posting descriptions (and the nameless résumé copies) as compact parquet; R2 when
     # R2_PRIVATE_BUCKET is set. docs/corpus.md.
@@ -161,6 +175,15 @@ case "$PROFILE" in
     run dedupe_urls         20 dedupe_by_url.py --apply
     # One role, one row: re-posts and second copies of a live role (role_identity.py).
     run dedupe_roles        20 dedupe_roles.py --apply
+    # A rule fixed in the tagger reaches new postings only: the scrape never re-reads one it holds. These
+    # five store what a fresh read of the title (or the stored text) would, each with an undo file.
+    run retag_categories    20 retag_jobs.py --categories --recategorize --apply
+    run retag_domains       20 retag_jobs.py --domains --apply
+    run retag_clearance     20 retag_jobs.py --clearance --apply
+    run retag_places        20 retag_jobs.py --locations --misread-only --apply
+    run false_skills        20 retag_jobs.py --false-skills --apply
+    # Vacancy figures from statistical offices, shown beside ours. The offices publish monthly or quarterly.
+    run official_stats      10 official_stats.py --apply
     ;;
   monthly)
     # Destructive, and both refuse to run against a database with < 500 proven targets.
@@ -235,8 +258,10 @@ fi
 
 # Rule 5.
 if [ ${#FAILED[@]} -gt 0 ]; then
+  report maintenance_run outcome=failed "failed=${FAILED[*]}"
   notify "Employed $PROFILE maintenance failed" "$(printf '%s\n' "${FAILED[@]}")"
   exit 1
 fi
 log "profile complete"
+report maintenance_run outcome=ok
 exit 0

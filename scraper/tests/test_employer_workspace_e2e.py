@@ -601,7 +601,7 @@ class TestEmployerBrowser(unittest.TestCase):
         org, made = self.workspace(people=500)
         page = self.signed_in()
         page.locator("#teamOpen").click()
-        page.locator("#member").select_option(index=0)
+        page.locator("#member").select_option(label="analyst@fixture.invalid · analyst")
         page.locator("#scope").select_option("assigned")
         page.locator("#assignments select").select_option("interviewer")
         page.locator("#accessSave").click()
@@ -678,6 +678,26 @@ class TestEmployerBrowser(unittest.TestCase):
         page.keyboard.press("m")
         page.wait_for_timeout(300)
         self.assertEqual(page.locator("#total").inner_text(), "29 people, longest waiting first")
+
+    def test_a_late_answer_does_not_wipe_the_note_being_typed(self):
+        """Opened, closed and opened again for a note: the first request's answer must not redraw the drawer."""
+        self.workspace(people=3)
+        page = self.signed_in()
+        page.wait_for_function("document.activeElement.dataset.open")
+        held = []
+        page.route("**/api/employers?*view=applicant*", lambda route: held.append(route) if not held else route.continue_())
+        page.keyboard.press("Enter")
+        expect(page.locator("#drawer")).to_be_visible()
+        page.go_back()
+        expect(page.locator("#drawer")).to_be_hidden()
+        page.keyboard.press("n")
+        expect(page.locator("#noteText")).to_be_focused()
+        page.keyboard.type("Knows compilers")
+        with page.expect_response("**/api/employers?*view=applicant*"):
+            held[0].continue_()
+        page.wait_for_timeout(200)
+        expect(page.locator("#noteText")).to_be_focused()
+        expect(page.locator("#noteText")).to_have_value("Knows compilers")
 
     def test_role_setup_previews_and_points_at_the_mistake(self):
         self.workspace(people=6)

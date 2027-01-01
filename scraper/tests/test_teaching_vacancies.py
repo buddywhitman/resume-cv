@@ -48,13 +48,13 @@ class TestTeachingVacancies(unittest.TestCase):
             self.assertTrue(taxonomy.classify_category(title).startswith("education"), title)
 
     def test_teaching_assistant_in_a_school_feed_is_not_higher_ed(self):
-        self.assertEqual(self.jobs[1].category_path, "education/school_teaching")
+        self.assertEqual(self.jobs[1].category_path, "education/school_teaching/teaching_assistant")
 
     def test_legal_and_journalism_titles(self):
-        want = {"Staff Attorney": "legal/litigation", "Barrister": "legal/litigation",
-                "Law Clerk": "legal/paralegal", "Legal Secretary": "legal/paralegal",
-                "Patent Examiner": "legal/counsel/ip", "Investigative Reporter": "media/journalism",
-                "Broadcast Journalist": "media/journalism", "Features Editor": "media/journalism"}
+        want = {"Staff Attorney": "legal/litigation/general_attorney", "Barrister": "legal/litigation/general_attorney",
+                "Law Clerk": "legal/paralegal", "Legal Secretary": "legal/paralegal/legal_secretary",
+                "Patent Examiner": "legal/counsel/ip", "Investigative Reporter": "media/journalism/reporters",
+                "Broadcast Journalist": "media/journalism/producers", "Features Editor": "media/journalism/editors"}
         for title, path in want.items():
             self.assertEqual(taxonomy.classify_category(title), path, title)
         self.assertFalse(taxonomy.classify_category("Senior Editor, Marketing").startswith("media"))

@@ -27,7 +27,7 @@ was moved to the real path and the symlink removed. Nothing should say `job-aler
 more except old ADRs and notes.
 
 ## Two containers, not one (since 2026-09-28)
-The 8-hourly `python scraper.py` cron job runs inside its own container, `job-scraper-worker`
+The `python scraper.py` cron job (twice a day since 2026-12-30) runs inside its own container, `job-scraper-worker`
 (also defined in `deployment/docker-compose.yml`, idle via `sleep infinity`, cron `docker exec`s
 into it) - **not** inside `job-scraper-dashboard` anymore. It was, and every deploy's
 `docker restart job-scraper-dashboard` killed whatever scrape was mid-flight: measured 8 deploys

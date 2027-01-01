@@ -23,6 +23,7 @@ from crawl_policy import BOT_UA
 import asyncio
 import base64
 import hashlib
+import functools
 import html
 import itertools
 import json
@@ -49,7 +50,8 @@ from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from playwright.async_api import async_playwright, Page, Browser
 from target_resolver import sync_targets
-from hierarchical_tagger import tag_job_hierarchical, reconcile_domain
+from hierarchical_tagger import tag_job_hierarchical, reconcile_domain, with_workplace
+import place_resolver
 from sector_adapters import classify_market_location_scope, is_location_placeholder, location_scopes
 try:
     from skill_syncer import note_description, watch_custom_skills
@@ -168,6 +170,7 @@ MAX_DESCRIPTION_FETCHES_PER_TARGET = int(os.getenv("MAX_DESCRIPTION_FETCHES_PER_
 # description cap is meaningless because the *number of targets* is the large number. Their
 # descriptions come from `backfill_descriptions.py` out of band. See backfill_descriptions().
 BULK_VENDOR_METHODS = {"jazzhr_api", "hiringthing_html"}
+BULK_REMOTE_READS = 10
 # Retiring a listing because a successful scrape stopped returning it. ON by default,
 # validated on production - but the flag stays as a kill switch, because this is the one
 # mechanism here that removes rows from the feed.
@@ -553,6 +556,22 @@ def workday_detail_url(job_url: str, scrape_url: str) -> str:
     return f"{m.group(1)}{jm.group(1)}" if jm else ""
 
 
+_LD_JSON_RE = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.S | re.I)
+
+
+def page_remote_places(page: str) -> list:
+    """The countries a remote posting's own page says may apply (custom_site.remote_places)."""
+    for block in _LD_JSON_RE.findall(page) if "applicantLocationRequirements" in page else ():
+        try:
+            node = json.loads(block, strict=False)
+        except ValueError:
+            continue
+        for jp in node if isinstance(node, list) else [node]:
+            if isinstance(jp, dict) and jp.get("@type") == "JobPosting":
+                return custom_site_reader.remote_places(jp)
+    return []
+
+
 async def fetch_posting(client: httpx.AsyncClient, job: "JobPosting",
                         target: dict = None) -> tuple[str, list]:
     """Best-effort (description, locations) for one posting. Never raises.
@@ -589,17 +608,43 @@ async def fetch_posting(client: httpx.AsyncClient, job: "JobPosting",
         r = await client.get(url, timeout=DESCRIPTION_FETCH_TIMEOUT)
         _status(r.status_code, r)
         if r.status_code == 200 and "html" in r.headers.get("content-type", "").lower():
-            return html_to_text(r.text)[:60000], []
+            return html_to_text(r.text)[:60000], page_remote_places(r.text)
     except Exception:
         _status(0)
         return "", []
     return "", []
 
 
+def join_places(places: list, remote: bool = False, limit: int = 500) -> str:
+    """Every place a posting names as one text, "San Francisco; New York City", the board's main place first.
+
+    The first place is the one the daily city counts use and the one a card shows, so its order matters.
+    `location_scopes` reads the rest, which is how a role in San Francisco and Bengaluru reaches people in both.
+    `remote` marks the main place, unless the board's own text says it already. Whole places only within `limit`."""
+    names = list(dict.fromkeys(" ".join(str(p).split()) for p in places if p and str(p).strip()))
+    if remote and not (names and "remote" in names[0].lower()):
+        names = [f"{names[0]} (Remote)"] + names[1:] if names else ["Remote"]
+    out = ""
+    for n in names:
+        if out and len(out) + 2 + len(n) > limit:
+            break
+        out = f"{out}; {n}" if out else n[:limit]
+    return out
+
+
+BARE_REMOTE_RE = re.compile(r"^\W*(?:100%\s*|fully\s+)?remote\W*$", re.I)
+
+
 def apply_locations(job: "JobPosting", places: list) -> bool:
-    """Replace a placeholder location ("5 Locations") with the places the posting lists.
-    A real location is never overwritten; nothing found leaves the row as it was."""
-    if not places or not is_location_placeholder(job.location or ""):
+    """Replace a placeholder location ("5 Locations"), or a "Remote" that names no country, with the
+    places the posting lists. A real location is never overwritten; nothing found leaves the row as it was."""
+    if not places:
+        return False
+    where = job.location or ""
+    if BARE_REMOTE_RE.match(where):
+        if not all(p.startswith("Remote (") for p in places):
+            return False
+    elif not is_location_placeholder(where) or places[0].startswith("Remote ("):
         return False
     job.location = "; ".join(places)[:500]
     return True
@@ -633,15 +678,19 @@ async def backfill_descriptions(client: httpx.AsyncClient, jobs: list,
     # TARGET_TIMEOUT_SECONDS and record healthy employers as timeouts. The standalone
     # script is resumable, chunked and rate-controllable, which is what a one-time
     # six-figure backfill actually needs - see CLAUDE.md.
-    if target.get("scrape_method") in BULK_VENDOR_METHODS:
-        return 0
+    #
+    # Except a new role that says only "Remote": the board does not say which country's residents may
+    # apply, and the posting's page does. A few per board.
+    bulk = target.get("scrape_method") in BULK_VENDOR_METHODS
     todo = [j for j in jobs
             if not (j.description or "").strip()
-            and j.fingerprint not in existing_fingerprints][:MAX_DESCRIPTION_FETCHES_PER_TARGET]
+            and j.fingerprint not in existing_fingerprints
+            and (not bulk or BARE_REMOTE_RE.match(j.location or ""))
+            ][:BULK_REMOTE_READS if bulk else MAX_DESCRIPTION_FETCHES_PER_TARGET]
     if not todo:
         return 0
 
-    gate = asyncio.Semaphore(DESCRIPTION_FETCH_CONCURRENCY)
+    gate = asyncio.Semaphore(1 if bulk else DESCRIPTION_FETCH_CONCURRENCY)
     filled = 0
 
     async def one(job):
@@ -893,6 +942,12 @@ def mark_read_incomplete(reason: str) -> None:
 # it has, how many postings were fetched before our own filters, whether we stopped at a cap, and
 # the hash of what decided the read. A mutable dict for the same reason as above.
 read_meta_ctx: contextvars.ContextVar = contextvars.ContextVar("read_meta", default=None)
+
+# Fingerprints this board already has in Postgres, set by the run loop before a board is read. A
+# posting in it is only confirmed as still open: its stored tags are kept and the ones computed here
+# would be thrown away. Tagging them anyway held the event loop for up to 6,900 s on one board
+# (anduril, 2026-12-30) while every other board in the process ran into its time limit.
+known_fingerprints_ctx: contextvars.ContextVar = contextvars.ContextVar("known_fingerprints", default=None)
 
 
 def note_read(reported: Optional[int] = None, fetched: int = 0, capped: bool = False, reader: str = "") -> None:
@@ -1702,11 +1757,28 @@ class JobPosting:
     # Not a jobs column: the EvidenceRank trace (evidence/), stored beside the description
     # in job_descriptions so every tag can be traced to the atoms that produced it.
     evidence_trace: dict = field(default_factory=dict)
+    # Not a jobs column: this posting is already in Postgres, so enrich() was skipped.
+    already_held: bool = False
 
     def __post_init__(self) -> None:
         self.posted_at = parse_posted_date(self.posted_at)
         if self.title:
             self.title = clean_job_title(self.title)
+        if self.location and "," in self.location:      # "San Francisco, California, , United States"
+            self.location = re.sub(r"\s*,(?:\s*,)+", ",", self.location).strip(" ,")
+        self.company = role_identity.employer_from_link(self.company, self.title, self.url)
+        known = known_fingerprints_ctx.get()
+        if known:
+            self.compute_fingerprint()
+            if self.fingerprint in known:
+                self.already_held = True
+                # Still counted: skill_syncer keeps the best single run over ALL open postings.
+                try:
+                    note_description(f"{self.title or ''} {self.description or ''}",
+                                     self.title or "", self.company or "")
+                except Exception as e:
+                    log.debug(f"skill count failed for {self.title!r}: {e}")
+                return
         self.enrich()
 
     def enrich(self) -> None:
@@ -1788,9 +1860,15 @@ class JobPosting:
         # Persisted so /api/jobs can filter location in SQL instead of in Python after the
         # row LIMIT - see db_schema.py. Derived from the same classifier the dashboard used
         # to call at read time, so the value is identical, just computed once.
+        # A blank location whose link names the city ("/job/San-Jose-Senior-Research-Scientist-CA-95101/").
+        where = self.location or ""
+        if is_location_placeholder(where):
+            where = place_resolver.url_place(self.url or "", self.title or "") or where
+            if not (self.location or "").strip():
+                self.location = where
         try:
-            self.location_scope = classify_market_location_scope(self.location or "")
-            self.location_scopes = location_scopes(self.location or "")
+            self.location_scope = classify_market_location_scope(where)
+            self.location_scopes = location_scopes(where)
         except Exception:
             self.location_scope, self.location_scopes = "unspecified", []
         # A bare "Remote" role whose title names its country, "Business Development Manager
@@ -1799,7 +1877,8 @@ class JobPosting:
         # seeker's remote feed as if it were open to them.
         if self.location_scope == "remote" or (self.location_scope == "unspecified"
                                                 and not (self.location or "").strip()):
-            hint = title_country_scope(self.title or "")
+            hint = title_country_scope(self.title or "") or clearance_country_scope(
+                f"{self.title or ''}\n{self.description or ''}")
             if hint:
                 self.location_scope, self.location_scopes = hint, [hint]
         # Several countries: no single one describes it; location_scopes holds them all.
@@ -1866,7 +1945,7 @@ class JobPosting:
                 role_type=self.role_type, org_type=self.org_type, company=self.company,
                 employment_type=self.employment_type,
                 work_arrangement="" if wa_inferred else self.work_arrangement,
-                hires_globally=self.hires_globally)
+                hires_globally=self.hires_globally, clearance_req=self.clearance_req)
             inferred = []
             if wa_inferred:
                 inferred.append("work_arrangement")
@@ -2018,7 +2097,35 @@ def title_country_scope(title: str) -> str:
             found.add(sc)
     if len(found) == 1:
         return found.pop()
+    # "Drug Screening Specialist - Philippines": only a country's own name counts, so that
+    # "- Java" and "- Jordan Brand" stay what they are.
+    tail = re.split(r"\s[-–—|]\s", title or "")[-1] if not found else ""
+    tail = re.sub(r"\bremote\b|[^\w\s.]", " ", tail, flags=re.I).strip()
+    if tail and tail != (title or "").strip() and tail.lower() in _country_words():
+        got = classify_market_location_scope(tail)
+        return got if got not in ("unspecified", "multiple", "remote") else ""
     return ""
+
+
+@functools.lru_cache(maxsize=1)
+def _country_words() -> frozenset:
+    return frozenset(n.lower() for n in taxonomy.country_names().values()) | {"usa", "us", "u.s.", "uk", "u.k.", "uae"}
+
+
+# A security clearance names its own country.
+_CLEARANCE_COUNTRY = (
+    ("us", re.compile(r"\bskill\s?bridge\b|\bts\s*/\s*sci\b|\btop\s+secret\b|\bpublic\s+trust\b|\bdoe\s+[ql]\b|"
+                      r"\b(?:must\s+be|only|requires?)\s+(?:an?\s+)?u\.?s\.?\s+(?:citizens?|persons?)\b|"
+                      r"\bu\.?s\.?\s+citizenship\s+(?:is\s+)?required\b", re.I)),
+    ("uk", re.compile(r"\b(?:sc|dv)\s+(?:clearance|cleared)\b|\bdeveloped\s+vetting\b", re.I)),
+    ("au", re.compile(r"\bnv[12]\b|\bagsva\b", re.I)),
+)
+
+
+def clearance_country_scope(text: str) -> str:
+    """The one country a "Remote" role is for when it asks for that country's clearance or citizenship."""
+    found = {scope for scope, pat in _CLEARANCE_COUNTRY if pat.search(text or "")}
+    return found.pop() if len(found) == 1 else ""
 
 
 # A row closed because another one stands for the same role stays closed while that one is live, although its own
@@ -2026,6 +2133,36 @@ def title_country_scope(title: str) -> str:
 STANDS_FOR_ITSELF = """NOT (jobs.closed_reason = 'cleanup:duplicate' AND EXISTS (
                               SELECT 1 FROM job_sources s JOIN jobs k ON k.id = s.job_id AND k.is_active
                               WHERE s.fingerprint = jobs.fingerprint AND k.id <> jobs.id))"""
+
+
+# What a re-read posting does to the place already stored. Used in both halves of the upsert, what it writes and
+# whether anything changed, so a row whose stored place wins is not rewritten on every scrape.
+_NO_PLACE = "~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'"
+# The stored countries stay when the board's text names none and ours came from somewhere better:
+#   * a detail fetch ("5 Locations" on the board, real places here);
+#   * the posting's own page ("Remote" on the board, "Remote (United States)" here; refresh_postings.py);
+#   * a deduction from the employer's other roles, while the text is the same (retag_jobs.infer_locations).
+_STORED_PLACE_WINS = f"""(cardinality(COALESCE(jobs.location_scopes, '{{}}')) > 0 AND (
+    EXCLUDED.location {_NO_PLACE}
+    OR (EXCLUDED.location_scope IN ('remote', 'unspecified') AND (
+        (btrim(EXCLUDED.location) ~* '^remote$' AND jobs.location ~* '^remote [(]')
+        OR ('location_scope' = ANY(COALESCE(jobs.inferred_signals, '{{}}'))
+            AND COALESCE(EXCLUDED.location, '') = COALESCE(jobs.location, ''))))))"""
+_BARE_PLACES = "regexp_replace({}.location, ' [(](Remote|Hybrid|On-site)[)]', '', 'g')"
+PLACE_SQL = {
+    "LOCATION": f"""CASE WHEN jobs.location {_NO_PLACE} AND NOT EXCLUDED.location {_NO_PLACE} THEN EXCLUDED.location
+        -- The same main place with more after it, or a blank that now has a place: the card must show the
+        -- places the countries beside it were read from. Or the same places with another workplace type beside them,
+        -- "Austin, TX (Remote)" that the board now calls "(Hybrid)".
+        WHEN COALESCE(jobs.location, '') = '' OR {_BARE_PLACES.format("EXCLUDED")} = {_BARE_PLACES.format("jobs")}
+             OR starts_with({_BARE_PLACES.format("EXCLUDED")}, {_BARE_PLACES.format("jobs")} || ';')
+        THEN EXCLUDED.location ELSE jobs.location END""",
+    "SCOPE": f"CASE WHEN {_STORED_PLACE_WINS} THEN jobs.location_scope ELSE EXCLUDED.location_scope END",
+    "SCOPES": f"CASE WHEN {_STORED_PLACE_WINS} THEN jobs.location_scopes ELSE EXCLUDED.location_scopes END",
+    "SIGNALS": f"""CASE WHEN {_STORED_PLACE_WINS} AND 'location_scope' = ANY(COALESCE(jobs.inferred_signals, '{{}}'))
+        AND NOT 'location_scope' = ANY(COALESCE(EXCLUDED.inferred_signals, '{{}}'))
+        THEN COALESCE(EXCLUDED.inferred_signals, '{{}}') || ARRAY['location_scope'] ELSE EXCLUDED.inferred_signals END""",
+}
 
 
 class DB:
@@ -2115,17 +2252,17 @@ class DB:
         try:
             with self.conn.cursor() as cur:
                 cur.execute("SELECT r.role_key, j.id, COALESCE(j.is_aggregator, FALSE), j.location_scope, j.location, j.job_id, "
-                            "j.target_id FROM job_roles r JOIN jobs j ON j.id = r.job_id "
+                            "j.target_id, j.location_scopes FROM job_roles r JOIN jobs j ON j.id = r.job_id "
                             "WHERE r.role_key = ANY(%s) AND j.is_active", (wanted,))
                 kept: dict = {}
-                for k, jid, agg, scope, loc, ref, tid in cur.fetchall():
+                for k, jid, agg, scope, loc, ref, tid, scopes in cur.fetchall():
                     kept.setdefault(k, []).append({"id": jid, "is_aggregator": agg, "location_scope": scope, "location": loc,
-                                                   "job_id": ref, "target_id": tid})
+                                                   "job_id": ref, "target_id": tid, "location_scopes": scopes})
                 out, known = [], []
                 for j in jobs:
                     jid, kind = role_identity.match(
                         {"is_aggregator": bool(j.is_aggregator), "location_scope": j.location_scope, "location": j.location,
-                         "job_id": j.job_id, "target_id": j.target_id}, kept.get(keys[id(j)], []))
+                         "job_id": j.job_id, "target_id": j.target_id, "location_scopes": j.location_scopes}, kept.get(keys[id(j)], []))
                     if jid is None:
                         out.append(j)
                     else:
@@ -2161,15 +2298,7 @@ class DB:
                         -- detail fetch already stored for this posting, and real places
                         -- replace a stored placeholder text (491 rows kept "N Locations"
                         -- text beside real countries because location was never updated).
-                        location = CASE WHEN jobs.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
-                                         AND NOT EXCLUDED.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
-                                    THEN EXCLUDED.location ELSE jobs.location END,
-                        location_scope = CASE WHEN EXCLUDED.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
-                                              AND cardinality(COALESCE(jobs.location_scopes, '{}')) > 0
-                                         THEN jobs.location_scope ELSE EXCLUDED.location_scope END,
-                        location_scopes = CASE WHEN EXCLUDED.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
-                                               AND cardinality(COALESCE(jobs.location_scopes, '{}')) > 0
-                                          THEN jobs.location_scopes ELSE EXCLUDED.location_scopes END,
+                        location = {LOCATION}, location_scope = {SCOPE}, location_scopes = {SCOPES},
                         work_arrangement = EXCLUDED.work_arrangement,
                         visa_supported = EXCLUDED.visa_supported,
                         hires_globally = EXCLUDED.hires_globally,
@@ -2184,7 +2313,7 @@ class DB:
                         grad_years = EXCLUDED.grad_years,
                         visa_likelihood = EXCLUDED.visa_likelihood,
                         visa_basis = EXCLUDED.visa_basis,
-                        inferred_signals = EXCLUDED.inferred_signals,
+                        inferred_signals = {SIGNALS},
                         -- Converge on what the source says NOW. 234,628 existing rows
                         -- carry a fabricated posting date (the old today's-date fallback)
                         -- and, because dedup means a known posting is never re-inserted,
@@ -2209,14 +2338,16 @@ class DB:
                         pay_kind = EXCLUDED.pay_kind
                     -- Write only what changed: a row already open, stamped lately and tagged the same is left alone.
                     WHERE NOT jobs.is_active OR jobs.last_seen_at IS NULL OR jobs.last_seen_at < NOW() - INTERVAL '10 hours'
-                       OR (EXCLUDED.location, EXCLUDED.location_scope, EXCLUDED.location_scopes, EXCLUDED.work_arrangement, EXCLUDED.visa_supported, EXCLUDED.hires_globally, EXCLUDED.requires_local_residence, EXCLUDED.is_aggregator, EXCLUDED.relocation_supported,
+                       OR ({LOCATION}, {SCOPE}, {SCOPES}, EXCLUDED.work_arrangement, EXCLUDED.visa_supported, EXCLUDED.hires_globally, EXCLUDED.requires_local_residence, EXCLUDED.is_aggregator, EXCLUDED.relocation_supported,
                            EXCLUDED.category_path, EXCLUDED.seniority_label, EXCLUDED.leadership, EXCLUDED.org_type, EXCLUDED.is_campus, EXCLUDED.grad_years, EXCLUDED.visa_likelihood,
-                           EXCLUDED.visa_basis, EXCLUDED.inferred_signals, EXCLUDED.posted_at, EXCLUDED.salary_min, EXCLUDED.salary_max, EXCLUDED.salary_currency, EXCLUDED.salary_period, EXCLUDED.pay_kind)
+                           EXCLUDED.visa_basis, {SIGNALS}, EXCLUDED.posted_at, EXCLUDED.salary_min, EXCLUDED.salary_max, EXCLUDED.salary_currency, EXCLUDED.salary_period, EXCLUDED.pay_kind)
                           IS DISTINCT FROM
                           (jobs.location, jobs.location_scope, jobs.location_scopes, jobs.work_arrangement, jobs.visa_supported, jobs.hires_globally, jobs.requires_local_residence, jobs.is_aggregator, jobs.relocation_supported,
                            jobs.category_path, jobs.seniority_label, jobs.leadership, jobs.org_type, jobs.is_campus, jobs.grad_years, jobs.visa_likelihood,
                            jobs.visa_basis, jobs.inferred_signals, jobs.posted_at, jobs.salary_min, jobs.salary_max, jobs.salary_currency, jobs.salary_period, jobs.pay_kind)
                 """
+                for name, sql in PLACE_SQL.items():
+                    query = query.replace("{" + name + "}", sql)
                 values = [
                     (
                         j.fingerprint,
@@ -2664,6 +2795,7 @@ class GreenhouseScraper:
 
         jobs = []
         for j in data.get("jobs", []):
+            await take_turn()
             title = j.get("title", "")
             location = j.get("location", {}).get("name", "")
             description = j.get("content", "")
@@ -2717,11 +2849,13 @@ class LeverScraper:
 
         jobs = []
         for j in data:
+            await take_turn()
             if not isinstance(j, dict):
                 continue
             title = j.get("text", "")
             cats = j.get("categories", {})
-            location = cats.get("location", cats.get("team", "")) if isinstance(cats, dict) else ""
+            location = join_places([cats.get("location")] + list(cats.get("allLocations") or [])) if isinstance(cats, dict) else ""
+            location = with_workplace(location, j.get("workplaceType"))
             desc_text = j.get("descriptionPlain", "")
             
             lists_text_parts = []
@@ -2793,8 +2927,13 @@ class AshbyScraper:
         # the cost is one `or` and it survives the next rename in either direction.
         postings = data.get("jobs") or data.get("jobPostings") or []
         for j in postings:
+            await take_turn()
             title = j.get("title", "")
-            location = j.get("location") or j.get("locationName") or ""
+            location = join_places([j.get("location") or j.get("locationName")] +
+                                   [x.get("location") for x in j.get("secondaryLocations") or [] if isinstance(x, dict)])
+            # `isRemote` is true on every hybrid role too (1,267 of 1,878 roles on nine boards, 1 January 2027), so it
+            # only counts where the board gives no workplace type.
+            location = with_workplace(location, j.get("workplaceType") or ("remote" if j.get("isRemote") else ""))
             description = j.get("descriptionPlain") or ""
             # Ashby exposes unlisted/draft postings on the same endpoint; they are not
             # applyable and must not reach the feed.
@@ -2802,8 +2941,6 @@ class AshbyScraper:
                 continue
             if not is_eligible(title, location, description):
                 continue
-            if j.get("isRemote") and "remote" not in location.lower():
-                location = f"{location} (Remote)".strip()
             posting = JobPosting(
                 target_id=target["id"],
                 company=target["name"],
@@ -3078,6 +3215,8 @@ class WorkdayScraper:
             for j in postings:
                 title = j.get("title", "")
                 location = j.get("locationsText", "")
+                if not is_location_placeholder(location):        # "3 Locations" is replaced from the posting later
+                    location = with_workplace(location, j.get("remoteType"))
                 if not is_eligible(title, location):
                     continue
                 path = j.get("externalPath", "")
@@ -3294,7 +3433,9 @@ class SmartRecruitersScraper:
         for j in content:
             title = j.get("name", "")
             loc_data = j.get("location", {})
-            location = loc_data.get("fullLocation", loc_data.get("city", ""))
+            # Both flags false is the vendor's default, not a statement that the role is on site.
+            location = with_workplace(loc_data.get("fullLocation", loc_data.get("city", "")),
+                                      "hybrid" if loc_data.get("hybrid") else "remote" if loc_data.get("remote") else "")
 
             # A posting that belongs to another SmartRecruiters company is not this
             # employer's role, whichever feed returned it. The API has served other
@@ -3404,6 +3545,7 @@ class EightfoldScraper:
                     locs = j.get("locations", [])
                     if locs and isinstance(locs, list):
                         location = ", ".join(locs)
+                    location = with_workplace(location, j.get("workLocationOption") or j.get("work_location_option"))
                     if not is_eligible(title, location):
                         continue
                     job_url = j.get("canonicalPositionUrl") or j.get("positionUrl")
@@ -5322,16 +5464,13 @@ class WorkableScraper:
             # URL format: https://apply.workable.com/{slug}/j/{shortcode}/
             job_url = f"https://apply.workable.com/{slug}/j/{shortcode}/" if slug else target.get("careers_url", "")
 
-            loc_dict = j.get("location", {}) or {}
-            country = loc_dict.get("country", "")
-            city = loc_dict.get("city", "")
-            loc_str = f"{city}, {country}" if city and country else (country or city or "Remote")
+            # Every place the board shows, the main one first. No place and no remote flag stays blank: it was once
+            # written as "Remote", which offered the role to everyone.
+            loc_str = join_places([", ".join(x for x in (p.get("city"), p.get("country")) if x)
+                                   for p in [j.get("location") or {}] + [q for q in j.get("locations") or [] if not q.get("hidden")]])
+            loc_str = with_workplace(loc_str, j.get("workplace") or ("remote" if j.get("remote") else ""))
 
-            published = j.get("published", "")
-            try:
-                posted_at = datetime.fromisoformat(published.replace("Z", "+00:00")).date() if published else datetime.now().date()
-            except Exception:
-                posted_at = datetime.now().date()
+            posted_at = str(j.get("published") or "")[:10]       # blank when the board gives none: never today's date
 
             if not is_eligible(title, loc_str, j.get("description", "")):
                 continue
@@ -5527,6 +5666,8 @@ class KulaScraper:
                                               o.get("country")) if x)
                 if o.get("remote") or o.get("workplace") == "remote":
                     place = f"Remote ({place})" if place else "Remote"
+                else:
+                    place = with_workplace(place, o.get("workplace"))
                 places.append(place)
             location = "; ".join(dict.fromkeys(x for x in places if x))
             if not title or not is_eligible(title, location, description):
@@ -5846,6 +5987,8 @@ class RecruiteeScraper:
             title = " ".join(str(o.get("title") or "").split())
             place = ", ".join(x for x in (o.get("city"), o.get("state_name") or o.get("state"), o.get("country")) if x)
             location = f"Remote ({place})" if o.get("remote") and place else ("Remote" if o.get("remote") else place)
+            if not o.get("remote"):
+                location = with_workplace(location, "hybrid" if o.get("hybrid") else "on_site" if o.get("on_site") else "")
             description = html_to_text(str(o.get("description") or "") + " " + str(o.get("requirements") or ""))
             if not title or not o.get("careers_url") or not is_eligible(title, location, description):
                 continue
@@ -6457,8 +6600,8 @@ class TeachingVacanciesScraper:
             # "Teaching Assistant" there is a classroom role, not a university one.
             if not posting.category_path:
                 posting.category_path = "education"
-            elif posting.category_path == "education/higher_ed" and "lecturer" not in title.lower():
-                posting.category_path = "education/school_teaching"
+            elif posting.category_path.startswith("education/higher_ed") and "lecturer" not in title.lower():
+                posting.category_path = taxonomy.refine_category("education/school_teaching", title)
             posting.compute_fingerprint()
             jobs.append(posting)
         return jobs, int((payload.get("meta") or {}).get("totalPages") or 0)
@@ -6660,7 +6803,7 @@ class OracleCloudHCMScraper:
             
             job_url = f"https://{base_host}/hcmUI/CandidateExperience/en/sites/{site_number}/job/{job_id}"
             
-            loc = req.get("PrimaryLocation", "") or ""
+            loc = with_workplace(req.get("PrimaryLocation", "") or "", req.get("WorkplaceTypeCode") or req.get("WorkplaceType"))
             desc = req.get("ShortDescriptionStr", "") or ""
 
             posted_date_str = req.get("PostedDate", "")
@@ -7346,7 +7489,7 @@ class HNHiringScraper:
 
             # Extract clean text and title from first line
             raw_text = raw_html.replace("<p>", "\n").replace("</p>", "")
-            clean_text = re.sub(r"<[^>]+>", "", raw_text)
+            clean_text = html.unescape(re.sub(r"<[^>]+>", "", raw_text))     # "(https:&#x2F;&#x2F;" -> "(https://"
             lines = [line.strip() for line in clean_text.split("\n") if line.strip()]
             first_line = lines[0] if lines else "HN Hiring Post"
             title = first_line[:120]
@@ -7608,24 +7751,6 @@ _READ_JSONLD_JS = """() => Array.from(document.querySelectorAll('script[type="ap
     .filter(x => x)"""
 
 
-def _jsonld_location(jp: dict) -> str:
-    if str(jp.get("jobLocationType") or "").upper() == "TELECOMMUTE":
-        return "Remote"
-    locs = jp.get("jobLocation") or []
-    out = []
-    for loc in locs if isinstance(locs, list) else [locs]:
-        addr = (loc or {}).get("address") if isinstance(loc, dict) else None
-        if isinstance(addr, str):
-            out.append(addr)
-        elif isinstance(addr, dict):
-            country = addr.get("addressCountry")
-            if isinstance(country, dict):
-                country = country.get("name")
-            parts = [addr.get("addressLocality"), addr.get("addressRegion"), country]
-            out.append(", ".join(str(p) for p in parts if p))
-    return "; ".join(p for p in out if p)
-
-
 def jsonld_job_postings(blobs: list, target: dict, page_url: str) -> list["JobPosting"]:
     """Rows from schema.org JobPosting markup on a careers page (however nested: @graph,
     ItemList, a bare list). Employers publish this for Google's job search, so when it is
@@ -7651,7 +7776,7 @@ def jsonld_job_postings(blobs: list, target: dict, page_url: str) -> list["JobPo
         if not title or not url or url.rstrip("/") == page_url.rstrip("/") or url in seen:
             continue
         description = html_to_text(str(jp.get("description") or ""))
-        location = _jsonld_location(jp)
+        location = custom_site_reader.jsonld_location(jp)
         if not is_eligible(title, location, description):
             continue
         org = jp.get("hiringOrganization")
@@ -9043,6 +9168,36 @@ def quiet_orphaned_playwright(loop, context: dict) -> None:
     loop.default_exception_handler(context)
 
 
+class LoopLag:
+    """Seconds this process's event loop spent blocked by work that never awaits (tagging a large
+    board, a slow database write). While it is blocked no board can make progress, so that time is
+    not the board's own and wait_for_hard does not charge it."""
+    STEP = 0.1
+    blocked = 0.0
+    last_turn = 0.0
+
+    @classmethod
+    async def watch(cls):
+        while True:
+            t = time.monotonic()
+            await asyncio.sleep(cls.STEP)
+            late = time.monotonic() - t - cls.STEP
+            if late > cls.STEP:
+                cls.blocked += late
+
+
+async def take_turn() -> None:
+    """Let the other boards run, at most once a second. Called between postings by the readers
+    that get a whole board in one response, where nothing else awaits for thousands of postings."""
+    if time.monotonic() - LoopLag.last_turn >= 1.0:
+        await asyncio.sleep(0)
+        LoopLag.last_turn = time.monotonic()
+
+
+# The most a limit may grow for blocked time, so a run still ends.
+LAG_CREDIT_MAX = float(os.getenv("LAG_CREDIT_MAX_SECONDS", "3600"))
+
+
 async def wait_for_hard(aw, timeout: float):
     """asyncio.wait_for, except the caller is released AT the deadline.
 
@@ -9050,11 +9205,22 @@ async def wait_for_hard(aw, timeout: float):
     (a Playwright context close, a hung socket) kept its concurrency slot far past the limit:
     measured 2026-10-11, targets with a 300s limit reported 850-900s (archer-aviation 851s,
     kuka 866s, micron 655s), each pinning one of six slots. Here the task is cancelled in
-    the background and its outcome ignored."""
+    the background and its outcome ignored.
+
+    Time the loop was blocked (LoopLag) is added to the limit, up to LAG_CREDIT_MAX."""
     task = asyncio.ensure_future(aw)
-    done, _ = await asyncio.wait({task}, timeout=timeout)
-    if task in done:
-        return task.result()
+    t0, blocked0 = time.monotonic(), LoopLag.blocked
+    while True:
+        credit = min(LoopLag.blocked - blocked0, LAG_CREDIT_MAX)
+        left = timeout + credit - (time.monotonic() - t0)
+        if left <= 0:
+            break
+        done, _ = await asyncio.wait({task}, timeout=left)
+        if not done and time.monotonic() - t0 > timeout + credit + 0.25:
+            # Woken late, so the loop was just blocked: let LoopLag record it before deciding.
+            done, _ = await asyncio.wait({task}, timeout=5 * LoopLag.STEP)
+        if task in done:
+            return task.result()
     task.cancel()
     task.add_done_callback(lambda t: t.cancelled() or t.exception())
     raise asyncio.TimeoutError()
@@ -9453,6 +9619,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 incomplete_token = read_incomplete_ctx.set(incomplete)
                 read_meta: dict = {}
                 read_meta_token = read_meta_ctx.set(read_meta)
+                existing_fps = db.get_existing_fingerprints(target["id"]) if not dry_run else set()
+                known_token = known_fingerprints_ctx.set(frozenset(existing_fps))
                 target_t0 = time.monotonic()
                 with ScrapeWarningCapture(log) as warnings_seen:
                     try:
@@ -9500,6 +9668,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         target_status, target_error = "error", str(t_err)
                 read_incomplete_ctx.reset(incomplete_token)
                 read_meta_ctx.reset(read_meta_token)
+                known_fingerprints_ctx.reset(known_token)
                 read_meta["duration_s"] = round(time.monotonic() - target_t0, 1)
                 # One greppable line per target so the slow tail of an 8-hourly run can be ranked
                 # (grep '[TIMING]' scraper.log) instead of guessed at.
@@ -9528,8 +9697,6 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     target_status, target_error = "degraded", "; ".join(incomplete)[:500]
 
                 try:
-                    existing_fps = db.get_existing_fingerprints(target['id']) if not dry_run else set()
-
                     # Sources whose list endpoint carries no description (Workday,
                     # SmartRecruiters, SuccessFactors, the Playwright fallback…) leave the
                     # tagger nothing but a title to read, which is why sponsorship,
@@ -9547,11 +9714,12 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     # EVIDENCE_BOILERPLATE=on applies it, off skips the pass. Shadow by
                     # default until PersonaBench has measured it (docs/evidencerank.md).
                     _bp_mode = os.environ.get("EVIDENCE_BOILERPLATE", "shadow")
-                    if _bp_mode != "off":
+                    # Only for postings about to be stored: the others keep the trace they have.
+                    if _bp_mode != "off" and any(not j.already_held for j in jobs):
                         try:
                             _bp = evidence_boilerplate.batch(
                                 [j.description for j in jobs if (j.description or "").strip()])
-                            for job in (jobs if _bp else []):
+                            for job in ([j for j in jobs if not j.already_held] if _bp else []):
                                 _bp_out = evidence_boilerplate_pass(job, _bp, apply=_bp_mode == "on")
                                 if _bp_out and job.evidence_trace:
                                     job.evidence_trace["boilerplate"] = _bp_out
@@ -9614,6 +9782,9 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                             all_new.append(job)
                         else:
                             if job.fingerprint not in existing_fps:
+                                if job.already_held:   # its URL changed after it was built
+                                    job.already_held = False
+                                    job.enrich()
                                 jobs_to_insert.append(job)
                                 existing_fps.add(job.fingerprint) # prevent duplicates within the same batch
 
@@ -9728,8 +9899,12 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
             # return_exceptions so one unhandled failure cannot abandon the whole run -
             # a partial pass is what left the catalogue stale in the first place.
+            lag_watch = asyncio.ensure_future(LoopLag.watch())
             results = await asyncio.gather(*(process_target(t) for t in pending),
                                            return_exceptions=True)
+            lag_watch.cancel()
+            if LoopLag.blocked > 60:
+                log.info(f"[LOOP] blocked {LoopLag.blocked:.0f}s in this run by work that does not await")
             if tracker:
                 tracker.finish()
             for t, r in zip(pending, results):

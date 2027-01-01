@@ -27,6 +27,8 @@ PUSH_SURFACES = {
     "digest_telegram": ("digest", "telegram"),
     "role_alert_email": ("role_alerts", "email"),
     "role_alert_telegram": ("role_alerts", "telegram"),
+    "activation_email": ("come_back", "email"),
+    "reminder_email": ("reminders", "email"),
 }
 
 # Resend webhook types that become a person-level event.

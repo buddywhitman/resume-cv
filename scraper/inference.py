@@ -118,6 +118,17 @@ _BLOCKS_SPONSORSHIP_RE = re.compile(
     r"|\bnational of the\b.{0,30}\bonly\b",
     re.I)
 
+_NO_CLEARANCE_RE = re.compile(
+    r"\bno\s+(?:security\s+)?clearance\b|\bsecurity clearance (?:is )?not (?:required|needed)\b", re.I)
+
+# "Active Secret clearance preferred", "security clearance is a plus": welcome, not asked for. The words between may
+# not hold a verb of their own ("clearance required, AWS preferred" still asks for the clearance).
+CLEARANCE_OPTIONAL_RE = re.compile(
+    r"\b(?:active\s+|current\s+|existing\s+|an?\s+|u\.?s\.?\s+|government\s+)*(?:(?:top\s+)?secret|ts\s*[/-]\s*sci|public\s+trust|security|sc|dv|nv1|nv2)"
+    r"(?:\s*/\s*sci)?(?:\s+(?:security\s+)?(?:clearance|cleared))?\s*(?:is\s+|are\s+|[(\-,:]\s*)?(?:strongly\s+|highly\s+)?"
+    r"(?:preferred|desired|desirable|a\s+(?:big\s+|strong\s+)?plus|an?\s+(?:added\s+)?(?:advantage|bonus|asset)|nice\s+to\s+have|advantageous|beneficial|helpful)\b"
+    r"|\b(?:preferred|desired|desirable|nice\s+to\s+have|bonus)\s*[:\-]\s*(?:an?\s+)?(?:active\s+|current\s+)?(?:(?:top\s+)?secret|ts\s*/\s*sci|security)\s+clearance\b", re.I)
+
 # A role explicitly aimed at local/domestic candidates.
 _LOCAL_ONLY_RE = re.compile(
     r"\bmust (?:already )?(?:have|possess) (?:the )?(?:legal )?right to work\b"
@@ -185,7 +196,7 @@ _INFORMAL_TYPES = {"contract", "contractor", "freelance"}
 
 def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
                            org_type="", company="", employment_type="",
-                           work_arrangement="", hires_globally=None) -> tuple[float, str]:
+                           work_arrangement="", hires_globally=None, clearance_req="none") -> tuple[float, str]:
     """(probability 0..1, basis key) that a foreign candidate could be sponsored.
 
     `explicit` is the tri-state the extractor produced: True/False when the posting says
@@ -209,8 +220,10 @@ def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
         return 0.0, "explicit_no"
 
     blob = text or ""
-    # Hard blockers first: a clearance requirement is not a probability.
-    if _BLOCKS_SPONSORSHIP_RE.search(blob):
+    # Hard blockers first: a clearance requirement is not a probability. `clearance_req` is the
+    # tagger's reading, which knows every scheme's wording and that "no clearance needed" is not one.
+    if clearance_req not in (None, "", "none") or _BLOCKS_SPONSORSHIP_RE.search(
+            CLEARANCE_OPTIONAL_RE.sub(" ", _NO_CLEARANCE_RE.sub(" ", blob))):
         return 0.0, "blocked"
     if _LOCAL_ONLY_RE.search(blob):
         return 0.05, "local_only"
@@ -315,12 +328,17 @@ _FIELD_REQUIRES = {
     "healthcare/pharma": "bachelors",
     "healthcare/biotech": "bachelors",
     "healthcare/veterinary": "bachelors",
+    # Jobs inside a licensed field that the licence is not for.
+    "healthcare/nursing/care_assistant": None, "healthcare/veterinary/pet_care": None,
+    "healthcare/veterinary/vet_nurse": "diploma",
     "legal/counsel": "bachelors",
     "legal/litigation": "bachelors",
+    "legal/litigation/courts": None,
     "finance/ib": "bachelors", "finance/markets": "bachelors",
     "finance/research_fin": "bachelors", "finance/am": "bachelors",
     "finance/pe_vc": "bachelors", "finance/corpfin": "bachelors",
     "finance/accounting": "bachelors", "finance/tax": "bachelors",
+    "finance/accounting/bookkeeping": None, "finance/accounting/ap_ar": None,
     "finance/credit_risk": "bachelors",
     "education/school_teaching": "bachelors", "education/higher_ed": "bachelors",
 }
@@ -335,11 +353,17 @@ _FIELD_USUALLY = {
     "product": "bachelors",
     "business/consulting": "bachelors",
     "public/policy": "bachelors",
+    "environment/env_science": "bachelors", "environment/sustainability": "bachelors",
+    "education/library": "bachelors", "education/childcare": "diploma",
+    "trades/crafts": "diploma",
 }
 _NO_DEGREE_CATEGORIES = (
     "hospitality/fnb", "hospitality/retail_ops",
     "operations/supply_chain/warehouse", "operations/supply_chain/lastmile",
     "trades/cleaning", "trades/driving", "trades/security_services", "trades/landscaping",
+    "healthcare/nursing/care_assistant", "healthcare/veterinary/pet_care",
+    "environment/farming/farm_work", "environment/farming/greenhouse", "environment/water_waste/recycling",
+    "education/childcare/nanny", "hospitality/casino", "hospitality/funeral",
 )
 
 
@@ -410,10 +434,17 @@ _ON_SITE_FIELDS = (
     "operations/supply_chain/warehouse", "operations/supply_chain/lastmile",
     "operations/manufacturing", "operations/facilities", "operations/maritime_aviation",
     "education/school_teaching", "public/defence", "media/sports",
+    "education/childcare", "public/emergency_services", "hospitality/casino", "hospitality/funeral",
+    "environment/farming", "environment/forestry_fishing", "environment/mining",
+    "environment/water_waste", "environment/oil_gas/upstream", "environment/oil_gas/refining",
 )
 _REMOTE_CAPABLE_RE = re.compile(
     r"\b(?:tele\s?health|tele\s?medicine|virtual|remote|work\s+from\s+home|telecommut\w*|"
     r"call\s+cent(?:er|re)|online\s+tutor\w*|e-?learning)\b", re.I)
+
+
+# Repairing things at the customer's: on the road, so never remote.
+_ON_THE_ROAD_RE = re.compile(r"\b(?:field\s+(?:service|technician)|service\s+technician|install(?:ation|er)\s+technician)\b", re.I)
 
 
 def work_arrangement_default(stated, category_path="", text=""):
@@ -422,7 +453,8 @@ def work_arrangement_default(stated, category_path="", text=""):
     if stated in ("remote", "hybrid", "on_site"):
         return stated, False
     cat = category_path or ""
-    if cat.startswith(_ON_SITE_FIELDS) and not _REMOTE_CAPABLE_RE.search(text or ""):
+    on_the_road = _ON_THE_ROAD_RE.search((text or "").split("\n", 1)[0])
+    if (cat.startswith(_ON_SITE_FIELDS) or on_the_road) and not _REMOTE_CAPABLE_RE.search(text or ""):
         return "on_site", True
     return "unspecified", False
 

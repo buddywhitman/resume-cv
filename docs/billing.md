@@ -150,14 +150,21 @@ capped at 25% of that payment by `referral_coins.plan`. The coins are only reser
 the activating webhook flips the row to `redeemed` exactly once and subtracts them. If Dodo refuses the code, checkout runs
 at full price. Cash payout details (`referral_payouts.py`) remain only for rewards earned before the change.
 
-## Dunning email (2026-12-13, #342)
+## When a renewal fails (#342; rewritten January 2027)
 
-On `subscription.past_due` (a renewal failed; access stays until `past_due_ends_at`) and
-`subscription.on_hold` (the grace window ended; paid access is paused), `dunning.py` emails the
-customer at the address on the Dodo event, with a 24-hour customer-portal link to change the card
-(or a pointer to Plan settings if the portal call fails). It sends only for a webhook-id the
-`webhook_events` table had not seen, so Dodo's redeliveries do not repeat it, and a failed send is
-logged, never a 500. Dodo's own retries of the charge are unchanged.
+Nearly every failed renewal in India is a UPI AutoPay mandate the customer switched off in their UPI app, not a card.
+Dodo does not charge a subscription on hold again. The customer restarts it in the billing portal: adding a payment
+method takes the amount due and the subscription goes back to `active`.
+
+- **The same day:** on `subscription.past_due` (access stays until `past_due_ends_at`) and `subscription.on_hold` (access
+  is off), `dunning.py` emails the address on the Dodo event. The button is a portal link, which lasts 24 hours; the
+  second link, `/?billing=1`, opens the portal after sign-in and does not expire. Sent only for a webhook-id the
+  `webhook_events` table had not seen, and a failed send is logged, never a 500.
+- **On the account:** `users.paused_tier` and `paused_at`, written by `apply_dodo_event` and, for anything a webhook
+  missed, by the daily `reconcile_subscriptions.py`. The plans sheet and the profile say the plan is paused and offer
+  the portal, so nobody buys a second subscription.
+- **Later:** the "paused" letter in `activation_email.py`, three days on and once more two weeks after that, under the
+  "offers and news" switch.
 
 ## Monthly and yearly, side by side (D7 #449, BL-09, 2026-12-16)
 

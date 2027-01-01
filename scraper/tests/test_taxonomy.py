@@ -27,9 +27,9 @@ class TestCategoryDisambiguation(unittest.TestCase):
             "Solutions Engineer, EMEA": "engineering/software/solutions",
             # "Security" without qualification is cyber; a guard is a trade.
             "Security Engineer": "engineering/security/secarch",
-            "Security Guard": "trades/security_services",
+            "Security Guard": "trades/security_services/guards",
             # An architect who designs buildings vs one who designs systems.
-            "Interior Designer": "design/industrial_design",
+            "Interior Designer": "design/industrial_design/interior",
         }
         for title, expected in cases.items():
             self.assertEqual(tx.classify_category(title), expected, title)
@@ -40,9 +40,9 @@ class TestCategoryDisambiguation(unittest.TestCase):
         coders, because bare "mobile" and "coding" were software keywords. A store reviewer's
         "UK software roles" search returned them."""
         cases = {
-            "Mobile Catering Manager, GORSE Kitchen": "hospitality/fnb",
-            "Band 5 Qualified Clinical Coding Officer": "healthcare/health_admin",
-            "Mobile PET-CT Radiographer/Technologist": "healthcare/allied_health",
+            "Mobile Catering Manager, GORSE Kitchen": "hospitality/fnb/restaurant_mgmt",
+            "Band 5 Qualified Clinical Coding Officer": "healthcare/health_admin/coding_billing",
+            "Mobile PET-CT Radiographer/Technologist": "healthcare/allied_health/imaging",
             "Senior Mobile Engineer": "engineering/software/mobile",
             "Staff Software Engineer, Mobile": "engineering/software/mobile",
             "Android Developer": "engineering/software/mobile",
@@ -89,6 +89,7 @@ class TestCategoryDisambiguation(unittest.TestCase):
             "trades": "Site Electrician",
             "hospitality": "Front Office Executive",
             "media": "Gameplay Programmer",
+            "environment": "Agronomist",
         }
         self.assertEqual(sorted(probes), sorted(tx.ROOT_CATEGORIES),
                          "a root category gained/lost without a probe title")

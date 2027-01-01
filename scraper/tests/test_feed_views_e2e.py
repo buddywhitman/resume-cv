@@ -80,6 +80,9 @@ async def desktop(browser, base, ck):
     await first.click()
     await page.wait_for_timeout(300)
     ck.check(await first.get_attribute("aria-current") == "true", "desktop: clicking a row opens it")
+    if await first.locator("[data-save]").get_attribute("aria-pressed") == "true":
+        await first.locator("[data-save]").click()      # kept by an earlier run on this database
+        await page.wait_for_timeout(300)
     await first.locator("[data-save]").click()
     await page.wait_for_timeout(300)
     ck.check(await first.locator("[data-save]").get_attribute("aria-pressed") == "true",

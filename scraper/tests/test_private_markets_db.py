@@ -23,7 +23,7 @@ from tests import test_labour_market as T  # noqa: E402
 
 SCHEMA = f"pm_test_{os.getpid()}"
 TABLES = ("jobs", "company_daily", "panel_coverage", "target_health", "company_entities",
-          "target_reads", "panel_steps", "panel_versions", "market_series_daily")          # the last four where the database has them
+          "target_reads", "panel_steps", "panel_versions", "market_series_daily", "email_suppressions")      # the last five where the database has them
 TODAY = dt.datetime.now(dt.timezone.utc).date()
 
 
@@ -47,6 +47,7 @@ class PanelCase(unittest.TestCase):
                 if cur.fetchone()[0]:
                     cur.execute(f"CREATE TABLE {SCHEMA}.{t} (LIKE public.{t} INCLUDING DEFAULTS INCLUDING INDEXES)")
             cur.execute(f"SET search_path TO {SCHEMA}")
+            cur.execute("CREATE VIEW jobs_now AS SELECT * FROM jobs")
             for i in range(100):
                 cur.execute("INSERT INTO panel_coverage (snapshot_date, companies_observed) VALUES (%s, 100)", (self.day(i),))
         self.conn.commit()

@@ -36,6 +36,9 @@ from __future__ import annotations
 import re
 from typing import Iterable
 
+import subfields
+import title_words
+
 # ---------------------------------------------------------------------------
 # CATEGORY TREE
 # ---------------------------------------------------------------------------
@@ -131,6 +134,7 @@ _T = [
       "timing closure|analog design|analog designer|analog ic|mixed signal|"
       "layout engineer|layout designer|layout design|ic designer|ic design|"
       "circuit design|circuit designer|rfic|fpga|verilog|vhdl|systemverilog|"
+      "silicon packaging|semiconductor packaging|advanced packaging|chip packaging|ic packaging|"
       "wafer|fab engineer|process integration|tapeout|standard cell", []),
      ("compute", "GPU & Compute Architecture", "gpu architect|compute architecture|"
       "cpu architect|accelerator|hpc engineer|cuda engineer|kernel engineer|"
@@ -153,7 +157,7 @@ _T = [
     "design engineer|design engineering|product design engineer|"
     "systems design engineer|design and analysis engineer|design validation",
     [
-     ("mechanical", "Mechanical", "mechanical engineer|mechanical design|cad engineer|"
+     ("mechanical", "Mechanical", "packaging engineer|packaging design engineer|mechanical engineer|mechanical design|cad engineer|"
       "solidworks|thermal engineer|hvac engineer|tooling engineer|cae|fea engineer|"
       "mechanical engineering|mechanical technician|mechanical technologist|mechanical designer|"
       "mechanical draftsperson|mechanical maintenance|mechanical install|mechanical project|"
@@ -247,6 +251,7 @@ _T = [
     "data|data professional",
     [
      ("data_eng", "Data Engineering", "data engineer|etl developer|elt|data pipeline|"
+      "data warehouse|data warehousing|data warehouse developer|data warehouse engineer|"
       "big data engineer|spark engineer|databricks|snowflake engineer|"
       "streaming engineer|kafka engineer", []),
      ("data_sci", "Data Science", "data scientist|data science|statistical modeling|"
@@ -303,7 +308,7 @@ _T = [
     "video editor|video editing|motion graphics|motion designer|post production|"
     "post-production|vfx|visual effects|compositor|video colorist|film colorist|color grading|"
     "animator|animation|3d artist|cgi|storyboard|videographer|cinematographer|"
-    "camera operator|video producer|content producer|video creator|reels editor|"
+    "video producer|content producer|video creator|reels editor|"
     "youtube editor|short form video|vfx artist|3d animator|2d animator|motion artist",
     []),
    # Its own node: photographers were scattered across motion/video, journalism and nothing.
@@ -408,7 +413,7 @@ _T = [
     [
      ("ae", "Account Executive & Field Sales", "account executive|enterprise sales|"
       "field sales|territory manager|regional sales manager|"
-      "key account manager|strategic account", []),
+      "key account manager|strategic account|account technology executive|technology account executive", []),
      ("sdr", "SDR / BDR & Inside Sales", "sales development representative|sdr|bdr|"
       "business development representative|inside sales|lead generation|"
       "demand generation rep|telecaller|telesales", []),
@@ -565,7 +570,7 @@ _T = [
      ("radiology", "Radiology & Imaging", "radiology|radiologist|"
       "interventional radiology|nuclear medicine|sonologist", []),
      ("anaesthesia", "Anaesthesia & Critical Care", "anaesthesia|anesthesia|"
-      "anaesthesiologist|anesthesiologist|intensivist|critical care physician", []),
+      "anaesthesiologist|anesthesiologist|anaesthetist|consultant anaesthetist|intensivist|critical care physician", []),
      ("emergency_med", "Emergency Medicine", "emergency medicine|emergency physician|"
       "casualty medical officer|trauma surgeon|accident and emergency", []),
      ("general_med", "General & Internal Medicine", "general medicine|"
@@ -829,7 +834,7 @@ _T = [
    ("cleaning", "Cleaning & Housekeeping Services", "housekeeping|janitor|"
     "cleaner|custodian|sanitation worker|pest control|"
     "laundry attendant", []),
-   ("landscaping", "Landscaping & Agriculture", "landscaping|gardener|"
+   ("landscaping", "Landscaping, Gardening & Grounds", "landscaping|gardener|"
     "horticulture|agronomist|farm supervisor|agriculture officer|"
     "dairy|aquaculture|plantation", []),
   ]),
@@ -960,7 +965,22 @@ def _build(nodes, prefix=""):
     return out, order
 
 
-CATEGORY_INDEX, CATEGORY_ORDER = _build(_T)
+def _with_specialities(tree):
+    """The tree plus what subfields.py adds: whole fields, missing specialities, and the third
+    level under every speciality it splits. Written there, so this table keeps its shape."""
+    def kids(path, children):
+        have = {c[0] for c in children}
+        return list(children) + [(sid, name, "", []) for sid, name, _rx in subfields.SUBFIELDS.get(path, ())
+                                 if sid not in have]
+    out = []
+    for fid, fname, kw, children in list(tree) + [(f, n, "", [(i, t, "", []) for i, t in c])
+                                                  for f, n, c in subfields.NEW_FIELDS]:
+        children = list(children) + [(i, t, "", []) for f, i, t in subfields.NEW_SPECIALITIES if f == fid]
+        out.append((fid, fname, kw, [(i, t, k, kids(f"{fid}/{i}", c)) for i, t, k, c in children]))
+    return out
+
+
+CATEGORY_INDEX, CATEGORY_ORDER = _build(_with_specialities(_T))
 ROOT_CATEGORIES = [p for p in CATEGORY_ORDER if "/" not in p]
 
 # Titles the tree above missed, measured on the 27,792 live rows that had no category: store
@@ -1007,7 +1027,7 @@ _EXTRA_KEYWORDS = {
                           "insurance sales agent", "insurance advisor"],
     "business/sales": ["entry level manager", "entry level leader", "asesor comercial", "ejecutivo comercial",
                        "ejecutivo de ventas", "attache commercial", "charge d'affaires", "conseiller commercial",
-                       "vertriebsmitarbeiter", "aussendienst", "vertrieb", "verkoopadviseur",
+                       "vertriebsmitarbeiter", "aussendienst", "aussendienstmitarbeiter", "vertrieb", "verkoopadviseur",
                        "przedstawiciel handlowy", "account representative", "sales agent"],
     "business/marketing": ["campus ambassador", "brand ambassador", "marketeer"],
     "operations/manufacturing/prod_ops": [
@@ -1112,7 +1132,7 @@ _SECTOR_KEYWORDS = {
                                    "psychotherapist", "behavioral health", "substance abuse counselor",
                                    "addiction counselor", "marriage and family therapist", "lmft"],
     "healthcare/pharma": ["staff pharmacist", "clinical pharmacist", "retail pharmacist", "pharmacy manager",
-                          "medical representative", "pharma sales", "pharmaceutical sales"],
+                          "medical representative"],
     "healthcare/veterinary": ["vet tech", "veterinary technician", "veterinary assistant", "veterinary nurse",
                               "kennel attendant", "animal care attendant", "associate veterinarian"],
     "healthcare/health_admin": ["patient access representative", "patient service representative",
@@ -1167,7 +1187,7 @@ _SECTOR_KEYWORDS = {
                        "creative director", "junior designer", "senior designer", "packaging designer",
                        "print designer", "creative services"],
     "design/photography": ["photo stylist", "food stylist", "prop stylist", "imaging specialist"],
-    "media/film_tv": ["broadcast engineer", "broadcast technician", "master control operator",
+    "media/film_tv": ["documentary series", "camera operator", "camera assistant", "cameraman", "broadcast engineer", "broadcast technician", "master control operator",
                       "news producer", "tv production", "television production", "film production",
                       "post production coordinator", "camera assistant", "floor manager"],
     "media/journalism": ["news writer", "staff writer", "editor in chief", "managing editor",
@@ -1195,6 +1215,73 @@ for _path, _extra in {
                                    "autism assessor", "talking therapies"],
     "healthcare/health_admin": ["ward clerk", "medical secretary", "gp receptionist", "patient services",
                                 "practice manager", "clinical coder", "booking clerk"],
+}.items():
+    _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
+# Hospital consultants by specialty ("Consultant Hepatologist" was filed under business consulting), the
+# physiologists who work beside them, and pharma's field sales, which carries the specialty it sells in its name.
+for _path, _extra in {
+    "healthcare/physician": ["pathologist", "histopathologist", "cellular pathologist", "otolaryngologist",
+                             "haematologist", "hematologist", "surgical consultant", "maxillofacial consultant",
+                             "colorectal consultant", "consultant microbiologist", "clinical fellow", "trust doctor", "trust registrar",
+                             "specialty doctor", "foundation doctor"],
+    "healthcare/physician/general_med": ["gastroenterologist", "hepatologist", "rheumatologist", "geriatrician", "nephrologist",
+                                         "endocrinologist", "pulmonologist", "urologist", "respiratory physician",
+                                         "diabetologist", "allergist", "infectious diseases consultant"],
+    "healthcare/physician/paeds": ["neonatologist"],
+    "healthcare/allied_health": ["cardiac physiologist", "clinical physiologist", "respiratory physiologist", "neurophysiologist",
+                                 "cardiac scientist", "hand therapist", "music therapist", "art therapist", "drama therapist"],
+    "business/sales": ["specialty representative", "specialty sales representative", "pharma representative",
+                       "pharma sales", "pharmaceutical sales"],
+}.items():
+    _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
+# The commonest titles that had no category at all in 15,913 read from 260 boards on 1 January 2027: everyday French,
+# German, Dutch, Spanish, Portuguese and Italian jobs, and some plain English ones.
+for _path, _extra in {
+    "healthcare/nursing": ["infirmier", "infirmiere", "infirmier diplome d'etat", "aide soignant", "aide soignante", "cadre de sante",
+                           "pflegefachkraft", "pflegefachperson", "pflegefachfrau", "pflegefachmann", "pflegekraft", "pflegehelfer", "krankenpfleger",
+                           "krankenschwester", "altenpfleger", "gesundheits und krankenpfleger", "verpleegkundige", "verzorgende",
+                           "enfermera", "enfermero", "enfermeiro", "enfermeira", "infermiere", "infermiera", "pielegniarka"],
+    "healthcare/allied_health": ["orthophoniste", "kinesitherapeute", "masseur kinesitherapeute", "ergotherapeute", "psychomotricien",
+                                 "manipulateur en electroradiologie", "heilerziehungspfleger", "physiotherapeut", "sozialarbeiter", "sozialpadagoge",
+                                 "ergotherapeut", "logopade", "fisioterapeuta"],
+    "healthcare/physician": ["facharzt", "assistenzarzt", "oberarzt", "chefarzt", "medecin", "medico", "arzt"],
+    "business/sales/retail_sales": ["conseiller de vente", "conseillere de vente", "conseiller de mode", "agent de ventes", "asesor de venta",
+                                    "asesor de ventas", "asistente de ventas", "assistente de vendas", "assistente de venda", "consultor de vendas",
+                                    "verkoopmedewerker", "addetto vendita", "addetto alla vendita", "addetto a vendita", "addetto vendite",
+                                    "verkaufsmitarbeiter", "asistent vanzari", "asistent prodeje", "asistent ka prodeje", "asistent ka predaja"],
+    "business/sales": ["account director", "specialist seller", "gebietsverkaufsleiter", "kam", "commercial excellence"],
+    "hospitality/retail_ops": ["hote de caisse", "hotesse de caisse", "directeur magasin", "directeur de magasin", "directeur adjoint magasin",
+                               "responsable magasin", "filialleitung", "stellvertretende filialleitung", "filialleiter", "gerente de tienda"],
+    "operations/maritime_aviation/ground_ops": ["agentes de rampa", "agente de rampa", "agentes de pasaje", "agente de pasaje", "ramp agent"],
+    "operations/supply_chain/procurement": ["supply manager", "global supply manager", "acheteur", "acheteuse", "einkaufer", "comprador", "commodity manager"],
+    "operations/supply_chain/planning": ["master scheduler"],
+    "operations/supply_chain/warehouse": ["manutentionnaire", "team member packing", "reachtruckchauffeur", "heftruckchauffeur", "materials associate", "material coordinator", "materials coordinator"],
+    "operations/manufacturing/prod_ops": ["press operator", "bindery operator", "mitarbeiter endmontage", "produktionsmitarbeiter", "operateur de production"],
+    "operations/manufacturing/ehs": ["eh&s specialist", "eh&s manager"],
+    "trades/mech_trade": ["tuyauteur", "chaudronnier", "soudeur", "sheet metal worker", "schweisser", "industriemechaniker"],
+    "trades/construction": ["light equipment operator", "heavy equipment operator"],
+    "trades/security_services": ["luftsicherheitskontrollpersonal", "ordningsvakt", "ordningsvakter", "vaktare", "mobiel surveillant"],
+    "trades/cleaning": ["agent de proprete", "chef d'equipe proprete", "reinigungskraft", "schoonmaker"],
+    "engineering/it_support/sysadmin": ["systems administrator", "it systems administrator", "network administrator", "administrateur systemes"],
+    "engineering/core_eng/mechanical": ["structural analyst"],
+    "product/program": ["program management", "project management", "charge de projet", "charge de projets", "directeur de projet", "gerant de projets"],
+    "business/customer/cs": ["client success", "client success specialist"],
+    "people/hr_ops": ["benefits specialist", "personalverrechner"],
+    "people/comp_ben": ["compensation manager", "compensation analyst", "benefits manager", "global benefits"],
+    "people/recruiting": ["charge de recrutement", "candidate experience specialist"],
+    "finance/tax": ["steuerberater", "steuerfachangestellter", "steuerfachangestellte"],
+    "finance/accounting": ["controleur de gestion", "intercompany"],
+    "finance/fin_ops": ["kyc officer", "payments & settlement"],
+    "finance/credit_risk": ["collection specialist", "credit collection", "collections specialist", "collection manager", "lending collections"],
+    "business/marketing/performance": ["paid social"],
+    "legal": ["juriste"],
+    "operations/supply_chain": ["inventory manager"],
+    "trades": ["laborer", "labourer", "general laborer", "general labourer"],
+    "trades/driving": ["autonomous vehicle operator"],
+    "trades/auto_trade": ["autotechnicus", "autototechnicus"],
+    "hospitality": ["live dealer", "casino dealer", "table games dealer"],
+    "hospitality/beauty_wellness": ["friseur", "friseurin", "coiffeur", "coiffeuse", "fitness coach"],
+    "operations/admin": ["centralist", "agent administratif", "assistant administratif", "assistante administrative"],
 }.items():
     _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
 # Indian titles. ABM/TBM are pharma field-sales roles and an Indian bank's "Relationship
@@ -1327,18 +1414,26 @@ for _extra_set in (_EXTRA_KEYWORDS, _MORE_KEYWORDS, _SECTOR_KEYWORDS):
     for _path, _extra in _extra_set.items():
         if _path in CATEGORY_INDEX:
             CATEGORY_INDEX[_path]["kw"] = list(CATEGORY_INDEX[_path]["kw"]) + _extra
+# The speciality lists are the later and more exact ones: a phrase in them belongs to that node
+# only ("personal trainer" is fitness, no longer also skill training; "court reporter" is a court job).
+_OWNED = {" ".join(k.split()): path for path, words in subfields.KEYWORDS.items() for k in words.split("|")}
+for _path, _node in CATEGORY_INDEX.items():
+    _node["kw"] = [k for k in _node["kw"] if _OWNED.get(" ".join(k.casefold().split()), _path) == _path]
+for _phrase, _path in _OWNED.items():
+    CATEGORY_INDEX[_path]["kw"].append(_phrase)
 
 
 def _fold(text: str) -> str:
     """Lower case without accents: "Préparateur" and "Verkäufer" match "preparateur", "verkaufer"."""
     import unicodedata
     return "".join(c for c in unicodedata.normalize("NFKD", text or "")
-                   if not unicodedata.combining(c)).lower()
+                   if not unicodedata.combining(c)).casefold()
 
 
 # phrase -> [paths]. Built once; the same phrase may legitimately belong to several nodes
 # (a role that is honestly both), in which case each gets credit.
 _KW_INDEX: dict[str, list[str]] = {}
+CATEGORY_RANK = {p: i for i, p in enumerate(CATEGORY_INDEX)}
 for _path, _node in CATEGORY_INDEX.items():
     for _kw in _node["kw"]:
         _KW_INDEX.setdefault(" ".join(_fold(_kw).split()), []).append(_path)
@@ -1390,6 +1485,10 @@ _W_DESC = 1
 # "Senior Backend Engineer" classified as marketing. The description still decides on its
 # own when the title names nothing, which is the case this scan exists for.
 _DESC_CAP = 9.0
+# Words that name a field in a title and nothing in a description. Every Polish posting ends with
+# "ochrony danych osobowych" (data protection), which filed them under
+# security guards; "data" is in every privacy notice, in Danish, Swedish and German too.
+_NOT_IN_A_DESCRIPTION = frozenset({"data", "ochrona", "ochrony"})
 
 # A benefits paragraph ("medical, dental and vision insurance, 401(k)") is in almost every US
 # posting and named no field: it filed Servers and Housekeepers under dentistry. A sentence
@@ -1409,7 +1508,7 @@ def _strip_benefits(text: str) -> str:
 # Sales" is retail, "Staff Pharmacist - Accredo Fulfillment" is pharmacy: the subject word was
 # deeper or earlier and won. Used to pick the top-level field, not the leaf within it.
 _ROLE_NOUNS = frozenset(
-    "engineer developer programmer nurse midwife pharmacist physician doctor surgeon dentist "
+    "engineer developer programmer nurse midwife physiotherapist physiologist pharmacist physician doctor surgeon dentist "
     "hygienist therapist technician technologist tech assistant associate representative rep "
     "executive manager specialist consultant analyst designer photographer videographer editor "
     "producer chef cook baker server bartender barista attendant agent officer coordinator "
@@ -1420,7 +1519,9 @@ _ROLE_NOUNS = frozenset(
     "concierge auditor sonographer radiographer phlebotomist optometrist veterinarian "
     "paramedic counselor counsellor psychologist psychiatrist dietitian nutritionist "
     "journalist reporter correspondent anchor presenter actor dancer musician mechanic "
-    "electrician plumber welder carpenter machinist guard steward stewardess".split())
+    "electrician plumber welder carpenter machinist guard steward stewardess practitioner "
+    "professor lecturer nanny babysitter groomer lifeguard cleaner janitor custodian interpreter translator "
+    "pastor chaplain firefighter geologist farmer arborist landscaper installer dispatcher".split())
 _W_ROLE = 2
 # On their own these name no field ("AI Architect" is not building design, "Security
 # Researcher" is not academic research); they count as a role only inside a phrase.
@@ -1430,6 +1531,55 @@ _GENERIC_ROLES = frozenset(
     "scientist researcher writer artist architect clerk administrator operator inspector planner "
     "buyer advisor adviser supervisor host server technician technologist tech aide guard "
     "steward counsel".split())
+
+
+# Words that name the field in a title and mean little in a description ("tax-free", "privacy
+# policy"), so they are read in titles only, and only when no phrase above matched.
+_TITLE_ONLY = tuple((re.compile(rf"\b(?:{words})\b", re.I), path) for words, path in (
+    (r"tax(?:es)?", "finance/tax"),
+    (r"commissions?\s+(?:analyst|specialist|accountant|manager)", "business/sales/sales_ops"),
+    (r"(?:policy|external affairs|geopolitics|public affairs)", "public/policy"),
+    (r"trust\s*(?:&|and)\s*safety|safeguards?\s+enforcement|content\s+moderat\w*", "operations/trust_safety"),
+    (r"recruiting|internal mobility", "people/recruiting"),
+    (r"(?:gtm|sales|revenue|field)\s+enablement|gtm\s+(?:support|operations|ops|systems)", "business/sales/sales_ops"),
+    (r"partnerships?|partner\s+(?:community|manager|lead|success)", "business/sales/channel"),
+    (r"(?:client|customer)\s+(?:manager|lead|partner|director|executive|specialist|relations)", "business/customer"),
+))
+# A title that names a subject we do not know ("Leak Division Manager") used to take its field
+# from the description alone, and at a data or AI company every description says data and AI:
+# client managers were filed under data and tax leads under AI. Without one of these words in
+# the title, a description may not make a role a data, AI or software one.
+_TECHNICAL_TITLE_RE = re.compile(
+    r"\b(?:data|analytics?|ai|ml|nlp|llms?|genai|machine|deep|model(?:s|ling|ing)?|algorithms?|quant\w*|statistic\w*|"
+    r"insights?|intelligence|bi|software|technical|technology|tech|it|ict|digital|web|cloud|systems?|platform|sde|swe|"
+    r"engineer\w*|ingenieur\w*|ingénieur\w*|ingenier\w*|develop(?:er|ers|eur|euse)|entwickl\w*|desarrollad\w*|"
+    r"desenvolvedor\w*|programm(?:er|ers|ierer\w*|eur|euse)|scientist\w*|research\w*|architect\w*|cyber\w*|security|"
+    r"computer|computing|informati\w*|automation|robotics?|devops|sre|r&d)\b|[^\x00-\u024f]", re.I)
+_LEVEL_WORDS = frozenset(
+    "intern interns internship trainee graduate grad fresher apprentice junior jr senior sr staff principal lead head chief "
+    "vp avp mid level entry i ii iii iv v 1 2 3 4 the a an of and for in at to with or m f d w x h all gender new program "
+    "programme summer winter fall spring 2025 2026 2027 2028 part full time remote hybrid contract student working".split())
+
+
+def _not_a_technical_title(title: str) -> bool:
+    """True for a title that names some subject, and no technical one. "Intern" and "Analyst II" name no
+    subject at all, so there the description is the only evidence and is believed."""
+    words = [w for w in _TOKEN_RE.findall(_fold(title)) if w not in _LEVEL_WORDS and w not in _GENERIC_ROLES]
+    return bool(words) and not _TECHNICAL_TITLE_RE.search(title)
+
+
+_DESK_JOB_RE = re.compile(r"\b(?:manager|director|lead|head|vp|president|analyst|specialist|strateg\w+|co-?ordinator|marketing|sales|"
+                          r"commercial|account|access|representative|administrator|officer|scientist|intern|partner)\b", re.I)
+_CLINICIAN_RE = re.compile(r"\b(?:doctor|physician|consultant|registrar|fellow|surgeon|resident|medical director|clinical (?:director|lead|"
+                           r"specialist)|cns|gp|rn|lpn|nurse|nursing|practitioner|worker|\w+(?:ologist|iatrician|iatrist|aesthetist|therapist))\b", re.I)
+# French "chef" is a head of something except in a kitchen: "Chef de programme", "Chef.fe d'équipe DSP". Chef de projet,
+# de produit and de chantier are jobs we know by name and keep.
+_CHEF_FE_RE = re.compile(r"\bchef\s?(?:[.·/-]fe|\(fe\)|/cheffe|fe)(?!\w)", re.I)
+# Endings for both genders: "Agent·e de ventes", "Chargé(e) de projets", "Laborant*in", "Mitarbeiter/in".
+_GENDER_RE = re.compile(r"(?<=[a-zà-ÿ]{3})(?:[·.•](?:e|ère|ere|rice|trice|se|euse|ne)|\((?:e|ère|rice|trice|se|euse|ne|in|innen|a)\)|"
+                        r"[/*:_](?:in|innen|rice|trice|euse|ère|e|a|ka))(?![a-zà-ÿ])", re.I)
+_FRENCH_HEAD_RE = re.compile(r"\bchef\s*(?:principale?\s+|adjointe?\s+)?(?:(?:de\s+|d['’]\s*)(?!partie|cuisine|rang|p[aâ]tissi|salle|bar\b|"
+                             r"projets?\b|produits?\b|chantier)|,\s*(?:strat[eé]gie|excellence|marketing|d[eé]veloppement))", re.I)
 
 
 def _is_role_phrase(toks: list) -> bool:
@@ -1514,13 +1664,55 @@ def filter_skills(skills, category_path: str, title: str = ""):
 
 
 def classify_category(title: str, description: str = "") -> str:
+    title = _FRENCH_HEAD_RE.sub("responsable ", _GENDER_RE.sub("", _CHEF_FE_RE.sub("chef", title or "")))
     if _TEST_ROLE_RE.search(title or ""):
         return "engineering/software/qa"
     path = _classify_category(title, description)
+    if path and "/" not in path:                # "Técnico em Enfermagem": a broad field from one shared word
+        deeper = title_words.find(title)
+        path = deeper if "/" in deeper else path
+    if path.startswith("design/industrial_design") and _IT_ARCHITECT_RE.search(title or ""):
+        path = "engineering/software"
     if description and (not path or path in GEO_OVERRIDABLE) \
             and len(_geo_desc_terms(description)) >= _GEO_MIN_DESC_TERMS:
         return GEOSPATIAL_PATH
-    return path
+    return refine_category(path, title)
+
+
+def refine_category(path: str, title: str) -> str:
+    """The speciality of `path` the title names ("Registered Nurse - ICU" in nursing is intensive
+    care), or `path`. It only ever goes deeper, so a role never leaves its field here."""
+    return subfields.refine(path, _fold(title or "")) if path else path
+
+
+def find_fields(query: str, limit: int = 6) -> list:
+    """The fields a typed job or subject belongs to, best first: [{path, name, trail}]. What
+    the title classifier makes of the whole text leads, then fields named like it, then fields
+    one of whose job titles starts with it ("phleb" finds Phlebotomists)."""
+    q = " ".join(_TOKEN_RE.findall(_fold(query or "")))
+    if len(q) < 2:
+        return []
+    score: dict[str, float] = {}
+
+    def add(path, s):
+        if path and s > score.get(path, 0):
+            score[path] = s
+    add(classify_category(q), 10)
+    for path, node in CATEGORY_INDEX.items():
+        name = " ".join(_TOKEN_RE.findall(_fold(node["name"])))
+        if (" " + name).find(" " + q) >= 0:
+            add(path, 9 - 0.1 * path.count("/") if name.startswith(q) else 7)
+    if len(q) >= 3:
+        for phrase, paths in _KW_INDEX.items():
+            if phrase.startswith(q):
+                for p in paths:                     # the closest phrase to what was typed wins
+                    add(refine_category(p, phrase), 6 - min(len(phrase) - len(q), 30) / 10)
+    out = []
+    for path in sorted(score, key=lambda p: (-score[p], CATEGORY_RANK[p]))[:limit]:
+        parts = path.split("/")
+        trail = [CATEGORY_INDEX["/".join(parts[:i])]["name"] for i in range(1, len(parts))]
+        out.append({"path": path, "name": CATEGORY_INDEX[path]["name"], "trail": trail})
+    return out
 
 
 def category_candidates(title: str, description: str = "", k: int = 3) -> list:
@@ -1530,6 +1722,13 @@ def category_candidates(title: str, description: str = "", k: int = 3) -> list:
     ranked: list = []
     _classify_category(title, description, _ranked=ranked)
     return ranked[:max(1, int(k))]
+
+
+# "Architect" alone designs buildings; an SAP, cloud or systems architect does not.
+_IT_ARCHITECT_RE = re.compile(
+    r"(?=.*\barchitect)(?=.*\b(?:cloud|enterprise|systems?|software|platform|sap|java|oracle|crm|erp|data\w*|ml|ai|hpc|integrations?|it|"
+    r"tech|technology|technical|techno|qa|test|automation|network|security|solutions?|process|portfolio|hyperscaler|informatics|"
+    r"infrastructure|api|salesforce|devops|agent|information)\b)", re.I | re.S)
 
 
 # A test role is a test role whatever it tests: "Data Science SDET" is not a data scientist.
@@ -1547,16 +1746,24 @@ def _classify_category(title: str, description: str = "", _ranked: list | None =
     first_at: dict[str, int] = {}
     # Top-level field from the title alone: score, longest phrase, earliest position.
     roots: dict[str, list] = {}
+    role_paths: set[str] = set()
 
-    def _scan(into: dict, text: str, weight: int, record_pos: bool):
+    def _scan(into: dict, text: str, weight: int, record_pos: bool, settings: bool = False):
         for _phrase, paths, idx in _phrase_hits(text):
+            if _phrase in subfields.SETTING_WORDS and not settings:
+                continue
+            if not record_pos and _phrase in _NOT_IN_A_DESCRIPTION:
+                continue
             ptoks = _phrase.split()
             for path in paths:
                 node = CATEGORY_INDEX[path]
                 into[path] = into.get(path, 0.0) + weight * node["depth"]
                 if record_pos:
-                    r = roots.setdefault(path.split("/")[0], [0.0, 0, -idx])
-                    r[0] += weight * node["depth"] * (_W_ROLE if _is_role_phrase(ptoks) else 1)
+                    top, role = path.split("/")[0], _is_role_phrase(ptoks)
+                    r = roots.setdefault(top, [0.0, 0, -idx])
+                    r[0] += weight * node["depth"] * (_W_ROLE if role else 1)
+                    if role:
+                        role_paths.add(path)
                     r[1] = max(r[1], len(ptoks))
                 if record_pos and path not in first_at:
                     first_at[path] = idx
@@ -1584,10 +1791,52 @@ def _classify_category(title: str, description: str = "", _ranked: list | None =
         bare = re.sub(r"^(?:lead|head|senior|part time|full time|ft|pt|seasonal)\s+", "", bare)
         if bare in _BARE_TITLES:
             return _BARE_TITLES[bare]
+        # "IHOP Server - Hixson": the restaurant's name in front of the same word.
+        if re.search(r" servers?$", bare) \
+                and not re.search(r"\b(?:process|linux|unix|windows|sql|exchange|network|game|proxy|file|mail)\b", bare) \
+                and not _TECHNICAL_TITLE_RE.search(title or ""):
+            return "hospitality/fnb"
+        for pattern, path in _TITLE_ONLY:
+            if pattern.search(title or ""):
+                if _ranked is not None:
+                    _ranked.append((path, float(_W_TITLE)))
+                return path
+        foreign = title_words.find(title or "")
+        if foreign:
+            if _ranked is not None:
+                _ranked.append((foreign, float(_W_TITLE)))
+            return foreign
+        # No word for a job at all: the setting is what is left ("Retail Supervisor", "Farm Crew").
+        _scan(scores, title or "", _W_TITLE, True, settings=True)
+    if not roots:
+        if _not_a_technical_title(title or ""):
+            scores = {p: v for p, v in scores.items() if not p.startswith(("data_ai", "engineering/software"))}
+            # What is left of the parents of dropped leaves says nothing by itself.
+            if set(scores) == {"engineering"}:
+                scores = {}
     if not scores:
         return ""
     if roots:
         root = max(roots.items(), key=lambda kv: tuple(kv[1]))[0]
+        if root == "healthcare":
+            under = lambda paths, top: [p for p in paths if p == top or p.startswith(top + "/")]      # noqa: E731
+            clinical, doctor = under(role_paths, "healthcare"), under(role_paths, "healthcare/physician")
+            other = [p for p in under(scores, "healthcare") if p not in under(scores, "healthcare/physician") and p != "healthcare"]
+            if under(role_paths, "business/sales") and not clinical:
+                root = "business"           # "Pharmaceutical Sales Specialist - Oncology": what is sold does not outvote the job
+            elif under(scores, "healthcare/physician") and not doctor:
+                if clinical:                # "Nurse Practitioner, Cardiology": the specialty is where the nurse works
+                    scores = {p: v for p, v in scores.items() if not p.startswith("healthcare/physician")}
+                elif _DESK_JOB_RE.search(title) and not _CLINICIAN_RE.search(title):
+                    # "Associate Director, Marketing - Oncology", "Manager, Pharmacovigilance, Oncology": nobody here treats
+                    # patients, so it is the desk the title names, or healthcare in general.
+                    rest = {k: v for k, v in roots.items() if k != "healthcare"}
+                    if other and not any(p.split("/")[0] in rest for p in role_paths):
+                        scores = {p: scores[p] for p in other}
+                    elif rest:
+                        root = max(rest.items(), key=lambda kv: tuple(kv[1]))[0]
+                    else:
+                        return "healthcare"
         scores = {p: v for p, v in scores.items() if p.split("/")[0] == root}
     # Highest score, then deepest (most specific), then earliest in the title - the same
     # tie-break the domain classifier uses, and for the same reason: a title names the
@@ -1646,6 +1895,7 @@ ADJACENT_ROOTS = {
     "people": ["business", "education"],
     "education": ["people", "public"],
     "public": ["legal", "education", "healthcare"],
+    "environment": ["trades", "operations", "public"],
     "trades": ["operations", "hospitality"],
     "hospitality": ["business", "operations"],
     "media": ["design", "business"],
@@ -2367,9 +2617,21 @@ VISA_LABEL = {
     "482_visa": "TSS 482", "485_visa": "Temporary Graduate 485",
     "need_sponsorship": "I would need sponsorship",
 }
+# Statuses that end or hang on an employer. They let someone work, never hold a security clearance.
+TEMPORARY_STATUSES = frozenset((
+    "need_sponsorship", "work_permit", "work_visa", "h1b", "l1", "o1", "tn", "e3", "f1_opt", "f1_cpt", "j1", "pgwp",
+    "skilled_worker", "graduate_visa", "critical_skills", "blue_card", "talent_passport", "highly_skilled_migrant",
+    "b_permit", "employment_pass", "s_pass", "residence_visa", "iqama", "482_visa", "485_visa"))
+# Countries whose clearances hierarchical_tagger.classify_clearance reads: a cleared role that names no country is in one.
+CLEARANCE_SCOPES = ("au", "ca", "nz", "uk", "us")
 
 # code -> the location_scope value the index stores, so a country card can be pushed
 # straight into SQL. They agree for almost everything; the exceptions are here.
+def country_names() -> dict[str, str]:
+    """{"ph": "Philippines"} for every country the product offers."""
+    return {c["code"]: c["name"] for r in REGIONS for c in r["countries"]}
+
+
 COUNTRY_TO_SCOPE = {c["code"]: c["code"]
                     for r in REGIONS for c in r["countries"]}
 COUNTRY_TO_SCOPE["in"] = "india"
@@ -2753,7 +3015,8 @@ FIELDS_OF_STUDY = [
     ("sciences", "Natural & Formal Sciences", [
         ("physics", "Physics"), ("chemistry", "Chemistry"), ("maths", "Mathematics"),
         ("statistics", "Statistics & Data Science"), ("biology", "Biology & Life Sciences"),
-        ("earth", "Earth & Environmental Science"), ("astronomy", "Astronomy & Astrophysics"),
+        ("earth", "Earth & Environmental Science"), ("geology", "Geology & Geophysics"),
+        ("ocean_atmos", "Oceanography & Meteorology"), ("astronomy", "Astronomy & Astrophysics"),
         ("other_sci", "Other sciences"),
     ]),
     ("medicine", "Medicine & Health Sciences", [
@@ -2761,6 +3024,12 @@ FIELDS_OF_STUDY = [
         ("nursing", "Nursing & Midwifery"), ("pharmacy", "Pharmacy"),
         ("allied", "Allied Health & Therapy"), ("public_health", "Public Health"),
         ("veterinary", "Veterinary Science"), ("ayush", "Ayurveda / Homeopathy / AYUSH"),
+    ]),
+    ("agriculture", "Agriculture, Food & Natural Resources", [
+        ("agronomy", "Agriculture & Agronomy"), ("horticulture", "Horticulture"),
+        ("forestry", "Forestry & Wildlife"), ("fisheries", "Fisheries & Aquaculture"),
+        ("animal_sci", "Animal & Dairy Science"), ("food_sci", "Food Science & Technology"),
+        ("env_mgmt", "Environmental Management & Sustainability"),
     ]),
     ("business", "Business & Management", [
         ("management", "General Management / MBA"), ("finance", "Finance & Accounting"),
@@ -2780,7 +3049,8 @@ FIELDS_OF_STUDY = [
     ("social", "Social Sciences & Policy", [
         ("psychology", "Psychology"), ("sociology", "Sociology & Anthropology"),
         ("polsci", "Political Science & IR"), ("public_policy", "Public Policy & Administration"),
-        ("social_work", "Social Work & Development"), ("geography", "Geography & Urban Studies"),
+        ("social_work", "Social Work & Development"), ("criminology", "Criminology & Criminal Justice"),
+        ("theology", "Theology & Religious Studies"), ("geography", "Geography & Urban Studies"),
     ]),
     ("law", "Law", [
         ("llb", "Law (LLB / JD)"), ("corporate_law", "Corporate & Commercial Law"),
@@ -2789,12 +3059,16 @@ FIELDS_OF_STUDY = [
     ]),
     ("education_fos", "Education", [
         ("bed", "Education (B.Ed / M.Ed)"), ("special_ed", "Special Education"),
-        ("elementary_ed", "Elementary Education"), ("edtech_fos", "Educational Technology"),
+        ("elementary_ed", "Elementary Education"), ("early_childhood", "Early Childhood Education"),
+        ("sports_ed", "Sports Science & Physical Education"),
+        ("library_sci", "Library & Information Science"), ("edtech_fos", "Educational Technology"),
     ]),
     ("vocational", "Vocational & Trades", [
         ("iti_electrical", "Electrical & Electronics trades"),
         ("iti_mech", "Mechanical & Fitter trades"),
-        ("iti_auto", "Automotive trades"), ("culinary", "Culinary Arts"),
+        ("iti_auto", "Automotive trades"), ("iti_construction", "Construction, Plumbing & Welding trades"),
+        ("tailoring_voc", "Tailoring, Jewellery & Crafts"), ("security_voc", "Security & Public Safety"),
+        ("healthcare_voc", "Care Assistant & Health Support"), ("culinary", "Culinary Arts"),
         ("beauty", "Beauty & Wellness"), ("aviation_voc", "Aviation & Ground Handling"),
         ("maritime_voc", "Maritime & Seafaring"), ("other_voc", "Other vocational"),
     ]),
@@ -2844,7 +3118,7 @@ WORK_ARRANGEMENTS_UI = [
 #
 # `SKILL_AREAS` is 24 areas, ~470 skills. It does not mirror the category tree's 226 nodes
 # one-for-one - skills are a flatter axis than career taxonomy, and a third level here
-# would be drilling for its own sake - but every one of the 15 top-level categories has at
+# would be drilling for its own sake - but every one of the 16 top-level categories has at
 # least one area that speaks to it, several (engineering, business, media) have more than
 # one, and the ones that had none before (people, education, public, trades, hospitality)
 # now do.
@@ -3007,6 +3281,17 @@ SKILL_AREAS = [
         "Diplomacy & foreign affairs", "Urban planning", "Public budgeting",
         "Community outreach", "Regulatory affairs (government)", "Advocacy",
     ]),
+    ("agri_environment", "Agriculture, environment & natural resources", [
+        "Crop management", "Agronomy", "Soil testing", "Irrigation systems", "Pest management",
+        "Livestock care", "Milking operations", "Greenhouse operations", "Tractor operation",
+        "Precision agriculture", "Aquaculture", "Forestry management", "Chainsaw operation",
+        "Wildlife surveys", "Habitat restoration", "Ecological surveying", "Environmental impact assessment",
+        "Environmental sampling", "Environmental permitting", "Groundwater monitoring", "Site remediation",
+        "Hazardous waste management", "Wastewater treatment", "Water quality testing", "Recycling operations",
+        "ESG reporting", "Carbon accounting", "GHG inventory", "Life cycle assessment", "Energy auditing",
+        "Mine planning", "Blasting", "Core logging", "Mineral exploration", "Well completions",
+        "Drilling operations", "Reservoir simulation", "Pipeline integrity",
+    ]),
     ("trades_electrical_mech", "Electrical & mechanical trades", [
         "Electrical wiring & installation", "Electrical licensing (journeyman)",
         "HVAC installation & repair", "Refrigeration systems", "Plumbing",
@@ -3031,6 +3316,23 @@ SKILL_AREAS = [
         "Event planning & coordination", "Travel booking (GDS/Amadeus/Sabre)",
         "Tour operations", "Retail merchandising", "Point of sale (POS) systems",
         "Housekeeping operations", "Bartending",
+    ]),
+    ("care_community", "Childcare, community & public safety", [
+        "Childcare", "Early childhood education", "Safeguarding", "Child development",
+        "Youth work", "Case management", "Crisis intervention", "Motivational interviewing",
+        "Volunteer coordination", "Housing support", "Disability support", "Positive behaviour support",
+        "Firefighting", "Emergency management", "Emergency dispatch", "Search and rescue",
+        "Crime prevention", "Report writing", "Pastoral care", "Cataloguing", "Archival processing",
+        "Collections management",
+    ]),
+    ("performing_crafts", "Performing arts, languages & crafts", [
+        "Acting", "Choreography", "Ballet", "Singing", "Music performance", "Music theory",
+        "Stage management", "Stage lighting", "Live sound", "Costume design", "Set construction",
+        "Translation", "Simultaneous interpreting", "Consecutive interpreting", "Sign language interpreting",
+        "Subtitling", "Transcription", "Localisation", "Sewing", "Pattern cutting", "Upholstery",
+        "Jewellery making", "Watch repair", "Leatherwork", "Ceramics", "Woodworking",
+        "Hair styling", "Hair colouring", "Barbering", "Make-up artistry", "Nail technology",
+        "Massage therapy", "Skincare treatments", "Dog grooming",
     ]),
     ("media_creative", "Media, film & journalism", [
         "Photography", "Videography", "Video editing", "Premiere Pro",
@@ -3159,7 +3461,13 @@ SKILL_AREA_FOR_CATEGORY = {
     "healthcare": "healthcare",
     "people": "hr_people",
     "education": "education_training",
+    "education/childcare": "care_community",
+    "education/library": "care_community",
     "public": "public_policy",
+    "public/community": "care_community",
+    "public/emergency_services": "care_community",
+    "public/faith": "care_community",
+    "environment": "agri_environment",
     "trades/electrical_trade": "trades_electrical_mech",
     "trades/mech_trade": "trades_electrical_mech",
     "trades/auto_trade": "trades_electrical_mech",
@@ -3168,10 +3476,14 @@ SKILL_AREA_FOR_CATEGORY = {
     "trades/security_services": "driving_logistics_trade",
     "trades/cleaning": "driving_logistics_trade",
     "trades/landscaping": "driving_logistics_trade",
+    "trades/crafts": "performing_crafts",
     "trades": "trades_electrical_mech",
+    "hospitality/beauty_wellness": "performing_crafts",
     "hospitality": "hospitality_travel",
     "media/gaming": "gaming_sports",
     "media/sports": "gaming_sports",
+    "media/performing": "performing_crafts",
+    "media/language": "performing_crafts",
     "media": "media_creative",
 }
 
@@ -3465,6 +3777,24 @@ FIELD_LABEL_CATEGORIES = {
     "education": ["education"], "teaching": ["education/school_teaching"], "government": ["public"],
     "public sector": ["public"], "nonprofit": ["public/development"], "trades": ["trades"],
     "construction": ["trades/construction"], "logistics": ["operations/supply_chain"],
+    "agriculture": ["environment/farming"], "farming": ["environment/farming"], "environment": ["environment"],
+    "sustainability": ["environment/sustainability"], "climate": ["environment/sustainability", "environment/env_science"],
+    "forestry": ["environment/forestry_fishing"], "fishing": ["environment/forestry_fishing"],
+    "conservation": ["environment/conservation"], "mining": ["environment/mining"],
+    "oil and gas": ["environment/oil_gas"], "oil & gas": ["environment/oil_gas"], "water": ["environment/water_waste"],
+    "waste": ["environment/water_waste"], "energy": ["environment/oil_gas", "engineering/core_eng/energy", "trades/electrical_trade"],
+    "childcare": ["education/childcare"], "libraries": ["education/library"], "museums": ["education/library"],
+    "police": ["public/emergency_services"], "fire": ["public/emergency_services"], "emergency services": ["public/emergency_services"],
+    "social work": ["healthcare/allied_health/social_work", "public/community"], "charity": ["public/development", "public/community"],
+    "local government": ["public/local_gov"], "religion": ["public/faith"], "theatre": ["media/performing"],
+    "performing arts": ["media/performing"], "dance": ["media/performing"], "translation": ["media/language"],
+    "languages": ["media/language"], "fitness": ["hospitality/beauty_wellness/fitness"], "sports": ["media/sports"],
+    "security": ["trades/security_services", "engineering/security"], "cleaning": ["trades/cleaning"],
+    "driving": ["trades/driving"], "automotive": ["trades/auto_trade", "engineering/core_eng/automotive"],
+    "aviation": ["operations/maritime_aviation"], "maritime": ["operations/maritime_aviation"],
+    "real estate": ["operations/facilities", "business/sales/real_estate_sales"], "casino": ["hospitality/casino"],
+    "fashion": ["design/industrial_design/fashion", "trades/crafts"], "jewellery": ["trades/crafts"],
+    "management": ["business/leadership"], "admin": ["operations/admin"], "administration": ["operations/admin"],
 }
 
 

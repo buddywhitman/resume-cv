@@ -180,6 +180,8 @@ class Reading(unittest.TestCase):
                 self.assertRegex(fact["source_url"], r"^https://github\.com/")
                 self.assertEqual(fact["version"], E.VERSION)
                 self.assertTrue(fact["observed_at"])
+        for fact in (f for item in data["items"] for f in item["facts"]):
+            fact.pop("observed_at")         # its microseconds can spell any number
         stored = str(data)
         for value in ("2011-01-01", "4000", "900", "follower", "star", "streak", "kubernetes"):
             self.assertNotIn(value, stored)

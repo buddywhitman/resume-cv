@@ -169,7 +169,8 @@ here no longer exists in the code.
 | `role_shared` | browser | a role is shared |
 | `apply_clicked` | browser | Apply was pressed or a card swiped up, and the employer's application page opened |
 | `apply_tab` | browser | where that page opened: `outcome` (`front`: a new tab in front; `behind`: a new tab while ours stayed in front; `same_tab`: the browser refused a tab, as an iPhone does after a swipe, so this one went there), `surface` |
-| `apply_confirmed` | browser | the person says they applied (prompt or tracker) (BL-13) |
+| `apply_asked` | browser | "Did you apply to X?" was shown on coming back from the employer's page: `job_id`, `minutes` since the click |
+| `apply_confirmed` | browser | the person says they applied: `source` is `apply_return` (that question), `apply_prompt` (Saved tab) or `tracker_dropdown` (BL-13) |
 | `apply_skipped` | browser | the person says they did not apply (BL-13) |
 | `plan_viewed` | browser | the Weekly Hunt Plan at the top of the tracker is on screen, once per ISO week per browser: `week`, `steps`, `locked` (steps a free account does not see), `plan_tier` (BL-16) |
 | `plan_step_done` | browser | a plan step is complete, once per step per week: `step` (`apply` when this week's applications reach the target, `confirm`, `follow_up`, `resume`), `week`, `plan_tier` (BL-16) |
@@ -259,7 +260,10 @@ here no longer exists in the code.
 | `landing_intent_applied` | browser | the first feed after sign-up opened on what the visitor's link asked for (D3): `applied` and `missed` (the intent keys the profile's feed could and could not honour), `keys`, `utm_source`, `utm_content` |
 | `landing_intent_cleared` | browser | "Show my whole feed" on the intent banner |
 | `hub_view` | server | a job hub page request, cookieless |
-| `activation_email_sent` | server | a come-back email to a free account that went quiet: `letter` (tracker, new, dormant), `nudge`, `roles` |
+| `hub_alert_requested` | server | someone pressed "Email me new roles" on a `/jobs` page (never with the address): `hub_path`, `hub_type`, `outcome` (sent, already, just_asked, too_many_pages, day_full, suppressed) |
+| `hub_alert_confirmed` | server | they opened the confirmation link: `hub_path` |
+| `hub_alert_sent` | server | a weekly email from that page: `hub_path`, `roles` (how many were new), `via` (brevo, resend) |
+| `activation_email_sent` | server | a come-back letter: `letter` (tracker, limit, profile, first_apply, new, dormant, weekly), `nudge` (how many of that letter they have had), `roles`, `plan`, `via` (brevo, resend). A click on a role in it is `notification_clicked` with `category` `come_back` |
 | `hub_cta_clicked` | browser | a sign-up or "See Pro plans" link on a `/jobs` hub: `cta` (`free`, `plans`), `placement` (`top`, `middle`, `end`, `sticky` = the phone bar, `after_role` = under a role just opened), `hub_type`, `hub_path`, `open_roles` |
 | `hub_role_clicked` | browser | a role on a `/jobs` hub opened on the employer's site: `hub_type`, `hub_path`, `open_roles` |
 | `feed_served` | server (Axiom only) | one per feed request |

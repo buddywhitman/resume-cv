@@ -285,7 +285,8 @@ def verify(conn, raw_key: str) -> dict:
             raise AuthError(
                 "The API is available on the Pro and Ultimate plans, and on every "
                 "organisation seat. Your current plan does not include it.",
-                403, upgrade_required=True, tier=(ent or {}).get("tier", "free"))
+                403, upgrade_required=True, tier=(ent or {}).get("tier", "free"),
+                account_calls_per_day=FREE_ACCOUNT_CALLS)
         used, limit = _charge(conn, hash_key(raw_key), clerk_id, ent)
         return {
             "key_id": 0,
@@ -335,7 +336,8 @@ def verify(conn, raw_key: str) -> dict:
         raise AuthError(
             "The API is available on the Pro and Ultimate plans, and on every "
             "organisation seat. Your current plan does not include it.",
-            403, upgrade_required=True, tier=(ent or {}).get("tier", "free"))
+            403, upgrade_required=True, tier=(ent or {}).get("tier", "free"),
+            account_calls_per_day=FREE_ACCOUNT_CALLS)
 
     used, limit = _charge(conn, kh, clerk_id or "", ent)
     return {"key_id": key_id, "key_name": name, "clerk_id": clerk_id or "",

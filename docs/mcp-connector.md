@@ -44,7 +44,9 @@ OAuth token to a person: `self._key_identity` makes `resolve_clerk_id` answer th
 gate is skipped (a verified key, like `/v1`), and for the feed the stored profile is injected as
 `user_prefs` the way the browser sends its own. A paid plan is not charged for them; a free account gets
 `FREE_ACCOUNT_CALLS_PER_DAY` (5) of them a day, counted per person (`api_keys._account_gate`), and the reply past
-that says when it resets and links the plans. A free feed is the same first 15 roles the web shows. Org keys are refused (no person). Left
+that says when it resets and links the plans. A free feed is the same first 15 roles the web shows. A search refused on a free
+account names `get_my_feed` as the tool that works there (`account_calls_per_day` in the 403; no upgrade line, ChatGPT's review
+rejects those). Org keys are refused (no person). Left
 out on purpose: delete account, API keys, payouts, billing, résumé upload.
 OAuth scope `account` (`oauth_flow.ACCOUNT_SCOPE`) is granted with every token since the consent
 screen lists it; a token from before (consent said "cannot change your account") gets 403
@@ -198,6 +200,11 @@ Web-only, on purpose: syllabus upload and coverage requests.
 | `intel_skill_trends` | `/v1/intel/skill_trends` |
 | `intel_lifecycle` | `/v1/intel/lifecycle` |
 | `intel_ticker_screener` | `/v1/intel/screener` |
+| `intel_brief` | `/v1/intel/brief` |
+| `intel_brief_roles` | `/v1/intel/brief_roles` |
+| `intel_name` | `/v1/intel/name` |
+| `intel_evidence` | `/v1/intel/evidence` |
+| `intel_check_names` | `/v1/intel/check_names` |
 | `intel_hiring_signals` | `/v1/intel/signals` |
 | `intel_earnings_study` | `/v1/intel/earnings` |
 | `intel_workforce_news` | `/v1/intel/news` |

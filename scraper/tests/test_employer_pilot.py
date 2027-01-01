@@ -137,7 +137,7 @@ class TestEmployerPilot(unittest.TestCase):
         self.enterContext(patch.object(dashboard, "verify_clerk_session_token",
                             lambda token: {"sub": "user_registered"} if token == "local-fixture" else None))
         self.enterContext(patch.object(dashboard, "verified_email_for", lambda cur, actor: email))
-        self.enterContext(patch.object(dashboard, "job_liveness_gate", lambda conn, job_id: {"state": "active"}))
+        self.enterContext(patch.object(dashboard, "job_liveness_gate", lambda *a: {"state": "active"}))
         org, other = "org_test_employer", "org_test_university"
         ashby_job, source, positive, negative, application, candidate = [str(uuid4()) for _ in range(6)]
         posting = str(uuid4())

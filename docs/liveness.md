@@ -12,7 +12,7 @@ remove a listing by hand; we look.
 flowchart LR
   A["8-hourly scrape"] -->|board scraped cleanly| B["board diff: rows the board no longer lists retire (closed_reason=board_diff)"]
   A -->|"error, timeout, backoff, degraded, aggregator"| C["liveness sweep (Actions, every 12h)"]
-  D["Apply click"] --> E["click check: fresh rows skip; stale rows checked with a 2.5s budget"]
+  D["Apply click"] --> E["click check: fresh rows skip; stale rows checked, the person waits 0.9s at most"]
   C --> F["job_liveness + jobs.closed_at"]
   E --> F
 ```
@@ -27,7 +27,9 @@ flowchart LR
 3. **At the click**: `/go/<id>` and the feed's Apply button (`/api/job/<id>/live`) check a row
    that was not re-confirmed in the last 3 hours (or checked open in the last 6). A closed role
    shows "has taken this role down" instead of the employer's page, and the card disappears.
-   A slow or failed check never blocks: after 3 seconds the person goes through.
+   A slow or failed check never blocks: after 0.9 seconds (`CLICK_WAIT_S`) the person goes through, and the
+   answer is stored when it comes, so the next visitor has it. A crawler following `/go/` is redirected without a check
+   and is not counted as a click.
    `LIVE_CHECK_ON_APPLY=false` turns the network check off.
 
 ## What counts as closed

@@ -28,6 +28,11 @@ Each view is its own MCP tool (first column); the second column is the name of t
 | `search_jobs`, `count_jobs` | `roles`, `facets` | S | live postings / facet counts behind any view, same filters as job search |
 | `market_overview`, `company_profile`, `market_vendors`, `market_technologies`, `market_posting_flow`, `company_profile`, `intel_workforce_news`, `intel_resolve_entity` | `overview`, `company` (`name`), `vendors` (`category`), `technologies`, `flow` (`company`, `weeks`), `news` (`entity` or `name`, `topic`) | S | context views |
 | `intel_ticker_screener` | `screener` | PU | `days`, `min_roles`, `sector`, `country`, `index`, `sort`, `limit`: tickers ranked by same-store change with universe and sector percentiles |
+| `intel_brief` | `brief` | PU | `entity` (up to 50), `days` (7, 28, 90): one week for a list of names, unusual first, with `not_measured` and why, `events`, `reports`; `quiet` is true when nothing stood out |
+| `intel_brief_roles` | `brief_roles` | PU | `entity` (one), `days`, `state` (opened, closed, open), `function`, `country`, `city`, `skill` or `kind` (growth, replacement) to narrow, `limit`, `offset`: the postings behind that change; `tie` says how opened less closed adds up to it |
+| `intel_name` | `name` | PU | `entity` (one), `days` (30, 90, 180): one name in full: line and sector median, our own changes, events, mix, `growth` (our proxy, quote its `rule`), `entities`; say so when `mostly_not_issuer` is true |
+| `intel_evidence` | `evidence` | PU | `days`: read quality by day, our own changes, coverage by index, datasets, every price test, provenance |
+| `intel_check_names` | `check_names` | PU | `names` (up to 1,000, one per line or separated by commas): a verdict for each |
 
 ## Persona analytics
 
@@ -56,7 +61,7 @@ Each view is its own MCP tool (first column); the second column is the name of t
 | `intel_region_compare` | `lm_regions` | G | `regions=state:in-ka,state:in-tn`, `peers=auto` adds the three largest places of the same kind in the same country |
 | `intel_foreign_employers` | `lm_fdi` | G | `region=state:in-ka` (or `country`, `state`, `city`), `peers=state:in-tn,state:in-ts`, `min_peer_roles`: foreign employers, entrants, prospects |
 | `intel_cluster_ranking` | `lm_clusters` | G | `candidates=country|state|city`, `within`, weights `w_demand`, `w_growth`, `w_experienced`, `w_competition` (many employers), `w_balance` (not dominated by one employer) |
-| `intel_region_coverage` | `lm_coverage` | G | any filters or `region=`: what a region's figures rest on. Employers and boards read, largest employers' share, share of roles with each field known, days read, days our own reading changed, and a grade (`good`, `usable`, `thin`, `too_few`) |
+| `intel_region_coverage` | `lm_coverage` | G | any filters or `region=`: what a region's figures rest on. Employers and boards read, largest employers' share, share of roles with each field known, days read, days our own reading changed, and a grade (`good`, `usable`, `thin`, `too_few`) `official` holds a statistical office's vacancy figures for the region or its country: quote the source and period, and never divide them by ours |
 | `intel_portfolio` | `lm_portfolio` | PM | `companies=` or `companies_nl=` (<=500), `offset`, `page_size` (<=100), `sort`, `accept=<input>=<value>`: per-company roles, same-store 30/90 day change, mix, new cities, resolution status, aggregate with competitors |
 | `intel_portfolio_skills` | `lm_portfolio_skills` | PM | `companies=`, `kw=`, `limit`: skills with lift vs market, vendors, thesis keywords, new roles 30d vs prior 30 |
 | `intel_company_changes` | `lm_changes` | PM | `companies=` or `companies_nl=`, `days` (default 7, max 90): dated events at those companies (hiring stopped, postings removed, jump, new place, leadership) with basis numbers, confidence and a `postings` query; movers; how many were read. Removed postings are not layoffs |

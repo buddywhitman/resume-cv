@@ -68,10 +68,11 @@ ROLE = "employed_demo"
 # is not here, so a demo cannot read it. Never add one that holds a person, an account or an organisation.
 READABLE = ("jobs", "jobs_now", "board_seen", "job_descriptions", "job_liveness", "target_health", "source_windows", "company_daily",
             "company_entities", "company_events", "company_offices", "panel_versions", "panel_coverage",
-            "panel_steps", "market_series_daily", "adopters_cache", "intel_news_cache", "skill_candidates")
+            "panel_steps", "market_series_daily", "adopters_cache", "intel_news_cache", "skill_candidates",
+            "company_entity_versions", "schema_migrations", "research_ledger", "official_stats")
 # Checked before demos are switched on: the role must not be able to read any of these.
 NEVER = ("users", "user_preferences", "user_job_applications", "organizations", "organization_members",
-         "intel_user_settings", "edu_programmes", "edu_employers", "campus_cohorts", "campus_seats", "memos",
+         "intel_user_settings", "intel_lists", "edu_programmes", "edu_employers", "campus_cohorts", "campus_seats", "memos",
          "briefs", "api_keys", "resume_corpus", "email_deliveries", "demo_links", "intel_snapshots")
 CONNECTIONS = 4
 STATEMENT_TIMEOUT_MS = 60_000
@@ -186,7 +187,7 @@ def create(conn, label: str, audience: str | None = None, start_hash: str = "", 
     return token
 
 
-HOME = {"university": "edu_home", "government": "gov_home", "private_markets": "vc_home", "public_markets": "overview"}
+HOME = {"university": "edu_home", "government": "gov_home", "private_markets": "vc_home", "public_markets": "brief"}
 
 
 def start_for(audience: str | None, region: str = "") -> str:
@@ -205,6 +206,60 @@ def start_for(audience: str | None, region: str = "") -> str:
     places = labour_market._region_list([r if ":" in r else "country:" + r for r in (x.strip() for x in region.split(",")) if r])
     # "|" between places, as the page writes them itself (iaHashWrite): with commas it read several towns as one.
     return f"#intel/{tab}?f.region=" + urllib.parse.quote("|".join(f"{k}:{v}" for k, v in places), safe="")
+
+
+_BULLET = re.compile(r"^\W*(?:\d{1,3}[.)]\s+)?\W*")
+_NOT_A_NAME = {"inc", "ltd", "llc", "llp", "limited", "pvt ltd", "private limited", "corp", "co", "gmbh", "plc", "company",
+               "companies", "name", "portfolio", "portfolio companies"}
+
+
+def company_lines(text: str, most: int = 200) -> list:
+    """What could be a company name in a prospect's document: short pieces of a line that begin with a capital or a
+    digit. The caller keeps those that are employers we know, and a person reads the list before a link is made."""
+    out = {}
+    for piece in re.split(r"[\n\r\t,;|\u2022]+", text or ""):
+        name = _BULLET.sub("", piece).strip(" .:-\u2013\u2014\"'()")
+        if (2 <= len(name) <= 60 and len(name.split()) <= 6 and (name[0].isupper() or name[0].isdigit())
+                and re.search(r"[^\W\d_]", name) and name.lower().replace(".", "") not in _NOT_A_NAME):
+            out.setdefault(name.lower(), name)
+            if len(out) >= most:
+                break
+    return list(out.values())
+
+
+def programmes_from(parsed: dict, filename: str) -> list:
+    """The programmes syllabus_parser read from a prospect's document, as the workspace saves them (the same record the
+    university workspace makes when someone confirms an upload there)."""
+    import intel
+    import programmes as catalogue
+    recs = []
+    for p in parsed.get("programmes") or []:
+        best = (p.get("match") or [{}])[0]
+        known = catalogue.get(best["id"]) if best.get("id") and (best.get("score") or 0) >= 3 else None
+        skills = [x["skill"] for x in p.get("skills") or []]
+        recs.append({"id": f"{p['name']}-{p.get('level') or ''}", "name": p["name"], "source": "document", "level": p.get("level"),
+                     "degree": p.get("degree"), "specialisation": p.get("specialisation"), "years": p.get("years"),
+                     "catalogue_id": known["id"] if known else None, "document": filename, "skills": skills, "topics": p.get("topics") or [],
+                     "functions": (known or p).get("functions") or [], "categories": (known or {}).get("categories") or [],
+                     "courses": [dict(c, skills=[k for k in c.get("skills") or [] if k in skills]) for c in p.get("courses") or []]})
+    return intel.clean_edu_programmes(recs)
+
+
+def settings_from(audience: str, companies: str = "", programmes=None) -> dict | None:
+    """The workspace settings a prepared link carries."""
+    import intel
+    names = [n.strip()[:120] for n in (companies or "").splitlines() if n.strip()][:200]
+    if names and audience != "private_markets":
+        raise ValueError("Only a private markets link opens on a list of companies.")
+    if programmes and audience != "university":
+        raise ValueError("Only a university link opens on programmes.")
+    if names:
+        return {"persona_prefs": {"vc": {"portfolio": names}}}
+    if programmes:
+        if not isinstance(programmes, list):
+            raise ValueError("programmes must be a list.")
+        return {"edu_programmes": intel.clean_edu_programmes(programmes)}
+    return None
 
 
 def listing(conn) -> list:

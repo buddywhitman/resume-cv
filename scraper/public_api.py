@@ -50,9 +50,10 @@ JOB_FIELDS = [
     "education_req", "clearance_req", "work_arrangement", "location_scope",
     "visa_supported", "visa_likelihood", "visa_basis", "relocation_supported",
     "tech_stack", "org_type", "is_campus", "target_id", "inferred_signals",
+    "skills",       # tech_stack under the name its filter has; last, so a CSV's other columns stay where they were
 ]
 
-_SELECT = ", ".join(f"j.{c}" for c in JOB_FIELDS)
+_SELECT = ", ".join("j.tech_stack AS skills" if c == "skills" else f"j.{c}" for c in JOB_FIELDS)
 
 MAX_EXPORT_ROWS_DEFAULT = 250_000
 
@@ -79,6 +80,15 @@ def _many(params: dict, key: str) -> list[str]:
     for item in raw:
         out.extend(p.strip() for p in str(item).split(",") if p.strip())
     return out
+
+
+# One filter under three names: `skills` is the documented one, `tech` the original (a nurse's or an accountant's skill is
+# not "tech"), `tech_stack` the field people copy from a row. An unknown name is ignored, so each spelling has to work.
+SKILL_KEYS = ("skills", "tech", "tech_stack")
+
+
+def skills_asked(params: dict) -> list[str]:
+    return [s.lower() for key in SKILL_KEYS for s in _many(params, key)]
 
 
 def _int(params: dict, key: str, default=None):
@@ -185,10 +195,10 @@ def build_where(params: dict) -> tuple[str, list]:
                 args.append(f"%{alias}%")
         where.append("(" + " OR ".join(clauses) + ")")
 
-    tech = _many(params, "tech")
-    if tech:
+    skills = skills_asked(params)
+    if skills:
         where.append("j.tech_stack && %s")
-        args.append([t.lower() for t in tech])
+        args.append(skills)
 
     visa = _one(params, "visa").lower()
     if visa:
@@ -319,9 +329,17 @@ def get_job(conn, job_id: int) -> dict:
     with conn.cursor() as cur:
         cur.execute(f"SELECT {_SELECT} FROM jobs_now j WHERE j.id = %s;", (job_id,))
         rows = _rows(cur)
-    if not rows:
-        raise ApiError(f"No job with id {job_id}", 404)
-    return rows[0]
+        if not rows:
+            raise ApiError(f"No job with id {job_id}", 404)
+        job, text = rows[0], None
+        if job.get("visa_supported") is not None:
+            cur.execute("SELECT d.description FROM job_descriptions d JOIN jobs j ON j.fingerprint = d.fingerprint "
+                        "WHERE j.id = %s;", (job_id,))
+            text = (cur.fetchone() or [None])[0]
+    # One sentence, so a reader can check the tag; the full text stays on the employer's page (`url`).
+    from hierarchical_tagger import visa_quote
+    job["visa_quote"] = visa_quote(text, job["visa_supported"]) if text else None
+    return job
 
 
 def companies(conn, params: dict, ix=None) -> dict:
@@ -486,7 +504,7 @@ _PARQUET_TYPES = {
     "is_active": "bool", "visa_supported": "bool", "relocation_supported": "bool",
     "is_campus": "bool", "visa_likelihood": "float32",
     "scraped_at": "timestamp", "last_seen_at": "timestamp",
-    "tech_stack": "list", "inferred_signals": "list",
+    "tech_stack": "list", "skills": "list", "inferred_signals": "list",
 }
 
 

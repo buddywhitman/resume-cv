@@ -68,12 +68,6 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"__PUBLIC_BASE_URL__/#org","name":"Guaq AI","url":"https://guaqai.me","logo":"__PUBLIC_BASE_URL__/favicon.svg","email":"hello@guaqai.me","sameAs":["https://guaqai.me","https://www.linkedin.com/company/guaq-ai","https://www.instagram.com/guaq.ai","https://www.youtube.com/@employed-guaq-ai"]},
 {"@type":"WebSite","@id":"__PUBLIC_BASE_URL__/#site","name":"Employed by Guaq AI","alternateName":"Employed","url":"__PUBLIC_BASE_URL__/","publisher":{"@id":"__PUBLIC_BASE_URL__/#org"},"description":"Job search that lists live roles straight from employers' own career sites and applicant-tracking systems, filtered to the roles a person is eligible for by work authorisation, location, seniority and field."}]}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Not render-blocking: a cross-origin stylesheet held first paint on every visit, worst
-     on mobile. display=swap already shows text in the fallback face until these arrive. -->
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet"></noscript>
 <!-- The wordmark's stylised E, as the tab icon. There was no favicon at all, so every tab
      showed the browser's default globe and the product was unfindable in a row of tabs.
      Inline SVG rather than a file: this template is served as one document with no static
@@ -550,6 +544,7 @@
       <div class="ia-dr-body"><div id="iaDrWs"></div><div id="iaDrAud"></div><div id="iaDrawerNav"></div></div>
     </aside>
     <div id="iaFilters" role="group" aria-label="Filters" hidden></div>
+    <section data-itab="brief" hidden></section>
     <section data-itab="overview">
     <div style="display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:8px;">
       <div class="u-flex1-minw260">
@@ -644,6 +639,7 @@
     </section>
     <section data-itab="watchlist" hidden></section>
     <section data-itab="screener" hidden></section>
+    <section data-itab="name" hidden></section>
     <section data-itab="compare" hidden></section>
     <section data-itab="movers" hidden></section>
     <section data-itab="sectors" hidden></section>
@@ -652,6 +648,7 @@
     <section data-itab="visa" hidden></section>
     <section data-itab="roles" hidden></section>
     <section data-itab="news" hidden></section>
+    <section data-itab="evidence" hidden></section>
     <section data-itab="data" hidden></section>
     <section data-itab="settings" hidden></section>
   </div>
@@ -1100,6 +1097,10 @@
          so anyone could ask for Indian pricing by typing ?country=IN.
          Checkout is created server-side from a tier name - the client never names a
          product or an amount, or it could name a cheaper one. -->
+    <div id="payPaused" class="pay-paused" hidden>
+      <p id="payPausedSay"></p>
+      <button class="btn primary" type="button" data-billing-portal="1" data-tl="Turn it back on">Turn it back on</button>
+    </div>
     <div id="pricingBox" class="pricegrid"></div>
     <div class="hint" id="pricingNote"></div>
     <button class="btn wide u-mt14" data-close="shPay" id="payLater">Maybe later</button>

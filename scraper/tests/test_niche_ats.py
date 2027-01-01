@@ -101,7 +101,7 @@ class ParserTests(unittest.TestCase):
     def test_breezy(self):
         r = na.parse("breezy", BREEZY)
         self.assertEqual(len(r), 1)  # titleless row dropped
-        self.assertEqual((r[0]["location"], r[0]["company"], r[0]["description"]), ("Beverly Hills, CA", "Urrly", ""))
+        self.assertEqual((r[0]["location"], r[0]["company"], r[0]["description"]), ("Beverly Hills, CA (Remote)", "Urrly", ""))  # its is_remote flag
 
     def test_bamboohr_builds_own_url(self):
         r = na.parse("bamboohr", BAMBOO, "clearspace")
