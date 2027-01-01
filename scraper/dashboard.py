@@ -3488,11 +3488,12 @@ def feed_prefs_for_request(sent: str, cur, user_id) -> str:
     return sent
 
 
-def digest_feed_for(cur, clerk_id: str, n: int) -> list[dict]:
+def digest_feed_for(cur, clerk_id: str, n: int, since=None) -> list[dict]:
     """The top n roles for one user, ranked by the same scorer the feed uses, for digests.
 
     Returns rows shaped for digest.render(). Empty when the user has no stored profile yet, so a
-    digest never ranks a blank profile and calls the result a match."""
+    digest never ranks a blank profile and calls the result a match. `since`: only roles we first
+    saw after that time."""
     row = canonical_user(cur, clerk_id)
     if not row:
         return []
@@ -3501,7 +3502,14 @@ def digest_feed_for(cur, clerk_id: str, n: int) -> list[dict]:
         return []
     cur.execute("SELECT resume_text FROM users WHERE id = %s;", (row[0],))
     resume = (cur.fetchone() or [""])[0] or ""
-    scored = build_scored_jobs(cur, "", resume, json.dumps(loaded["preferences"]), page_size=max(n, 10))
+    min_id = None
+    if since is not None:
+        cur.execute("SELECT MIN(id) FROM jobs WHERE is_active AND scraped_at >= %s;", (since,))
+        first = cur.fetchone()[0]
+        if first is None:
+            return []
+        min_id = first - 1
+    scored = build_scored_jobs(cur, "", resume, json.dumps(loaded["preferences"]), page_size=max(n, 10), min_id=min_id)
     # The feed's own order (exact matches first, then by rank), so the digest leads with the
     # same roles the feed does. Re-sorting by the card's text-match percentage put a loosely
     # related role above an exact one.

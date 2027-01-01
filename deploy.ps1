@@ -53,6 +53,7 @@ $Files = @(
     "jobmap.js",
     "consent.js",
     "activation_email.py",
+    "mail_budget.py",
     "campus_report.py",
     "blog_data.py",
     "email_alerts.py",

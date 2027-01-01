@@ -7448,7 +7448,7 @@ class HNHiringScraper:
 
             # Extract clean text and title from first line
             raw_text = raw_html.replace("<p>", "\n").replace("</p>", "")
-            clean_text = re.sub(r"<[^>]+>", "", raw_text)
+            clean_text = html.unescape(re.sub(r"<[^>]+>", "", raw_text))     # "(https:&#x2F;&#x2F;" -> "(https://"
             lines = [line.strip() for line in clean_text.split("\n") if line.strip()]
             first_line = lines[0] if lines else "HN Hiring Post"
             title = first_line[:120]

@@ -260,7 +260,7 @@ here no longer exists in the code.
 | `landing_intent_applied` | browser | the first feed after sign-up opened on what the visitor's link asked for (D3): `applied` and `missed` (the intent keys the profile's feed could and could not honour), `keys`, `utm_source`, `utm_content` |
 | `landing_intent_cleared` | browser | "Show my whole feed" on the intent banner |
 | `hub_view` | server | a job hub page request, cookieless |
-| `activation_email_sent` | server | a come-back email to a free account that went quiet: `letter` (tracker, new, dormant), `nudge`, `roles` |
+| `activation_email_sent` | server | a come-back letter: `letter` (tracker, limit, profile, first_apply, new, dormant, weekly), `nudge` (how many of that letter they have had), `roles`, `plan`, `via` (brevo, resend). A click on a role in it is `notification_clicked` with `category` `come_back` |
 | `hub_cta_clicked` | browser | a sign-up or "See Pro plans" link on a `/jobs` hub: `cta` (`free`, `plans`), `placement` (`top`, `middle`, `end`, `sticky` = the phone bar, `after_role` = under a role just opened), `hub_type`, `hub_path`, `open_roles` |
 | `hub_role_clicked` | browser | a role on a `/jobs` hub opened on the employer's site: `hub_type`, `hub_path`, `open_roles` |
 | `feed_served` | server (Axiom only) | one per feed request |

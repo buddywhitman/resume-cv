@@ -9201,13 +9201,14 @@ window.addEventListener("load", function(){
 //
 // Hidden until the data lands (see the `hidden` attribute in the markup). A placeholder
 // price shown to someone about to pay, then swapped, is worse than a beat of nothing.
-// A "See Pro plans" link from a public hub page (?plans=1): the pricing table for a visitor,
+// A "See Pro plans" link from a public hub page or an email (?plans=1): the pricing table for a visitor,
 // the plan sheet for someone already signed in. Once per load.
-var WANT_PLANS = /[?&]plans=1(&|$)/.test(location.search);
+var WANT_PLANS = /[?&]plans=1(&|$)/.test(location.search),
+    PLANS_FROM = /[?&]utm_medium=email(&|$)/.test(location.search) ? "email" : "hub";
 function openWantedPlans(signedIn){
   if (!WANT_PLANS) return;
   WANT_PLANS = false;
-  if (signedIn) { openPaywall("hub"); return; }
+  if (signedIn) { openPaywall(PLANS_FROM); return; }
   var sec = $("pricing");
   if (sec && !sec.hidden) sec.scrollIntoView();
 }

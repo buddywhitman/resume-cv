@@ -44,6 +44,7 @@ INTEGRATION_MODULES = [
     "test_campus_report_db",
     "test_edu_employers_db",
     "test_edu_shared_db",
+    "test_lifecycle_mail_db",
     "test_phase0_storage_e2e",
     "test_source_windows",
     "test_remote_unreachable",
