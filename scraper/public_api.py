@@ -358,7 +358,7 @@ def companies(conn, params: dict, ix=None) -> dict:
     with conn.cursor() as cur:
         cur.execute(f"""
             SELECT j.company, COUNT(*) AS open_roles,
-                   MAX(j.scraped_at) AS last_seen,
+                   MAX(j.last_seen_at) AS last_seen,
                    COUNT(DISTINCT j.location_scope) AS geographies
             FROM jobs_now j WHERE {where}
             GROUP BY j.company ORDER BY COUNT(*) DESC LIMIT %s;

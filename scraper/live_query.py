@@ -388,7 +388,7 @@ def company_counts(ix, mask: np.ndarray, limit: int) -> list:
     co = ix.company[idx]
     n = np.bincount(co)
     seen = np.zeros(len(n), dtype=np.int64)
-    np.maximum.at(seen, co, ix.scraped[idx])
+    np.maximum.at(seen, co, ix.seen[idx])
     pairs = np.unique(co.astype(np.int64) * 65536 + ix.scope[idx][:])
     pairs = pairs[(pairs % 65536) != ix.v_scope.codes.get(feed_index.NULL, -1)]
     geo = np.bincount(pairs // 65536, minlength=len(n))

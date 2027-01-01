@@ -17355,7 +17355,7 @@ _BLOG_CSS = """
 .breadcrumbs{font-size:13px;color:var(--muted,#544F47);margin-bottom:16px}
 .breadcrumbs a{color:inherit;text-decoration:none}
 .breadcrumbs a:hover{text-decoration:underline}
-.breadcrumbs span{margin:0 6px;opacity:0.6}
+.breadcrumbs span{margin:0 6px}
 .blog-post-header h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,5vw,38px);line-height:1.2;margin:0 0 16px}
 .blog-post-meta{display:flex;flex-wrap:wrap;align-items:center;gap:16px;font-size:14px;color:var(--muted,#544F47);padding-bottom:16px;border-bottom:1px solid var(--border,#E0DACB)}
 .blog-actions-bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}

@@ -243,17 +243,32 @@ class AdaptivePacer:
     def cool_down(self, seconds: float) -> None:
         self.cool_until = max(self.cool_until, time.monotonic() + min(seconds, self.cool_max))
 
-    async def wait(self) -> None:
+    # A caller with a deadline takes a slot at most this many gaps ahead and otherwise waits outside.
+    AHEAD = 4
+
+    async def wait(self, deadline: Optional[float] = None, first: bool = False) -> bool:
+        """Wait for a slot. With a `deadline` (time.monotonic()), False as soon as no slot can come
+        before it, and nothing is reserved: the line for a slowed-down vendor can be longer than the
+        caller has left. `first` goes ahead of callers still waiting outside the line."""
         left = self.cool_until - time.monotonic()
         if left > 0:
             await asyncio.sleep(left)
-        # Reserve the next slot synchronously (no await between read and write) so
-        # concurrent callers queue one `interval` apart.
-        now = time.monotonic()
-        slot = max(now, self.next_at)
-        self.next_at = slot + self.interval
-        if slot > now:
-            await asyncio.sleep(slot - now)
+        while True:
+            # Reserve the next slot synchronously (no await between read and write) so
+            # concurrent callers queue one `interval` apart.
+            now = time.monotonic()
+            slot = max(now, self.next_at)
+            if deadline is not None:
+                if slot >= deadline:
+                    return False
+                early = slot - now - self.AHEAD * self.interval
+                if early > 0 and not first:
+                    await asyncio.sleep(min(early + 0.01, deadline - now))
+                    continue
+            self.next_at = slot + self.interval
+            if slot > now:
+                await asyncio.sleep(slot - now)
+            return True
 
     def feedback(self, throttled: bool) -> None:
         self.interval = (min(self.interval * 1.5, self.ceiling) if throttled
@@ -278,6 +293,7 @@ async def paced_send(pacer: AdaptivePacer, send, retries: int = 3):
 
 
 WORKDAY_MIN_INTERVAL = float(os.getenv("WORKDAY_MIN_INTERVAL", "0.25"))
+WORKDAY_BUDGET_SPENT = "workday time budget spent"
 # How long a 429 from any tenant pauses the others.
 WORKDAY_SHARED_COOLDOWN_MAX = 15.0
 WORKDAY_PACER = AdaptivePacer(WORKDAY_MIN_INTERVAL, cool_max=WORKDAY_SHARED_COOLDOWN_MAX)
@@ -289,8 +305,8 @@ def workday_cool_down(seconds: float) -> None:
     WORKDAY_PACER.cool_down(seconds)
 
 
-async def workday_pace() -> None:
-    await WORKDAY_PACER.wait()
+async def workday_pace(deadline: Optional[float] = None, first: bool = False) -> bool:
+    return await WORKDAY_PACER.wait(deadline, first)
 
 
 def workday_feedback(throttled: bool) -> None:
@@ -3150,18 +3166,26 @@ class WorkdayScraper:
 
         limit = 20
 
-        # Stop before the hard per-target timeout, which would discard every page read.
+        # Stop before the hard per-target timeout, which would discard every page read. The clock is
+        # read again after the wait for a slot: 8 pages x 6 boards at the widest gap is a line of over
+        # five minutes, so a page let in at 250 s used to run past 300 s. 167 of 471 boards ended
+        # every read that way for weeks, and saved no resume cursor either (2027-01-01).
         deadline = time.monotonic() + target_timeout(target) * 0.85
 
         async def fetch_page(offset: int, _retried: int = 0, _net_tries: int = 0):
             if time.monotonic() >= deadline:
-                mark_read_incomplete("workday time budget spent")
+                mark_read_incomplete(WORKDAY_BUDGET_SPENT)
                 return None
             payload = {"searchText": query_text, "limit": limit,
                        "offset": offset, "appliedFacets": {}}
             try:
-                await workday_pace()
+                if not await workday_pace(deadline, first=offset == 0):
+                    mark_read_incomplete(WORKDAY_BUDGET_SPENT)
+                    return None
                 async with workday_gate():
+                    if time.monotonic() >= deadline:
+                        mark_read_incomplete(WORKDAY_BUDGET_SPENT)
+                        return None
                     r = await self.client.post(
                         api_url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT)
                 workday_feedback(r.status_code == 429)
@@ -9684,9 +9708,9 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     # broken source and must not be filed as "this employer has nothing
                     # open", which is what made ~3,100 silent zero-row targets
                     # indistinguishable from genuinely-empty ones.
-                    if warnings_seen.messages:
+                    if warnings_seen.messages or incomplete:
                         target_status = "error"
-                        target_error = warnings_seen.first[:500]
+                        target_error = (warnings_seen.first or "; ".join(incomplete))[:500]
                     else:
                         target_status = "empty"
                 # Rows came back, but not from a complete read of the board (see

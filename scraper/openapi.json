@@ -922,7 +922,7 @@
         "properties": {
           "company": { "type": "string" },
           "open_roles": { "type": "integer" },
-          "last_seen": { "type": "string" },
+          "last_seen": { "type": "string", "description": "When we last saw any of its matching roles on the employer's own board" },
           "geographies": { "type": "integer" }
         }
       },

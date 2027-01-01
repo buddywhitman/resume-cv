@@ -12,6 +12,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
+from unittest import mock
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
@@ -153,6 +154,71 @@ class TestPartialReadsDoNotPurge(unittest.TestCase):
         seen.clear(); broken.clear()
         self._collect(lambda: asyncio.run(run()))
         self.assertEqual(seen[:2], [0, 40])           # page one for the total, then the owed page
+
+    def _slow_board(self, interval, limit, pages=30):
+        """A board read while the vendor only takes one request per `interval` seconds."""
+        asked = []
+
+        def handler(request):
+            if request.method == "GET":
+                return httpx.Response(200, text="")
+            off = json.loads(request.content)["offset"]
+            asked.append(off)
+            page = [{"title": f"Software Engineer {off + i}", "locationsText": "Remote",
+                     "externalPath": f"/job/x_{off + i}"} for i in range(20)]
+            return httpx.Response(200, json={"total": pages * 20 if off == 0 else 0, "jobPostings": page})
+
+        async def run():
+            # wait_for_hard is what throws a board away at its limit, so it is part of the test.
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+                return await S.wait_for_hard(S.WorkdayScraper(c).scrape({
+                    "id": "wd-slow", "name": "Acme", "timeout_seconds": limit,
+                    "scrape_url": "https://acme.wd1.myworkdayjobs.com/wday/cxs/acme/Ext/jobs"}), limit)
+
+        pacer = S.AdaptivePacer(interval, start=interval)
+        with mock.patch.object(S, "WORKDAY_PACER", pacer):
+            jobs, sink = self._collect(lambda: asyncio.run(run()))
+        return jobs, sink, asked
+
+    def test_a_board_with_a_long_line_keeps_its_pages_and_goes_on_next_run(self):
+        """Applied Materials and 166 other boards timed out on every read for weeks: the page was let
+        in before the limit, then stood in line past it, and everything read was thrown away."""
+        jobs, sink, first = self._slow_board(interval=0.25, limit=2.0)
+        self.assertEqual(len(jobs), 20 * len(first))
+        self.assertGreater(len(first), 2)
+        self.assertIn(S.WORKDAY_BUDGET_SPENT, sink)
+        _, _, second = self._slow_board(interval=0.25, limit=2.0)
+        self.assertEqual(set(first) & set(second), {0}, "the next run reads other pages")
+
+    def test_no_slot_is_taken_that_cannot_be_used(self):
+        import time
+        p = S.AdaptivePacer(5.0, start=5.0)
+        p.next_at = far = time.monotonic() + 300
+        self.assertFalse(asyncio.run(p.wait(time.monotonic() + 100)))
+        self.assertEqual(p.next_at, far)
+        self.assertTrue(asyncio.run(S.AdaptivePacer(0.01).wait()), "callers without a limit queue as before")
+
+    def test_the_first_page_of_a_board_goes_ahead_of_deep_pages(self):
+        import time
+        order = []
+
+        async def go():
+            p = S.AdaptivePacer(0.05, start=0.05)
+            end = time.monotonic() + 30
+
+            async def page(name, first=False):
+                await p.wait(end, first)
+                order.append(name)
+            deep = [asyncio.create_task(page(i)) for i in range(20)]
+            await asyncio.sleep(0.01)
+            await asyncio.gather(page("one", True), *deep)
+        asyncio.run(go())
+        self.assertLessEqual(order.index("one"), S.AdaptivePacer.AHEAD + 2)
+        self.assertEqual(len(order), 21)
+
+    def test_nothing_read_in_time_is_a_failure_not_an_empty_board(self):
+        i = SRC.index('if target_status == "ok" and not jobs:')
+        self.assertIn("if warnings_seen.messages or incomplete:", SRC[i:i + 700])
 
     def test_an_incomplete_read_becomes_degraded_before_the_purge_guard(self):
         i = SRC.index('if target_status == "ok" and incomplete:')
