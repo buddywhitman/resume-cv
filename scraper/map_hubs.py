@@ -412,6 +412,12 @@ def _view_box(points: list) -> tuple:
     return (round(x0, 2), round(y0, 2), round(w, 2), round(h, 2))
 
 
+# The world map had 16,800 linked dots: 2.1 MB of the page, seen only without JavaScript. Past DOTS_MAX
+# places the biggest LINKED_DOTS keep their link and the rest are one path. Every place is still linked
+# from its country's map, which is never that long.
+DOTS_MAX, LINKED_DOTS = 4000, 500
+
+
 def map_svg(dots: list, title: str, focus=None) -> str:
     """dots: (lat, lng, n, label, href). focus: [lat, lng] to frame instead of the dots."""
     pts = [focus] if focus else [(d[0], d[1]) for d in dots]
@@ -423,7 +429,13 @@ def map_svg(dots: list, title: str, focus=None) -> str:
     land, deg = land_path(vb)
     top = max((d[2] for d in dots), default=1) or 1
     circles, labels, boxes = [], [], []
-    for i, (lat, lng, n, label, href) in enumerate(sorted(dots, key=lambda d: -d[2])):
+    ranked = sorted(dots, key=lambda d: -d[2])
+    linked = ranked[:LINKED_DOTS] if len(ranked) > DOTS_MAX else ranked
+    # Half a degree is under two pixels at world scale, so places that close are one mark.
+    rest = sorted({(round((d[1] + 180) * 2) / 2, round((90 - d[0]) * 2) / 2) for d in ranked[len(linked):]})
+    rest_path = (f'<path class="mh-rest" stroke-width="{round(1.2 * max(scale, 0.05), 3)}" d="'
+                 + "".join(f"M{x:g} {y:g}h0" for x, y in rest) + '"/>') if rest else ""
+    for i, (lat, lng, n, label, href) in enumerate(linked):
         x, y = round(lng + 180, 2), round(90 - lat, 2)
         r = round(max(0.6, 7 * (n / top) ** 0.5) * max(scale, 0.05), 3)
         dot = f'<circle cx="{x}" cy="{y}" r="{r}"><title>{_e(label)}: {n:,} roles</title></circle>'
@@ -441,7 +453,7 @@ def map_svg(dots: list, title: str, focus=None) -> str:
             f'<defs><pattern id="mapdots" width="{deg:g}" height="{deg:g}" patternUnits="userSpaceOnUse">'
             f'<circle cx="{deg / 2:g}" cy="{deg / 2:g}" r="{0.275 * deg:g}"/></pattern></defs>'
             f'<path class="mh-land" d="{land}"/>'
-            f'<g class="mh-dots">{"".join(circles)}</g><g class="mh-labels">{"".join(labels)}</g></svg>')
+            f'{rest_path}<g class="mh-dots">{"".join(circles)}</g><g class="mh-labels">{"".join(labels)}</g></svg>')
 
 
 # --- rendering ----------------------------------------------------------------------------
@@ -760,6 +772,7 @@ MAP_CSS = """
 .mh-svg{display:block;width:100%;height:auto;max-height:70vh}
 .mh-land{fill:url(#mapdots)}.mh-svg pattern circle{fill:#D8D0BC}
 .mh-dots circle{fill:#14110F;fill-opacity:.72;stroke:#CCFF33;stroke-width:.15}
+.mh-rest{fill:none;stroke:#14110F;stroke-opacity:.72;stroke-linecap:round}
 .mh-dots a:hover circle,.mh-dots a:focus circle{fill:#4B3FFF;fill-opacity:1}
 .mh-labels text{fill:#14110F;font-family:inherit;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:.4px}
 .mh-share{font-size:14px;margin:6px 0 0;overflow-wrap:anywhere}
@@ -792,9 +805,9 @@ body:has(#guaq-consent) .mh-more{bottom:84px}
 .mh-skel{position:absolute;inset:0;display:grid;place-items:center;border:2px solid var(--line,#14110F);background:linear-gradient(100deg,var(--jm-bg) 30%,var(--jm-land) 50%,var(--jm-bg) 70%) 0 0/300% 100%;animation:mhsk 1.6s linear infinite}
 .mh-skel span{font:600 13px system-ui,sans-serif;color:var(--muted,#5b554f);background:var(--bg,#FFF9EC);padding:6px 10px;border:1.5px solid var(--line,#14110F)}
 @keyframes mhsk{to{background-position:-300% 0}}@media (prefers-reduced-motion:reduce){.mh-skel{animation:none}}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mh-dots circle{fill:#CCFF33;stroke:#14110F}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mh-dots circle{fill:#CCFF33;stroke:#14110F}:root:not([data-theme=light]) .mh-rest{stroke:#CCFF33}
  :root:not([data-theme=light]) .mh-labels text{fill:#F5F1E6;stroke:#14110F}}
-:root[data-theme=dark] .mh-dots circle{fill:#CCFF33;stroke:#14110F}
+:root[data-theme=dark] .mh-dots circle{fill:#CCFF33;stroke:#14110F}:root[data-theme=dark] .mh-rest{stroke:#CCFF33}
 :root[data-theme=dark] .mh-labels text{fill:#F5F1E6;stroke:#14110F}
 """
 

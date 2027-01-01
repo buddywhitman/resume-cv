@@ -224,7 +224,8 @@ here no longer exists in the code.
 | `map_pin_open` | browser | a map pin opens |
 | `map_filter` | browser | a map filter changes |
 | `map_apply_click` | browser | Apply pressed from the map |
-| `map_signin_click` | browser | sign-in pressed from the map |
+| `map_role_share` | browser | a role is shared from the map (a link back to the map) |
+| `map_signin_click` | browser | sign-in pressed from the map; `from` says which button (bar, map, roles, filters, import) |
 | `map_upgrade_click` | browser | upgrade pressed from the map |
 | `workspace_action` | browser | a B2B workspace tab was opened or an action used: `tab` and `action` (`open`, `export`), never a company, ticker or filter value |
 | `index_chart_used` | browser | the /index chart is zoomed, panned or hovered (once per action) |

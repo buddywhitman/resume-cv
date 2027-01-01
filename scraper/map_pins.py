@@ -784,6 +784,12 @@ WHERE {job_hubs.LIVE_DIRECT} AND location = ANY(%s) AND company = %s{{extra}}
 ORDER BY scraped_at DESC, id DESC
 LIMIT %s OFFSET %s
 """
+ONE_JOB_SQL = f"""
+SELECT id, title, company, location, role_type, COALESCE(posted_at, ''),
+       EXTRACT(EPOCH FROM (NOW() - scraped_at))::int / 60, NULL, work_arrangement
+FROM jobs
+WHERE {job_hubs.LIVE_DIRECT} AND id = %s AND location = ANY(%s)
+"""
 # One employer's roles in a city plus its country-wide ones, for filtering down to one office.
 OFFICE_JOBS_SQL = f"""
 SELECT id, title, company, location, role_type, COALESCE(posted_at, ''),
@@ -859,6 +865,26 @@ def jobs(pool, index: dict, key: str, company: str = "", limit: int = 20, offset
         return out
 
 
+def one_job(pool, index: dict, key: str, job_id: int):
+    """The one live role a shared map link names, if it is still at that city. Same row shape as jobs()."""
+    p = place(index, key)
+    if not p:
+        return None
+    conn = pool.getconn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(ONE_JOB_SQL, [job_id, p["locs"] + index.get("wide_locs", {}).get(p["cc"], [])])
+            r = cur.fetchone()
+        conn.rollback()
+    finally:
+        pool.putconn(conn)
+    return _card(r) if r else None
+
+
+def _card(r) -> dict:
+    return {"id": r[0], "role": r[1], "co": r[2], "city": r[3], "type": r[4], "mins": r[6], "arr": r[8] if len(r) > 8 else None}
+
+
 def _jobs_uncached(pool, index: dict, key: str, company: str = "", limit: int = 20, offset: int = 0, at=None,
                    filters=None):
     """The roles at one city (optionally one employer, optionally one office pin `at` = (lat, lng)).
@@ -886,4 +912,4 @@ def _jobs_uncached(pool, index: dict, key: str, company: str = "", limit: int = 
     if company and at is not None:
         want = _pt4(at)
         rows = [r for r in rows if want in row_targets(index, r[2], r[3], r[7])][offset:offset + limit]
-    return [{"id": r[0], "role": r[1], "co": r[2], "city": r[3], "type": r[4], "mins": r[6], "arr": r[8] if len(r) > 8 else None} for r in rows]
+    return [_card(r) for r in rows]

@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from playwright.async_api import async_playwright
 
@@ -65,6 +66,31 @@ async def filters(browser):
         assert await page.get_attribute(f"[data-f='{pick}']", "aria-pressed") == "true", pick
 
 
+async def shared_link(browser):
+    """Sharing a role copies a tagged link to the map; opening it shows that role first in the list."""
+    ctx = await browser.new_context(viewport={"width": 1280, "height": 800}, service_workers="block")
+    page = await ctx.new_page()
+    await page.goto(BASE + "/map", wait_until="domcontentloaded")
+    # A server that has just started answers 503 until its map index is built.
+    city = await (await page.wait_for_function(
+        "fetch('/api/map/pins').then(r => r.json()).then(d => (d.cities || []).sort((a, b) => b.n - a.n)[0])", timeout=60000, polling=1000)).json_value()
+    jobs = (await page.evaluate("k => fetch('/api/map/jobs?co=&k=' + encodeURIComponent(k)).then(r => r.json())", city["k"]))["jobs"]
+    last = jobs[-1]
+    q = urlencode({"place": city["k"], "co": last["co"], "role": last["id"], "utm_source": "share"})
+    await page.goto(f"{BASE}/map?{q}", wait_until="domcontentloaded")
+    row = page.locator(".jm-pl .jm-it").first
+    await row.wait_for(timeout=30000)
+    assert await row.get_attribute("data-role") == str(last["id"]), (await row.inner_html(), last)
+    assert "shared" in await row.get_attribute("class")
+    await page.evaluate("navigator.share = d => { window.sent = d; return Promise.resolve(); }")
+    await row.locator("[data-jmshare]").click()
+    sent = await page.evaluate("window.sent.url")
+    got = {k: v[0] for k, v in parse_qs(urlsplit(sent).query).items()}
+    assert urlsplit(sent).path == "/map" and got["utm_source"] == "share" and got["utm_medium"] == "map", sent
+    assert got["place"] == city["k"] and got["role"] == str(last["id"]), sent
+    await ctx.close()
+
+
 async def main():
     env = {**os.environ, "ENABLE_DEV_BYPASS": "true"}
     proc = subprocess.Popen([sys.executable, str(DASHBOARD), "--port", str(PORT)], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -73,6 +99,7 @@ async def main():
         async with async_playwright() as p:
             browser = await p.chromium.launch()
             await filters(browser)
+            await shared_link(browser)
             for path in ("/map", "/map/india"):
                 for i in range(0, len(SCREENS), 4):
                     await asyncio.gather(*(check(browser, path, *s) for s in SCREENS[i:i + 4]))
