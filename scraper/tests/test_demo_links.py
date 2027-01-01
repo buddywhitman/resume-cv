@@ -60,6 +60,25 @@ class Rules(unittest.TestCase):
             with self.assertRaises(ValueError):
                 f(aud, region)
 
+    def test_companies_are_picked_out_of_a_document(self):
+        text = "Portfolio companies\n1. Acme Robotics, Inc.\n- Northwind Traders\t2019\nwe back founders early\nAcme Robotics\n2024\nInitech; Globex"
+        self.assertEqual(demo_links.company_lines(text), ["Acme Robotics", "Northwind Traders", "Initech", "Globex"])
+
+    def test_a_syllabus_becomes_the_programmes_a_link_opens_on(self):
+        import syllabus_parser
+        text = ("B.Tech in Computer Science and Engineering\nSemester 1\nCSE 1101 Data Structures in Python 4\n"
+                "CSE 1102 Database Systems and SQL 4\nSemester 2\nCSE 1201 Machine Learning 4\n")
+        got = demo_links.programmes_from(syllabus_parser.parse_document(text, "plan.txt", {}), "plan.txt")
+        self.assertEqual(len(got), 1)
+        self.assertEqual((got[0]["source"], got[0]["document"], got[0]["level"], len(got[0]["courses"])), ("document", "plan.txt", "ug", 3))
+        self.assertTrue({"python", "sql"} <= set(got[0]["skills"]), got[0]["skills"])
+        self.assertTrue(got[0]["catalogue_id"] and got[0]["functions"])
+        self.assertEqual(demo_links.settings_from("university", "", got), {"edu_programmes": got})
+        for bad in (("government", "", got), ("university", "Acme", None), ("university", "", "x")):
+            with self.assertRaises(ValueError):
+                demo_links.settings_from(*bad)
+        self.assertIsNone(demo_links.settings_from("government"))
+
     def test_no_readable_table_is_private(self):
         self.assertEqual(set(demo_links.READABLE) & set(demo_links.NEVER), set())
 
@@ -208,6 +227,16 @@ class Server(unittest.TestCase):
         self.assertTrue(adm.startswith("adm_session="), r.status)
         for bad in ({**new, "region": "planet:mars"}, {**new, "label": " "}, {**new, "companies": "Acme"}, {"action": "expire", "id": "%"}):
             self.assertEqual(req("POST", "/api/admin/demo", adm, bad)[0], 400, bad)
+        import base64
+        doc = {"audience": "university", "filename": "plan.txt", "data_base64": base64.b64encode(
+            b"B.Tech in Computer Science\nSemester 1\nCSE 1101 Data Structures in Python 4\nCSE 1102 Database Systems and SQL 4\n").decode()}
+        self.assertEqual(req("POST", "/api/admin/demo/document", self.cookie(self.all), doc)[0], 401)
+        self.assertEqual(req("POST", "/api/admin/demo/document", adm, {**doc, "audience": "government"})[0], 400)
+        read = json.loads(req("POST", "/api/admin/demo/document", adm, doc)[2])["programmes"]
+        st, _, data = req("POST", "/api/admin/demo", adm, {**new, "audience": "university", "region": "", "programmes": read})
+        self.assertEqual(st, 200, data)
+        sets = json.loads(req("GET", "/demo/api/intel/settings", self.cookie(json.loads(data)["url"].rsplit("/", 1)[1]))[2])["settings"]
+        self.assertEqual([p["name"] for p in sets["edu_programmes"]], [read[0]["name"]])
         st, _, data = req("POST", "/api/admin/demo", adm, new)
         self.assertEqual(st, 200, data)
         token = json.loads(data)["url"].rsplit("/", 1)[1]

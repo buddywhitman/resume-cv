@@ -21,7 +21,7 @@ BASE = f"http://127.0.0.1:{PORT}"
 LABEL = "Example University"
 
 
-async def check(token) -> list:
+async def check(token, investor) -> list:
     fails, asked, errors = [], [], []
 
     def ok(cond, msg):
@@ -68,6 +68,18 @@ async def check(token) -> list:
             ok("/demo/workspace" in page.url, "a reload stays in the demo")
             body = await page.evaluate("fetch('/api/intel/memo', {method: 'POST', body: '{}'}).then(r => r.json())")
             ok(body.get("error") == "read_only_demo", "a write is refused as a read-only demo")
+            # A list of companies went in a POST, which a demo refuses: its first page said "read_only_demo".
+            await ctx.clear_cookies()
+            got = []
+            page.on("response", lambda r: got.append((r.status, r.request.method, r.url)) if "/intel/lm_" in r.url else None)
+            await page.goto(f"{BASE}/demo/{investor}", wait_until="domcontentloaded")
+            await page.wait_for_selector("#iaDemo", timeout=30000)
+            await page.wait_for_function("document.querySelector('[data-itab]') && !document.querySelector('#intelScreen .ia-skel')", timeout=60000)
+            await page.wait_for_timeout(1500)
+            text = await page.locator("#intelScreen").inner_text()
+            lists = [x for x in got if "companies_nl=" in x[2]]
+            ok(lists and all(x[:2] == (200, "GET") for x in lists) and "read_only_demo" not in text and "Retry" not in text,
+               f"an investor's link opens on its companies ({[x[:2] for x in lists]})")
             if os.getenv("SHOTS_DIR"):
                 await page.wait_for_timeout(2500)
                 await page.screenshot(path=os.path.join(os.environ["SHOTS_DIR"], f"demo-{name}.png"))
@@ -85,7 +97,9 @@ def main() -> int:
     conn = psycopg2.connect(os.environ["DATABASE_URL"])
     try:
         wait_listening(PORT, proc, timeout=180)
-        fails = asyncio.run(check(demo_links.create(conn, LABEL, "university", "#intel/edu_home?f.region=country:us")))
+        fails = asyncio.run(check(demo_links.create(conn, LABEL, "university", "#intel/edu_home?f.region=country:us"),
+                                  demo_links.create(conn, LABEL, "private_markets", "#intel/vc_home",
+                                                    demo_links.settings_from("private_markets", "Stripe\nAirbnb, Inc."))))
     finally:
         with conn.cursor() as cur:
             cur.execute("DELETE FROM demo_links WHERE label = %s", (LABEL,))
