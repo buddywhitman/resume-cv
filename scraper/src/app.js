@@ -1381,6 +1381,13 @@ function claimCampusSeat(){
 async function authFetch(url, opts){
   opts = opts || {};
   // A demo link is read-only: say that, not "sign in", when something would be saved or made.
+  if (window.GUAQ_DEMO && opts.method === "POST" && String(url).indexOf("/api/intel/lm_") === 0) {
+    // A read whose list of companies or skills went in the body. A demo only answers GET, and its lists are short enough for one.
+    var asked = JSON.parse(opts.body || "{}"), qs = new URLSearchParams();
+    Object.keys(asked.params || {}).forEach(function(k){ [].concat(asked.params[k]).forEach(function(v){ if (v !== "" && v != null) qs.append(k, v); }); });
+    if ((asked.companies || []).length) qs.set("companies_nl", [].concat(asked.companies).join("\n"));
+    url += (url.indexOf("?") < 0 ? "?" : "&") + qs; opts = {};
+  }
   if (window.GUAQ_DEMO && opts.method === "POST" && String(url).indexOf("/api/intel/") === 0) {
     return new Response(JSON.stringify({ error: "read_only_demo", message: "This is a read-only demo. Your own workspace saves and shares this." }), { status: 403, headers: { "Content-Type": "application/json" } });
   }
@@ -18529,7 +18536,7 @@ iaTab("vc_home", function(sec){
   function draw(d){
     var c = d.companies || {}, ev = d.events || [], n = d.counts || {}, look = (n.suggested || 0) + (n.ambiguous || 0), miss = (n.not_covered || 0), h = "";
     var span = $("vwDays") ? $("vwDays").value : "7";
-    h += "<div class='ia-wk-bar'><span>" + esc(iaN(c.matched) + (c.matched === 1 ? " company, " : " companies, ") + iaN(c.read) + " read in the last 7 days") + ". As of " + esc(iaDayAfter(d.as_of, 0)) + ".</span>" +
+    h += "<div class='ia-wk-bar'><span>" + esc(iaN(c.matched) + (c.matched === 1 ? " company, " : " companies, ") + iaN(c.read) + " read in the last 7 days") + "." + (d.as_of ? " As of " + esc(iaDayAfter(d.as_of, 0)) + "." : "") + "</span>" +
       (look || miss ? " <button type='button' class='ia-numlink' id='vwLook'>" + esc([look ? look + (look === 1 ? " name needs a look" : " names need a look") : "", miss ? miss + " not covered yet" : ""].filter(Boolean).join(", ")) + "</button>" : "") +
       "<span class='ia-wk-ctl'><label class='ia-f'><span>Last</span><select id='vwDays'>" + SPANS.map(function(x){ return "<option value='" + x[0] + "'" + (String(d.days) === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label> <button type='button' class='ia-btn' id='vwManage'>Manage companies</button></span></div>";
     if (d.events_blank) h += iaEmpty("Events are being prepared", "They are computed once a day. Come back tomorrow; the movers below are live.");

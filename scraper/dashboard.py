@@ -7920,6 +7920,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
         finally:
             db_pool.putconn(conn)
 
+    def _demo_document(self, body: dict) -> None:
+        """A prospect's document, read for the demo form: a university's programmes, or the companies an investor lists.
+        Nothing is stored here; the form shows what was read, and the link keeps what the person leaves in it."""
+        import syllabus_parser
+        aud = str(body.get("audience") or "")
+        if aud not in ("university", "private_markets"):
+            self.send_json({"error": "A document is read for University (programmes) and Private markets (companies)."}, 400)
+            return
+        if not SYLLABUS_SLOTS.acquire(blocking=False):
+            self.send_json({"error": "Other documents are being read. Retry in a few seconds."}, 503)
+            return
+        try:
+            filename, data = decode_syllabus_upload(body)
+            text, info = syllabus_parser.extract_document_text(data, filename)
+            if aud == "university":
+                self.send_json({"programmes": demo_links.programmes_from(
+                    syllabus_parser.parse_document(text, filename, info), filename)}, cache_control="no-store")
+                return
+            names, known = demo_links.company_lines(text), []
+            if names:
+                if not (FEED_INDEX and FEED_INDEX.ready()):
+                    self.send_json({"error": "The server is still starting. Try again in a minute."}, 503)
+                    return
+                # Not through the answer cache: a prospect's list is not kept anywhere.
+                got = self._demo_db(_intel_compute, "lm_resolve", {"companies_nl": ["\n".join(names)]})
+                known = list(dict.fromkeys(x["label"] for x in got["results"] if x["status"] == "matched"))
+            self.send_json({"companies": known, "read": len(names)}, cache_control="no-store")
+        except ValueError as e:
+            self.send_json({"error": str(e)}, 400)
+        except Exception as e:
+            log.warning("demo document not read: %s", type(e).__name__)
+            self.send_json({"error": "Could not read that document. Try a PDF with selectable text, or DOCX."}, 400)
+        finally:
+            SYLLABUS_SLOTS.release()
+
     def demo_expired(self) -> None:
         self.send_html("<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>Link expired</title>"
                        "<p style='font:18px/1.6 system-ui;margin:3rem auto;max-width:32rem;padding:0 1rem'>This demo link has expired. "
@@ -12457,7 +12492,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             _declared = int(self.headers.get("Content-Length", 0) or 0)
         except ValueError:
             _declared = -1
-        _limit = 21 * 1024 * 1024 if path in ("/api/onboarding/import-resume", "/api/intel/syllabus/parse") else 1024 * 1024
+        _limit = 21 * 1024 * 1024 if path in ("/api/onboarding/import-resume", "/api/intel/syllabus/parse", "/api/admin/demo/document") else 1024 * 1024
         if _declared < 0 or _declared > _limit:
             self.send_json({"error": "Request body too large."}, status=413)
             return
@@ -14636,12 +14671,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # record of why. Update only touches coins_granted (the field an admin would
         # actually be correcting); id, referrer and referred stay fixed to keep the
         # ledger's identity intact.
-        elif path in ("/api/admin/crm", "/api/admin/link", "/api/admin/demo"):
+        elif path in ("/api/admin/crm", "/api/admin/link", "/api/admin/demo", "/api/admin/demo/document"):
             if not self.require_admin_auth():
                 return
             # JSON only: a form on a sibling subdomain can send the cookie but not this type.
             if not (self.headers.get("Content-Type", "") or "").startswith("application/json"):
                 self.send_json({"error": "send JSON"}, 415)
+                return
+            if path == "/api/admin/demo/document":
+                self._demo_document(body)
                 return
             if path == "/api/admin/demo":
                 try:
@@ -14651,12 +14689,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         if not demo_links.enabled():
                             raise ValueError("Demo links are off on this server. The log says why.")
                         aud = str(body.get("audience") or "")
-                        names = [n.strip()[:120] for n in str(body.get("companies") or "").splitlines() if n.strip()][:200]
-                        if names and aud != "private_markets":
-                            raise ValueError("Only a private markets link opens on a list of companies.")
+                        prepared = demo_links.settings_from(aud, str(body.get("companies") or ""), body.get("programmes"))
                         token = self._demo_db(demo_links.create, str(body.get("label") or ""), aud,
                                               demo_links.start_for(aud, str(body.get("region") or "")),
-                                              {"persona_prefs": {"vc": {"portfolio": names}}} if names else None, int(body.get("days") or 30))
+                                              prepared, int(body.get("days") or 30))
                         out = {"url": f"{PUBLIC_BASE_URL}/demo/{token}"}
                 except (ValueError, TypeError) as e:
                     self.send_json({"error": str(e)}, 400)
@@ -17816,6 +17852,11 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     .crm-bar [aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
     .crm-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
     .crm-form label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+    #demoRead{grid-column:1/-1;font-size:13px}
+    #demoRead p{margin:0 0 6px;color:var(--muted)}
+    #demoRead label{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13px;padding:4px 0}
+    #demoRead label small{color:var(--muted)}
+    #demoRead input{width:auto;margin:0}
     .crm-form input,.crm-form select,.crm-form textarea,#crmCsv{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px}
     .crm-actions{align-self:end}
 
@@ -19361,8 +19402,9 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       '<label>Workspace<select name="audience">' + (d.audiences || []).map(function(a){ return '<option value="' + a + '">' + (names[a] || a) + '</option>'; }).join("") + '</select></label>' +
       '<label>Region, for University and Government (country:my, state:in-ka, city:bengaluru)<input name="region"></label>' +
       '<label>Companies, for Private markets (one a line)<textarea name="companies" rows="3"></textarea></label>' +
+      '<label>Their syllabus or company list (PDF, DOCX, TXT, CSV; not stored)<input id="demoFile" type="file" accept=".pdf,.docx,.txt,.csv"></label>' +
       '<label>Days it works<input name="days" type="number" min="1" max="90" value="30"></label>' +
-      '<div class="crm-actions"><button class="btn" type="submit">Make demo link</button></div></form><p id="demoOut" class="mono" role="status" style="margin:12px 0;overflow-wrap:anywhere">' + esc(CRM.demoSaid || "") + '</p>' + rows + '</div></details>';
+      '<div id="demoRead" role="status"></div><div class="crm-actions"><button class="btn" type="submit">Make demo link</button></div></form><p id="demoOut" class="mono" role="status" style="margin:12px 0;overflow-wrap:anywhere">' + esc(CRM.demoSaid || "") + '</p>' + rows + '</div></details>';
   }
   document.getElementById("crmPane").addEventListener("click", async function(e){
     var b = e.target.closest("button"); if (!b) return;
@@ -19381,6 +19423,33 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         window.alert("Imported " + out.imported + " rows."); return loadCrm(); }
     }catch(err){ if (msg) msg.textContent = err.message; window.alert(err.message); }
   });
+  document.getElementById("crmPane").addEventListener("change", async function(e){
+    var form = document.getElementById("demoForm"), out = document.getElementById("demoRead");
+    if (e.target.name === "audience" && form && form.contains(e.target)){ CRM.demoProgrammes = []; out.textContent = ""; document.getElementById("demoFile").value = ""; return; }
+    if (e.target.id !== "demoFile") return;
+    CRM.demoProgrammes = []; out.textContent = "";
+    var file = e.target.files[0]; if (!file) return;
+    var send = form.querySelector('button[type="submit"]');
+    try{
+      if (file.size > 15 * 1024 * 1024) throw new Error("That file is over 15 MB.");
+      out.textContent = "Reading " + file.name + "..."; send.disabled = true;
+      var b64 = await new Promise(function(res, rej){ var fr = new FileReader(); fr.onerror = function(){ rej(new Error("Could not read the file.")); };
+        fr.onload = function(){ res(String(fr.result).split(",")[1] || ""); }; fr.readAsDataURL(file); });
+      var got = await crmPost("/api/admin/demo/document", {audience: form.audience.value, filename: file.name, data_base64: b64});
+      if (got.companies){
+        var have = form.companies.value.split("\\n").filter(Boolean);
+        form.companies.value = have.concat(got.companies.filter(function(c){ return have.indexOf(c) < 0; })).join("\\n");
+        out.textContent = got.companies.length ? got.companies.length + " of " + got.read + " names in the document are employers we read. Check the list above before you make the link."
+          : "No employer we read is named in this document.";
+      } else {
+        CRM.demoProgrammes = got.programmes;
+        out.innerHTML = got.programmes.length ? '<p>Untick what the demo should leave out.</p>' + got.programmes.map(function(p, i){
+          return '<label><input type="checkbox" data-demo-prog="' + i + '" checked><span>' + esc(p.name) +
+            ' <small>' + p.courses.length + ' courses, ' + p.skills.length + ' skills</small></span></label>'; }).join("") : "<p>No programme was found in this document.</p>";
+      }
+    }catch(err){ out.textContent = err.message; }
+    finally{ send.disabled = false; }
+  });
   document.getElementById("crmPane").addEventListener("submit", async function(e){
     e.preventDefault();
     try{
@@ -19389,9 +19458,11 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         var out = await crmPost("/api/admin/link", data);
         document.getElementById("linkOut").textContent = out.url; return; }
       if (e.target.id === "demoForm"){
-        var ask = {action:"create"}; new FormData(e.target).forEach(function(v, k){ ask[k] = v; });
+        var ask = {action:"create"}; new FormData(e.target).forEach(function(v, k){ if (typeof v === "string") ask[k] = v; });
+        var read = (CRM.demoProgrammes || []).filter(function(p, i){ var t = document.querySelector('[data-demo-prog="' + i + '"]'); return t && t.checked; });
+        if (read.length) ask.programmes = read;
         var made = await crmPost("/api/admin/demo", ask);
-        CRM.demoOpen = true; CRM.demoSaid = made.url + "  (copy it now: it is not shown again)"; return loadCrm(); }
+        CRM.demoProgrammes = []; CRM.demoOpen = true; CRM.demoSaid = made.url + "  (copy it now: it is not shown again)"; return loadCrm(); }
       var row = {pipeline: CRM.pipeline};
       CRM_COLS.forEach(function(c){ row[c[0]] = document.getElementById("crm_" + c[0]).value; });
       if (CRM.edit) row.id = CRM.edit.id;
