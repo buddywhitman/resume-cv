@@ -575,6 +575,9 @@ before this the page ignored an existing Clerk session and always asked for the 
   auth lock an IP after 5 failures / 15 min.
 - `/healthz` is 200 only when `SELECT 1` succeeds (503 otherwise) - CI's post-deploy smoke test and
   rollback key off it.
+`GET /admin/login` redirects to `/admin`, because the form posts to that address and a refresh after a refused password
+asks for it. Each view opens on the panel named in `LEADS` (the page's script); the others start closed, and Refresh
+keeps every panel as it was left.
 
 ## Profile-driven eligibility (`dashboard.py`)
 Every axis the onboarding collects gets **both** a SQL pushdown and a scorer term. `fields`
