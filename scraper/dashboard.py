@@ -4752,6 +4752,9 @@ def new_grad_is_plausible(prefs: dict) -> bool:
     return m <= NEW_GRAD_HORIZON_MONTHS
 
 
+OPTION_COUNTS_TTL_S = 6 * 3600     # the scrape moves these counts a few times a day; each recount scans every live role
+
+
 def _live_city_options() -> dict[str, list[dict]]:
     """{country_scope: [{"value","label","count"}, ...]} - the cities that actually exist.
 
@@ -4768,11 +4771,11 @@ def _live_city_options() -> dict[str, list[dict]]:
     # 26.7s, because this runs ~61 COUNT queries and every landing-page load fetches it -
     # and with a plain TTL cache every request arriving during a rebuild ran its own 61
     # queries on its own pooled connection. Now: the last good answer is always served
-    # immediately; one background thread refreshes it when it is over an hour old (city
+    # immediately; one background thread refreshes it when it is over six hours old (city
     # counts move slowly); the very first build happens once, at server start.
     snap = _CITY_OPTIONS
     if snap["data"] is not None:
-        if time.time() - snap["at"] > 3600 and _city_refresh_lock.acquire(blocking=False):
+        if time.time() - snap["at"] > OPTION_COUNTS_TTL_S and _city_refresh_lock.acquire(blocking=False):
             threading.Thread(target=_refresh_city_options, daemon=True).start()
         return snap["data"]
     with _city_build_lock:                       # first build: one builder, others wait
@@ -4862,7 +4865,7 @@ def _live_source_options() -> list[dict]:
     afford to be"."""
     snap = _SOURCE_OPTIONS
     if snap["data"] is not None:
-        if time.time() - snap["at"] > 3600 and _source_refresh_lock.acquire(blocking=False):
+        if time.time() - snap["at"] > OPTION_COUNTS_TTL_S and _source_refresh_lock.acquire(blocking=False):
             threading.Thread(target=_refresh_source_options, daemon=True).start()
         return snap["data"]
     with _source_build_lock:
@@ -4931,7 +4934,7 @@ def _refresh_employment_counts():
 def _live_employment_counts() -> dict:
     snap = _EMPLOYMENT_COUNTS
     if snap["data"] is not None:
-        if time.time() - snap["at"] > 3600 and _emp_refresh_lock.acquire(blocking=False):
+        if time.time() - snap["at"] > OPTION_COUNTS_TTL_S and _emp_refresh_lock.acquire(blocking=False):
             threading.Thread(target=_refresh_employment_counts, daemon=True).start()
         return snap["data"]
     with _emp_build_lock:
