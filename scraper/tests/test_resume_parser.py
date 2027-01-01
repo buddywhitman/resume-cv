@@ -10,18 +10,21 @@ import subprocess
 import sys
 import unittest
 import zipfile
+from datetime import datetime
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import resume_parser as rp
 
-STUDENT_RESUME = """
+NEXT_YEAR = datetime.now().year + 1
+STUDENT_RESUME = f"""
 Priya Sharma
 priya@example.com
 
 EDUCATION
 B.Tech, Computer Science, IIT Delhi
-Expected 2026
+Expected {NEXT_YEAR}
 
 SKILLS
 Python, React, PostgreSQL, Docker, TensorFlow
@@ -56,7 +59,7 @@ class TestFieldExtraction(unittest.TestCase):
     def test_student_resume_reads_as_in_college_with_grad_year(self):
         fields = rp.parse_profile_fields(STUDENT_RESUME)
         self.assertEqual(fields["education"], "bachelors")
-        self.assertEqual(fields["grad_year"], 2026)
+        self.assertEqual(fields["grad_year"], NEXT_YEAR)
         self.assertEqual(fields["stage"], "in_college")
         self.assertIn("Python", fields["skills"])
         self.assertIn("React", fields["skills"])
