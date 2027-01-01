@@ -84,7 +84,10 @@ run() {
   wait_for_headroom 75 600
   log "START $name (host busy $(host_busy_pct)%)"
   local began=$SECONDS rc=0
-  if timeout "${mins}m" docker exec "$RUN_C" nice -n 15 python "$@" >> "$LOG" 2>&1; then
+  # The limit is set inside the container: stopping `docker exec` leaves the program running there
+  # (1 Jan 2027: verify_targets 8 h and discover_campus_boards 5 h into limits of 3 h and 1 h).
+  # The outer one is for a docker daemon that does not answer.
+  if timeout "$((mins + 5))m" docker exec "$RUN_C" timeout -k 30 "${mins}m" nice -n 15 python "$@" >> "$LOG" 2>&1; then
     log "OK    $name"
   else
     rc=$?
@@ -189,11 +192,11 @@ case "$PROFILE" in
     # Destructive, and both refuse to run against a database with < 500 proven targets.
     # verify_targets also *repairs* (human-URL -> CXS endpoint, mismethod reclassify);
     # only `gone` AND never-produced is ever removable.
-    run verify_targets     180 verify_targets.py --apply
+    run verify_targets     180 verify_targets.py --apply --minutes 120
     run prune_dead_targets 120 prune_dead_targets.py --apply
     # Employers run separate early-careers boards whose roles are frequently absent from
     # the main board. No amount of parsing recovers a posting never fetched.
-    run campus_boards       60 discover_campus_boards.py --apply
+    run campus_boards       60 discover_campus_boards.py --apply --minutes 50
     ;;
 esac
 

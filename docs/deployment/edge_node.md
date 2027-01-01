@@ -69,8 +69,8 @@ The budget has three layers:
    |---|---|---|
    | `job-scraper-dashboard` | 2048 | 1 core |
    | `guaq-ai-postgres-1` | 1024 | 3 cores |
-   | `job-scraper-worker` | 128 | 1.5 cores (was 3) |
-   | `job-scraper-beta` | 128 | 0.5 core |
+   | `job-scraper-worker` | 128 | 1.5 cores (was 3); since 2026-12-25 it depends on the hour, see "Fast hours" |
+   | `job-scraper-beta` | 128 | 0.5 core (0.4 since 2026-12-25) |
 
    The worker cap went from 3 to 1.5 cores. Two scrape shards used about 1 core between them,
    because the scrape mostly waits on the network. The caps add up to 5 cores, but that is a set
@@ -117,17 +117,28 @@ max_parallel_workers; SELECT pg_reload_conf();`.
 **Schedule around visitors (2026-12-10).** PostHog, 28 days: 55-60% of each day's events
 arrive 10:00-15:00 UTC (15:30-20:30 IST), and the trough is 02:00-09:00 UTC. The cron times
 below are in IST, the host's time zone.
-- The scrape runs twice a day, at 20:30 and 04:30 IST (15:00 and 23:00 UTC). Before, it ran
-  every 8 h, and each run took 7-9 h, so a scrape was always running, including at peak. Each run
-  stops starting new boards after 7.5 h (`RUN_DEADLINE_HOURS`), so 07:00-15:00 UTC is free of
-  scraping. The cost: boards that change often are read twice a day, not three times. Check
-  `share_read_24h` in `/v1/meta` freshness after a few days.
+- The scrape runs twice a day, at 03:05 and 20:30 IST (21:35 and 15:00 UTC); see "Fast hours" below.
+  Nothing scrapes between about 09:00 and 20:30 IST. Check `share_read_24h` in `/v1/meta` freshness.
 - Daily/weekly/monthly maintenance runs at 12:45 / 13:00 / 13:15 IST (07:15-07:45 UTC), in that
   free window and before the peak.
-- `peak_hours.sh on` at 15:30 IST cuts the worker to 0.5 core and beta to 0.25 core.
-  `peak_hours.sh off` at 20:30 IST restores 1.5 and 0.5. A run that reaches into the peak slows
-  down; it is not stopped.
-- The refresh pass (`rb3.sh`) sleeps through 10:00-15:00 UTC.
+- **Fast hours (since 2026-12-25).** A host timer, `ssot-traffic-mode.timer`, runs
+  `~/ops/bin/traffic_mode.sh` at 03:00 and 08:00 IST (21:30 and 02:30 UTC; the edges come from PostHog's
+  quietest hours and a weekly `refresh` can move them). It is the owner's, it is not in this repository, and
+  a `docker update` by hand is undone at the next edge:
+
+  | | 03:00-08:00 IST | all other hours |
+  |---|---|---|
+  | `job-scraper-worker` | 3 cores, 3 GB | 0.4 core, 1 GB |
+  | host shell: cron, deploys, the CI runner (`user.slice`) | 3 cores | 0.4 core |
+  | `job-scraper-beta` | 0.4 core, 384 MB | 0.4 core, 384 MB |
+
+  `prod_limits.sh` sets these (the numbers in the compose files hold only until it next runs). So heavy
+  work belongs in the fast hours. Until 1 Jan 2027 the scrape still started at 20:30 and 04:30 IST at full size. The evening run put 12
+  boards and two browsers on 0.4 core and 1 GB: it swapped, was throttled 60% of the time, read about 1,400 boards in 7 h
+  (the night run reads 7,000-10,000), timed out 240 good ones, and held the lock past the start of the fast hours.
+  Now the full run starts at 03:05 IST, and the 20:30 run is sized for 0.4 core (one process, 3 boards, 1 browser).
+  If the window moves, move the 03:05 line in `ops/edge-node/crontab` with it.
+- The refresh pass (`rb3.sh`) sleeps through 10:00-15:00 UTC, and beside a scrape outside the fast hours.
 - The full feed index is built after each scrape, in the worker (`build_index.py`); the web server loads the file, and takes up new and
   closed roles every 10 minutes (`FEED_INDEX_DELTA_S`). When it built the index itself, holding two at once, it was killed for memory twice
   on 29 Dec 2026.

@@ -28,7 +28,13 @@ while true; do
   # Visitor peak (10:00-15:00 UTC): wait it out. This pass is a backlog, never urgent.
   H=$(date -u +%H)
   if [ "$H" -ge 10 ] && [ "$H" -lt 15 ]; then sleep 600; continue; fi
-  C=10; ps aux | grep -q "[s]craper.py" && C=4
+  C=10
+  if ps aux | grep -q "[s]craper.py"; then
+    # Outside the fast hours (21:30-02:30 UTC) the container has 0.4 core: leave it to the scrape.
+    HM=$(date -u +%H%M)
+    if [ "$HM" -ge 0230 ] && [ "$HM" -lt 2130 ]; then sleep 600; continue; fi
+    C=4
+  fi
   B=$(busy_pct); PAUSE=5
   if [ "$B" -ge 85 ]; then C=2; PAUSE=60; fi
   out=$(cd /app && python refresh_postings.py --apply --limit 400 --concurrency $C 2>&1 | grep -v httpx)

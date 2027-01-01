@@ -33,10 +33,10 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import taxonomy
+from verify_targets import probe_within
 
 TARGETS_FILE = Path(__file__).parent / "targets.json"
 UA = (BOT_UA)
@@ -161,6 +161,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0,
                     help="probe only the first N targets (0 = all)")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--minutes", type=float, default=0, help="stop probing after this long and write what was found")
     args = ap.parse_args()
 
     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
@@ -176,13 +177,12 @@ def main() -> int:
           f"{args.workers} workers)")
 
     found = []
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        for i, result in enumerate(pool.map(probe_target, todo), 1):
-            if result:
-                found.append(result)
-                print(f"  + {result['id']:<40} {result['scrape_url']}")
-            if i % 100 == 0:
-                print(f"  ... {i}/{len(todo)} probed, {len(found)} found")
+    for i, (_target, result) in enumerate(probe_within(probe_target, todo, args.workers, args.minutes), 1):
+        if result:
+            found.append(result)
+            print(f"  + {result['id']:<40} {result['scrape_url']}")
+        if i % 100 == 0:
+            print(f"  ... {i}/{len(todo)} probed, {len(found)} found")
 
     print(f"\n{len(found)} verified campus boards")
     if not found:

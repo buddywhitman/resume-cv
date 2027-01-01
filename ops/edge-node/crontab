@@ -9,26 +9,27 @@
 # m   h    dom mon dow  command
 
 # --- Employed: ingestion ------------------------------------------------------------
-# Scrape in the worker container, then the feed index (build_index.py: the web server only loads it), then role alerts. Twice a day since
-# 2026-12-10 (was every 8 h): at 20:30 and 04:30 IST (15:00 and 23:00 UTC). A run takes 7-9 h,
-# so the two runs fill 15:00-07:00 UTC and leave 07:00-15:00 UTC free, which holds the
-# visitor peak (10:00-15:00 UTC; PostHog, 28 days). With runs every 8 h a scrape was always
-# in progress, including at peak. See docs/deployment/edge_node.md, "CPU budget".
-30  4,20 *   *   *    /home/buddywhitman/ops/bin/worker_refresh.sh >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; flock -n /tmp/job_scraper.lock docker exec -e SCRAPE_ROLE_TYPE=all -e SCRAPE_SHARDS=2 -e SCRAPE_CONCURRENCY=6 -e PLAYWRIGHT_CONCURRENCY=2 -e DESCRIPTION_FETCH_CONCURRENCY=3 -e JAZZHR_CONCURRENCY=6 -e HIRINGTHING_CONCURRENCY=6 job-scraper-worker nice -n 15 ionice -c3 python scraper.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec -e DASHBOARD_SCHEMA_INIT=0 job-scraper-worker nice -n 15 ionice -c3 python build_index.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec job-scraper-dashboard nice -n 10 python /app/role_alerts.py >> /home/buddywhitman/ops/logs/employed-role-alerts.log 2>&1
+# Scrape in the worker container, then the feed index (build_index.py: the web server only loads it),
+# then role alerts. The host gives the worker 3 cores and 3 GB from 03:00 to 08:00 IST and 0.4 core
+# and 1 GB at all other hours (traffic_mode.sh; docs/deployment/edge_node.md, "Fast hours").
+#   03:05 IST: the full run, started as the fast hours begin. It waits up to 90 min for the evening run.
+#   20:30 IST: a small run (1 process, 3 boards at a time, 1 browser) that fits in 0.4 core, and
+#              starts nothing after 02:00. With the full run's 12 boards at once it read 1,400 boards in
+#              7 h, timed out 240 more, and held the lock until 22:30 UTC (25 to 31 Dec 2026).
+5   3    *   *   *    /home/buddywhitman/ops/bin/worker_refresh.sh >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; flock -w 5400 /tmp/job_scraper.lock docker exec -e SCRAPE_ROLE_TYPE=all -e SCRAPE_SHARDS=2 -e SCRAPE_CONCURRENCY=6 -e PLAYWRIGHT_CONCURRENCY=2 -e RUN_DEADLINE_HOURS=6 -e DESCRIPTION_FETCH_CONCURRENCY=3 -e JAZZHR_CONCURRENCY=6 -e HIRINGTHING_CONCURRENCY=6 job-scraper-worker nice -n 15 ionice -c3 python scraper.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec -e DASHBOARD_SCHEMA_INIT=0 job-scraper-worker nice -n 15 ionice -c3 python build_index.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec job-scraper-dashboard nice -n 10 python /app/role_alerts.py >> /home/buddywhitman/ops/logs/employed-role-alerts.log 2>&1
+30  20   *   *   *    /home/buddywhitman/ops/bin/worker_refresh.sh >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; flock -n /tmp/job_scraper.lock docker exec -e SCRAPE_ROLE_TYPE=all -e SCRAPE_SHARDS=1 -e SCRAPE_CONCURRENCY=3 -e PLAYWRIGHT_CONCURRENCY=1 -e RUN_DEADLINE_HOURS=5.5 -e DESCRIPTION_FETCH_CONCURRENCY=2 -e JAZZHR_CONCURRENCY=2 -e HIRINGTHING_CONCURRENCY=2 job-scraper-worker nice -n 15 ionice -c3 python scraper.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec -e DASHBOARD_SCHEMA_INIT=0 job-scraper-worker nice -n 15 ionice -c3 python build_index.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec job-scraper-dashboard nice -n 10 python /app/role_alerts.py >> /home/buddywhitman/ops/logs/employed-role-alerts.log 2>&1
 # Description backfill supervisor (restarts the in-container refresh loop if it died).
 40 9 * * *    /home/buddywhitman/ops/bin/backfill_tick.sh >/dev/null 2>&1
 @reboot               sleep 240 && /home/buddywhitman/ops/bin/backfill_tick.sh >/dev/null 2>&1
 
 # --- Employed: daily / weekly / monthly maintenance ------------------------------------
-# Offsets avoid the scrape (04:30 and 20:30 IST), the 02:30 backup and the Sunday 04:00 prunes.
+# Offsets avoid the scrape (03:05 and 20:30 IST), the 02:30 backup and the Sunday 04:00 prunes.
 # 2026-12-10: moved to 12:45 / 13:00 / 13:15 IST (07:15-07:45 UTC), the start of the gap the
 # scrape leaves and before the visitor peak at 10:00 UTC. At 06:30 IST a 2 h-old scrape would
 # make every daily tick skip (maintenance.sh yields to a scrape younger than 6 h).
 45  12   *   *   *    /home/buddywhitman/ops/bin/maintenance.sh daily   >/dev/null 2>&1
 0   13   *   *   0    /home/buddywhitman/ops/bin/maintenance.sh weekly  >/dev/null 2>&1
 15  13   1   *   *    /home/buddywhitman/ops/bin/maintenance.sh monthly >/dev/null 2>&1
-
-# Visitor peak, 10:00-15:00 UTC (15:30-20:30 IST): smaller CPU caps for the worker and beta.
 
 # --- Employed: users and billing -------------------------------------------------------
 # The mail jobs run in the worker container. In the web server's they shared its 3 GB: the web worker was killed 15 minutes
@@ -52,8 +53,6 @@
 # out on its own date. Also after a boot, in case the machine was off then.
 40 20    *   *   *    /home/buddywhitman/ops/bin/blog_tick.sh >> /home/buddywhitman/ops/logs/blog-tick.log 2>&1
 @reboot               sleep 300 && /home/buddywhitman/ops/bin/blog_tick.sh >> /home/buddywhitman/ops/logs/blog-tick.log 2>&1
-
-# --- Employed: ops console sampling ----------------------------------------------------
 
 # --- Backups --------------------------------------------------------------------------
 30  2    *   *   *    /home/buddywhitman/ops/bin/pg_backup.sh >/dev/null 2>&1

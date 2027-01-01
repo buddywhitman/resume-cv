@@ -30,6 +30,7 @@ import json
 import logging
 import logging.handlers
 import os
+import random
 import re
 import sys
 import contextvars
@@ -275,6 +276,13 @@ class AdaptivePacer:
                          else max(self.interval * 0.98, self.floor))
 
 
+def retry_wait(headers, base: float, cap: float) -> float:
+    """Seconds to wait after a 429/403: the server's Retry-After (seconds or a date) when it is longer
+    than `base`, plus up to a quarter at random so boards refused together do not all return together."""
+    wait = max(base, custom_site_reader.retry_after_seconds(headers.get("Retry-After")))
+    return min(wait * (1 + random.random() / 4), cap)
+
+
 async def paced_send(pacer: AdaptivePacer, send, retries: int = 3):
     """`send()` -> httpx.Response, spaced by `pacer`; a 429 is retried with Retry-After (or
     2/6/14s growing waits, capped at 20s) and returned as-is once the retries are spent."""
@@ -284,12 +292,7 @@ async def paced_send(pacer: AdaptivePacer, send, retries: int = 3):
         pacer.feedback(r.status_code == 429)
         if r.status_code != 429 or attempt == retries:
             return r
-        wait = 2.0 * (2 ** attempt) + 2.0 * attempt
-        try:
-            wait = max(wait, float(r.headers.get("Retry-After", wait)))
-        except (TypeError, ValueError):
-            pass
-        await asyncio.sleep(min(wait, 20.0))
+        await asyncio.sleep(retry_wait(r.headers, 2.0 * (2 ** attempt) + 2.0 * attempt, 20.0))
 
 
 WORKDAY_MIN_INTERVAL = float(os.getenv("WORKDAY_MIN_INTERVAL", "0.25"))
@@ -948,10 +951,36 @@ read_incomplete_ctx = contextvars.ContextVar("read_incomplete", default=None)
 no_fallback_ctx: contextvars.ContextVar = contextvars.ContextVar("no_fallback", default=False)
 
 
+def stopped_at_cap(board: str, total=None) -> None:
+    """A board larger than the cap was read in part: nothing past the cap may be taken for closed."""
+    log.info(f"[{board}] stopping at {MAX_JOBS_PER_TARGET}{f' of {total}' if total else ''} roles (per-target cap)")
+    mark_read_incomplete(f"capped at {MAX_JOBS_PER_TARGET}{f' of {total}' if total else ''} roles")
+
+
 def mark_read_incomplete(reason: str) -> None:
     sink = read_incomplete_ctx.get()
     if sink is not None and reason not in sink:
         sink.append(reason)
+
+
+# (started, LoopLag.blocked at the start, limit in seconds) of the board being read.
+read_clock_ctx: contextvars.ContextVar = contextvars.ContextVar("read_clock", default=None)
+READ_TIME_SHARE = 0.85
+
+
+def read_time_up(board: str) -> bool:
+    """True once a board has used 85% of its time limit. A reader that pages asks before the next
+    page and returns what it has: at the limit itself the run drops every role already read. Time the
+    loop was blocked is not counted, as in wait_for_hard. Marks the read incomplete, so nothing is retired."""
+    clock = read_clock_ctx.get()
+    if clock is None:
+        return False
+    started, blocked, limit = clock
+    used = time.monotonic() - started - min(LoopLag.blocked - blocked, LAG_CREDIT_MAX)
+    if used < limit * READ_TIME_SHARE:
+        return False
+    mark_read_incomplete(f"{board}: time limit near, the rest of the board was not read")
+    return True
 
 
 # What a read learned about itself, for the read history (target_reads): the total the vendor says
@@ -3205,12 +3234,8 @@ class WorkdayScraper:
                     # tenants are walked from one IP in the same minute. Three retries
                     # with growing waits (2s, 6s, 14s) stay well inside the 300s budget.
                     if _retried < WORKDAY_429_RETRIES:
-                        wait = 2.0 * (2 ** _retried) + 2.0 * _retried
-                        try:
-                            wait = max(wait, float(r.headers.get("Retry-After", wait)))
-                        except (TypeError, ValueError):
-                            pass
-                        wait = min(wait, 20.0)   # never eat the whole per-target budget
+                        # Capped: never eat the whole per-target budget.
+                        wait = round(retry_wait(r.headers, 2.0 * (2 ** _retried) + 2.0 * _retried, 20.0), 1)
                         log.warning(f"[workday:{target['id']}] rate limited ({r.status_code}) "
                                     f"at offset {offset}, retry {_retried + 1}/{WORKDAY_429_RETRIES} after {wait}s")
                         await asyncio.sleep(wait)
@@ -3443,11 +3468,17 @@ class SmartRecruitersScraper:
                 log.warning(f"[smartrecruiters:{company_id}] fetch error: {err!r}")
                 if offset == 0:
                     return None          # nothing fetched at all - a real failure
-                break                    # partial page failed; keep what we already have
+                mark_read_incomplete(f"smartrecruiters page at offset {offset} failed")
+                break                    # keep what we already have
             batch = data.get("content") or []
             content.extend(batch)
             total = data.get("totalFound")
             if len(batch) < page or (total is not None and len(content) >= total):
+                break
+            if read_time_up("smartrecruiters"):
+                break
+            if len(content) >= MAX_JOBS_PER_TARGET:
+                stopped_at_cap(f"smartrecruiters:{company_id}", total)
                 break
             offset += page
             await asyncio.sleep(0.3)
@@ -3547,11 +3578,15 @@ class EightfoldScraper:
                     if r.status_code in (403, 429):
                         log.warning(f"[eightfold:{netloc}] rate limited/forbidden ({r.status_code}) on {base_url}")
                         api_failed = True
+                        if start:
+                            mark_read_incomplete(f"eightfold page at offset {start} returned {r.status_code}")
                         break
                     r.raise_for_status()
                     res_json = r.json()
                 except Exception as e:
                     api_failed = True
+                    if start:
+                        mark_read_incomplete(f"eightfold page at offset {start} failed: {type(e).__name__}")
                     break
 
                 if "pcsx/search" in base_url:
@@ -3603,8 +3638,9 @@ class EightfoldScraper:
                 if isinstance(total, int) and start >= total:
                     break
                 if len(jobs_found) >= MAX_JOBS_PER_TARGET:
-                    log.info(f"[eightfold:{netloc}] stopping at {MAX_JOBS_PER_TARGET} "
-                             f"of {total} roles (per-target cap)")
+                    stopped_at_cap(f"eightfold:{netloc}", total)
+                    break
+                if read_time_up("eightfold"):
                     break
                 await asyncio.sleep(0.4)
 
@@ -3797,7 +3833,7 @@ class TalentBrewScraper:
                 if len(seen_fingerprints) == before:
                     break
                 if len(jobs) >= MAX_JOBS_PER_TARGET:
-                    log.info(f"[talentbrew:{target['id']}] stopping at {MAX_JOBS_PER_TARGET} (per-target cap)")
+                    stopped_at_cap(f"talentbrew:{target['id']}")
                     break
                 page += 1
                 await asyncio.sleep(0.3)
@@ -3835,12 +3871,7 @@ class JobsynScraper:
                                       timeout=REQUEST_TIMEOUT)
             if r.status_code != 429 or attempt == self.RETRIES:
                 break
-            wait = 2.0 * 2 ** attempt
-            try:
-                wait = max(wait, float(r.headers.get("Retry-After", wait)))
-            except ValueError:
-                pass
-            await asyncio.sleep(min(wait, 30.0))
+            await asyncio.sleep(retry_wait(r.headers, 2.0 * 2 ** attempt, 30.0))
         r.raise_for_status()
         return r.json()
 
@@ -4143,6 +4174,8 @@ class PhenomPeopleScraper:
                 # is strictly worse than returning them.
                 if offset == 0:
                     api_failed = True
+                else:
+                    mark_read_incomplete(f"phenom page at offset {offset} failed")
                 break
 
             refine_search = res_json.get("refineSearch", {})
@@ -4188,8 +4221,9 @@ class PhenomPeopleScraper:
             # large tenant ran until the per-target timeout and lost everything it had
             # already fetched. DHL's DPDHGLOBAL is the case that found it.
             if len(jobs_found) >= MAX_JOBS_PER_TARGET:
-                log.info(f"[phenom:{target['id']}] stopping at {MAX_JOBS_PER_TARGET} "
-                         f"of {total_hits} roles (per-target cap)")
+                stopped_at_cap(f"phenom:{target['id']}", total_hits)
+                break
+            if read_time_up("phenom"):
                 break
 
             await asyncio.sleep(0.5)
@@ -4359,8 +4393,7 @@ class ICIMSScraper:
             if isinstance(total, int) and page * limit >= total:
                 break
             if len(jobs) >= MAX_JOBS_PER_TARGET:
-                log.info(f"[icims:{target['id']}] stopping at {MAX_JOBS_PER_TARGET} "
-                         f"of {total} roles (per-target cap)")
+                stopped_at_cap(f"icims:{target['id']}", total)
                 break
             page += 1
             await asyncio.sleep(0.3)
@@ -4914,6 +4947,7 @@ class SuccessFactorsScraper:
                 if page == 0:
                     log.debug(f"[successfactors:{target['id']}] json path unavailable: {e}")
                     return None
+                mark_read_incomplete(f"successfactors page {page} failed")
                 break
             if r.status_code != 200:
                 # 401/404 here is the ordinary "this tenant has it switched off" answer,
@@ -4922,6 +4956,7 @@ class SuccessFactorsScraper:
                     log.debug(f"[successfactors:{target['id']}] json path HTTP "
                               f"{r.status_code}, falling back to HTML")
                     return None
+                mark_read_incomplete(f"successfactors page {page} returned {r.status_code}")
                 break
             try:
                 payload = r.json()
@@ -4960,8 +4995,9 @@ class SuccessFactorsScraper:
                 break
             page += 1
             if len(seen) >= MAX_JOBS_PER_TARGET:
-                log.info(f"[successfactors:{target['id']}] stopping at "
-                         f"{MAX_JOBS_PER_TARGET} (per-target cap)")
+                stopped_at_cap(f"successfactors:{target['id']}")
+                break
+            if read_time_up("successfactors"):
                 break
             await asyncio.sleep(0.2)
 
@@ -5047,12 +5083,14 @@ class SuccessFactorsScraper:
                     log.warning(f"[successfactors:{target['id']}] HTTP {r.status_code} on {url}")
                     if startrow == 0:
                         return None
+                    mark_read_incomplete(f"successfactors row {startrow} returned {r.status_code}")
                     break
                 rows = self._parse(r.text, origin)
             except Exception as e:
                 log.warning(f"[successfactors:{target['id']}] fetch error at {startrow}: {e}")
                 if startrow == 0:
                     return None
+                mark_read_incomplete(f"successfactors row {startrow} failed")
                 break
 
             if not rows:
@@ -5088,8 +5126,9 @@ class SuccessFactorsScraper:
                 break
             startrow += page_size
             if startrow >= MAX_JOBS_PER_TARGET:
-                log.info(f"[successfactors:{target['id']}] stopping at "
-                         f"{MAX_JOBS_PER_TARGET} (per-target cap)")
+                stopped_at_cap(f"successfactors:{target['id']}")
+                break
+            if read_time_up("successfactors"):
                 break
             await asyncio.sleep(0.3)
 
@@ -5296,7 +5335,7 @@ class TcsIbeginScraper:
                 break
             page += 1
             if len(seen) >= MAX_JOBS_PER_TARGET:
-                log.info(f"[tcs_ibegin] stopping at {MAX_JOBS_PER_TARGET} (per-target cap)")
+                stopped_at_cap("tcs_ibegin")
                 break
             await asyncio.sleep(0.15)
 
@@ -6570,10 +6609,13 @@ class NhsJobsScraper:
                     r = None
                 await asyncio.sleep(2 * 2 ** attempt)
             if r is None or r.status_code != 200:
+                mark_read_incomplete(f"nhs page {page} failed")
                 break
             batch, pages = self.parse(r.text, target)
             jobs.extend(batch)
             page += 1
+            if page <= pages and read_time_up("nhs_jobs"):
+                break
             await asyncio.sleep(0.3)
         return jobs[:self.CAP]
 
@@ -6813,10 +6855,11 @@ class OracleCloudHCMScraper:
                 break
             offset += page_size
             if offset >= MAX_JOBS_PER_TARGET:
-                log.info(f"[oracle:{target['id']}] stopping at {MAX_JOBS_PER_TARGET} "
-                         f"of {total} roles (per-target cap)")
+                stopped_at_cap(f"oracle:{target['id']}", total)
                 break
             if total and offset >= total:
+                break
+            if read_time_up("oracle"):
                 break
 
         jobs: list[JobPosting] = []
@@ -7707,14 +7750,8 @@ async def _goto_with_backoff(page, url: str, timeout: int, label: str):
         log.warning(f"[{label}] navigation error on {url}: {e}")
         return None
     if resp and resp.status in (403, 429):
-        wait = 2.0
-        try:
-            ra = resp.headers.get("retry-after")
-            if ra:
-                wait = max(wait, float(ra))
-        except (TypeError, ValueError):
-            pass
-        wait = min(wait, 10.0)
+        # Playwright gives a plain dict with lower-case names.
+        wait = round(retry_wait({"Retry-After": resp.headers.get("retry-after")}, 2.0, 10.0), 1)
         log.warning(f"[{label}] rate limited ({resp.status}) on {url}, retrying once after {wait}s")
         await asyncio.sleep(wait)
         try:
@@ -8659,8 +8696,7 @@ class LinkedInJobsIndiaScraper:
                 return r
             if wait is None:
                 break
-            retry_after = r.headers.get("Retry-After", "")
-            wait = max(wait, min(int(retry_after), 300)) if retry_after.isdigit() else wait
+            wait = round(retry_wait(r.headers, wait, max(wait, 300)))
             log.warning(f"[linkedin] rate limited (429) for keyword '{kw}', waiting {wait}s")
             await asyncio.sleep(wait)
         log.warning(f"[linkedin] still rate limited for '{kw}' after retries, ending this target")
@@ -9646,6 +9682,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 existing_fps = db.get_existing_fingerprints(target["id"]) if not dry_run else set()
                 known_token = known_fingerprints_ctx.set(frozenset(existing_fps))
                 target_t0 = time.monotonic()
+                clock_token = read_clock_ctx.set((target_t0, LoopLag.blocked, target_timeout(target)))
                 with ScrapeWarningCapture(log) as warnings_seen:
                     try:
                         jobs = await wait_for_hard(
@@ -9693,6 +9730,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 read_incomplete_ctx.reset(incomplete_token)
                 read_meta_ctx.reset(read_meta_token)
                 known_fingerprints_ctx.reset(known_token)
+                read_clock_ctx.reset(clock_token)
                 read_meta["duration_s"] = round(time.monotonic() - target_t0, 1)
                 # One greppable line per target so the slow tail of an 8-hourly run can be ranked
                 # (grep '[TIMING]' scraper.log) instead of guessed at.

@@ -39,9 +39,11 @@ from crawl_policy import BOT_UA
 import argparse
 import json
 import os
+import random
 import re
 import shutil
 import sys
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -247,6 +249,23 @@ def load_job_counts():
     return counts
 
 
+def probe_within(fn, items: list, workers: int, minutes: float = 0):
+    """(item, fn(item)) for every item, or for as many as fit in `minutes`, in a random order then,
+    so a job that never reaches the end of the catalogue covers a different part each time."""
+    items = list(items)
+    if minutes:
+        random.shuffle(items)
+    stop = time.monotonic() + minutes * 60 if minutes else float("inf")
+    step = max(1, workers) * 4
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for i in range(0, len(items), step):
+            if time.monotonic() >= stop:
+                print(f"time is up: {i} of {len(items)} probed, the rest left for the next run")
+                return
+            chunk = items[i:i + step]
+            yield from zip(chunk, pool.map(fn, chunk))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--apply", action="store_true",
@@ -254,6 +273,7 @@ def main() -> int:
     ap.add_argument("--methods", default="", help="only these scrape_methods")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--minutes", type=float, default=0, help="stop probing after this long and apply what was found")
     ap.add_argument("--no-migrate", action="store_true",
                     help="skip looking for where a dead target moved to")
     args = ap.parse_args()
@@ -266,9 +286,8 @@ def main() -> int:
     print(f"probing {len(todo)} configured endpoints ({args.workers} workers)")
 
     results = {}
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        for t, res in zip(todo, pool.map(check, todo)):
-            results[t["id"]] = res
+    for t, res in probe_within(check, todo, args.workers, args.minutes):
+        results[t["id"]] = res
 
     buckets = {}
     for tid, (state, detail) in results.items():

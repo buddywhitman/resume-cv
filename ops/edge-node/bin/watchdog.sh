@@ -33,8 +33,8 @@ if ! curl -sf --max-time 15 http://localhost:8050/healthz -o /dev/null; then
   fi
 fi
 
-# 2. Index actually still growing. The cron runs every 8h, so nothing new in 26h means
-#    roughly three consecutive silent failures, not one slow night.
+# 2. Index actually still growing. The scrape runs at 03:05 and 20:30 IST, so nothing new in 26h
+#    means two silent failures, not one slow night.
 DB_URL="$(grep -m1 '^DATABASE_URL=' "$ENV_FILE" | cut -d= -f2-)"
 DB_USER="$(sed -E 's|^postgresql://([^:]+):.*|\1|' <<< "$DB_URL")"
 DB_PASS="$(sed -E 's|^postgresql://[^:]+:([^@]*)@.*|\1|' <<< "$DB_URL")"
@@ -45,7 +45,7 @@ FRESH=$(docker exec -e PGPASSWORD="$DB_PASS" "$PG_CONTAINER" \
 if [ -z "$FRESH" ]; then
   alert "cannot query Postgres (container $PG_CONTAINER)"
 elif [ "$FRESH" -eq 0 ]; then
-  alert "no jobs scraped in 26h - the 8-hourly scrape has stopped producing"
+  alert "no jobs scraped in 26h - the scrape has stopped producing"
 fi
 
 # 3. Backups actually happening. Nightly, so >48h stale means at least one silent miss.

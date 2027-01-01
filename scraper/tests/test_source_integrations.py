@@ -949,8 +949,8 @@ class TestWorkdayRetriesOnRateLimit(unittest.TestCase):
 
     def test_retry_after_header_is_honoured_but_capped(self):
         src = inspect.getsource(S.WorkdayScraper.scrape)
-        self.assertIn('r.headers.get("Retry-After"', src)
-        self.assertIn("wait = min(wait, 20.0)", src)
+        self.assertRegex(src, r"retry_wait\(r\.headers, .*, 20\.0\)")
+        self.assertEqual(S.retry_wait({"Retry-After": "300"}, 2.0, 20.0), 20.0)
 
     def test_exhausted_retries_give_up_cleanly(self):
         """A 429 that survives every retry is a real block, not a blip - must not loop."""

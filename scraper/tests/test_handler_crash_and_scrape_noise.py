@@ -107,7 +107,8 @@ class AdaptivePacing(unittest.TestCase):
 
         async def send():
             return answers.pop(0)
-        with mock.patch.object(S.asyncio, "sleep", mock.AsyncMock()) as nap:
+        with mock.patch.object(S.asyncio, "sleep", mock.AsyncMock()) as nap, \
+                mock.patch.object(S.random, "random", return_value=0):
             r = asyncio.run(S.paced_send(p, send))
         self.assertEqual(r.status_code, 200)
         waits = [c[0][0] for c in nap.await_args_list if c[0][0] >= 2]
