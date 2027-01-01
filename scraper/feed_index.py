@@ -53,6 +53,8 @@ from suitability_scorer import wanted_role_types, is_fresher
 
 log = logging.getLogger("job_scraper.feed_index")
 
+STRICT_COLUMNS = {"domain": ("v_dom", "dom", "tech"), "role_type": ("v_rt", "rt", "internship"),
+                  "location_scope": ("v_scope", "scope", "unspecified"), "work_mode": ("v_arr", "arr", "unspecified")}
 INF_BITS = {"education": 1, "experience": 2, "seniority": 4, "work_arrangement": 8, "education_field": 16,
             "location_scope": 32}
 _GRADE_RE = re.compile(r"\b(ii|iii|iv)\b", re.I)
@@ -1450,6 +1452,18 @@ class Engine:
             lo = exp[0] if isinstance(exp, list) and exp else 0
             if isinstance(lo, (int, float)) and lo >= 1:
                 m &= rt != ix.v_rt.codes.get("internship", -9)
+        # The older one-value filters (?work_mode=remote, ?domain=data), from saved links and API callers. Unlike a
+        # chip these match strictly, and a row that says nothing counts as the value the SQL feed gives it.
+        for key, wanted in (req.get("strict") or {}).items():
+            if key == "visa":
+                m &= ix.visa == 1
+                continue
+            vocab, col, silent = STRICT_COLUMNS[key]
+            names, vocab = {str(v).lower() for v in wanted}, getattr(ix, vocab)
+            if silent in names:
+                names |= {NULL, ""}              # a column keeps its blanks as one or the other
+            t = vocab.mask([v for v in vocab.values if str(v).lower() in names])
+            m &= t[getattr(ix, col)]
         if req.get("exclude_aggregators"):
             m &= ix.agg == 0
         excl = set(req.get("excluded_sources") or [])

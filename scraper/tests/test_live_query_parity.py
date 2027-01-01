@@ -96,6 +96,29 @@ class Parity(unittest.TestCase):
                     self.assertEqual([r["id"] for r in public_api.search_jobs(self.conn, more, ix=self.ix)["data"]],
                                      [r["id"] for r in public_api.search_jobs(self.conn, more)["data"]])
 
+    def test_the_feeds_one_value_filters(self):
+        """?work_mode=remote and the rest give the same number from the index as from SQL (#82)."""
+        engine = feed_index.Engine({}, lambda: None, min_rows=1)
+        cases = [{}] + [{key: value} for key, value in (
+            ("work_mode", "remote"), ("work_mode", "unspecified"), ("role_type", "internship"), ("role_type", "senior"),
+            ("location_scope", "india"), ("location_scope", "unspecified"), ("domain", "tech"), ("domain", "data"), ("visa", True))]
+        names = {"domain": "domain_filter", "role_type": "role_type_filter", "visa": "visa_required"}
+        seen = set()
+        with self.conn.cursor() as cur:
+            # The index hides what no read has seen for six days; the SQL feed leaves that to the sweep.
+            cur.execute("UPDATE jobs SET last_seen_at = NOW() WHERE target_id = %s", (TARGET,))
+            fresh = feed_index.FeedIndex.load_fast(self.conn, dashboard.parse_posted_at)
+            for asked in cases:
+                with self.subTest(asked=asked):
+                    strict = {k: v if v is True else [v] for k, v in asked.items()}
+                    total = engine.run(fresh, {}, {"strict": strict, "facet_options": {}}).total
+                    sql = dashboard.build_scored_jobs(cur, "", "", "", **{names.get(k, k): v for k, v in asked.items()})
+                    self.assertEqual(total, sql.match_total)
+                    self.assertTrue(total)
+                    seen.add(total)
+        self.conn.rollback()
+        self.assertGreater(len(seen), 4, "the filters do narrow")
+
     def test_companies(self):
         key = lambda rows: sorted((r["company"], r["open_roles"], r["geographies"]) for r in rows["data"])
         self.assertEqual(key(public_api.companies(self.conn, {}, ix=self.ix)), key(public_api.companies(self.conn, {})))
