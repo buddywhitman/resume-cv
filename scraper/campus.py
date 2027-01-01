@@ -287,6 +287,20 @@ PROGRAMME_FOR = {
 _FIRST_SPEC = {f: next(iter(v[2])) for f, v in DISCIPLINES.items()}
 
 
+def _programme_view(field: str, spec: str) -> tuple:
+    return "lm_programme", {"programme": [PROGRAMME_FOR[(field, spec)]], "country": ["india"], "limit": ["10"]}
+
+
+def _every_field_view() -> tuple:
+    ids = dict.fromkeys(PROGRAMME_FOR[x] for x in _FIRST_SPEC.items())
+    return "lm_unit", {"programmes": [",".join(ids)], "country": ["india"], "limit": ["10"], "name": ["All"]}
+
+
+def opening_views() -> list:
+    """The two questions the page asks as it opens, for the daily warm pass."""
+    return [_programme_view("engineering", _FIRST_SPEC["engineering"]), _every_field_view()]
+
+
 def live(fetch, field=None, spec=None) -> dict | None:
     """Real market numbers for one specialisation, from the same cached answers the workspace reads
     (`fetch(sub, query)` -> (status, payload)). None when there is no answer: the page then shows no
@@ -295,11 +309,11 @@ def live(fetch, field=None, spec=None) -> dict | None:
     field = _clean_key(field, DISCIPLINES, "engineering")
     spec = _clean_key(spec, specialisations(field), _FIRST_SPEC[field])
     try:
-        status, d = fetch("lm_programme", {"programme": [PROGRAMME_FOR[(field, spec)]], "country": ["india"], "limit": ["10"]})
+        status, d = fetch(*_programme_view(field, spec))
         if status != 200 or not d.get("entry_roles"):
             return None
         ids = {f: PROGRAMME_FOR[(f, k)] for f, k in _FIRST_SPEC.items()}
-        st2, u = fetch("lm_unit", {"programmes": [",".join(dict.fromkeys(ids.values()))], "country": ["india"], "limit": ["10"], "name": ["All"]})
+        st2, u = fetch(*_every_field_view())
     except Exception:  # noqa: BLE001  - a public page never fails on a slow index
         return None
     rows = {r["id"]: r for r in (u.get("programmes_rows") or [])} if st2 == 200 else {}
@@ -836,10 +850,12 @@ PAGE_JS = r"""
     dash.setAttribute('data-view',v);
     [].forEach.call(document.querySelectorAll('[data-cpview]'),function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-cpview')===v));});
   }
-  function getLive(){
+  function getLive(again){
     var q='field='+encodeURIComponent(demo.elements.field.value)+'&spec='+encodeURIComponent(demo.elements.spec.value), mine=getLive.n=(getLive.n||0)+1;
     fetch('/api/campus/live?'+q,{headers:{'Accept':'application/json'}}).then(function(r){return r.ok?r.json():{};})
-      .then(function(d){if(mine===getLive.n) showLive(d.live||null);}).catch(function(){if(mine===getLive.n) showLive(null);});
+      .then(function(d){if(mine!==getLive.n) return; showLive(d.live||null);
+        // Figures nobody has asked for today are made while the page waits: ask twice more, then leave the block out.
+        if(!d.live && (again|0)<2) setTimeout(function(){if(mine===getLive.n) getLive((again|0)+1);}, 6000);}).catch(function(){if(mine===getLive.n) showLive(null);});
   }
   if(window.CP_FIRST) render(window.CP_FIRST);
   if(demo){showLive(null); getLive();}

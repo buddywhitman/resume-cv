@@ -25,6 +25,7 @@ import logging
 import re
 import threading
 import time
+from collections import OrderedDict
 
 import links
 import taxonomy
@@ -494,17 +495,21 @@ def _where(spec: dict) -> tuple[str, list]:
     return " AND ".join(conds), params
 
 
-def page_data(cur, spec: dict, ix=None) -> dict:
+def page_data(cur, spec: dict, ix=None, listed=None) -> dict:
     """What one page shows. With the feed index (`ix`) the counts and the choice of roles come
-    from memory (live_query.py) and only the listed rows are read, by primary key."""
+    from memory (live_query.py) and only the listed rows are read, by primary key, unless `listed`
+    (ListedRows) holds them. Then only an employer's page needs `cur`."""
     if ix is not None:
         import live_query
         out = live_query.hub_data(ix, spec, SETS, LISTING_SIZE)
         if not out["n"]:
             return out
-        out["rows"] = read_rows(cur, out.pop("ids"))
+        out["rows"] = read_rows(listed or cur, out.pop("ids"))
         if spec["kind"] == "company":
-            out.update(company_flow(cur, spec["company"]))
+            out.update(live_query.company_flow(ix, spec["company"], PLACES, FIELDS))
+            # The one number the index cannot have: it holds open roles only.
+            cur.execute(CLOSED_7D_SQL, (spec["company"],))
+            out["closed_7d"] = cur.fetchone()[0] or 0
         return out
     where, params = _where(spec)
     cur.execute(f"""
@@ -531,6 +536,10 @@ def page_data(cur, spec: dict, ix=None) -> dict:
     if spec["kind"] == "company":
         out.update(company_flow(cur, spec["company"]))
     return out
+
+
+CLOSED_7D_SQL = ("SELECT COUNT(*) FROM jobs WHERE company = %s AND closed_at >= NOW() - INTERVAL '7 days' "
+                 "AND is_aggregator IS NOT TRUE")
 
 
 def company_flow(cur, company: str) -> dict:
@@ -803,10 +812,43 @@ def distinct(rows: list) -> list:
     return out
 
 
+class ListedRows:
+    """The listed columns of roles, kept in memory: the same newest roles head a city's page, its field pages, its
+    entry-level page and its country's, so a page seldom has to ask Postgres for one. `fetch(ids)` reads the missing
+    ones ({id: row}). Which roles are open comes from the feed index, so a closed role is never listed from here."""
+
+    def __init__(self, fetch, size: int = 30_000, ttl_s: float = 6 * 3600):
+        self.fetch, self.size, self.ttl_s = fetch, size, ttl_s
+        self._rows, self._lock = OrderedDict(), threading.Lock()
+
+    def rows(self, ids: list) -> list:
+        now = time.time()
+        with self._lock:
+            got = {i: self._rows[i][0] for i in ids if i in self._rows and now - self._rows[i][1] < self.ttl_s}
+        missing = [i for i in ids if i not in got]
+        if missing:
+            new = self.fetch(missing)
+            got.update(new)
+            with self._lock:
+                for i, row in new.items():
+                    self._rows[i] = (row, now)
+                    self._rows.move_to_end(i)
+                while len(self._rows) > self.size:
+                    self._rows.popitem(last=False)
+        return [got[i] for i in ids if i in got]
+
+    @staticmethod
+    def read(cur, ids: list) -> dict:
+        cur.execute(f"SELECT id, {_LISTING_COLS} FROM jobs WHERE id = ANY(%s) AND is_active", (list(ids),))
+        return {r[0]: tuple(r[1:]) for r in cur.fetchall()}
+
+
 def read_rows(cur, ids: list) -> list:
     """The listed columns of these roles, newest first."""
     if not ids:
         return []
+    if isinstance(cur, ListedRows):
+        return cur.rows(ids)
     cur.execute(f"""SELECT {_LISTING_COLS} FROM jobs WHERE id = ANY(%s) AND is_active
                     ORDER BY scraped_at DESC, id DESC""", (list(ids),))
     return cur.fetchall()

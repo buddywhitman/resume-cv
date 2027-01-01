@@ -482,6 +482,32 @@ def _swr(key: str, max_age_s: float, build):
     return ent["data"]
 
 
+# Three answers every landing page asks for: {name: (seconds before a new one is made, build)}. Each is always answered from
+# memory and renewed behind the reply: with a plain expiry, whoever came first after it waited for the count (15 s on 31 Dec 2026).
+_KEPT_PUBLIC = {
+    "stats_live": (900, lambda: _if_ok(_build_stats_live())),
+    "landing_sample": (3600, lambda: _if_ok(_build_landing_sample())),
+    "taxonomy_payload": (900, lambda: _build_taxonomy_payload()),
+}
+
+
+STATS_ABSENT = {"total_jobs": 0, "total_targets": 0, "scraped_24h": 0, "fresh_jobs": 0, "numbers": {}}
+
+
+def _if_ok(built):
+    payload, ok = built
+    return payload if ok else None
+
+
+def _kept_public(key: str, rebuild: bool = False):
+    """One of _KEPT_PUBLIC. None when there has never been a good answer."""
+    ttl, build = _KEPT_PUBLIC[key]
+    if rebuild:
+        with _SWR_LOCK:
+            _SWR.pop(key, None)
+    return _swr(key, ttl, build)
+
+
 def _live_ix():
     """The feed index snapshot now serving, or None before the first build (then SQL answers)."""
     return FEED_INDEX.current if FEED_INDEX is not None else None
@@ -1659,7 +1685,7 @@ INTEL_BOOT_VIEWS = [
     ('visa', {'group': ['country'], 'min_roles': ['50']}),
     ('visa_series', {'days': ['90']}),
 ]
-INTEL_WARM_QUERIES = list(INTEL_WARM_QUERIES) + [v for v in INTEL_BOOT_VIEWS if v not in INTEL_WARM_QUERIES]
+INTEL_WARM_QUERIES = list(INTEL_WARM_QUERIES) + [v for v in INTEL_BOOT_VIEWS + campus.opening_views() if v not in INTEL_WARM_QUERIES]
 # A warmed answer must outlive the gap to the next warm pass (the sleep plus the pass
 # itself), or views with a short INTEL_TTL are cold again for most of every cycle.
 # At startup, then once a day (owner, 29 Dec 2026: nothing that is not critical runs more often). The
@@ -1796,17 +1822,70 @@ def _warm_intel_forever(interval=INTEL_WARM_INTERVAL, first_delay=60):
         time.sleep(interval)
 
 
+# The lists behind /jobs, /map and the map's pins. Each is made from several walks over every role (160 s together on
+# 30 Dec 2026), and a start had none of them until that was done. The last ones are kept on disk: a start serves them at
+# once and renews them behind the pages, as it does when they age. Our own files, like the feed index's snapshot.
+_LISTS_DIR = Path(os.getenv("PAGE_LISTS_DIR") or SCRAPER_DIR / ".cache" / "lists")
+_LISTS_MAX_AGE_S = 3 * 86400
+# A test or a developer's server changes its few rows between starts and needs the list of now.
+_LISTS_KEPT = bool(os.getenv("PAGE_LISTS_DIR")) or not ENABLE_DEV_BYPASS
+_lists_saved: dict = {}
+
+
+def _page_lists():
+    """{name: (module, file)}; the file's name changes with the code that makes the list, so a new shape never meets an old one."""
+    out = {}
+    db = urllib.parse.urlsplit(os.getenv("DATABASE_URL", ""))
+    for name, mod in (("jobs", job_hubs), ("map", map_hubs), ("pins", map_pins)) if _LISTS_KEPT else ():
+        made_by = f"{db.hostname}{db.path}".encode() + b"".join(Path(m.__file__).read_bytes() for m in (mod, job_hubs, taxonomy))
+        out[name] = (mod, _LISTS_DIR / f"{name}-{hashlib.sha1(made_by).hexdigest()[:12]}.pickle")
+    return out
+
+
+def _restore_page_lists() -> list:
+    import pickle
+    got = []
+    for name, (mod, path) in _page_lists().items():
+        try:
+            if mod._INDEX["data"] is None and time.time() - path.stat().st_mtime < _LISTS_MAX_AGE_S:
+                with open(path, "rb") as f:
+                    at, data = pickle.load(f)
+                mod._INDEX["data"], mod._INDEX["at"] = data, at
+                _lists_saved[name] = at
+                got.append(name)
+        except FileNotFoundError:
+            pass
+        except Exception as e:  # a damaged file is made again, never a failed start
+            log.warning("page list %s not read from disk: %s", name, e)
+    return got
+
+
+def _save_page_lists() -> list:
+    import pickle
+    done = []
+    for name, (mod, path) in _page_lists().items():
+        at, data = mod._INDEX["at"], mod._INDEX["data"]
+        if data is None or _lists_saved.get(name) == at:
+            continue
+        try:
+            _LISTS_DIR.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(f".tmp{os.getpid()}")
+            with open(tmp, "wb") as f:
+                pickle.dump((at, data), f, protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(tmp, path)
+            _lists_saved[name] = at
+            for old in _LISTS_DIR.glob(f"{name}-*.pickle"):
+                if old != path:
+                    old.unlink(missing_ok=True)
+            done.append(name)
+        except Exception as e:
+            log.warning("page list %s not written to disk: %s", name, e)
+    return done
+
+
 def _warm_public_caches_once():
-    with _single_flight("stats_live"):
-        payload, ok = _build_stats_live()
-        if ok:
-            set_cached_response("stats_live", payload, ttl_seconds=900)
-    with _single_flight("taxonomy_payload"):
-        set_cached_response("taxonomy_payload", _build_taxonomy_payload(), ttl_seconds=900)
-    with _single_flight("landing_sample"):
-        payload, ok = _build_landing_sample()
-        if ok:
-            set_cached_response("landing_sample", payload, ttl_seconds=3600)
+    for key in _KEPT_PUBLIC:
+        _kept_public(key)
     # The public hub indexes (/jobs, /map): built here after a restart, so the first crawler
     # or reel visitor never waits on a cold aggregation. Fresh ones return at once.
     if db_pool:
@@ -1818,6 +1897,7 @@ def _warm_public_caches_once():
         hiring_index.get_snapshot(db_pool)
         hiring_index.refresh_if_due(db_pool)   # once a day, after the low-traffic hour
         map_pins.get_index(read_db(), lambda c: guess_logo_domain(c, ""))
+        _save_page_lists()
 
 
 def _safe_warm():
@@ -4826,6 +4906,12 @@ def _build_source_options() -> list[dict]:
     routes always listing "authorized" first). Same principle as _build_city_options():
     only offer a source a user could actually narrow to."""
     out = []
+    ix = _live_ix()
+    if ix is not None:          # feed_index.FAST_SQL numbers the boards in SOURCE_PLATFORMS' order, 3 is every other one
+        n = live_query.source_counts(ix)
+        named = [(slug, label) for slug, label, _ in SOURCE_PLATFORMS] + [("other", "Other job boards")]
+        return ([{"value": "direct", "label": "Direct from the employer", "count": n[0]}]
+                + [{"value": slug, "label": label, "count": n[i]} for i, (slug, label) in enumerate(named, 1) if n[i]])
     if not db_pool:
         return out
     try:
@@ -4905,22 +4991,26 @@ def _build_employment_counts():
     """{chip id: live roles} for every chip whose count is worth knowing, or None on failure
     (a failed build must not be cached as "nothing exists"). Full time and Permanent are
     left out: they are the defaults and cover most of the index."""
-    if not db_pool:
+    ix = _live_ix()
+    if ix is not None:
+        rows = live_query.employment_counts(ix)
+    elif not db_pool:
         return None
-    try:
-        conn = db_pool.getconn()
+    else:
         try:
-            with conn.cursor() as cur:
-                cur.execute(
-                    "SELECT LOWER(COALESCE(employment_type,'full_time')),"
-                    "       LOWER(COALESCE(role_type,'')), COUNT(*)"
-                    " FROM jobs WHERE is_active GROUP BY 1, 2;")
-                rows = cur.fetchall()
-        finally:
-            db_pool.putconn(conn)
-    except Exception as e:
-        log.warning(f"could not build employment counts: {e}")
-        return None
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT LOWER(COALESCE(employment_type,'full_time')),"
+                        "       LOWER(COALESCE(role_type,'')), COUNT(*)"
+                        " FROM jobs WHERE is_active GROUP BY 1, 2;")
+                    rows = cur.fetchall()
+            finally:
+                db_pool.putconn(conn)
+        except Exception as e:
+            log.warning(f"could not build employment counts: {e}")
+            return None
     by_emp: dict = {}
     by_role: dict = {}
     for emp, role, n in rows:
@@ -5657,7 +5747,9 @@ _company_index_cache = {"at": 0.0, "index": None}
 
 
 def company_index(cur):
-    """Live employer names for search (acronyms, squashed names), rebuilt hourly."""
+    """Live employer names for search (acronyms, squashed names): the feed index's own, else read hourly."""
+    if _live_ix() is not None:
+        return _index_company_index()
     now = time.time()
     if _company_index_cache["index"] is None or now - _company_index_cache["at"] > 3600:
         cur.execute("SELECT DISTINCT company FROM jobs WHERE is_active AND company IS NOT NULL")
@@ -6646,7 +6738,40 @@ def _check_later(job_id: int, url: str) -> bool:
     return True
 
 
-def job_liveness_gate(conn, job_id: int) -> dict:
+# How long a person waits for the employer's site before we send them there. It was 2.5 s, and one click in twenty took
+# over two; a check that is late still finishes and is stored, so the next visitor has the answer.
+CLICK_WAIT_S = 0.9
+_ask_slots = threading.BoundedSemaphore(16)
+
+
+def _ask_employer(job_id: int, url: str, wait_s: float):
+    """'closed', or what the site said, or None when it did not answer within `wait_s`."""
+    if not _ask_slots.acquire(blocking=False):
+        return None
+    done, box = threading.Event(), {}
+
+    def run():
+        try:
+            res = liveness.check_now(url)
+            conn = db_pool.getconn()
+            try:
+                closed = liveness.record_click_check(conn, job_id, res)
+                conn.commit()
+            finally:
+                db_pool.putconn(conn)
+            box["state"] = "closed" if closed else res.get("state", "unknown")
+        except Exception as e:
+            log.info("liveness check at the click failed for job %s: %s", job_id, e)
+        finally:
+            _ask_slots.release()
+            done.set()
+
+    threading.Thread(target=run, daemon=True, name="live-click").start()
+    done.wait(wait_s)
+    return box.get("state")
+
+
+def job_liveness_gate(conn, job_id: int, wait_s: float = CLICK_WAIT_S) -> dict:
     """{'url','company','title','state','checked'}; state is open | closed | unknown | missing.
     Never raises; an error reads as unknown, which still lets the person through."""
     try:
@@ -6663,12 +6788,13 @@ def job_liveness_gate(conn, job_id: int) -> dict:
             if LIVE_CHECK_ENABLED and not (just_seen or checked_recently):
                 _check_later(job_id, url)
             return {**out, "state": "open"}
+        if not wait_s:               # a crawler following the link: nobody is about to spend an evening on it
+            return {**out, "state": "open"}
         conn.commit()      # nothing is open while the employer's site is asked
-        res = liveness.check_now(url)
-        out["checked"] = True
-        closed = liveness.record_click_check(conn, job_id, res)
-        conn.commit()
-        return {**out, "state": "closed" if closed else res.get("state", "unknown")}
+        res = _ask_employer(job_id, url, wait_s)
+        if res is None:              # a slow site: let the person through, the answer is stored when it comes
+            return {**out, "state": "unknown"}
+        return {**out, "checked": True, "state": res}
     except Exception as e:
         try:
             conn.rollback()
@@ -7710,7 +7836,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         try:
             conn = db_pool.getconn() if (db_pool and job_id) else None
             if conn:
-                gate = job_liveness_gate(conn, job_id)
+                # A crawler is not applying: it gets the address, and neither the employer's site nor the click count hears of it.
+                crawler = bool(telemetry.agent_class(self.headers.get("User-Agent", "") if self.headers else ""))
+                gate = job_liveness_gate(conn, job_id, 0 if crawler else CLICK_WAIT_S)
                 if gate.get("state") == "closed":
                     gone = gate
                 with conn.cursor() as cur:
@@ -7738,7 +7866,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         except (psycopg2.errors.UndefinedTable, psycopg2.errors.UndefinedColumn, ValueError):
                             cur.execute("ROLLBACK TO SAVEPOINT apply_destination")
                         cur.execute("RELEASE SAVEPOINT apply_destination")
-                    if dest and (signed or surface != "feed"):
+                    if dest and not crawler and (signed or surface != "feed"):
                         ev = apply_tracking.normalise({"job_id": job_id, "surface": surface,
                                                        "rank": query.get("r", [None])[0]})
                         apply_tracking.record(cur, clerk if signed else None, ev)
@@ -9662,31 +9790,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # full-table scans (COUNT DISTINCT company in particular) per request.
             # These numbers don't need to be fresher than a minute for a marketing
             # ticker.
-            warm = self._is_cache_warm(query)
-            cached = None if warm else get_cached_response("stats_live", ttl_seconds=900)
-            if cached is not None:
-                self.send_json(cached, cache_control=_PUBLIC_CACHE)
-                return
-            with _single_flight("stats_live"):
-                cached = None if warm else get_cached_response("stats_live", ttl_seconds=900)
-                if cached is None:
-                    cached, ok = _build_stats_live()
-                    # A failed read is returned (as absent, not as a number) but never cached.
-                    if ok:
-                        set_cached_response("stats_live", cached, ttl_seconds=900)
-            self.send_json(cached, cache_control=_PUBLIC_CACHE)
+            # A failed read is returned (as absent, not as a number) but never kept.
+            self.send_json(_kept_public("stats_live", self._is_cache_warm(query)) or STATS_ABSENT, cache_control=_PUBLIC_CACHE)
             return
 
         elif path == "/api/landing/sample":
-            cached = get_cached_response("landing_sample", ttl_seconds=3600)
-            if cached is None:
-                with _single_flight("landing_sample"):
-                    cached = get_cached_response("landing_sample", ttl_seconds=3600)
-                    if cached is None:
-                        cached, ok = _build_landing_sample()
-                        if ok:
-                            set_cached_response("landing_sample", cached, ttl_seconds=3600)
-            self.send_json(cached, cache_control=_PUBLIC_CACHE)
+            self.send_json(_kept_public("landing_sample") or {"job": None}, cache_control=_PUBLIC_CACHE)
             return
 
         # 4. Feedback Ideas API
@@ -9905,15 +10014,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # second hand-maintained copy of a 226-node tree is guaranteed to drift, and a
         # category the UI offers that the classifier can't emit returns zero rows for ever.
         elif path == "/api/taxonomy":
-            warm = self._is_cache_warm(query)
-            cached = None if warm else get_cached_response("taxonomy_payload", ttl_seconds=900)
-            if cached is None:
-                with _single_flight("taxonomy_payload"):
-                    cached = None if warm else get_cached_response("taxonomy_payload", ttl_seconds=900)
-                    if cached is None:
-                        cached = _build_taxonomy_payload()
-                        set_cached_response("taxonomy_payload", cached, ttl_seconds=900)
-            self.send_json(cached, cache_control=_PUBLIC_CACHE)
+            self.send_json(_kept_public("taxonomy_payload", self._is_cache_warm(query)), cache_control=_PUBLIC_CACHE)
             return
 
         # Type a job in onboarding, get the fields it belongs to ("phlebotomist").
@@ -10719,8 +10820,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         elif path == "/api/campus/live":
             # The /campus market block: a handful of figures from the workspace's cached answers.
+            # One nobody has asked for yet is made behind the page, which asks again (campus.py).
             q1 = lambda k: (query.get(k) or [None])[0]   # noqa: E731
-            live = campus.live(_intel_fetch, q1("field"), q1("spec"))
+            live = campus.live(_intel_soon, q1("field"), q1("spec"))
             self.send_json({"live": live}, cache_control=_PUBLIC_CACHE if live else "no-store")
             return
 
@@ -10945,6 +11047,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             q = (query.get("q", [""])[0] or "").strip()
             if not q or not db_pool:
                 self.send_json({"companies": []})
+                return
+            ix = _live_ix()
+            if ix is not None:          # asked on every keystroke: from memory
+                self.send_json({"companies": company_alerts.pick_companies(
+                    q, _index_company_index().find(q, limit=50), live_query.companies_like(ix, q, 15))})
                 return
             conn = None
             try:
@@ -16316,9 +16423,16 @@ def refresh_b2b_facts(today=None):
         _b2b_lock.release()
 
 
+def refresh_b2b_facts_soon():
+    """refresh_b2b_facts behind the page: the day's first visitor used to wait for the count (18 s on 30 Dec 2026)."""
+    if _importing or _b2b_live_day == datetime.date.today() or not db_pool or time.time() < _b2b_retry_at or _b2b_lock.locked():
+        return
+    threading.Thread(target=refresh_b2b_facts, daemon=True, name="b2b-facts").start()
+
+
 def render_b2b_page(audience=None):
     """The B2B page, rendered once per audience per day (its day counts move daily)."""
-    refresh_b2b_facts()
+    refresh_b2b_facts_soon()
     snap = hiring_index._SNAP["data"]
     return _render_b2b_page(audience, datetime.date.today(), snap["as_of"] if snap and not audience else None,
                             demo_videos.state(audience or "all"))
@@ -16417,6 +16531,20 @@ def _intel_fetch(sub, query):
     finally:
         if conn:
             db_pool.putconn(conn)
+
+
+def _intel_soon(sub, query):
+    """Like _intel_fetch for a page that must not wait: the answer we hold, or 503 while it is being made."""
+    query = _canon_query(query)
+    peek = intel_peek(sub, query)
+    if peek is not None:
+        return 200, peek[1]
+    key = intel_cache_key(sub, query)
+    with _intel_building_lock:
+        running = key in _intel_building
+    if not running and INTEL_SLOTS.acquire(blocking=False):
+        threading.Thread(target=_intel_build_with_deadline, args=(sub, query, key), daemon=True).start()
+    return 503, dict(_INTEL_BUSY)
 
 
 def _intel_fresh(sub, query):
@@ -16657,7 +16785,7 @@ def llms_txt() -> str:
         last = datetime.date.fromisoformat(api_keys.FREE_TRIAL_ENDS) - datetime.timedelta(days=1)
         trial = (f"- Free API trial until {last.day} {last:%B %Y}: free accounts get "
                  f"{api_keys.FREE_TRIAL_CALLS} API / connector calls in total\n")
-    refresh_b2b_facts()
+    refresh_b2b_facts_soon()
     return (LLMS_TXT.replace("{BLOG_LINES}", blog_lines).replace("{TRIAL_LINE}\n", trial)
             .replace("{B2B_SECTION}", b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
                      + demo_videos.llms_lines(PUBLIC_BASE_URL, b2b_pages.AUDIENCES) + help_pages.llms_lines(PUBLIC_BASE_URL)
@@ -16666,7 +16794,7 @@ def llms_txt() -> str:
 
 def llms_full_markdown() -> str:
     """Concatenate API docs and all published blog posts for agent ingestion."""
-    refresh_b2b_facts()
+    refresh_b2b_facts_soon()
     parts = [docs_markdown()]
     parts.append("\n\n---\n\n" + b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
                  + demo_videos.llms_lines(PUBLIC_BASE_URL, b2b_pages.AUDIENCES) + help_pages.llms_lines(PUBLIC_BASE_URL))
@@ -16725,7 +16853,7 @@ def _newest_post_day() -> str:
 
 def generate_sitemap_xml() -> str:
     """Dynamic XML sitemap including landing page, docs, legal pages, blog hub, and articles."""
-    refresh_b2b_facts()
+    refresh_b2b_facts_soon()
     urls = [
         f"  <url><loc>{PUBLIC_BASE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/docs</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>",
@@ -16977,32 +17105,60 @@ def _keep_page(key, out, spec, since):
     set_cached_response(key, out, ttl_seconds=PAGE_KEPT_S if tags else job_hubs.PAGE_TTL_S, tags=tags, since=since)
 
 
+def _fetch_listed(ids):
+    pool = read_db()
+    conn = pool.getconn()
+    try:
+        with conn.cursor() as cur:
+            rows = job_hubs.ListedRows.read(cur, ids)
+        conn.rollback()
+        return rows
+    finally:
+        pool.putconn(conn)
+
+
+_LISTED = job_hubs.ListedRows(_fetch_listed)         # what /jobs and /map pages list
+
+
+def _hub_data_from_db(spec, key, ix):
+    """What a hub says when it needs Postgres: an employer's closed roles, or everything while no index is loaded.
+    Gives back the slot its caller took."""
+    try:
+        pool = read_db()
+        conn = pool.getconn()
+        try:
+            with conn.cursor() as cur:
+                # One slow hub must not hold a connection for minutes (189 s seen).
+                cur.execute("SET LOCAL statement_timeout = %s", (f"{HUB_STATEMENT_TIMEOUT_MS}ms",))
+                data = job_hubs.page_data(cur, spec, ix, _LISTED)
+            conn.rollback()
+            return data
+        except psycopg2.errors.QueryCanceled:
+            conn.rollback()
+            log.warning("hub render hit the %d ms ceiling: %s", HUB_STATEMENT_TIMEOUT_MS, key)
+            return HUB_BUSY
+        finally:
+            pool.putconn(conn)
+    finally:
+        _HUB_COLD.release()
+
+
 def _render_job_hub_fresh(spec, index, key, wait_s=None):
     """Render one hub from the database. Holds one of HUB_COLD_RENDERS slots while it reads;
     returns HUB_BUSY when no slot frees up within `wait_s` (default HUB_COLD_WAIT_S)."""
     t0 = time.time()
+    ix = _live_ix()
     if spec["kind"] == "root":
         page = job_hubs.render_root(index, PUBLIC_BASE_URL)
     else:
-        if not _HUB_COLD.acquire(timeout=HUB_COLD_WAIT_S if wait_s is None else wait_s):
+        if ix is not None and spec["kind"] != "company":     # all in memory: no slot, no connection
+            data = job_hubs.page_data(None, spec, ix, _LISTED)
+        elif not _HUB_COLD.acquire(timeout=HUB_COLD_WAIT_S if wait_s is None else wait_s):
             return HUB_BUSY
-        try:
-            pool = read_db()
-            conn = pool.getconn()
-            try:
-                with conn.cursor() as cur:
-                    # One slow hub must not hold a connection for minutes (189 s seen).
-                    cur.execute("SET LOCAL statement_timeout = %s", (f"{HUB_STATEMENT_TIMEOUT_MS}ms",))
-                    data = job_hubs.page_data(cur, spec, _live_ix())
-                conn.rollback()
-            except psycopg2.errors.QueryCanceled:
-                conn.rollback()
-                log.warning("hub render hit the %d ms ceiling: %s", HUB_STATEMENT_TIMEOUT_MS, key)
-                return HUB_BUSY
-            finally:
-                pool.putconn(conn)
-        finally:
-            _HUB_COLD.release()
+        else:
+            data = _hub_data_from_db(spec, key, ix)
+        if data is HUB_BUSY:
+            return HUB_BUSY
         if not data["n"]:
             _hub_stale_put(key, None)        # its last role closed since the index was built
             return {"redirect": job_hubs.parent(job_hubs.url_for(spec), index), "for_now": True}
@@ -17104,18 +17260,10 @@ def render_map_hub(path: str):
     # its build (a cold start used to serialise both aggregations behind the first /map hit).
     data, ix, t0 = None, _live_ix(), time.time()
     if ix is not None and spec["kind"] != "root":
-        conn = None
         try:
-            pool = read_db()
-            conn = pool.getconn()
-            with conn.cursor() as cur:
-                data = map_hubs.page_data(cur, spec, index, ix)
-            conn.rollback()
+            data = map_hubs.page_data(_LISTED, spec, index, ix)
         except Exception as e:
             log.warning("map page %s without its roles: %s", path, e)
-        finally:
-            if conn is not None:
-                pool.putconn(conn)
         if data and not data["n"]:           # its last role closed since the map was built
             return {"redirect": map_hubs.url_for(map_hubs.parent(spec)), "for_now": True}
     page = map_hubs.render(spec, index, PUBLIC_BASE_URL, jobs_index=job_hubs._INDEX["data"],
@@ -17139,7 +17287,7 @@ def render_now(query: dict, country_header: str, city_header: str) -> str:
         try:
             conn = db_pool.getconn()
             with conn.cursor() as cur:
-                sections = instant_feed.fetch(cur, scope, city, field, early)
+                sections = instant_feed.fetch(cur, scope, city, field, early, _live_ix())
             conn.commit()
             set_cached_response(key, sections, ttl_seconds=600)
         except Exception as e:
@@ -19709,6 +19857,7 @@ def run_server(port=8050):
     # otherwise handed the first visitors the full rebuild (measured p95 2.5 s on
     # /api/stats/live over a day with several restarts). Bounded, so a slow database cannot
     # keep the server from accepting traffic.
+    log.info("page lists read from disk: %s", ", ".join(_restore_page_lists()) or "none")
     _first = threading.Thread(target=lambda: _safe_warm(), daemon=True)
     _first.start()
     # A worker that waits to be promoted (a deploy handoff) is not serving yet, so it can take

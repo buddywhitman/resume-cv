@@ -233,8 +233,12 @@ def search_companies(conn, q: str, limit: int = 15, index=None) -> list[str]:
             "SELECT company FROM jobs WHERE is_active AND company ILIKE %s "
             "GROUP BY company ORDER BY (company ILIKE %s) DESC, COUNT(*) DESC LIMIT %s;",
             (f"%{q}%", f"{q}%", limit))
-        found += [r[0] for r in cur.fetchall() if r[0] not in found]
+        return pick_companies(q, found, [r[0] for r in cur.fetchall()], limit)
 
+
+def pick_companies(q: str, known: list, like: list, limit: int = 15) -> list[str]:
+    """One suggestion per employer: what the name index knows `q` as, then the names containing it."""
+    found = list(known) + [c for c in like if c not in known]
     deduped = []
     seen = set()
     for c in found:

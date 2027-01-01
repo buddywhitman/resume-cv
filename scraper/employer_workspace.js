@@ -354,14 +354,14 @@ function factRow(list, title, stateText, words) {
   return item;
 }
 async function fillDrawer(id, note) {
-  opened = {id};
+  const mine = opened = {id};                 // this opening, not just this person: closed and reopened is a new one
   ui('drawerName').textContent = nameOf(id);
   ui('drawerMeta').textContent = 'Loading…';
   ui('drawerBody').replaceChildren();
   ui('drawerFoot').replaceChildren();
   if (!note) ui('drawerName').focus();
   const app = await read({view: 'applicant', app: id});
-  if (opened?.id !== id) return;
+  if (opened !== mine) return;
   opened = app;
   ui('drawerMeta').textContent = [app.role, app.stage, app.submitted_at ? 'applied ' + (app.days ? days(app.days) + ' ago' : 'today') : 'no date', app.referral && 'came through Employed'].filter(Boolean).join(' · ');
   ui('drawerAts').textContent = 'Open in ' + providerName(id);
