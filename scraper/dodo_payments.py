@@ -188,7 +188,7 @@ OFFERED_INTERVALS = ("monthly", "annual")
 # caller), and Free said "Every filter" while Pro sold "Full eligibility filtering", so a
 # student could not tell what paying changed.
 PLAN_FEATURES = {
-    "free": ["Your top 15 matches, 10 applications a day", "Eligibility filters",
+    "free": ["Your top 15 matches, 10 applications a day", "Eligibility and field filters",
              "Save and track applications"],
     "pro": ["Every role you're eligible for, not just the top 15",
             "Alerts for any company, not just your list - notified the moment they post",

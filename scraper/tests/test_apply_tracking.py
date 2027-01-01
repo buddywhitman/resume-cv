@@ -13,6 +13,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import apply_tracking as at  # noqa: E402
 
 
+class CountsOpen(unittest.TestCase):
+    def test_who_counts(self):
+        c = at.counts_open
+        self.assertTrue(c(True, "digest_email", False, None))        # a person's own link, any mail app
+        self.assertTrue(c(False, "hub", False, "navigate"))          # a visitor on a public job page
+        self.assertFalse(c(False, "hub", False, None))               # a bot dressed as a browser
+        self.assertFalse(c(False, "hub", False, "cors"))             # fetched, not followed
+        self.assertFalse(c(True, "hub", True, "navigate"))           # a named crawler
+        for surface in ("feed", "swipe"):                            # the app records these itself
+            self.assertFalse(c(False, surface, False, "navigate"))
+
+
 class SignedLinks(unittest.TestCase):
     def test_signature_round_trips(self):
         t = at.sign("user_1", 42, "digest_email")

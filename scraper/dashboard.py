@@ -206,11 +206,13 @@ ENABLE_DEV_BYPASS = os.getenv("ENABLE_DEV_BYPASS", "false").lower() in ("true", 
 # production. Anything else (unset) is production.
 APP_CHANNEL = os.getenv("APP_CHANNEL", "production").strip().lower()
 IS_BETA = APP_CHANNEL == "beta"
+# Beta's database holds one employer in ten (BETA_SAMPLE in refresh_clone.sh), so its counts look
+# broken to anyone who is not told.
 _BETA_BADGE = (
     '<div role="status" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);'
     'z-index:2147483000;background:#7c3aed;color:#fff;font:600 12px/1 system-ui,sans-serif;'
     'padding:7px 12px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.3);'
-    'pointer-events:none;letter-spacing:.02em">BETA - preview build, not production</div>'
+    'pointer-events:none;letter-spacing:.02em;max-width:92vw;text-align:center">BETA, not production: 1 in 10 employers</div>'
 )
 
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@marketintel.local")
@@ -7866,7 +7868,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         except (psycopg2.errors.UndefinedTable, psycopg2.errors.UndefinedColumn, ValueError):
                             cur.execute("ROLLBACK TO SAVEPOINT apply_destination")
                         cur.execute("RELEASE SAVEPOINT apply_destination")
-                    if dest and not crawler and (signed or surface != "feed"):
+                    if dest and apply_tracking.counts_open(signed, surface, crawler, self.headers.get("Sec-Fetch-Mode")):
                         ev = apply_tracking.normalise({"job_id": job_id, "surface": surface,
                                                        "rank": query.get("r", [None])[0]})
                         apply_tracking.record(cur, clerk if signed else None, ev)
@@ -10192,11 +10194,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 }, status=403)
                                 return
 
-                        # Niche filters are a paid feature, enforced here before scoring so a
-                        # hand-edited URL cannot widen a free feed. Field, source and company are
-                        # gated; freshness is checked in the browser only (its rows are capped anyway).
+                        # Source and company filters are paid, enforced here before scoring so a hand-edited
+                        # URL cannot use them. Field is free for everyone (owner, 1 Jan 2027); each list still
+                        # ends at FREE_TIER_ROWS. Freshness is checked in the browser only.
                         if not is_pro_access:
-                            sel_categories, sel_org_types, sources_excluded = [], [], []
+                            sel_org_types, sources_excluded = [], []
                         # The expensive part of this endpoint is scoring every active job
                         # against the user's résumé/prefs (TF-IDF over up to 1500 rows).
                         # That score only changes when the résumé or prefs change, so cache
@@ -16753,7 +16755,7 @@ entry-level, and how many show pay.
 - Local stdio server: `npx -y employed-mcp`; plugin packages at https://github.com/Guaq-AI/employed-plugins
 
 ## Plans
-- Free: the top 15 matches for the signed-in profile with 10 applications a day, eligibility filters, saved applications, a quarterly email digest
+- Free: the top 15 matches for the signed-in profile with 10 applications a day, eligibility and field filters, saved applications, a quarterly email digest
 - Pro: every role the profile is eligible for, alerts for any company, monthly email digests, API / CLI / connector access
 - Ultimate: everything in Pro, weekly email digests, referral contacts for individual roles, bulk export
 {{TRIAL_LINE}}

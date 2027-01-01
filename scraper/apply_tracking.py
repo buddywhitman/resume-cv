@@ -39,7 +39,7 @@ SURFACES = (
     "tracker", "notifications", "company", "shared_link",
     "digest_email", "digest_telegram", "role_alert_email", "role_alert_telegram", "activation_email",
     "reminder_email",
-    "api", "mcp", "instant", "other",
+    "api", "mcp", "instant", "hub", "other",
 )
 # Surfaces that are the feed itself: the ones "out of how many exact / similar" applies to.
 FEED_SURFACES = ("feed_exact", "feed_similar", "feed_search", "feed_lucky", "feed_newest")
@@ -189,6 +189,19 @@ def last_tz_offset(cur, clerk_id: str):
     return row[0] if row else None
 
 
+# The app opens these through /go and records the click itself, against the person.
+IN_APP_GO = ("feed", "swipe")
+
+
+def counts_open(signed: bool, surface: str, crawler: bool, fetch_mode: str) -> bool:
+    """Whether opening a /go link is somebody's click. A signed link is a person's. An unsigned one
+    counts only when the browser says a link was followed: every current browser sends
+    Sec-Fetch-Mode, and the bots that pose as one on the public job pages do not."""
+    if crawler:
+        return False
+    return signed or (fetch_mode == "navigate" and surface not in IN_APP_GO)
+
+
 def record(cur, clerk_id: str, ev: dict, now: datetime | None = None) -> int | None:
     """Insert one apply event. `ev` is normalise()'s output. Returns the new row id."""
     if not ev.get("job_id"):
@@ -220,7 +233,10 @@ class OpenCounts:
 
     The feed reads get() from memory; refresh() is one GROUP BY run off the request path by
     the dashboard's background loop, at most every `interval` seconds. Only roles with at
-    least one open are kept, so the dict stays small."""
+    least one open are kept, so the dict stays small.
+
+    Signed-in people only. Each anonymous open used to count as one more person, and bots
+    posing as browsers open about 13,000 links a week from the public job pages."""
 
     WINDOW_DAYS = 14
 
@@ -234,9 +250,9 @@ class OpenCounts:
 
     def refresh(self, cur) -> int:
         cur.execute(
-            "SELECT job_id, COUNT(DISTINCT COALESCE(clerk_id, 'anon:' || id::text)) "
+            "SELECT job_id, COUNT(DISTINCT clerk_id) "
             "FROM apply_events WHERE created_at > NOW() - make_interval(days => %s) "
-            "AND (clerk_id IS NULL OR clerk_id <> 'dev_admin') GROUP BY job_id",
+            "AND clerk_id <> 'dev_admin' GROUP BY job_id",
             (self.WINDOW_DAYS,))
         self._counts = {int(j): int(n) for j, n in cur.fetchall()}
         self._last = time.monotonic()
