@@ -421,8 +421,11 @@ class TestEmployerBrowser(unittest.TestCase):
         })
         response = candidate.goto(f"{self.base}/go/{self.closed}?s=email")
         self.assertEqual(response.status, 410)
-        tracked = candidate.request.get(f"{self.base}/go/{self.indexed}?s=email", max_redirects=0)
-        self.assertEqual(tracked.status, 302)
+        # A bare request (curl, a link scanner) gets the link and is not an Apply click; a browser
+        # opening the page is one.
+        for headers in ({}, {"Sec-Fetch-Mode": "navigate"}):
+            tracked = candidate.request.get(f"{self.base}/go/{self.indexed}?s=email", max_redirects=0, headers=headers)
+            self.assertEqual(tracked.status, 302)
         self.assertEqual(tracked.headers["location"], self.tracked)
         candidate.goto(tracked.headers["location"])
         self.assertEqual(len(self.records), 2)
