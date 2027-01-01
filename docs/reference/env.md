@@ -198,7 +198,7 @@ Every variable the code reads (218; 73 explained nowhere else yet). Defaults are
 | `RISK_HASH_SALT` | "" | risk_engine.py | docs/adr/023-composite-risk-scoring-replaces-the-two-device-rule.md, docs/dashboard.md, scraper/env.example |
 | `ROBOTS_ALLOWLIST_HOSTS` | "" | crawl_policy.py | scraper/env.example |
 | `RUNNER_ENVIRONMENT` | (none) | research_ledger.py | - |
-| `RUN_DEADLINE_HOURS` | "7.5" | scraper.py | docs/deployment/edge_node.md, docs/deployment/read-cadence.md, docs/ingestion.md |
+| `RUN_DEADLINE_HOURS` | "7.5" | scraper.py | docs/deployment/read-cadence.md, docs/ingestion.md |
 | `SCRAPER_LOCK_FILE` | "/tmp/job_scraper_run.lock" | scraper.py | - |
 | `SCRAPE_CONCURRENCY` | "12" | scraper.py | docs/ARCHITECTURE.md, docs/adr/014-concurrent-scraping-and-config-precedence.md, docs/ingestion.md |
 | `SCRAPE_ROLE_TYPE` | "all"; default | scraper.py | docs/adr/011-ingest-time-classification-and-full-role-coverage.md, docs/adr/012-new-grad-tier-and-classification-accuracy.md, docs/adr/014-concurrent-scraping-and-config-precedence.md |

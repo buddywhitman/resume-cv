@@ -47,7 +47,7 @@
 | `bin/runner_watchdog.sh` | 09:20 daily and boot | restarts the Actions runner if it died or stopped polling | `~/actions-runner/watchdog.log` |
 | `bin/blog_tick.sh` | 20:40 daily and boot | puts blog posts that are due on jobs.guaqai.me (docs/blogging.md) | `blog-tick.log` |
 | `bin/notify.sh` | sourced by the above | email via Resend to `ADMIN_EMAIL` (ntfy best-effort) | `notify.log` |
-| crontab lines | 04:30 + 20:30 IST / 03:30 / 09:30 | scrape + role alerts, subscription reconcile, digest emails | `employed-scraper.log`, `employed-role-alerts.log`, `employed-reconcile.log`, `employed-digest.log` |
+| crontab lines | 03:05 + 20:30 IST / 03:30 / 09:30 | scrape + role alerts, subscription reconcile, digest emails | `employed-scraper.log`, `employed-role-alerts.log`, `employed-reconcile.log`, `employed-digest.log` |
 | crontab lines | Sun 04:00 | Docker image and build-cache prune | `docker-prune.log` |
 | crontab line | hourly :05 | guaqai.me blog build | `guaqai-blog-build.log` |
 

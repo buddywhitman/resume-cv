@@ -52,7 +52,8 @@ class TestLinkedInRateLimit(unittest.TestCase):
         c = FakeClient([Resp(429, headers={"Retry-After": "90"}), Resp(200, CARD), Resp(200, "")])
         jobs, sl = run(c)
         self.assertEqual([j.title for j in jobs], ["Staff Nurse"])
-        self.assertIn(mock.call(90), sl.await_args_list)
+        # Up to a quarter more, at random: everyone refused at once does not return at once.
+        self.assertTrue(any(90 <= c.args[0] <= 113 for c in sl.await_args_list), sl.await_args_list)
 
     def test_gives_up_on_the_whole_target_when_limited_throughout(self):
         c = FakeClient([Resp(429)] * 10)

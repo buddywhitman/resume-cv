@@ -351,6 +351,14 @@ ran into its limit meanwhile. Measured on a real board of 734 roles with 20 new:
 - `LoopLag` measures how long the loop was blocked, and `wait_for_hard` adds that to a board's limit, up to
   `LAG_CREDIT_MAX_SECONDS` (3600). The run logs `[LOOP] blocked Ns` when it adds up to more than a minute.
 
+**A board read in part (2027-01-01).** Every reader that pages calls `read_time_up()` before the next page. At
+85% of the board's time limit it stops and returns what it has; at the limit itself the run drops all of it, which is
+what happened to about 25 large boards in most runs. `stopped_at_cap()` does the same for a board larger than
+`MAX_JOBS_PER_TARGET`, and a page that fails after the first one calls `mark_read_incomplete()`. All three record the
+board as `degraded`, so nothing it did not show is taken for closed. Before this, a capped board (Dollar General: 5,000 read) or a
+half-read one counted as complete, and its unread roles were retired. A new paging reader needs all three.
+`retry_wait()` is the one rule for waiting after a 429: `Retry-After` in seconds or as a date, plus up to 25% at random.
+
 **429 strategy (2026-12-11).** Prod on 2026-12-11: 204 Workday boards `degraded`, 86,569 roles read against a
 192,716 peak; Workable 44 degraded, Oracle 4. Those boards are throttled per IP, not blocked, so the fix is
 pacing and resumption, not negotiation.
@@ -384,8 +392,8 @@ For the `/jobs/high-finance` and `/jobs/big-law` hubs (`job_hubs.SETS`). `json_f
   (`MAX_READ_INTERVAL_HOURS` 24, `RUN_DEADLINE_HOURS` 7.5) are in
   [deployment/read-cadence.md](deployment/read-cadence.md). Who runs what, from code (`ops/edge-node/crontab`,
   `ops/edge-node/bin/maintenance.sh`, `.github/workflows/`):
-  - **Scrape**: cron `30 4,20 * * *` (host time IST, so 23:00 and 15:00 UTC; every 8 h before 2026-12-10, see deployment/edge_node.md "CPU budget") on the edge node, `SCRAPE_SHARDS=2`, `SCRAPE_CONCURRENCY=6`, under
-    `flock -n /tmp/job_scraper.lock`; a board is skipped until its interval has elapsed (`quiet_interval_hours`:
+  - **Scrape**: cron `5 3 * * *` (host time IST, so 21:35 UTC: the full run, `SCRAPE_SHARDS=2`, `SCRAPE_CONCURRENCY=6`) and `30 20 * * *` (15:00 UTC: a small one, 1 process, 3 boards) on the edge node, see deployment/edge_node.md "Fast hours", under
+    a lock on `/tmp/job_scraper.lock`; a board is skipped until its interval has elapsed (`quiet_interval_hours`:
     0 h if a posting was first seen in the last 2 days, 16 h up to 7 days, else 24 h; failing boards back off
     per `backoff_hours`, `empty` boards capped at 24 h). Per-target limit `TARGET_TIMEOUT_SECONDS` 300 s.
   - **Daily 06:30 maintenance**: tagging gaps, junk purge, panel snapshot backstop, entity refresh,

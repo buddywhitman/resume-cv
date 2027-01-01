@@ -6,7 +6,7 @@
 # the session. A cron tick has neither problem: it checks the world and corrects it.
 #
 # Two rules:
-#   * yield to the 8-hourly scrape — both want the same home connection, the scrape is
+#   * yield to the scrape — both want the same home connection, the scrape is
 #     the more valuable job, and this link has been knocked over once by running too much
 #     at once.
 #   * otherwise make sure the backfill is running.
@@ -34,11 +34,9 @@ if inside 'ps aux | grep -q "[r]b3.sh"'; then
   exit 0
 fi
 
-# /tmp inside the container is wiped by a restart, so keep the runner on the host and
-# re-copy it whenever it has gone.
-inside 'test -f /tmp/rb3.sh' || {
-  docker cp /home/buddywhitman/ops/bin/rb3.sh "$C":/tmp/rb3.sh >/dev/null 2>&1 && log "restored rb3.sh"
-}
+# /tmp inside the container is wiped by a restart, so the runner lives on the host. Copied on every
+# start, so a released change to it is used.
+docker cp /home/buddywhitman/ops/bin/rb3.sh "$C":/tmp/rb3.sh >/dev/null 2>&1
 # Batch priority (docs/deployment/edge_node.md, "CPU budget"): niced and idle-class I/O, so
 # anything else in the worker container, and the live site, goes first.
 docker exec -d "$C" sh -c 'nohup setsid nice -n 15 ionice -c3 sh /tmp/rb3.sh >/dev/null 2>&1 &'
