@@ -28,6 +28,9 @@ async function call(action, fields) {
   const reply = await res.json();
   if (reply.locked) throw Object.assign(new Error(), {locked: reply.locked});
   if (!res.ok) throw new Error(reply.error || 'That did not work. Try again.');
+  // Anchor on receipt so time spent outside the editor still counts.
+  const practice = reply.practice;
+  if (practice?.deadline) practice.endsAt = Date.now() + (practice.deadline - practice.now) * 1000;
   return reply;
 }
 function say(text) { ui('message').textContent = ''; ui('message').textContent = text || ''; if (text) ui('message').scrollIntoView({block: 'nearest'}); }
@@ -272,7 +275,7 @@ function drawPractice() {
   const submit = add(form, 'button', 'Submit for my private result', 'primary');
   const failure = add(form, 'p');
   failure.setAttribute('role', 'alert');
-  const end = Date.now() + (state.deadline - state.now) * 1000;
+  const end = state.endsAt;
   function tick() {
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
     clock.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' left';

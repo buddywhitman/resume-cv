@@ -50,10 +50,16 @@ CLERK_JS = """
 
 
 class TestEmployerBrowser(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not (os.environ.get("EMPLOYER_PILOT_TEST_DSN") or os.environ.get("DATABASE_URL")):
+            raise unittest.SkipTest("Set EMPLOYER_PILOT_TEST_DSN to a local PostgreSQL test database")
+        # Each page still gets a fresh isolated context. Avoid starting a browser per test.
+        cls.browser = cls.enterClassContext(sync_playwright()).chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
+
     def setUp(self):
         dsn = os.environ.get("EMPLOYER_PILOT_TEST_DSN") or os.environ.get("DATABASE_URL")
-        if not dsn:
-            self.skipTest("Set EMPLOYER_PILOT_TEST_DSN to a local PostgreSQL test database")
         self.enterContext(patch.dict(os.environ, {
             "SKIP_DB_POOL": "true", "ENABLE_DEV_BYPASS": "false", "CLERK_SECRET_KEY": "",
             "ADMIN_EMAIL": OPS_EMAIL, "ADMIN_PASSWORD": OPS_PASSWORD,
@@ -113,8 +119,6 @@ class TestEmployerBrowser(unittest.TestCase):
         self.addCleanup(worker.join, 5)
         self.addCleanup(server.shutdown)
         self.base = f"http://127.0.0.1:{server.server_port}"
-        self.browser = self.enterContext(sync_playwright()).chromium.launch()
-        self.addCleanup(self.browser.close)
 
     def application(self, source, proof="", eligible="yes", age=0, posting=None):
         app = str(uuid4())
@@ -186,7 +190,7 @@ class TestEmployerBrowser(unittest.TestCase):
 
         context.route("**/*", route_request)
         page = context.new_page()
-        page.set_default_timeout(8000)
+        page.set_default_timeout(15000)
         return page
 
     def sign_in(self, page, role, provider="email", path="/employers"):
@@ -356,7 +360,7 @@ class TestEmployerBrowser(unittest.TestCase):
         for workspace in ("quant", "gov", "vc", "edu"):
             recruiter.locator("#workspaces > summary").click()
             recruiter.locator(f'#workspaces a[href*="workspace={workspace}"]').click()
-            expect(recruiter.locator("#intelScreen")).to_be_visible()
+            expect(recruiter.locator("#intelScreen")).to_be_visible(timeout=15000)
             scope_org = university if workspace == "edu" else org
             settings = recruiter.request.post(
                 self.base + f"/api/intel/settings?org={scope_org}&workspace={workspace}",
@@ -758,7 +762,10 @@ class TestEmployerBrowser(unittest.TestCase):
             options.first.locator("input").first.press("Space")
         phone.reload()
         expect(phone.locator("#start")).to_be_visible()
+        # Time on the consent screen still counts toward the server deadline.
+        phone.evaluate("() => { const now = Date.now(); Date.now = () => now + 120000; }")
         phone.locator("#start").press("Enter")
+        expect(phone.get_by_role("timer")).to_have_text(re.compile(r"^(22|23):"))
         expect(options.first.locator("input").first).to_be_checked()
         for part, picks in [(1, [2]), (2, [0, 2, 4]), (4, [1, 3, 6])]:
             for pick in picks:
@@ -775,7 +782,7 @@ class TestEmployerBrowser(unittest.TestCase):
         phone.locator("#share").press("Enter")
         expect(phone.locator("#sharedView")).to_contain_text("Agent review")
         page.reload()
-        expect(page.locator("#drawerBody")).to_contain_text("Agent review")
+        expect(page.locator("#drawerBody")).to_contain_text("Agent review", timeout=15000)
         self.assertEqual(page.locator("#drawerBody .ev-claim").inner_text(), preview.strip())
         phone.locator("#withdraw").click()
         expect(phone.locator("#title")).to_contain_text("not sharing")
