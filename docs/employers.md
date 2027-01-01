@@ -6,6 +6,7 @@ Applicant review beside an employer's ATS (Ashby or Frappe HR). Public page sign
 | --- | --- |
 | `scraper/employer_pilot.py` | ATS reads, sync, role policy, all employer tables, retention, referral settlement |
 | `scraper/employer_queue.py` | the queue, one applicant, decisions, access log, export; `read()` and `write()` are the whole API |
+| `scraper/review_practice.py` | Recorded Python exercise, answer validation and practice key |
 | `scraper/evidence_share.py` | evidence an applicant chooses to share: asking, the draft, the frozen copy, withdrawal |
 | `scraper/evidence_page.html` / `.js` | the applicant's page, `/evidence#<token>` |
 | `scraper/evidence_view.js` | `renderEvidence()`, the one component both sides see |
@@ -97,3 +98,22 @@ can request `team`, `start`, `setup` and `form`. Start details are fetched separ
 `POST /api/employers` accepts `decide`, `ask-evidence`, `interview` or, for admins, `set-access`, `preview-role`,
 `save-role`, `sync` and `confirm-start`. The applicant uses `POST /api/evidence-request` with a token and action
 (`open, save, share, decline, withdraw, download, delete`). Provider failures answer 424 because 5xx bodies are replaced.
+
+## Optional agent review practice
+
+From a private evidence link, choose what to share, then expand **Optional practice**. The warm-up is untimed.
+The Python patch is a fixed example with a scripted session. No code executes. All model prices are fictional.
+The 25-minute clock (50 minutes on request) begins on Start and continues across reloads. The browser saves
+on change and displays save failures. After expiry, submission uses only the last saved selections.
+A second tab cannot overwrite newer answers. Reopen the link in the original browser to resume.
+
+The applicant endpoint accepts `practice-start`, `practice-save` and `practice-submit`. The key is private until
+submission. The exercise is public source code, so this is unsuitable for secure assessment. Only checking
+the report box, previewing and pressing Share includes the five counts. The server derives the report from
+stored answers and ignores client scores. Answers, extra time, explanations and unshared work stay out of
+employer views and exports. Withdrawal removes the shared copy. Deletion or retention expiry removes the draft.
+
+The dispatch-1 task and draft-1 key are for practice only. Before using an assessment in hiring, commission
+two independent keys, drop disagreements and calibrate with at least eight engineers. Publish the sample
+size and cutoffs for each part that separates participants. There are currently no such data or bands.
+No paid dependency, live inference, sandbox, task scheduler or camera access is involved.

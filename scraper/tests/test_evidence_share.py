@@ -205,6 +205,45 @@ class Share(unittest.TestCase):
         self.assertEqual(version, E.NOTICE_VERSION)
         self.assertIsNotNone(at)
 
+    def test_private_practice_lifecycle(self):
+        import review_practice as practice
+        token = self.ask()[self.app]
+        with patch.object(practice.time, "time", return_value=500):
+            started, key = self.act(token, "practice-start", extra=True)
+        self.assertEqual(started["practice"]["deadline"], 3500)
+        self.assertNotIn("explanation", json.dumps(started))
+        self.assertNotIn("draft-1", json.dumps(started))
+        with self.assertRaises(ValueError):
+            self.act(token, "share", key, claims=[], include_practice=True)
+        with patch.object(practice.time, "time", return_value=504):
+            with self.assertRaises(ValueError):
+                self.act(token, "practice-save", key, revision=0, answers=[[True], [], [], [-1]*3, []])
+            answers = [[0, 2, 3, 5, 7], [2, 3, 5], [0, 2, 4], [0, 1, 2], [1, 3, 6]]
+            saved, _ = self.act(token, "practice-save", key, revision=0, answers=answers)
+            self.assertNotIn("explanation", json.dumps(saved))
+            with self.assertRaises(ValueError):
+                self.act(token, "practice-submit", key, revision=0, answers=answers)
+            self.assertEqual(self.act(token, "open", key)[0]["practice"]["answers"], answers)
+        # Late changes cannot replace the last saved answers.
+        reply, _ = self.act(token, "practice-submit", key, revision=1, answers=[])
+        result = reply["practice"]
+        report = result["report"]
+        self.assertEqual(report, practice.report(answers)[0])
+        self.assertEqual([p["found"] for p in report["parts"]], [5, 3, 3, 3, 3])
+        self.assertEqual((report["task"], report["key"]), (practice.TASK, practice.KEY))
+        self.assertNotRegex(json.dumps(result), "percentile|rank|total")
+        self.assertNotIn("practice", self.seen())
+        self.act(token, "share", key, claims=[CLAIM])
+        self.assertNotIn("practice", self.seen())
+        self.act(token, "share", key, claims=[], include_practice=True)
+        seen = self.seen()
+        self.assertIn(practice.TASK, seen)
+        self.assertNotRegex(seen, "explanation|dispatch.py|deadline")
+        self.act(token, "withdraw", key)
+        self.assertNotIn("practice", self.seen())
+        self.act(token, "delete", key)
+        self.assertFalse(self.w.rows("SELECT id FROM evidence_requests WHERE practice IS NOT NULL"))
+
     def test_bounds(self):
         token = self.ask()[self.app]
         for claims in ([CLAIM] * 6, [{**CLAIM, "lane": "social"}], [{**CLAIM, "text": " "}],

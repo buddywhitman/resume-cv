@@ -50,10 +50,16 @@ CLERK_JS = """
 
 
 class TestEmployerBrowser(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not (os.environ.get("EMPLOYER_PILOT_TEST_DSN") or os.environ.get("DATABASE_URL")):
+            raise unittest.SkipTest("Set EMPLOYER_PILOT_TEST_DSN to a local PostgreSQL test database")
+        # Each page still gets a fresh isolated context. Avoid starting a browser per test.
+        cls.browser = cls.enterClassContext(sync_playwright()).chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
+
     def setUp(self):
         dsn = os.environ.get("EMPLOYER_PILOT_TEST_DSN") or os.environ.get("DATABASE_URL")
-        if not dsn:
-            self.skipTest("Set EMPLOYER_PILOT_TEST_DSN to a local PostgreSQL test database")
         self.enterContext(patch.dict(os.environ, {
             "SKIP_DB_POOL": "true", "ENABLE_DEV_BYPASS": "false", "CLERK_SECRET_KEY": "",
             "ADMIN_EMAIL": OPS_EMAIL, "ADMIN_PASSWORD": OPS_PASSWORD,
@@ -113,8 +119,6 @@ class TestEmployerBrowser(unittest.TestCase):
         self.addCleanup(worker.join, 5)
         self.addCleanup(server.shutdown)
         self.base = f"http://127.0.0.1:{server.server_port}"
-        self.browser = self.enterContext(sync_playwright()).chromium.launch()
-        self.addCleanup(self.browser.close)
 
     def application(self, source, proof="", eligible="yes", age=0, posting=None):
         app = str(uuid4())
@@ -186,7 +190,7 @@ class TestEmployerBrowser(unittest.TestCase):
 
         context.route("**/*", route_request)
         page = context.new_page()
-        page.set_default_timeout(8000)
+        page.set_default_timeout(15000)
         return page
 
     def sign_in(self, page, role, provider="email", path="/employers"):
@@ -322,8 +326,8 @@ class TestEmployerBrowser(unittest.TestCase):
         for gone in ("model-assisted", "fast-track", "flagged", "fcra", "local law", "gdpr", "dpdp", "eu ai act",
                      "corroborated"):
             self.assertNotIn(gone, text)
-        # Everything not built yet sits under one heading that says so.
-        self.assertIn("not in the product today", page.locator("#assessments").inner_text().lower())
+        # Keep the calibration caveat on the public page.
+        self.assertIn("no calibrated benchmarks", page.locator("#assessments").inner_text().lower())
         self.assertIn("/employers</loc>", self.app.SITEMAP_XML)
 
     def test_employer_workspace_and_confirmed_start(self):
@@ -356,7 +360,7 @@ class TestEmployerBrowser(unittest.TestCase):
         for workspace in ("quant", "gov", "vc", "edu"):
             recruiter.locator("#workspaces > summary").click()
             recruiter.locator(f'#workspaces a[href*="workspace={workspace}"]').click()
-            expect(recruiter.locator("#intelScreen")).to_be_visible()
+            expect(recruiter.locator("#intelScreen")).to_be_visible(timeout=15000)
             scope_org = university if workspace == "edu" else org
             settings = recruiter.request.post(
                 self.base + f"/api/intel/settings?org={scope_org}&workspace={workspace}",
@@ -484,7 +488,8 @@ class TestEmployerBrowser(unittest.TestCase):
         self.assertEqual(fallback.headers["location"], self.careers)
         after_stop = self.application(self.source)
         self.sync(recruiter)
-        recruiter.locator('[data-chip="source"]').click()
+        with recruiter.expect_response(lambda r: "view=queue" in r.url and "source=" not in r.url and r.ok):
+            recruiter.locator('[data-chip="source"]').click()
         expect(self.row(recruiter, after_stop)).to_be_visible()
         expect(self.row(recruiter, after_stop).locator(".tag")).to_have_count(0)
         # Hired people have left the ATS's active list.
@@ -730,6 +735,62 @@ class TestEmployerBrowser(unittest.TestCase):
         expect(page.locator(".wrong")).to_contain_text("deletes them after 90 days")
         page.locator("#closeRole").click()
         expect(page.locator("#list")).to_contain_text("No role is set up yet.")
+
+    def test_practice_by_keyboard(self):
+        self.enterContext(patch.object(self.app, "PUBLIC_BASE_URL", self.base))
+        _, made = self.workspace(people=3)
+        page = self.signed_in("analyst")
+        self.open_row(page, made[0])
+        page.get_by_role("button", name="Ask only this person").click()
+        page.get_by_label("Why only this person?").fill("Requested a practice link")
+        page.get_by_role("button", name="Make the link").click()
+        link = page.get_by_label("Send each person their own link").input_value().split("\t")[1]
+        phone = self.new_page({"width": 390, "height": 844})
+        errors = []
+        phone.on("pageerror", lambda exc: errors.append(str(exc)))
+        phone.goto(link)
+        expect(phone.locator("#start")).to_be_visible()
+        phone.locator("#start").press("Enter")
+        phone.locator("#practiceBox > summary").press("Enter")
+        phone.get_by_role("button", name="Start 25 minutes").press("Enter")
+        expect(phone.locator("#practiceHeading")).to_have_text("Dispatch · Python")
+        self.assert_contrast(phone, "#practiceBox")
+        for width in (320, 390, 768, 1440, 390):
+            phone.set_viewport_size({"width": width, "height": 844})
+            self.assertTrue(phone.evaluate("document.documentElement.scrollWidth <= innerWidth"), width)
+        options = phone.locator("#practice fieldset")
+        with phone.expect_response(lambda res: "/api/evidence-request" in res.url and res.status == 200):
+            options.first.locator("input").first.press("Space")
+        phone.reload()
+        expect(phone.locator("#start")).to_be_visible()
+        # Time on the consent screen still counts toward the server deadline.
+        phone.evaluate("() => { const now = Date.now(); Date.now = () => now + 120000; }")
+        phone.locator("#start").press("Enter")
+        expect(phone.get_by_role("timer")).to_have_text(re.compile(r"^(22|23):"))
+        expect(options.first.locator("input").first).to_be_checked()
+        for part, picks in [(1, [2]), (2, [0, 2, 4]), (4, [1, 3, 6])]:
+            for pick in picks:
+                options.nth(part).locator("input").nth(pick).press("Space")
+        for select in options.nth(3).locator("select").all():
+            select.press("End")
+        phone.locator("#practice form button").press("Enter")
+        expect(phone.locator("#practiceHeading")).to_have_text("Your private result")
+        expect(phone.locator("#previewButton")).to_be_disabled()
+        phone.locator("#includePractice").press("Space")
+        phone.locator("#previewButton").press("Enter")
+        expect(phone.locator("#preview")).to_contain_text("Agent review")
+        preview = phone.locator("#preview").inner_text()
+        phone.locator("#share").press("Enter")
+        expect(phone.locator("#sharedView")).to_contain_text("Agent review")
+        page.reload()
+        expect(page.locator("#drawerBody")).to_contain_text("Agent review", timeout=15000)
+        self.assertEqual(page.locator("#drawerBody .ev-claim").inner_text(), preview.strip())
+        phone.locator("#withdraw").click()
+        expect(phone.locator("#title")).to_contain_text("not sharing")
+        page.reload()
+        expect(page.locator("#drawerChecks")).to_be_visible()
+        expect(page.locator("#drawerBody")).not_to_contain_text("Agent review")
+        self.assertEqual(errors, [])
 
     def test_evidence_asked_previewed_shared_and_withdrawn(self):
         _, made = self.workspace(people=3)

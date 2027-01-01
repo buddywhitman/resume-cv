@@ -22,11 +22,12 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 import employer_pilot as pilot
+import review_practice
 import work_evidence
 
 DAYS = 14
 MAX_CLAIMS = 5
-NOTICE_VERSION = "evidence-2026-12-25"
+NOTICE_VERSION = "evidence-practice-v1"
 LANES = ("code", "writing", "research", "private")
 # What an employer may know. Expired and unanswered both read "asked".
 EMPLOYER_STATUS = {"asked": "asked", "opened": "asked", "preparing": "asked", "shared": "shared",
@@ -146,7 +147,7 @@ def _state_for(row, cur, clerk_id):
             "preview": view(row["draft"]), "shared": row["snapshot"], "signed_in": bool(clerk_id),
             "github": proven and proven.get("login"),
             "work": [{"name": item["name"], "title": item["title"]} for item in (proven or {}).get("items") or [] if item["backs"]],
-            "previous": previous}
+            "previous": previous, "practice": review_practice.for_applicant(row["practice"])}
 
 
 def _clean(value, limit):
@@ -226,13 +227,14 @@ def act(conn, token, action, fields, session, clerk_id):
         proven = _proven(cur, clerk_id)
     conn.commit()
     draft = None
+    include = fields.get("include_practice") is True
     if action in ("save", "share"):
-        if row["status"] in ("declined", "withdrawn") and action == "share" and not fields.get("claims"):
+        if row["status"] in ("declined", "withdrawn") and action == "share" and not fields.get("claims") and not include:
             raise ValueError("Choose what to share first.")
         draft = _judge(_claims(fields.get("claims")), proven, row["draft"])     # may read GitHub: no transaction open
-        if action == "share" and not draft:
+        if action == "share" and not draft and not include:
             raise ValueError("Add at least one claim, or choose “Do not share”.")
-    elif action not in ("open", "decline", "withdraw", "delete", "download"):
+    elif action not in review_practice.STEPS and action not in ("open", "decline", "withdraw", "delete", "download"):
         raise ValueError("Unknown step.")
     with conn.cursor() as cur:
         row = _find(cur, token, session, clerk_id, lock=True)
@@ -245,12 +247,22 @@ def act(conn, token, action, fields, session, clerk_id):
             cur.execute("""UPDATE evidence_requests SET session_hash=COALESCE(session_hash,%s),
                              clerk_id=COALESCE(clerk_id,%s) WHERE id=%s""",
                         (_hash(session), clerk_id, row["id"]))
+        if action in review_practice.STEPS:
+            practice = review_practice.update(row["practice"], action, fields)
+            cur.execute("UPDATE evidence_requests SET practice=%s WHERE id=%s", (json.dumps(practice), row["id"]))
+            conn.commit()
+            return {"practice": review_practice.for_applicant(practice)}, fresh
         if action == "save":
             cur.execute("""UPDATE evidence_requests SET draft=%s,
                              status=CASE WHEN status IN ('asked','opened') THEN 'preparing' ELSE status END
                            WHERE id=%s""", (json.dumps(draft), row["id"]))
         elif action == "share":
             body = {**view(draft), "shared_at": datetime.now(timezone.utc).isoformat()}
+            if include:
+                report = (row["practice"] or {}).get("report")
+                if not report:
+                    raise ValueError("Finish the exercise before including it.")
+                body["practice"] = report
             text = json.dumps(body, sort_keys=True, ensure_ascii=False)
             cur.execute("""UPDATE evidence_requests SET draft=%s,snapshot=%s,snapshot_sha256=%s,status='shared',
                              shared_at=NOW(),withdrawn_at=NULL,notice_version=%s,notice_at=NOW() WHERE id=%s""",
@@ -259,7 +271,7 @@ def act(conn, token, action, fields, session, clerk_id):
             cur.execute("""UPDATE evidence_requests SET snapshot=NULL,status=%s,withdrawn_at=NOW() WHERE id=%s""",
                         ("withdrawn" if row["shared_at"] else "declined", row["id"]))
         elif action == "delete":
-            cur.execute("""UPDATE evidence_requests SET snapshot=NULL,snapshot_sha256=NULL,draft='[]',clerk_id=NULL,
+            cur.execute("""UPDATE evidence_requests SET snapshot=NULL,snapshot_sha256=NULL,practice=NULL,draft='[]',clerk_id=NULL,
                              status=%s,withdrawn_at=NOW(),token_hash=%s WHERE id=%s""",
                         ("withdrawn" if row["shared_at"] else "declined", _hash(uuid4()), row["id"]))
             conn.commit()
