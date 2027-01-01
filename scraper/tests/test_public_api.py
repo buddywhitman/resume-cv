@@ -4,6 +4,7 @@ Most of these are about refusing correctly. An API key is a credential that will
 someone's environment for a year, so the failure modes worth pinning are the ones where
 it keeps working after it should have stopped.
 """
+import argparse
 import datetime
 import io
 import json
@@ -34,6 +35,21 @@ class TestFilters(unittest.TestCase):
         where, args = public_api.build_where({})
         self.assertEqual(where, "j.is_active = %s")
         self.assertEqual(args, [True])
+
+    def test_a_skill_can_be_asked_for_under_each_of_its_names(self):
+        """`skills=python` was ignored, so it answered with every live role."""
+        want = public_api.build_where({"tech": ["python,SQL"]})
+        for asked in ({"skills": ["python", "sql"]}, {"tech_stack": "python,sql"}, {"skills": "python", "tech": "sql"}):
+            self.assertEqual(public_api.build_where(asked), want, asked)
+        import guaq_cli
+        import guaq_mcp
+        self.assertIn("skills", guaq_mcp._FILTER_SCHEMA)
+        for asked in ({"skills": "python,sql"}, {"tech": "python,sql"}, {"skills": ["python", "sql"]}):
+            self.assertEqual(guaq_mcp._filters(asked), {"tech": "python,sql"}, asked)
+        for flag in ("--skills", "--tech"):
+            p = argparse.ArgumentParser()
+            guaq_cli.add_filters(p)
+            self.assertEqual(guaq_cli.filters_from(p.parse_args([flag, "python"])), {"tech": "python"})
 
     def test_every_filter_lands_in_sql_not_python(self):
         """This codebase has fixed the same starvation bug three times: filter after a

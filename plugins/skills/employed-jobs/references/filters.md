@@ -13,7 +13,7 @@ Pass these as arguments to `search_jobs`, `count_jobs`, `list_companies` and `ex
 | `location_scope` | Lowercase country bucket: `india`, `us`, `uk`, `sg`, or an ISO country code (`de`, `ca`, `jp`); also `remote`, `multiple`, `unspecified`. India is `india` not `in`; the UK is `uk` not `gb`. There is no `eu` bucket. |
 | `city` | Substring match with synonyms (`bangalore` finds Bengaluru). |
 | `work_mode` | `remote`, `hybrid`, `on_site`, `unspecified`. |
-| `tech` | A technology in the stack, for example `kubernetes`. Comma-separated for several. |
+| `skills` | A skill the posting names, in any field, for example `kubernetes` or `autocad`. Comma-separated: a role naming any of them matches. |
 | `visa` | `stated` (posting says it sponsors), `likely` (stated or inferred), `refused`. |
 | `yoe_min`, `yoe_max` | Years-of-experience band. |
 | `grad_year` | Graduating cohort a new-grad role targets. |

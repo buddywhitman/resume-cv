@@ -114,6 +114,41 @@ class Shipping(unittest.TestCase):
         self.assertTrue(self.sent)
         self.assertEqual(len(self.sent[0][2]), axiom_sink.BATCH_MAX)
 
+    def test_a_shell_script_can_send_one_event(self):
+        """maintenance.sh reports its steps this way. The process must not end before the event is sent."""
+        import http.server
+        import subprocess
+        import threading
+        import time
+        got = []
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = self.rfile.read(int(self.headers["Content-Length"]))
+                time.sleep(0.5)
+                got.extend(json.loads(body))
+                self.send_response(200)
+                self.end_headers()
+
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        root = os.path.dirname(os.path.abspath(axiom_sink.__file__))
+        run = (f"import sys; sys.path.insert(0, {root!r}); import axiom_sink as a; "
+               f"a.AXIOM_URL = 'http://127.0.0.1:{srv.server_port}/{{dataset}}'; "
+               "a.AxiomHandler.__init__.__defaults__ = (a.AXIOM_URL,); "
+               "sys.exit(a.main(['maintenance_step', 'step=retag', 'rc=0', 'failed=x(rc=1) y']))")
+        env = {**os.environ, "AXIOM_TOKEN": "t", "AXIOM_SERVICE": "employed-worker"}
+        self.assertEqual(subprocess.run([sys.executable, "-c", run], env=env, timeout=30).returncode, 0)
+        self.assertEqual([(e["event"], e["step"], e["rc"], e["failed"], e["service"]) for e in got],
+                         [("maintenance_step", "retag", 0, "x(rc=1) y", "employed-worker")])
+        self.assertEqual(axiom_sink.main([]), 2)
+        self.assertEqual(axiom_sink.main(["x", "no-value"]), 2)
+
     def test_failed_send_is_dropped_not_raised(self):
         with mock.patch("urllib.request.urlopen", side_effect=OSError("axiom down")), \
              mock.patch("time.sleep"):
