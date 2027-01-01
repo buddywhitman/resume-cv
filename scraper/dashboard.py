@@ -6281,7 +6281,8 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
         # and then dropped before the response, so the detail pane had nothing
         # concrete to show and padded itself with a paragraph restating the company,
         # role, city and source already printed directly above it.
-        "tech_stack": list(tech_stack or [])[:14],
+        "tech_stack": (_skills := list(tech_stack or [])[:14]),
+        "skills": _skills,      # the name /v1 and every filter use; tech_stack stays for older callers
         # Pay the employer STATED in the posting - never an estimate, never a
         # benchmark. Null on the ~74% of rows that say nothing, and the card shows
         # nothing for those rather than guessing (see compensation.py for why
@@ -7567,6 +7568,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         pin = map_pins.nearest_pin(p, co, at) if co and at is not None else None
         at = (pin["lat"], pin["lng"]) if pin else None      # one building's pin: its own roles and count
         rows = map_pins.jobs(read_db(), idx, key, co, 20, offset, at, filters) or []
+        # A shared link names one role: it comes first, wherever it stands in the list.
+        want, extra = query.get("role", [""])[0], 0
+        if offset == 0 and want.isdigit() and len(want) < 12:
+            first = map_pins.one_job(read_db(), idx, key, int(want))
+            if first:
+                rest = [r for r in rows if r["id"] != first["id"]]
+                extra = 1 if len(rest) == len(rows) else 0
+                rows = [first] + rest
         total = (pin["n"] if pin else next((x["n"] for x in p["pins"] if x["co"] == co), p["n"])) if co else p["n"]
         gate, left = None, None
         if tier != "paid":
@@ -7578,10 +7587,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             cid = self.resolve_clerk_id(self.headers.get("X-Clerk-Id", "") or "dev_admin")
             seen = len(rows)
             rows, left = self._free_visible(cid, rows, key="id", with_left=True, surface="map")
-            if left == 0 and (len(rows) < seen or total > offset + len(rows)):
+            if left == 0 and (len(rows) < seen or total > offset + len(rows) - extra):
                 gate = "signin" if tier == "anon" else "upgrade"
-        more = offset + len(rows) < total and (tier == "paid" or bool(left))
-        self.send_json({"jobs": rows, "total": total, "gate": gate, "more": more,
+        more = offset + len(rows) - extra < total and (tier == "paid" or bool(left))
+        self.send_json({"jobs": rows, "total": total, "gate": gate, "more": more, **({"extra": extra} if extra else {}),
                         **({"left": left} if left is not None else {})},
                        cache_control="private, no-store")
 

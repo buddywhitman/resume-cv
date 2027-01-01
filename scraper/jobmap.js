@@ -23,6 +23,8 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm-panel{position:absolute;right:0;top:0;bottom:0;width:min(400px,100%);background:var(--jm-surface,#fff);border-left:2px solid #14110F;display:flex;flex-direction:column;z-index:8;transform:translateX(102%);transition:transform .18s}" +
 ".jm-panel.on{transform:none}.jm-ph{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:2px solid #14110F}.jm-ph b{flex:1;font-size:15px}.jm-ph button{border:2px solid var(--jm-ink,#14110F);background:transparent;color:var(--jm-ink,#14110F);padding:4px 9px;font-weight:700;cursor:pointer}" +
 ".jm-pl{flex:1;overflow:auto;overscroll-behavior:contain;container-type:inline-size}" +
+".jm-import{display:block;margin:10px 0 2px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}" +
+".jm-it.shared{box-shadow:inset 4px 0 0 #c8ff2e}.jm-it .ic.ok{background:#c8ff2e;color:#14110F}" +
 ".jm-it{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-areas:'lg t' 'lg s' 'lg s2' 'a a';gap:3px 10px;padding:11px 14px;border-bottom:1px solid #14110F22;align-items:start}" +
 ".jm-it .lg{grid-area:lg;width:34px;height:34px;border-radius:6px;object-fit:contain;background:#fff;display:grid;place-items:center;border:1px solid #14110F22}" +
 ".jm-it .t{grid-area:t;font-weight:700;overflow-wrap:anywhere}.jm-it .s{grid-area:s;color:#6b665d;font-size:12px;overflow-wrap:anywhere}.jm-it .s2{grid-area:s2}" +
@@ -114,12 +116,14 @@ function mount(host, opts){
   function ev(name, props){ try { if (opts.track) opts.track(name, props || {}); } catch (x) {} }
   ev("map_view", { surface: "map" });
   var auth = opts.auth || { state: "anon" }, T = opts.tl || function(x){ return x; };
+  // The third answer to "What can I apply for?": a résumé or LinkedIn export, read at the first step after sign-up.
+  function importLink(){ return '<a class="jm-import" data-from="import" href="' + esc(opts.signinHref || "/feed?view=map") + '">' + esc(T("Import your résumé or LinkedIn export")) + '</a>'; }
   host.innerHTML = '<div class="jm"><div class="jm-gl"></div>' +
     '<button class="jm-sidetab" data-side-toggle aria-expanded="false" hidden>\u2630 ' + esc(T("Filters")) + '</button>' +
     '<aside class="jm-side" aria-label="' + esc(T("Map filters")) + '"><div class="jm-sh"><b>' + esc(T("Explore")) + '</b><button data-side-toggle aria-label="' + esc(T("Hide the filters panel")) + '" title="' + esc(T("Hide the filters panel")) + '">\u2039</button></div>' +
     '<div class="jm-sb"><h4>' + esc(T("Where")) + '</h4><button class="near" data-near>\u25ce ' + esc(T("Near me")) + '</button>' +
     '<h4>' + esc(T("What can I apply for?")) + '</h4><div class="r" data-g="w"></div><h4>' + esc(T("How experienced are you?")) + '</h4><div class="r" data-g="l"></div><p data-segn></p>' +
-    (auth.state === "anon" ? "" : '<div data-more></div>') +
+    (auth.state === "anon" ? importLink() : '<div data-more></div>') +
     // Signed out: the filters an account adds, shown locked with the one way to unlock them.
     (auth.state === "anon" ? '<div class="jm-lock"><div class="jm-blur" aria-hidden="true"><h4>' + esc(T("More filters")) + '</h4><div class="r">' +
       ["Field", "Your skills", "Visa sponsorship", "Posted this week"].map(function(l){ return '<span>' + esc(T(l)) + '</span>'; }).join("") +
@@ -179,7 +183,7 @@ function mount(host, opts){
     sheet.hidden = !sheetOpen; if (!sheetOpen) return;
     var at = sheet.querySelector(".gm-scroll"), top = at ? at.scrollTop : 0;
     sheet.innerHTML = '<div class="gm-scroll">' + (auth.state === "anon"
-      ? '<h4>' + esc(T("More filters")) + '</h4><p>' + esc(T("Free account. Filter by field, skills, visa and date.")) + '</p><a class="gm-go" href="' + esc(opts.signinHref || "/feed?view=map") + '">' + esc(T("Sign in")) + '</a>'
+      ? '<h4>' + esc(T("More filters")) + '</h4><p>' + esc(T("Free account. Filter by field, skills, visa and date.")) + '</p>' + importLink() + '<a class="gm-go" href="' + esc(opts.signinHref || "/feed?view=map") + '">' + esc(T("Sign in")) + '</a>'
       : moreHtml()) + '</div><div class="gm-foot"><button type="button" data-clear>' + esc(T("Clear")) + '</button><b>' + matchTotal().toLocaleString() + ' ' + esc(T("roles")) + '</b><button type="button" data-done>' + esc(T("Done")) + '</button></div>';
     sheet.querySelector(".gm-scroll").scrollTop = top;
   }
@@ -254,7 +258,7 @@ function mount(host, opts){
       map.on("move", refresh); map.on("idle", refresh); map.on("moveend", moved);   // not "render": that fires every frame while tiles stream in
       pinsP.then(function(d){
         cities = (d && d.cities) || []; setCities(); refresh(); moved();
-        if (!focus) startPosition();
+        if (!openShared() && !focus) startPosition();
       });
     });
   }
@@ -273,6 +277,14 @@ function mount(host, opts){
       if (p.state === "granted") { touched = true; locate(false); }   // the real position wins over the IP guess
       fromIp();
     }).catch(fromIp);
+  }
+  // A shared link (/map?place=&co=&role=) opens the map on that city with the role first in the list.
+  function openShared(){
+    var q = new URLSearchParams(opts.page ? location.search : ""), at = q.get("place");
+    var c = at && cities.filter(function(x){ return x.k === at; })[0];
+    if (!c) return false;
+    touched = true; map.jumpTo({ center: [c.lng, c.lat], zoom: 11 }); openPanel(c, q.get("co") || "", null, null, +q.get("role") || 0);
+    return true;
   }
   function fc(f){ return { type: "FeatureCollection", features: f }; }
   // "What can I apply for?": the counts are re-added in the browser from the segment table every city
@@ -445,20 +457,21 @@ function mount(host, opts){
     say.textContent = T("Loading roles…");
     slowT = setTimeout(function(){ say.textContent = T("Still loading, a busy city takes a moment…"); }, 4000);
   }
-  function openPanel(c, co, office, at){
+  function openPanel(c, co, office, at, role){
     ev("map_pin_open", { place: c.k, employer: !!co });
     panel.classList.add("on"); root.classList.add("pan"); plist.innerHTML = skel(); plist.setAttribute("aria-busy","true"); ptitle.textContent = (co ? co + " · " : "") + c.name;
     var st = { off: 0, done: false, busy: false }, seq = (panelSeq = (panelSeq || 0) + 1);
     function more(){
       if (st.busy || st.done) return; st.busy = true; waiting(true);
-      (opts.fetch || fetch)("/api/map/jobs?k=" + encodeURIComponent(c.k) + "&co=" + encodeURIComponent(co || "") + (at ? "&lat=" + at[1] + "&lng=" + at[0] : "") + "&offset=" + st.off + (segOn() ? "&" + filterQuery() : ""), { credentials: "same-origin" })
+      (opts.fetch || fetch)("/api/map/jobs?k=" + encodeURIComponent(c.k) + "&co=" + encodeURIComponent(co || "") + (at ? "&lat=" + at[1] + "&lng=" + at[0] : "") + (role && !st.off ? "&role=" + role : "") + "&offset=" + st.off + (segOn() ? "&" + filterQuery() : ""), { credentials: "same-origin" })
         .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
           st.busy = false; if (seq !== panelSeq) return;   // a newer pin was opened meanwhile
           waiting(false);
           var sk = plist.querySelectorAll(".jm-sk"); for (var q = 0; q < sk.length; q++) sk[q].remove(); plist.removeAttribute("aria-busy");
           if (!d) { st.done = true; if (!st.off) loadFailed(); return; }
-          d.jobs.forEach(function(j){ plist.insertAdjacentHTML("beforeend", item(j, c)); });
-          st.off += d.jobs.length;
+          d.jobs.forEach(function(j){ if (!plist.querySelector('[data-role="' + j.id + '"]')) plist.insertAdjacentHTML("beforeend", item(j, c)); });
+          if (role && !st.off) { var mark = plist.querySelector('[data-role="' + role + '"]'); if (mark) mark.classList.add("shared"); }
+          st.off += d.jobs.length - (d.extra || 0);
           if (d.total != null) ptitle.textContent = (co ? co + " · " : "") + c.name + " · " + d.total.toLocaleString();
           if (d.left != null) noteLeft(d.left);
           if (d.gate || !d.more) { st.done = true; if (d.gate && auth.state !== "paid") plist.insertAdjacentHTML("beforeend", cta(d, !st.off)); }
@@ -472,7 +485,7 @@ function mount(host, opts){
     // A failed request used to leave the panel empty, which read as "no roles here".
     function loadFailed(){
       plist.insertAdjacentHTML("beforeend", '<div class="jm-cta" role="alert"><b>' + esc(T("These roles did not load")) + '</b><br><button type="button" class="jm-retry">' + esc(T("Try again")) + '</button></div>');
-      plist.querySelector(".jm-retry").onclick = function(){ openPanel(c, co, office, at); };
+      plist.querySelector(".jm-retry").onclick = function(){ openPanel(c, co, office, at, role); };
     }
     plist.onscroll = function(){ if (plist.scrollTop + plist.clientHeight > plist.scrollHeight - 160) more(); };
     more();
@@ -480,21 +493,23 @@ function mount(host, opts){
   function skel(){ var h = ""; for (var i = 0; i < 6; i++) h += '<div class="jm-sk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'; return h; }
   var IC_FLAG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
   var IC_SHARE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>';
-  function shareRole(id, j){
-    var url = location.origin + "/go/" + id, data = { title: (j && j.role || "Job") + (j && j.co ? " at " + j.co : ""), url: url };
-    if (opts.share) { opts.share(id); return; }
-    if (navigator.share) { navigator.share(data).catch(function(){}); return; }
-    try { navigator.clipboard.writeText(url); } catch (x) {}
+  function shareRole(b){
+    var id = +b.dataset.jmshare, p = new URLSearchParams({ place: b.dataset.k, co: b.dataset.co, role: id, utm_source: "share", utm_medium: "map", utm_campaign: "role" });
+    var url = location.origin + "/map?" + p, title = b.dataset.t + " · " + b.dataset.co;
+    ev("map_role_share", { id: id });
+    if (opts.share) { opts.share(id, url, title); return; }
+    if (navigator.share) { navigator.share({ title: title, url: url }).catch(function(){}); return; }
+    try { navigator.clipboard.writeText(url).then(function(){ b.setAttribute("aria-label", T("Link copied")); b.classList.add("ok"); setTimeout(function(){ b.classList.remove("ok"); b.setAttribute("aria-label", T("Share this role")); }, 1800); }); } catch (x) {}
   }
   function item(j, c){
     var pin = places[c.k] && places[c.k].pins.filter(function(p){ return p.co === j.co; })[0];
     var top = (c.top || []).filter(function(t){ return t[0] === j.co; })[0] || [];
     var saved = auth.saved && auth.saved(j.id);
-    return '<div class="jm-it">' + logo(j.co, top[1] || (pin && pin.logo)) +
+    return '<div class="jm-it" data-role="' + j.id + '">' + logo(j.co, top[1] || (pin && pin.logo)) +
       '<div class="t">' + esc(j.role) + '</div><div class="a"><a href="/go/' + j.id + '" data-co="' + esc(j.co || "") + '" target="_blank" rel="noopener nofollow">' + esc(T("Apply")) + ' ↗</a>' +
       (auth.state !== "anon" ? '<button data-jmsave="' + j.id + '">' + esc(T(saved ? "Saved" : "Save")) + '</button>' : "") +
       (opts.report ? '<button class="ic" data-jmreport="' + j.id + '" aria-label="' + esc(T("Report role")) + '" title="' + esc(T("Report role")) + '">' + IC_FLAG + '</button>' : "") +
-      '<button class="ic" data-jmshare="' + j.id + '" aria-label="' + esc(T("Share this role")) + '" title="' + esc(T("Copy the apply link / share")) + '">' + IC_SHARE + '</button></div>' +
+      '<button class="ic" data-jmshare="' + j.id + '" data-k="' + esc(c.k) + '" data-co="' + esc(j.co || "") + '" data-t="' + esc(j.role) + '" aria-label="' + esc(T("Share this role")) + '" title="' + esc(T("Share this role")) + '">' + IC_SHARE + '</button></div>' +
       '<div class="s">' + esc(j.co) + ' · ' + esc(j.city) + ' · ' + esc(ago(j.mins)) + '</div>' +
       '<div class="s s2">' + esc(T(ARR[j.arr] || "Work type not stated")) + ' · ' + esc(T(LVL[j.type] || "Level not stated")) + '</div></div>';
   }
@@ -524,7 +539,7 @@ function mount(host, opts){
     var mf = e.target.closest("[data-more] [data-f]");
     if (mf) { var fv = mf.getAttribute("data-f").split(":"); toggle(fv[0], fv[1]); segApply(); return; }
     var rp = e.target.closest("[data-jmreport]"); if (rp) { var rid = +rp.dataset.jmreport; if (opts.report) opts.report(rid); return; }
-    var sh = e.target.closest("[data-jmshare]"); if (sh) { shareRole(+sh.dataset.jmshare); return; }
+    var sh = e.target.closest("[data-jmshare]"); if (sh) { shareRole(sh); return; }
     var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = T("Saved"); }
     if (e.target.closest("[data-upgrade]")) ev("map_upgrade_click", { tier: auth.state });
     if (e.target.closest("[data-upgrade]") && auth.upgrade) auth.upgrade();
@@ -544,7 +559,8 @@ function mount(host, opts){
     if (ap && auth.state === "free" && auth.canApply &&
         !auth.canApply(+((ap.getAttribute("href").match(/\/go\/(\d+)/) || [])[1] || 0))) { e.preventDefault(); return; }
     if (ap) ev("map_apply_click", { tier: auth.state });
-    if (e.target.closest(".jm-dock a, .jm-cta a")) ev("map_signin_click", {});
+    var si = e.target.closest(".jm-dock a, .jm-cta a, .jm-lock a, .jm-import, a.gm-in, a.gm-go");
+    if (si) ev("map_signin_click", { from: si.dataset.from || (si.closest(".jm-cta") ? "roles" : si.closest(".jm-lock, .gm-sheet") ? "filters" : si.closest(".gm-bar") ? "bar" : "map") });
   });
 
   function nearNote(msg){

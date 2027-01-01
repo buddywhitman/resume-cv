@@ -154,6 +154,24 @@ class Render(unittest.TestCase):
         self.assertEqual(len(re.findall(r"<text", svg)), 1)
 
 
+class BigMapStaysLight(unittest.TestCase):
+    """The world map carried a link per place: 2.1 MB of the page nobody with JavaScript sees."""
+
+    def test_small_places_are_one_path_and_the_big_ones_keep_their_link(self):
+        dots = [(i % 60, (i * 7) % 170, i + 1, f"City {i}", f"/map/c{i}") for i in range(M.DOTS_MAX + 1)]
+        svg = M.map_svg(dots, "t")
+        self.assertEqual(svg.count("<a href="), M.LINKED_DOTS)
+        self.assertIn(f'href="/map/c{M.DOTS_MAX}"', svg)
+        self.assertEqual(svg.count('class="mh-rest"'), 1)
+        self.assertLess(len(svg), 200_000)
+
+    def test_a_country_map_links_every_place(self):
+        dots = [(i % 60, (i * 7) % 170, i + 1, f"City {i}", f"/map/c{i}") for i in range(300)]
+        svg = M.map_svg(dots, "t")
+        self.assertEqual(svg.count("<a href="), 300)
+        self.assertNotIn("mh-rest", svg)
+
+
 class ShareImage(unittest.TestCase):
     def setUp(self):
         self.ix = M.build_index(rows())

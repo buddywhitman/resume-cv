@@ -8601,6 +8601,8 @@ var UI_PHRASES = {"We keep a copy of the text with your name and contact details
   "Report":["Signaler", "Melden", "Denunciar", "Denunciar", "Segnala", "Melden", "報告", "举报", "신고", "Пожаловаться", "إبلاغ", "Laporkan", "Báo cáo", "Bildir", "Zgłoś"],
   "Share this role":["Partager cette offre", "Stelle teilen", "Compartir oferta", "Compartilhar vaga", "Condividi offerta", "Vacature delen", "この求人を共有", "分享此职位", "이 공고 공유", "Поделиться вакансией", "شارك هذه الوظيفة", "Bagikan lowongan", "Chia sẻ vị trí này", "İlanı paylaş", "Udostępnij ofertę"],
   "Copy the apply link / share":["Copier le lien de candidature / partager", "Bewerbungslink kopieren / teilen", "Copiar el enlace de solicitud / compartir", "Copiar o link de candidatura / compartilhar", "Copia il link di candidatura / condividi", "Sollicitatielink kopiëren / delen", "応募リンクをコピー／共有", "复制申请链接 / 分享", "지원 링크 복사 / 공유", "Скопировать ссылку для отклика / поделиться", "نسخ رابط التقديم / مشاركة", "Salin tautan lamaran / bagikan", "Sao chép liên kết ứng tuyển / chia sẻ", "Başvuru bağlantısını kopyala / paylaş", "Skopiuj link do aplikacji / udostępnij"],
+  "Import your résumé or LinkedIn export":["Importer votre CV ou l'export LinkedIn", "Lebenslauf oder LinkedIn-Export importieren", "Importa tu CV o la exportación de LinkedIn", "Importe seu currículo ou a exportação do LinkedIn", "Importa il CV o l'esportazione di LinkedIn", "Importeer je cv of LinkedIn-export", "履歴書またはLinkedInのエクスポートを読み込む", "导入简历或 LinkedIn 导出文件", "이력서 또는 LinkedIn 내보내기 파일 가져오기", "Импортировать резюме или выгрузку LinkedIn", "استورد سيرتك الذاتية أو ملف تصدير LinkedIn", "Impor CV atau ekspor LinkedIn", "Nhập CV hoặc tệp xuất từ LinkedIn", "Özgeçmişinizi veya LinkedIn dışa aktarımını içe aktarın", "Zaimportuj CV lub eksport z LinkedIn"],
+  "Link copied":["Lien copié", "Link kopiert", "Enlace copiado", "Link copiado", "Link copiato", "Link gekopieerd", "リンクをコピーしました", "链接已复制", "링크를 복사했습니다", "Ссылка скопирована", "تم نسخ الرابط", "Tautan disalin", "Đã sao chép liên kết", "Bağlantı kopyalandı", "Skopiowano link"],
   "Apply link copied.":["Lien de candidature copié.", "Bewerbungslink kopiert.", "Enlace de solicitud copiado.", "Link de candidatura copiado.", "Link di candidatura copiato.", "Sollicitatielink gekopieerd.", "応募リンクをコピーしました。", "已复制申请链接。", "지원 링크를 복사했습니다.", "Ссылка для отклика скопирована.", "تم نسخ رابط التقديم.", "Tautan lamaran disalin.", "Đã sao chép liên kết ứng tuyển.", "Başvuru bağlantısı kopyalandı.", "Skopiowano link do aplikacji."],
   "Could not copy the link.":["Impossible de copier le lien.", "Link konnte nicht kopiert werden.", "No se pudo copiar el enlace.", "Não foi possível copiar o link.", "Impossibile copiare il link.", "Link kopiëren mislukt.", "リンクをコピーできませんでした。", "无法复制链接。", "링크를 복사할 수 없습니다.", "Не удалось скопировать ссылку.", "تعذّر نسخ الرابط.", "Tidak dapat menyalin tautan.", "Không thể sao chép liên kết.", "Bağlantı kopyalanamadı.", "Nie udało się skopiować linku."],
   "Skip this role":["Passer cette offre", "Stelle überspringen", "Omitir esta oferta", "Pular esta vaga", "Salta questa offerta", "Vacature overslaan", "この求人をスキップ", "跳过此职位", "이 공고 건너뛰기", "Пропустить вакансию", "تخطّي هذه الوظيفة", "Lewati lowongan ini", "Bỏ qua vị trí này", "Bu ilanı atla", "Pomiń tę ofertę"],
@@ -10567,12 +10569,13 @@ function shareBtn(j){
   return '<button type="button" class="btn sm share-btn cc-share" data-share-job="' + j.id + '" aria-label="' + esc(tl("Share this role")) + '" title="' + esc(tl("Copy the apply link / share")) + '">' +
     '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>';
 }
-function shareJob(id){
+// From the map: a link to the same spot on the public map, with the role's name for the share sheet.
+function shareJob(id, mapUrl, title){
   var j = RAW_JOBS.filter(function(d){ return d.id === id; })[0] || {};
-  var url = location.origin + "/go/" + id;
-  var data = { title: (j.role || "Job") + (j.co ? " at " + j.co : ""), text: (j.role || "A role") + (j.co ? " at " + j.co : "") + " on Employed", url: url };
+  var url = mapUrl || location.origin + "/go/" + id;
+  var data = { title: title || (j.role || "Job") + (j.co ? " at " + j.co : ""), text: (title || (j.role || "A role") + (j.co ? " at " + j.co : "")) + " on Employed", url: url };
   var copied = false;
-  function done(){ toast(tl(copied ? "Apply link copied." : "Could not copy the link.")); }
+  function done(){ toast(tl(copied ? (mapUrl ? "Link copied" : "Apply link copied.") : "Could not copy the link.")); }
   var p = null;
   try { if (navigator.clipboard && navigator.clipboard.writeText) p = navigator.clipboard.writeText(url).then(function(){ copied = true; }); } catch (e) {}
   if (!p) {
@@ -10938,7 +10941,7 @@ function mountAppMap(){
         save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); persistBookmark(id, true); $("savedN").textContent = state.savedOrder.length; toast(tl("Saved to your list")); } },
         upgrade: function(){ openPaywall("map"); },
         canApply: function(id){ return claimApply(id, "map"); } },
-      tl: tl, report: function(id){ openReportRole(id); }, share: function(id){ shareJob(id); } });
+      tl: tl, report: function(id){ openReportRole(id); }, share: shareJob });
     JM_ROOT = $("jmApp").firstChild;
   }
   if (window.JobMap) return go();
