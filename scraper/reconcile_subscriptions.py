@@ -37,6 +37,34 @@ def paid_users(conn) -> list[tuple[str, str, str]]:
         return [(r[0], r[1], r[2]) for r in cur.fetchall()]
 
 
+def past_customers(conn) -> list[str]:
+    with conn.cursor() as cur:
+        cur.execute("SELECT DISTINCT dodo_customer_id FROM users WHERE COALESCE(plan_tier, 'free') = 'free' "
+                    "AND NOT COALESCE(is_pro, FALSE) AND COALESCE(dodo_customer_id, '') <> '';")
+        return [r[0] for r in cur.fetchall()]
+
+
+def sweep_paused(conn, list_subscriptions, apply: bool) -> dict:
+    """Free accounts that paid before: note whose plan is on hold, for the app and the "paused" letter.
+    Never changes a plan."""
+    import dodo_payments
+    out = {"checked": 0, "paused": 0, "updated": 0, "errors": 0}
+    for customer_id in past_customers(conn):
+        out["checked"] += 1
+        try:
+            tier = dodo_payments.paused_tier(list_subscriptions(customer_id))
+            out["paused"] += bool(tier)
+            if apply:
+                with conn.cursor() as cur:
+                    out["updated"] += dodo_payments.save_paused(cur, customer_id, tier)
+                conn.commit()
+        except Exception as e:  # noqa: BLE001 - Dodo unreachable leaves what we knew
+            conn.rollback()
+            out["errors"] += 1
+            log.warning("paused check failed: %s", type(e).__name__)
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="write changes (default: dry run)")
@@ -84,6 +112,11 @@ def main(argv=None) -> int:
         except Exception as e:
             report["errors"].append({"clerk_id": clerk_id, "error": str(e)[:200]})
 
+    conn = dashboard.db_pool.getconn()
+    try:
+        report["paused"] = sweep_paused(conn, dodo_payments.list_subscriptions, args.apply)
+    finally:
+        dashboard.db_pool.putconn(conn)
     print(json.dumps(report, indent=2))
     return 0 if not report["errors"] else 1
 

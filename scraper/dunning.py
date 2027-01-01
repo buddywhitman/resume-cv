@@ -15,7 +15,8 @@ from datetime import datetime
 log = logging.getLogger("job_scraper.dunning")
 
 EVENTS = ("subscription.past_due", "subscription.on_hold")
-SETTINGS_HINT = "your Plan settings in the app at jobs.guaqai.me"
+BASE = "https://jobs.guaqai.me"
+OPEN_BILLING = f"{BASE}/?billing=1"         # opens the billing portal once signed in; does not expire
 
 
 def _day(value) -> str:
@@ -26,22 +27,25 @@ def _day(value) -> str:
         return ""
 
 
-def message(event_type: str, data: dict, portal_url: str = "") -> tuple[str, str] | None:
-    """(title, body) for an event that needs one, else None."""
-    way = (f"Update your card here (the link works for 24 hours): {portal_url}"
-           if portal_url else f"Update your card in {SETTINGS_HINT}.")
+def message(event_type: str, data: dict) -> tuple[str, str, str] | None:
+    """(subject, text, button) for an event that needs one, else None. In India nearly every failed
+    renewal is a UPI AutoPay mandate the customer switched off, so "update your card" meant nothing."""
+    data = data or {}
+    india = str((data.get("billing") or {}).get("country") or "").upper() == "IN"
+    cause = ("This usually means UPI AutoPay was switched off in your UPI app, or the bank declined it."
+             if india else "The bank declined it, or the card has changed.")
     if event_type == "subscription.past_due":
-        until = _day((data or {}).get("past_due_ends_at"))
-        keep = (f"You keep your paid access until {until}." if until
-                else "You keep your paid access for now.")
+        until = _day(data.get("past_due_ends_at"))
+        keep = f"You keep your paid access until {until}." if until else "You keep your paid access for now."
         return ("Your Employed renewal payment did not go through",
-                f"We could not charge your card for this renewal. {keep} We will try again; "
-                f"if the card is the problem, fixing it now avoids an interruption.\n\n{way}")
+                f"We could not take the payment for this renewal. {cause} {keep} Add a payment method to avoid an "
+                "interruption.", "Update payment method")
     if event_type == "subscription.on_hold":
-        return ("Your Employed subscription is on hold",
-                "The renewal payment still has not gone through, so your paid features are "
-                "paused. Your account and saved roles are untouched. Update your payment "
-                f"method and access returns once the charge succeeds.\n\n{way}")
+        return ("Your Employed plan is paused",
+                f"The renewal payment did not go through, so your paid features are off. {cause} Your account, saved "
+                "roles and tracker are untouched. Add a payment method and access returns as soon as the payment "
+                "succeeds. If you meant to stop, there is nothing to do: a paused plan is not charged again.",
+                "Turn it back on")
     return None
 
 
@@ -65,11 +69,25 @@ def notify(ident: dict, evt: dict, portal=None, send=None) -> str:
                 url = portal(ident["customer_id"]) or ""
             except Exception as e:  # the email is still worth sending without the link
                 log.warning("dunning: no portal link for %s: %s", ident.get("customer_id"), e)
-        msg = message(ident["type"], data, url)
-        import user_notify
-        out = user_notify.deliver(email, None, msg[0], msg[1], send_email=send)
-        log.info("dunning %s sub=%s email=%s", ident["type"], ident.get("subscription_id"), out["email"])
-        return "sent" if out["email"] == "sent" else "failed"
+        subject, body, button = message(ident["type"], data)
+        import digest
+        import mail_budget
+        more = ("Link expired? Open billing from your account", OPEN_BILLING) if url else None
+        page = digest.letter_html(subject, body, [], (button, url or OPEN_BILLING), ("Help with billing", f"{BASE}/support"),
+                                  more, "About your Employed subscription.", mail_budget.POSTAL)
+        text = "\n\n".join(filter(None, [subject, body, f"{button}: {url or OPEN_BILLING}",
+                                         f"{more[0]}: {more[1]}" if more else "", mail_budget.POSTAL]))
+        if send is None:
+            import email_alerts
+            send = email_alerts.send
+        try:
+            send(email, subject, text, page)
+            out = "sent"
+        except Exception as e:  # provider down or the address bounces
+            log.warning("dunning email failed: %s", e)
+            out = "failed"
+        log.info("dunning %s sub=%s email=%s", ident["type"], ident.get("subscription_id"), out)
+        return out
     except Exception as e:
         log.warning("dunning failed: %s", e)
         return "failed"

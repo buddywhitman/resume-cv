@@ -1915,6 +1915,7 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 .gradrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .gradrow select{border:var(--bd);background:var(--surface);color:var(--text);
                 padding:12px;font-weight:700;font-size:var(--fs-14);min-width:130px}
+.pay-paused{border:2px solid var(--line);padding:14px 16px;margin-top:16px}.pay-paused[hidden]{display:none}.pay-paused p{margin:0 0 12px}
 .pricegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}
 
 /* Changelog: a scrollable list of releases, each opening its notes. */

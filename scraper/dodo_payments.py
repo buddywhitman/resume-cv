@@ -190,7 +190,7 @@ OFFERED_INTERVALS = ("monthly", "annual")
 PLAN_FEATURES = {
     "free": ["Your top 15 matches, 10 applications a day", "Eligibility filters",
              "Save and track applications"],
-    "pro": ["Every role you're eligible for - no 10-match cap",
+    "pro": ["Every role you're eligible for, not just the top 15",
             "Alerts for any company, not just your list - notified the moment they post",
             "API access (500 calls a day)", "Everything in Free"],
     "ultimate": ["Everything in Pro", "Referral contacts at the company, for any role",
@@ -534,6 +534,24 @@ def entitlement_from_subscriptions(subs: list) -> tuple[str, str]:
         if rank.get(tier, 0) > rank.get(best, 0):
             best, best_sub = tier, s.get("subscription_id", "")
     return best, best_sub
+
+
+def paused_tier(subs: list) -> str:
+    """The plan waiting on a payment method ("pro", "ultimate"), or "" when access is on or nothing is on hold.
+
+    In India this is nearly always UPI AutoPay switched off in the customer's own UPI app. Dodo does not
+    charge a subscription on hold again; the customer restarts it in the billing portal."""
+    if entitlement_from_subscriptions(subs)[0] != "free":
+        return ""
+    return entitlement_from_subscriptions([{**s, "status": "active"} for s in subs or []
+                                           if str(s.get("status", "")).lower() == "on_hold"])[0].replace("free", "")
+
+
+def save_paused(cur, customer_id: str, tier: str) -> bool:
+    """Remember it on the account; the date is when it began. True when that changed something."""
+    cur.execute("UPDATE users SET paused_tier = NULLIF(%s, ''), paused_at = CASE WHEN %s = '' THEN NULL ELSE NOW() END "
+                "WHERE dodo_customer_id = %s AND COALESCE(paused_tier, '') <> %s;", (tier, tier, customer_id, tier))
+    return cur.rowcount > 0
 
 
 def get_payment(payment_id: str) -> dict:

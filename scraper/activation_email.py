@@ -2,6 +2,7 @@
 
 Everyone with an account, free or paid, except people in an organisation workspace. At most one of:
 
+* "paused"       their paid plan is on hold because the renewal failed: how to turn it back on.
 * "tracker"      roles they saved or opened are still open. Weekly at most, shared with the reminders.
 * "limit"        free, applying, and past what the free plan shows or allows: what Pro opens.
 * "profile"      made an account, never said what they look for.
@@ -45,9 +46,11 @@ WEEK = timedelta(days=7)
 DORMANT = timedelta(days=14)
 DORMANT_GAP = timedelta(days=21)
 LIMIT_GAP = timedelta(days=30)
-MAX_SENDS = {"limit": 2, "profile": 2, "first_apply": 2, "new": 2, "dormant": 4}
-ORDER = ("tracker", "limit", "profile", "first_apply", "new", "dormant", "weekly")
-CATEGORY = {"tracker": "reminders", "limit": "campaign"}        # the rest: "digest"
+PAUSED_AFTER = timedelta(days=3)        # dunning.py already wrote on the day
+PAUSED_GAP = timedelta(days=14)
+MAX_SENDS = {"paused": 2, "limit": 2, "profile": 2, "first_apply": 2, "new": 2, "dormant": 4}
+ORDER = ("paused", "tracker", "limit", "profile", "first_apply", "new", "dormant", "weekly")
+CATEGORY = {"tracker": "reminders", "limit": "campaign", "paused": "campaign"}        # the rest: "digest"
 TURN_OFF = {"reminders": "Turn off reminders", "campaign": "Turn off offers and news", "digest": "Turn off role emails"}
 ROLES = {"first_apply": 3}              # 5 otherwise
 APPLYING = 3                            # roles opened in one day by someone who is really applying
@@ -63,7 +66,8 @@ SELECT u.clerk_id, u.email, COALESCE(u.plan_tier, 'free'), u.created_at, COALESC
                   WHERE e.clerk_id = u.clerk_id AND e.created_at > %(now)s - INTERVAL '30 days'
                   GROUP BY (e.created_at AT TIME ZONE 'UTC')::date) d), 0),
        COALESCE((SELECT f.max_exact FROM feed_daily f WHERE f.clerk_id = u.clerk_id AND f.max_exact IS NOT NULL
-                  ORDER BY f.day DESC LIMIT 1), 0)
+                  ORDER BY f.day DESC LIMIT 1), 0),
+       COALESCE(u.paused_tier, ''), u.paused_at
 FROM users u LEFT JOIN user_preferences p ON p.user_id = u.id
 WHERE u.clerk_id NOT LIKE 'deleted-%%' AND COALESCE(u.is_suspended, FALSE) = FALSE
   AND u.merged_into IS NULL AND u.email LIKE '%%@%%' AND u.email NOT LIKE '%%.local'
@@ -91,6 +95,8 @@ class Account(NamedTuple):
     applied: bool                       # ever opened a role, or told us they applied
     busiest: int                        # most different roles opened in one day, last 30 days
     matches: int                        # exact matches the last time they opened their feed
+    paused: str = ""                    # the paid plan on hold, if any
+    paused_at: datetime | None = None
 
 
 def letter(now: datetime, a: Account, p: mail_budget.Person, kept: int) -> str:
@@ -103,6 +109,8 @@ def letter(now: datetime, a: Account, p: mail_budget.Person, kept: int) -> str:
         last = p.last(kind)
         return p.count(kind) < MAX_SENDS[kind] and (not last or now - last >= gap)
 
+    if a.plan == "free" and a.paused and a.paused_at and now - a.paused_at >= PAUSED_AFTER and may("paused", PAUSED_GAP):
+        return "paused"
     told = p.last("tracker", "reminder")
     if kept and quiet >= IDLE and (not told or now - told >= WEEK):
         return "tracker"
@@ -146,6 +154,13 @@ def render(kind: str, roles: list[dict], a: Account, kept: int = 0, again: bool 
                 f"You opened {free_reveals.APPLY_LIMIT} roles in one day, the most the free plan allows. "
         intro += "Pro shows every role you are eligible for, with no daily limit on applications."
         cta, more = ("See what Pro opens", f"{base}/?plans=1&{utm}"), ("Back to your matches", f"{base}/feed?{utm}")
+    elif kind == "paused":
+        plan = a.paused.title()
+        subject = f"Your {plan} plan is paused"
+        intro = (f"The last renewal did not go through, so your {plan} features are off. Often this means UPI AutoPay was "
+                 "switched off in your UPI app, or the bank declined it. Your profile, saved roles and tracker are as you "
+                 "left them. If you meant to stop, there is nothing to do: a paused plan is not charged again.")
+        cta, more = (f"Turn {plan} back on", f"{base}/?billing=1&{utm}"), ("Compare plans", f"{base}/?plans=1&{utm}")
     elif kind == "profile":
         subject = "Tell us what you are looking for"
         intro = ("You made an account but have not set up your profile yet. Add your field, your experience and where you "
@@ -198,7 +213,7 @@ def due_letters(cur, now: datetime) -> list[tuple]:
 def roles_for(kind: str, a: Account, kept: list[dict], p: mail_budget.Person, feed, now: datetime) -> list[dict] | None:
     """The roles in this letter; None when the letter is not worth sending without them."""
     n = ROLES.get(kind, 5)
-    if kind in ("limit", "profile"):
+    if kind in ("paused", "limit", "profile"):
         return []
     if kind == "tracker":               # theirs first; new matches only to fill a short list
         ids = {r["id"] for r in kept}
