@@ -161,6 +161,28 @@ class _Vocab:
     def has(self, v):
         return self.codes is not None and v in self.codes
 
+    def find(self, wanted) -> np.ndarray:
+        """The codes of `wanted`. An append-only vocabulary has no lookup dict (append_only), and walking its
+        350,000 strings took 16 ms, four times for one map page: this looks the strings up by checksum (8 bytes each)
+        and compares only the few that share one."""
+        if self.codes is not None:
+            return np.array(sorted({self.codes[v] for v in wanted if v in self.codes}), dtype=np.int64)
+        import zlib
+        n, kept = len(self.values), self.memo("by_sum")
+        made = kept.get("at")
+        if made is None or n - made[0] > 5000:         # new strings are appended; the few since are walked below
+            sums = np.fromiter((zlib.crc32(v.encode("utf-8", "surrogatepass")) for v in self.values[:n]), np.uint32, n)
+            order = np.argsort(sums, kind="stable").astype(np.int32)
+            made = kept["at"] = (n, sums[order], order)
+        upto, sums, order = made
+        want = {v for v in wanted if isinstance(v, str)}
+        out = [c for c in range(upto, n) if self.values[c] in want]
+        for v in want:
+            s = np.uint32(zlib.crc32(v.encode("utf-8", "surrogatepass")))
+            a, b = np.searchsorted(sums, s, "left"), np.searchsorted(sums, s, "right")
+            out += [int(c) for c in order[a:b] if self.values[c] == v]
+        return np.array(sorted(out), dtype=np.int64)
+
     def mask(self, wanted) -> np.ndarray:
         """Boolean table over the vocabulary: True for the codes of `wanted`."""
         t = np.zeros(len(self.values) + 1, dtype=bool)

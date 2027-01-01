@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (217; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (218; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -159,6 +159,7 @@ Every variable the code reads (217; 73 explained nowhere else yet). Defaults are
 | `OPENAI_APPS_CHALLENGE` | "" | dashboard.py | docs/mcp-connector.md |
 | `ORACLE_MIN_INTERVAL` | "0.5" | scraper.py | docs/ingestion.md |
 | `OVERPASS_URL` | ""; "https://overpass-api.de/api/interpreter" | scripts/maintenance/fetch_osm_city_offices.py, scripts/maintenance/fetch_osm_offices.py, scripts/maintenance/fetch_osm_techparks.py | - |
+| `PAGE_LISTS_DIR` | (none) | dashboard.py | docs/dashboard.md |
 | `PLAYWRIGHT_CONCURRENCY` | "4" | scraper.py | - |
 | `POSITION_SWAP_RATE` | "0" | position_swap.py | docs/evidencerank.md |
 | `POSTHOG_APP_HOST` | "https://us.posthog.com" | account_deletion.py | - |

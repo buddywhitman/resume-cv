@@ -140,6 +140,71 @@ class Parity(unittest.TestCase):
                         self.assertEqual(a[k], b[k], k)
                     self.assertEqual(sorted(n for _c, n in a["top"]), sorted(n for _c, n in b["top"]))
                     self.assertAlmostEqual(a["seen"].timestamp(), b["seen"].timestamp(), delta=1)
+                    if spec["kind"] == "company":
+                        self.assertEqual((a["opened_7d"], a["closed_7d"]), (b["opened_7d"], b["closed_7d"]))
+                        self.assertEqual(sorted(a["places"]), sorted(b["places"]))
+                        self.assertEqual(sorted(a["fields"]), sorted(b["fields"]))
+                        self.assertTrue(a["places"])
+
+    def test_listed_roles_kept_in_memory_are_the_ones_postgres_gives(self):
+        asked = []
+        with self.conn.cursor() as cur:
+            def fetch(ids):
+                asked.append(list(ids))
+                return job_hubs.ListedRows.read(cur, ids)
+            listed = job_hubs.ListedRows(fetch)
+            for spec in SPECS:
+                a = job_hubs.page_data(cur, spec, self.ix, listed)
+                if a["n"]:
+                    self.assertEqual(a["rows"], job_hubs.page_data(cur, spec)["rows"], spec)
+            n = len(asked)
+            for spec in SPECS:
+                job_hubs.page_data(cur, spec, self.ix, listed)
+        self.assertEqual(len(asked), n, "the second visit asks for nothing")
+        self.assertEqual(len({i for ids in asked for i in ids}), sum(map(len, asked)), "and no role is asked for twice")
+
+    def test_now_shows_the_same_roles(self):
+        import instant_feed
+        with self.conn.cursor() as cur:
+            shown = 0
+            for scope, city, field, early in (("india", "Bengaluru", "", True), ("india", "Pune", "software", False), ("de", "Berlin", "", False),
+                                              ("india", None, "data", True), (None, None, "", True)):
+                a = instant_feed.fetch(cur, scope, city, field, early, self.ix)
+                self.assertEqual(a, instant_feed.fetch(cur, scope, city, field, early), (scope, city, field, early))
+                shown += sum(len(r) for _h, r in a)
+            self.assertGreater(shown, 20)
+        self.conn.rollback()
+
+    def test_the_counts_on_the_chips(self):
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT LOWER(COALESCE(employment_type,'full_time')), LOWER(COALESCE(role_type,'')), COUNT(*)"
+                        " FROM jobs WHERE is_active GROUP BY 1, 2")
+            want = {(a, b): n for a, b, n in cur.fetchall()}
+            got = {}
+            for a, b, n in live_query.employment_counts(self.ix):
+                got[a, b] = got.get((a, b), 0) + n
+            self.assertEqual(got, want)
+            cur.execute("SELECT COUNT(*) FILTER (WHERE is_aggregator IS NOT TRUE), COUNT(*) FILTER (WHERE is_aggregator) FROM jobs WHERE is_active")
+            n = live_query.source_counts(self.ix)
+            self.assertEqual((n[0], sum(n[1:])), cur.fetchone())
+
+    def test_employer_names_as_they_are_typed(self):
+        with self.conn.cursor() as cur:
+            for q in ("ac", "ACM", "o", "citadel", "llp", "zzz"):
+                cur.execute("SELECT company FROM jobs WHERE is_active AND company ILIKE %s GROUP BY company", (f"%{q}%",))
+                self.assertEqual(sorted(live_query.companies_like(self.ix, q, 10_000)), sorted(r[0] for r in cur.fetchall()), q)
+
+    def test_a_string_is_found_by_checksum_as_by_a_walk(self):
+        v = feed_index._Vocab()
+        for i in range(300):
+            v.code(f"place {i}")
+        v.append_only()
+        for x in ("place 5", "place 5", "late"):            # append-only: the same string can have two codes
+            v.code(x)
+        for want in (["place 5", "late", "nowhere", None], [], ["place 299"]):
+            self.assertEqual(v.find(want).tolist(), np.flatnonzero(v.mask(want)).tolist())
+        v.code("after")
+        self.assertEqual(v.find(["after"]).tolist(), [303])
 
     def test_the_headline_numbers(self):
         with self.conn.cursor() as cur:

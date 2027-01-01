@@ -60,6 +60,7 @@ INTEGRATION_MODULES = [
     "test_feed_integrity_e2e",
     "test_private_markets_db",
     "test_live_query_parity",
+    "test_pages_answer_from_memory_e2e",
     "test_corpus_archive",
     "test_demo_links",
     "test_schema_locks",
