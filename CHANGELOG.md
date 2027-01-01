@@ -4,53 +4,46 @@ Every production release, newest first. Generated from each promotion pull reque
 
 ## [1.9.5] - 2027-01-01
 
-**Feed: field filter on the free plan; count people, not bots, as Apply**
+**A field for every kind of work, free for everyone**
 
-Released 2027-01-01. 17 new feature(s), 9 bug fix(es).
+Pick from 720 fields and specialities, on any plan. Remote, hybrid and country details now come from the employer's own answer more often, so more of what you see is open to you.
 
 ### Features
 
-- **Feed: field filter on the free plan; count people, not bots, as Apply clicks**
-- **Employers: scope team access and collect independent interview notes**
-- **Coverage: 42 employers in thin fields, titles in ten more languages**
-- **Onboarding: type a job to find its field**
-- **Feed: a field and speciality for every niche, 236 to 720 categories**
-- **Api: filter by skills, and report nightly maintenance steps**
-- **Ops: prepare a demo from a prospect's document, and open investor demos on their companies**
-- **Billing: tell people why a renewal failed and let them turn the plan back on**
-- **Emails: a letter for each kind of quiet account, from one daily budget over Brevo and Resend**
-- **Api: say what the hiring numbers do and do not show on every answer**
-- **Tracker: ask "Did you apply?" when someone comes back from the employer's page**
-- **Connector: quote the employer's visa sentence, and name what works on a free account**
-- **Gov: official vacancy figures beside ours on the Evidence tab**
-- **Skills: read SGLang, DeepSpeed, Slurm and other AI-serving tools**
-- **Markets: Name and Evidence pages**
-- **Markets: Brief, with the postings behind every number**
-- **Datasets: a finished day never changes, and says what we knew then**
+- **720 fields and specialities** — up from 236, with a new area for farming, environment and natural resources. You can pick dairy farming, intensive care nursing or sign language interpreting and get those roles.
+- **Field filter on the free plan** — filter your matches by field without paying. Free lists still show your top 15.
+- **Type a job to find its field** — when you set up your profile, type "cabin crew" or "boulanger" and the matching fields appear.
+- **"Did you apply?" when you come back** — returning from an employer's page brings up one quick question, so your tracker stays right.
+- **Turn a paused plan back on** — if a renewal fails, we tell you the likely reason, and you can restart the plan from your profile.
+- **Public markets workspace** — paste up to 50 tickers or employers and see what changed, with the postings behind each number.
+- **Official vacancy figures** — the government workspace shows published figures for the US, Canada and 31 European countries beside ours.
+- **Access by role for hiring teams** — an admin chooses which roles each person sees, and interviewers see each other's notes only after writing their own.
 
 ### Bug fixes
 
-- **Ingest: keep what a slow Workday board already answered**
-- **Tags: use the employer's own remote, hybrid or on-site answer**
-- **Tags: a medical specialty in a title is not a doctor, and a hundred titles to keep it so**
-- **Feed: give roles without a country their place, and keep cleared roles for people who can be cleared**
-- **Ops: open each console view on its main panel, and fit it on a phone**
-- **Tagging: read which country a "Remote" role is open to, and stop filing every title at an AI company under AI**
-- **Tagging: clearance, office days, trade training and misfiled titles**
-- **Ingest: keep every place a posting lists**
-- **Lighter blog list, quieter restarts, and honest words for small towns**
+- **Hybrid jobs shown as remote** — many office and hybrid roles were listed as remote. We now use the employer's own answer where their system gives one.
+- **Remote roles limited to one country** — roles open only to people in the US or the Philippines, for example, reached everyone. New roles are read for this as they arrive, and stored ones a few hundred a day.
+- **Jobs open in several places** — we kept only the first place, so a role in San Francisco and Bengaluru never showed up in India.
+- **Roles without a country** — about 61,000 had none and could be missed. Most places such as "USA VA Arlington" are now read.
+- **Security clearance** — people who cannot hold a clearance were shown roles that need one.
+- **Roles in the wrong field** — a cardiology nurse was filed as a cardiologist, and client managers at AI companies as AI roles.
+- **Large employers that stopped updating** — some, such as Applied Materials and T-Mobile, had brought in no new roles since about 10 December. Their boards are now read in parts, so new roles can come in again.
 
 ### Improvements
 
-- **Every public page, link and filter answers from memory**
-- **Feed: answer the one-value filter addresses from memory**
-- **Web: serve our fonts ourselves instead of from Google**
-- **Feed: halve feed engine time, stop the landing page jumping on desktop**
-- **Scraper: tag only the postings we do not hold yet**
+- **Quicker lists and pages** — the feed, map pages, employer search and saved links answer from memory.
+- **A steadier home page** — the page no longer jumps while it loads on a computer, and its fonts come from us instead of Google.
+- **42 more employers in fields that had few roles** — childcare, museums, mining, farming and others, and job titles in ten more languages find their field.
+- **Emails that fit where you are** — one reminder at most, such as a saved role that is still open. You can switch them off.
+- **Skills filter for the API and assistants** — search by skill, and read the employer's own sentence on visas.
 
 ### Under the hood
 
-- **Targets: automated monthly maintenance (16659 targets)**
+- **Apply clicks count people, not bots.**
+- **Dataset days are final once written; revisions are listed beside them.**
+- **Nightly maintenance reports each step to the logs.**
+- **The ops console opens each view on its main panel and can prepare a demo from a prospect's document.**
+- **A new server waits for its page lists before it takes over from the old one.**
 
 ## [1.9.4] - 2026-12-30
 

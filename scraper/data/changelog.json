@@ -4,141 +4,113 @@
   {
    "version": "1.9.5",
    "date": "2027-01-01",
-   "title": "Feed: field filter on the free plan; count people, not bots, as Apply",
-   "summary": "Released 2027-01-01. 17 new feature(s), 9 bug fix(es).",
+   "title": "A field for every kind of work, free for everyone",
+   "summary": "Pick from 720 fields and specialities, on any plan. Remote, hybrid and country details now come from the employer's own answer more often, so more of what you see is open to you.",
    "features": [
     {
-     "t": "Feed: field filter on the free plan; count people, not bots, as Apply clicks",
-     "d": ""
+     "t": "720 fields and specialities",
+     "d": "up from 236, with a new area for farming, environment and natural resources. You can pick dairy farming, intensive care nursing or sign language interpreting and get those roles."
     },
     {
-     "t": "Employers: scope team access and collect independent interview notes",
-     "d": ""
+     "t": "Field filter on the free plan",
+     "d": "filter your matches by field without paying. Free lists still show your top 15."
     },
     {
-     "t": "Coverage: 42 employers in thin fields, titles in ten more languages",
-     "d": ""
+     "t": "Type a job to find its field",
+     "d": "when you set up your profile, type \"cabin crew\" or \"boulanger\" and the matching fields appear."
     },
     {
-     "t": "Onboarding: type a job to find its field",
-     "d": ""
+     "t": "\"Did you apply?\" when you come back",
+     "d": "returning from an employer's page brings up one quick question, so your tracker stays right."
     },
     {
-     "t": "Feed: a field and speciality for every niche, 236 to 720 categories",
-     "d": ""
+     "t": "Turn a paused plan back on",
+     "d": "if a renewal fails, we tell you the likely reason, and you can restart the plan from your profile."
     },
     {
-     "t": "Api: filter by skills, and report nightly maintenance steps",
-     "d": ""
+     "t": "Public markets workspace",
+     "d": "paste up to 50 tickers or employers and see what changed, with the postings behind each number."
     },
     {
-     "t": "Ops: prepare a demo from a prospect's document, and open investor demos on their companies",
-     "d": ""
+     "t": "Official vacancy figures",
+     "d": "the government workspace shows published figures for the US, Canada and 31 European countries beside ours."
     },
     {
-     "t": "Billing: tell people why a renewal failed and let them turn the plan back on",
-     "d": ""
-    },
-    {
-     "t": "Emails: a letter for each kind of quiet account, from one daily budget over Brevo and Resend",
-     "d": ""
-    },
-    {
-     "t": "Api: say what the hiring numbers do and do not show on every answer",
-     "d": ""
-    },
-    {
-     "t": "Tracker: ask \"Did you apply?\" when someone comes back from the employer's page",
-     "d": ""
-    },
-    {
-     "t": "Connector: quote the employer's visa sentence, and name what works on a free account",
-     "d": ""
-    },
-    {
-     "t": "Gov: official vacancy figures beside ours on the Evidence tab",
-     "d": ""
-    },
-    {
-     "t": "Skills: read SGLang, DeepSpeed, Slurm and other AI-serving tools",
-     "d": ""
-    },
-    {
-     "t": "Markets: Name and Evidence pages",
-     "d": ""
-    },
-    {
-     "t": "Markets: Brief, with the postings behind every number",
-     "d": ""
-    },
-    {
-     "t": "Datasets: a finished day never changes, and says what we knew then",
-     "d": ""
+     "t": "Access by role for hiring teams",
+     "d": "an admin chooses which roles each person sees, and interviewers see each other's notes only after writing their own."
     }
    ],
    "fixes": [
     {
-     "t": "Ingest: keep what a slow Workday board already answered",
-     "d": ""
+     "t": "Hybrid jobs shown as remote",
+     "d": "many office and hybrid roles were listed as remote. We now use the employer's own answer where their system gives one."
     },
     {
-     "t": "Tags: use the employer's own remote, hybrid or on-site answer",
-     "d": ""
+     "t": "Remote roles limited to one country",
+     "d": "roles open only to people in the US or the Philippines, for example, reached everyone. New roles are read for this as they arrive, and stored ones a few hundred a day."
     },
     {
-     "t": "Tags: a medical specialty in a title is not a doctor, and a hundred titles to keep it so",
-     "d": ""
+     "t": "Jobs open in several places",
+     "d": "we kept only the first place, so a role in San Francisco and Bengaluru never showed up in India."
     },
     {
-     "t": "Feed: give roles without a country their place, and keep cleared roles for people who can be cleared",
-     "d": ""
+     "t": "Roles without a country",
+     "d": "about 61,000 had none and could be missed. Most places such as \"USA VA Arlington\" are now read."
     },
     {
-     "t": "Ops: open each console view on its main panel, and fit it on a phone",
-     "d": ""
+     "t": "Security clearance",
+     "d": "people who cannot hold a clearance were shown roles that need one."
     },
     {
-     "t": "Tagging: read which country a \"Remote\" role is open to, and stop filing every title at an AI company under AI",
-     "d": ""
+     "t": "Roles in the wrong field",
+     "d": "a cardiology nurse was filed as a cardiologist, and client managers at AI companies as AI roles."
     },
     {
-     "t": "Tagging: clearance, office days, trade training and misfiled titles",
-     "d": ""
-    },
-    {
-     "t": "Ingest: keep every place a posting lists",
-     "d": ""
-    },
-    {
-     "t": "Lighter blog list, quieter restarts, and honest words for small towns",
-     "d": ""
+     "t": "Large employers that stopped updating",
+     "d": "some, such as Applied Materials and T-Mobile, had brought in no new roles since about 10 December. Their boards are now read in parts, so new roles can come in again."
     }
    ],
    "improvements": [
     {
-     "t": "Every public page, link and filter answers from memory",
-     "d": ""
+     "t": "Quicker lists and pages",
+     "d": "the feed, map pages, employer search and saved links answer from memory."
     },
     {
-     "t": "Feed: answer the one-value filter addresses from memory",
-     "d": ""
+     "t": "A steadier home page",
+     "d": "the page no longer jumps while it loads on a computer, and its fonts come from us instead of Google."
     },
     {
-     "t": "Web: serve our fonts ourselves instead of from Google",
-     "d": ""
+     "t": "42 more employers in fields that had few roles",
+     "d": "childcare, museums, mining, farming and others, and job titles in ten more languages find their field."
     },
     {
-     "t": "Feed: halve feed engine time, stop the landing page jumping on desktop",
-     "d": ""
+     "t": "Emails that fit where you are",
+     "d": "one reminder at most, such as a saved role that is still open. You can switch them off."
     },
     {
-     "t": "Scraper: tag only the postings we do not hold yet",
-     "d": ""
+     "t": "Skills filter for the API and assistants",
+     "d": "search by skill, and read the employer's own sentence on visas."
     }
    ],
    "internal": [
     {
-     "t": "Targets: automated monthly maintenance (16659 targets)",
+     "t": "Apply clicks count people, not bots.",
+     "d": ""
+    },
+    {
+     "t": "Dataset days are final once written; revisions are listed beside them.",
+     "d": ""
+    },
+    {
+     "t": "Nightly maintenance reports each step to the logs.",
+     "d": ""
+    },
+    {
+     "t": "The ops console opens each view on its main panel and can prepare a demo from a prospect's document.",
+     "d": ""
+    },
+    {
+     "t": "A new server waits for its page lists before it takes over from the old one.",
      "d": ""
     }
    ]
