@@ -103,6 +103,12 @@ class Board(unittest.TestCase):
         (_, scope, scopes, guessed), _ = self.reread("Pune, India", "Pune, India", scope="us", guessed=True)
         self.assertEqual((scope, scopes, guessed), ("india", ["india"], False))
 
+    def test_the_boards_workplace_type_replaces_an_older_one(self):
+        for stored, says in (("New York, NY (Remote)", "New York, NY (Hybrid)"), ("New York, NY", "New York, NY (On-site)"),
+                             ("New York, NY (Remote)", "New York, NY (Hybrid); Boston, MA"), ("New York, NY (Hybrid)", "New York, NY")):
+            (place, scope, _, _), written = self.reread(stored, says)
+            self.assertEqual((place, scope, written), (says, "us", True), stored)
+
     def test_what_this_read_just_inserted_is_not_closed(self):
         start = dt.datetime.now(UTC) - dt.timedelta(minutes=1)
         with self.db.conn.cursor() as cur:

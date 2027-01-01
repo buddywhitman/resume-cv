@@ -5961,6 +5961,9 @@ CARD_COLUMNS = ("id, target_id, company, title, url, location, job_id, posted_at
                 "is_aggregator, last_seen_at").split(", ")
 
 
+_MODE_MARK_RE = re.compile(r" \((?:Hybrid|On-site)\)")
+
+
 def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -> dict:
     """One feed card from a jobs row (CARD_COLUMNS, in that order) and its place in the feed
     (`meta`: rank, tier, exact, band, why). Shared by the SQL feed and the in-memory index, so a
@@ -6100,6 +6103,9 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
             # isn't there. Reported: "not specified" showing on cards where nothing
             # was actually known. Whitespace is honest here; a fabricated label is not.
             mode = None
+    if mode and location:
+        # "Austin, TX (Hybrid)" carries the board's workplace type (hierarchical_tagger.with_workplace); the card shows it as the mode.
+        location = _MODE_MARK_RE.sub("", location)
 
     # "New grad" is its own kind, not a flavour of full-time. It is the single most
     # requested filter for this platform's core audience, and collapsing it into

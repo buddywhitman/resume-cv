@@ -131,7 +131,7 @@ class FieldFromTheDescription(unittest.TestCase):
                             "Commission Analyst": "business/sales/sales_ops", "APAC Tax Lead": "finance/tax",
                             "Biosecurity Policy Lead": "public/policy", "Head of APAC Recruiting": "people/recruiting",
                             "Safeguards Enforcement Analyst, Elections": "operations", "Leak Division Manager": "",
-                            "Marketplaces Assistant": "", "Project Management Intern": ""}.items():
+                            "Marketplaces Assistant": "", "Project Management Intern": "product/program"}.items():
             self.assertEqual(taxonomy.classify_category(title, self.ABOUT), path, title)
 
     def test_a_data_warehouse_is_not_a_building(self):

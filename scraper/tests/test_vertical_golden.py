@@ -158,6 +158,23 @@ class VerticalGolden(unittest.TestCase):
                 ("Chef de Partie", "hospitality/fnb"), ("Chef de cuisine", "hospitality/fnb"), ("Head Chef", "hospitality/fnb")):
             self.assertEqual(classify_category(title), want, title)
 
+    def test_everyday_titles_that_had_no_category(self):
+        """The commonest of the 2,767 untagged titles among 15,913 from 260 boards: a role with no category reaches nobody."""
+        from taxonomy import classify_category
+        for title, want in (
+                ("Infirmier Diplômé d'Etat - Cardiologie (H/F)", "healthcare/nursing"), ("Aide-soignant - Réanimation (H/F)", "healthcare/nursing"),
+                ("Pflegefachkraft Forensische Psychiatrie (m/w/d)", "healthcare/nursing"), ("Facharzt forensisch-psychiatrische Ambulanz (m/w/d)", "healthcare/physician"),
+                ("Conseiller(e) de vente en CDD (h/f/nb)", "business/sales/retail_sales"), ("Agent·e de ventes - Granby", "business/sales/retail_sales"),
+                ("Verkoopmedewerker Schiphol Airport", "business/sales/retail_sales"), ("ADDETTO/A VENDITE 8H WEEKEND", "business/sales/retail_sales"),
+                ("Hôte de caisse et services (H/F) CDD", "hospitality/retail_ops"), ("Filialleiter/in (a) 100%", "hospitality/retail_ops"),
+                ("Agentes de Rampa - Aeropuerto de Bilbao", "operations/maritime_aviation/ground_ops"), ("Steuerberater:in (all genders)", "finance/tax"),
+                ("Acheteur Catégorie - Textile (H/F)", "operations/supply_chain/procurement"), ("Chargé·e de projets, Événements corporatifs", "product/program"),
+                ("Senior Systems Administrator", "engineering/it_support/sysadmin"), ("Staff Global Supply Manager", "operations/supply_chain/procurement"),
+                ("Press Operator 2 - 2nd shift", "operations/manufacturing/prod_ops"), ("Principal, Program Management", "product/program"),
+                ("Specialist Seller, Enterprise Core (AI Products)", "business/sales"), ("Care Coordinator, RN (MSHO)", "healthcare/nursing"),
+                ("Sr Compensation Manager, International", "people/comp_ben"), ("AWS Account Director", "business/sales")):
+            self.assertEqual(classify_category(title), want, title)
+
 
 if __name__ == "__main__":
     unittest.main()

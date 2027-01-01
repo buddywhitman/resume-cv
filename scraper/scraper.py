@@ -50,7 +50,7 @@ from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from playwright.async_api import async_playwright, Page, Browser
 from target_resolver import sync_targets
-from hierarchical_tagger import tag_job_hierarchical, reconcile_domain
+from hierarchical_tagger import tag_job_hierarchical, reconcile_domain, with_workplace
 import place_resolver
 from sector_adapters import classify_market_location_scope, is_location_placeholder, location_scopes
 try:
@@ -2148,12 +2148,14 @@ _STORED_PLACE_WINS = f"""(cardinality(COALESCE(jobs.location_scopes, '{{}}')) > 
         (btrim(EXCLUDED.location) ~* '^remote$' AND jobs.location ~* '^remote [(]')
         OR ('location_scope' = ANY(COALESCE(jobs.inferred_signals, '{{}}'))
             AND COALESCE(EXCLUDED.location, '') = COALESCE(jobs.location, ''))))))"""
+_BARE_PLACES = "regexp_replace({}.location, ' [(](Remote|Hybrid|On-site)[)]', '', 'g')"
 PLACE_SQL = {
     "LOCATION": f"""CASE WHEN jobs.location {_NO_PLACE} AND NOT EXCLUDED.location {_NO_PLACE} THEN EXCLUDED.location
         -- The same main place with more after it, or a blank that now has a place: the card must show the
-        -- places the countries beside it were read from.
-        WHEN COALESCE(jobs.location, '') = '' OR starts_with(EXCLUDED.location, jobs.location || ';')
-             OR starts_with(EXCLUDED.location, jobs.location || ' (Remote)')
+        -- places the countries beside it were read from. Or the same places with another workplace type beside them,
+        -- "Austin, TX (Remote)" that the board now calls "(Hybrid)".
+        WHEN COALESCE(jobs.location, '') = '' OR {_BARE_PLACES.format("EXCLUDED")} = {_BARE_PLACES.format("jobs")}
+             OR starts_with({_BARE_PLACES.format("EXCLUDED")}, {_BARE_PLACES.format("jobs")} || ';')
         THEN EXCLUDED.location ELSE jobs.location END""",
     "SCOPE": f"CASE WHEN {_STORED_PLACE_WINS} THEN jobs.location_scope ELSE EXCLUDED.location_scope END",
     "SCOPES": f"CASE WHEN {_STORED_PLACE_WINS} THEN jobs.location_scopes ELSE EXCLUDED.location_scopes END",
@@ -2853,6 +2855,7 @@ class LeverScraper:
             title = j.get("text", "")
             cats = j.get("categories", {})
             location = join_places([cats.get("location")] + list(cats.get("allLocations") or [])) if isinstance(cats, dict) else ""
+            location = with_workplace(location, j.get("workplaceType"))
             desc_text = j.get("descriptionPlain", "")
             
             lists_text_parts = []
@@ -2927,8 +2930,10 @@ class AshbyScraper:
             await take_turn()
             title = j.get("title", "")
             location = join_places([j.get("location") or j.get("locationName")] +
-                                   [x.get("location") for x in j.get("secondaryLocations") or [] if isinstance(x, dict)],
-                                   remote=bool(j.get("isRemote")))
+                                   [x.get("location") for x in j.get("secondaryLocations") or [] if isinstance(x, dict)])
+            # `isRemote` is true on every hybrid role too (1,267 of 1,878 roles on nine boards, 1 January 2027), so it
+            # only counts where the board gives no workplace type.
+            location = with_workplace(location, j.get("workplaceType") or ("remote" if j.get("isRemote") else ""))
             description = j.get("descriptionPlain") or ""
             # Ashby exposes unlisted/draft postings on the same endpoint; they are not
             # applyable and must not reach the feed.
@@ -3210,6 +3215,8 @@ class WorkdayScraper:
             for j in postings:
                 title = j.get("title", "")
                 location = j.get("locationsText", "")
+                if not is_location_placeholder(location):        # "3 Locations" is replaced from the posting later
+                    location = with_workplace(location, j.get("remoteType"))
                 if not is_eligible(title, location):
                     continue
                 path = j.get("externalPath", "")
@@ -3426,7 +3433,9 @@ class SmartRecruitersScraper:
         for j in content:
             title = j.get("name", "")
             loc_data = j.get("location", {})
-            location = loc_data.get("fullLocation", loc_data.get("city", ""))
+            # Both flags false is the vendor's default, not a statement that the role is on site.
+            location = with_workplace(loc_data.get("fullLocation", loc_data.get("city", "")),
+                                      "hybrid" if loc_data.get("hybrid") else "remote" if loc_data.get("remote") else "")
 
             # A posting that belongs to another SmartRecruiters company is not this
             # employer's role, whichever feed returned it. The API has served other
@@ -3536,6 +3545,7 @@ class EightfoldScraper:
                     locs = j.get("locations", [])
                     if locs and isinstance(locs, list):
                         location = ", ".join(locs)
+                    location = with_workplace(location, j.get("workLocationOption") or j.get("work_location_option"))
                     if not is_eligible(title, location):
                         continue
                     job_url = j.get("canonicalPositionUrl") or j.get("positionUrl")
@@ -5457,8 +5467,8 @@ class WorkableScraper:
             # Every place the board shows, the main one first. No place and no remote flag stays blank: it was once
             # written as "Remote", which offered the role to everyone.
             loc_str = join_places([", ".join(x for x in (p.get("city"), p.get("country")) if x)
-                                   for p in [j.get("location") or {}] + [q for q in j.get("locations") or [] if not q.get("hidden")]],
-                                  remote=bool(j.get("remote")))
+                                   for p in [j.get("location") or {}] + [q for q in j.get("locations") or [] if not q.get("hidden")]])
+            loc_str = with_workplace(loc_str, j.get("workplace") or ("remote" if j.get("remote") else ""))
 
             posted_at = str(j.get("published") or "")[:10]       # blank when the board gives none: never today's date
 
@@ -5656,6 +5666,8 @@ class KulaScraper:
                                               o.get("country")) if x)
                 if o.get("remote") or o.get("workplace") == "remote":
                     place = f"Remote ({place})" if place else "Remote"
+                else:
+                    place = with_workplace(place, o.get("workplace"))
                 places.append(place)
             location = "; ".join(dict.fromkeys(x for x in places if x))
             if not title or not is_eligible(title, location, description):
@@ -5975,6 +5987,8 @@ class RecruiteeScraper:
             title = " ".join(str(o.get("title") or "").split())
             place = ", ".join(x for x in (o.get("city"), o.get("state_name") or o.get("state"), o.get("country")) if x)
             location = f"Remote ({place})" if o.get("remote") and place else ("Remote" if o.get("remote") else place)
+            if not o.get("remote"):
+                location = with_workplace(location, "hybrid" if o.get("hybrid") else "on_site" if o.get("on_site") else "")
             description = html_to_text(str(o.get("description") or "") + " " + str(o.get("requirements") or ""))
             if not title or not o.get("careers_url") or not is_eligible(title, location, description):
                 continue
@@ -6789,7 +6803,7 @@ class OracleCloudHCMScraper:
             
             job_url = f"https://{base_host}/hcmUI/CandidateExperience/en/sites/{site_number}/job/{job_id}"
             
-            loc = req.get("PrimaryLocation", "") or ""
+            loc = with_workplace(req.get("PrimaryLocation", "") or "", req.get("WorkplaceTypeCode") or req.get("WorkplaceType"))
             desc = req.get("ShortDescriptionStr", "") or ""
 
             posted_date_str = req.get("PostedDate", "")

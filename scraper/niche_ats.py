@@ -16,6 +16,8 @@ import re
 import xml.etree.ElementTree as ET
 from html import unescape
 
+from hierarchical_tagger import with_workplace
+
 
 def _parse_xml(text: str):
     """ElementTree on third-party XML: refuse any DTD/entity declaration (billion-laughs, XXE)."""
@@ -76,9 +78,14 @@ def parse_breezy(text: str, slug: str = "") -> list[dict]:
             continue
         loc = j.get("location") if isinstance(j.get("location"), dict) else {}
         co = j.get("company") if isinstance(j.get("company"), dict) else {}
-        out.append(_rec(j.get("name"), j.get("url"), loc.get("name"), j.get("published_date"), "",
+        details = loc.get("remote_details") if isinstance(loc.get("remote_details"), dict) else {}
+        place = with_workplace(_s(loc.get("name")), details.get("value") or ("remote" if loc.get("is_remote") else ""))
+        out.append(_rec(j.get("name"), j.get("url"), place, j.get("published_date"), "",
                         j.get("id"), co.get("name")))
     return _compact(out)
+
+
+_BAMBOO_TYPE = {"0": "on_site", "1": "remote", "2": "hybrid"}
 
 
 def parse_bamboohr(text: str, slug: str = "") -> list[dict]:
@@ -94,6 +101,7 @@ def parse_bamboohr(text: str, slug: str = "") -> list[dict]:
         place = ", ".join(x for x in (_s(loc.get("city")), _s(loc.get("state"))) if x)
         if not place and j.get("isRemote"):
             place = "Remote"
+        place = with_workplace(place, _BAMBOO_TYPE.get(_s(j.get("locationType"))))
         out.append(_rec(j.get("jobOpeningName"), f"https://{slug}.bamboohr.com/careers/{_s(j['id'])}",
                         place, "", "", j["id"]))
     return _compact(out)
@@ -138,6 +146,7 @@ def parse_pinpoint(text: str, slug: str = "") -> list[dict]:
             continue
         loc = j.get("location") if isinstance(j.get("location"), dict) else {}
         place = ", ".join(x for x in (_s(loc.get("city")), _s(loc.get("province")), _s(loc.get("name"))) if x)
+        place = with_workplace(place, j.get("workplace_type"))
         desc = "".join(j.get(k) or "" for k in ("description", "key_responsibilities",
                                                   "skills_knowledge_expertise") if isinstance(j.get(k), str))
         out.append(_rec(j.get("title"), j.get("url"), place, "", desc, j.get("id")))
