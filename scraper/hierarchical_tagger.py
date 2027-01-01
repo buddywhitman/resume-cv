@@ -382,12 +382,28 @@ _SKILL_SKIP_WORDS = {"c", "r", "go", "nx", "spring", "sketch", "unity", "assembl
 # Parenthesised acronyms that are not skill names on their own.
 # GCP is Google Cloud for a developer and Good Clinical Practice for a trial coordinator: the
 # acronym alone says nothing, so only the spelled-out name matches the clinical skill.
-_SKILL_SKIP_ACRONYMS = {"STA", "PMS", "CPT", "SAP", "DFT", "PLM", "GCP"}
+_SKILL_SKIP_ACRONYMS = {"STA", "PMS", "CPT", "SAP", "DFT", "PLM", "GCP",
+                        # "dem" is German for "the", and NPS is also the National Park Service.
+                        # "sen" is a word in Swedish, Polish and Turkish.
+                        "DEM", "NPS", "SEN"}
 
 # key -> (pattern, hint tokens). A hint is a whole word that every match must contain;
 # the gate below checks it against the posting's word set, so a skill the text never
 # mentions costs one set lookup.
 _SKILL_EXTRAS = {
+    "net promoter score": (r"\bnet\s+promoter\b|\bnps\s+(?:scores?|surveys?|results?|targets?|programs?|programmes?)\b"
+                           r"|\b(?:csat|ces)\b\W+(?:and\s+|or\s+)?nps\b|\bnps\b\W+(?:and\s+|or\s+)?(?:csat|ces)\b",
+                           ("promoter", "nps")),
+    "special educational needs": (r"\bspecial\s+education(?:al)?\s+needs\b|\bsen\b[\s/]+(?:teach\w*|school\w*|pupils?|students?"
+                                  r"|support|department|provision|tutors?|lead|coordinator|experience|needs|children)\b"
+                                  r"|\bsend\s+(?:teach\w+|schools?|pupils|provision|department|coordinator|tutors?)\b",
+                                  ("special", "sen", "send")),
+    # The test library, not the Polish for "is".
+    "jest": (r"\bjest\b[\s\S]{0,60}\b(?:javascript|typescript|react|redux|angular|vue|svelte|node|cypress|mocha|jasmine|enzyme|vitest|playwright|selenium|storybook|webpack|testing\s+library|unit[\s-]+test\w*|rtl)\b"
+             r"|\b(?:javascript|typescript|react|redux|angular|vue|svelte|node|cypress|mocha|jasmine|enzyme|vitest|playwright|selenium|storybook|webpack|testing\s+library|unit[\s-]+test\w*|rtl)\b[\s\S]{0,60}\bjest\b", ("jest",)),
+    # The animation tool, not the French for a river bank.
+    "rive": (r"\brive\b.{0,80}\b(?:lottie|figma|framer|after\s+effects|spline)\b"
+             r"|\b(?:lottie|figma|framer|after\s+effects|spline)\b.{0,80}\brive\b", ("rive",)),
     "r": (r"\br\s+(?:programming|language|studio)\b|\brstudio\b"
           r"|\b(?:python|sql|sas|stata|matlab)\s*(?:,|/|or|and)\s*r\b(?![&-])", ("r", "rstudio")),
     # "rag" is also a cleaning rag; the retrieval technique names a pipeline or its neighbours.

@@ -28,6 +28,7 @@ $Files = @(
     "hierarchical_tagger.py",
     "taxonomy.py",
     "subfields.py",
+    "title_words.py",
     "public_numbers.py",
     "geo.py",
     "inference.py",
