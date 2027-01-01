@@ -9,24 +9,24 @@ TPL = (SCRAPER / "dashboard_template.html").read_text(encoding="utf-8")
 
 
 class ServerEnforcesPaidFilters(unittest.TestCase):
-    def test_free_accounts_lose_field_source_and_company_filters_before_scoring(self):
-        guard = "if not is_pro_access:\n                            sel_categories, sel_org_types, sources_excluded = [], [], []"
+    def test_free_accounts_lose_source_and_company_filters_before_scoring(self):
+        guard = "if not is_pro_access:\n                            sel_org_types, sources_excluded = [], []"
         self.assertEqual(DASH.count(guard), 1)
         # It must come before the scoring call that consumes these lists.
         self.assertLess(DASH.index(guard), DASH.index("scored_jobs = build_feed_relaxed("))
 
 
 class ClientGatesPaidGroups(unittest.TestCase):
-    def test_company_source_field_and_posted_within_are_gated(self):
-        for group in ('gatedGroup("org"', 'gatedGroup("sourcesExcl"', 'gatedGroup("cats"',
-                      'gatedGroup("fresh"'):
+    def test_company_source_and_posted_within_are_gated_and_field_is_not(self):
+        for group in ('gatedGroup("org"', 'gatedGroup("sourcesExcl"', 'gatedGroup("fresh"'):
             with self.subTest(group=group):
                 self.assertIn(group, TPL)
+        self.assertIn('html += group("cats", "Field"', TPL)
 
     def test_each_gated_group_has_its_own_upgrade_button(self):
         # One shared id made every overlay share an id, which is invalid HTML and broke the click route.
         self.assertIn("id=\"fgateUpgrade-' + id + '\"", TPL)
-        for g in ("org", "sourcesExcl", "cats", "fresh"):
+        for g in ("org", "sourcesExcl", "fresh"):
             self.assertIn(f'case "fgateUpgrade-{g}":', TPL)
 
 

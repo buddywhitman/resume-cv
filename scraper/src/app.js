@@ -5695,7 +5695,7 @@ function renderFilters(){
   // Field: the profile's picks as a tree. Each speciality row opens to its focus areas.
   var tree = fieldTreeData();
   state._offered.cats = tree.selectable.slice();
-  html += gatedGroup("cats", "Field", f.cats.length,
+  html += group("cats", "Field", f.cats.length,
     tree.selectable.length ? catTreeHTML(tree) + allClearedBanner("cats")
       : '<div class="hint">Pick your fields in Profile to filter by them here.</div>');
 
@@ -9539,7 +9539,7 @@ function resumePendingApply(){
     el.classList.remove("on", "act");
     var known = (typeof RAW_JOBS !== "undefined") && RAW_JOBS.some(function(d){ return d.id === p.id; });
     if (known) doApply(p.id, {});
-    else if (applyAllowed(p.id, p.surface || "feed")) openApplication(p.id, p.surface === "swipe" ? "swipe" : "feed", function(){ return claimApply(p.id); });
+    else if (applyAllowed(p.id, p.surface || "feed")) openApplication(p.id, p.surface === "swipe" ? "swipe" : "feed", function(){ recordApply(p.id, { surface: "other" }); return claimApply(p.id); });
   };
   clearTimeout(toast._t);
   toast._t = setTimeout(function(){ el.classList.remove("on", "act"); }, 20000);
@@ -20792,7 +20792,6 @@ document.addEventListener("click", function(e){
       openPaywall("profile"); break;
     case "fgateUpgrade-org":
     case "fgateUpgrade-sourcesExcl":
-    case "fgateUpgrade-cats":
     case "fgateUpgrade-fresh":
     case "fgateUpgrade":
       openPaywall("filter_gate"); break;
