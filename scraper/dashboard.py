@@ -12149,6 +12149,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             " SUM(COALESCE(jobs_found,0))"
                             " FROM target_health WHERE target_id != ALL(%s)"
                             " GROUP BY 1 ORDER BY 4 DESC NULLS LAST LIMIT 30", [_excl])]
+                    out["pressure"] = freshness.pressure(cur)
                     out["worst_targets"] = [
                         {"target": t, "method": m, "status": st, "fails": f or 0,
                          "found": fo or 0, "error": (err or "")[:120]}
@@ -18104,7 +18105,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
   // the overview, so a new panel is never silently unreachable.
   var VIEW_OF = {
     ingest: "overview", signals: "overview",
-    degraded: "ingestion", failing: "ingestion", methods: "ingestion", composition: "ingestion",
+    degraded: "ingestion", failing: "ingestion", methods: "ingestion", pressure: "ingestion", composition: "ingestion",
     accounts: "users", orgs: "users", risk: "users",
     tickets: "support", role_reports: "support", feedback_reports: "support", feedback: "support",
     product: "growth", usefulness: "growth", referrals: "growth",
@@ -18404,6 +18405,16 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
                 '<td class="num tnum">'+num(r.targets)+'</td>',
                 '<td class="num tnum"><span class="pill '+(pct>=70?"ok":pct>=40?"warn":"bad")+'">'+pct+'%</span></td>',
                 '<td class="num tnum">'+num(r.roles)+'</td>'];
+      }));
+
+    html += panel("pressure", "Refused or out of time", "boards read in the last 48 hours, by system", null,
+      table(["System","Boards","Refused (403, 429)","Out of time","Median read"], D.pressure, function(r){
+        var bad = (r.refused + r.out_of_time) / Math.max(r.boards, 1);
+        return ['<td class="mono">'+esc(r.source)+'</td>',
+                '<td class="num tnum">'+num(r.boards)+'</td>',
+                '<td class="num tnum"><span class="pill '+(bad<0.05?"ok":bad<0.2?"warn":"bad")+'">'+num(r.refused)+'</span></td>',
+                '<td class="num tnum">'+num(r.out_of_time)+'</td>',
+                '<td class="num tnum">'+(r.median_read_s == null ? "" : r.median_read_s+" s")+'</td>'];
       }));
 
     html += panel("composition", "Index composition",
