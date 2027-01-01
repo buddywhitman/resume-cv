@@ -40,6 +40,8 @@
 # Pro monthly, decided inside run_due(). Nothing scheduled this, so the toggle did nothing until now.
 40  9    *   *   *    docker exec job-scraper-worker nice -n 10 python /app/email_alerts.py >> /home/buddywhitman/ops/logs/employed-email-alerts.log 2>&1
 5 10 * * *    docker exec job-scraper-dashboard nice -n 10 python /app/channel_poster.py --max 12 >> /home/buddywhitman/ops/logs/employed-channel.log 2>&1
+# New roles on a public /jobs page, for people who asked for them there. First of the three that share a day's room.
+20 11   *   *   *    docker exec job-scraper-worker nice -n 10 python /app/hub_alerts.py >> /home/buddywhitman/ops/logs/employed-hub-alerts.log 2>&1
 # Reminders after the digest so the Resend day total already counts it (reminder_email.py reads it).
 30 11   *   *   *    docker exec job-scraper-worker nice -n 10 python /app/reminder_email.py >> /home/buddywhitman/ops/logs/employed-reminders.log 2>&1
 # Matched roles for new free accounts that went quiet; after the reminders, same Resend day total.

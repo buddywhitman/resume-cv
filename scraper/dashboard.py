@@ -3488,11 +3488,12 @@ def feed_prefs_for_request(sent: str, cur, user_id) -> str:
     return sent
 
 
-def digest_feed_for(cur, clerk_id: str, n: int) -> list[dict]:
+def digest_feed_for(cur, clerk_id: str, n: int, since=None) -> list[dict]:
     """The top n roles for one user, ranked by the same scorer the feed uses, for digests.
 
     Returns rows shaped for digest.render(). Empty when the user has no stored profile yet, so a
-    digest never ranks a blank profile and calls the result a match."""
+    digest never ranks a blank profile and calls the result a match. `since`: only roles we first
+    saw after that time."""
     row = canonical_user(cur, clerk_id)
     if not row:
         return []
@@ -3501,7 +3502,14 @@ def digest_feed_for(cur, clerk_id: str, n: int) -> list[dict]:
         return []
     cur.execute("SELECT resume_text FROM users WHERE id = %s;", (row[0],))
     resume = (cur.fetchone() or [""])[0] or ""
-    scored = build_scored_jobs(cur, "", resume, json.dumps(loaded["preferences"]), page_size=max(n, 10))
+    min_id = None
+    if since is not None:
+        cur.execute("SELECT MIN(id) FROM jobs WHERE is_active AND scraped_at >= %s;", (since,))
+        first = cur.fetchone()[0]
+        if first is None:
+            return []
+        min_id = first - 1
+    scored = build_scored_jobs(cur, "", resume, json.dumps(loaded["preferences"]), page_size=max(n, 10), min_id=min_id)
     # The feed's own order (exact matches first, then by rank), so the digest leads with the
     # same roles the feed does. Re-sorting by the card's text-match percentage put a loosely
     # related role above an exact one.
@@ -7494,31 +7502,53 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def _handle_unsubscribe(self, email: str, scope: str, token: str) -> None:
         """Public: anyone with the signed link (GET) or a mail client's one-click POST can use
         this, and that is the point - it proves itself from the token, not from a session."""
-        ok = scope in ("campaign", "digest", "role_alerts", "intel_alerts") and email and email_unsubscribe.verify(email, scope, token)
+        what = email_unsubscribe.SCOPES.get(scope)
+        ok = what and email and email_unsubscribe.verify(email, scope, token)
         if ok and db_pool:
             conn = db_pool.getconn()
             try:
                 with conn.cursor() as cur:
                     email_unsubscribe.unsubscribe(cur, email, scope)
+                    if scope in (hub_alerts.SCOPE, hub_alerts.NEVER):
+                        hub_alerts.stop(cur, email)
                 conn.commit()
             finally:
                 db_pool.putconn(conn)
-        what = {"campaign": "announcements like this one", "digest": "the job digest email",
-                "role_alerts": "new-role alert emails",
-                "intel_alerts": "hiring surge alert emails"}.get(scope, "this")
         msg = (f"You will not get {what} again." if ok
                else "That unsubscribe link is not valid. Write to privacy@guaqai.me and we will take care of it.")
-        body = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
-               f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribed</title></head>'
-               f'<body style="font-family:sans-serif;background:#FFF9EC;color:#14110F;padding:40px 20px;text-align:center">'
-               f'<h1 style="font-size:22px">{"Unsubscribed" if ok else "Link not valid"}</h1>'
-               f'<p>{_esc(msg)}</p></body></html>')
-        self.send_response(200 if ok else 400)
+        self._send_plain_page("Unsubscribed" if ok else "Link not valid", f"<p>{_esc(msg)}</p>", 200 if ok else 400)
+
+    def _send_plain_page(self, title: str, inner: str, status: int = 200) -> None:
+        """A page opened from an email. Its address holds the reader's own, so it loads no analytics."""
+        body = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+                f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{_esc(title)}</title></head>'
+                f'<body style="font-family:sans-serif;background:#FFF9EC;color:#14110F;padding:40px 20px;text-align:center">'
+                f'<h1 style="font-size:22px">{_esc(title)}</h1>{inner}</body></html>')
+        self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         encoded = body.encode("utf-8")
         self.send_header("Content-Length", str(len(encoded)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
         self.wfile.write(encoded)
+
+    def _handle_hub_confirm(self, email: str, path: str, token: str) -> None:
+        """The link in the first email of hub_alerts.py. Public: the token is the proof."""
+        spec = job_hub_spec(path)
+        conn = db_pool.getconn() if db_pool and hub_alerts.offered(spec) else None
+        try:
+            ok = bool(conn) and hub_alerts.confirm(conn, email, job_hubs.url_for(spec), token)
+        finally:
+            if conn:
+                conn.rollback()
+                db_pool.putconn(conn)
+        if not ok:
+            self._send_plain_page("Link not valid", '<p>Ask for a new one on <a href="/jobs">the jobs page</a>.</p>', 400)
+            return
+        analytics.capture("hub_alert_confirmed", "hub-anonymous", hub_path=path, **{"$process_person_profile": False})
+        self._send_plain_page("You are on the list", f"<p>{_esc(hub_alerts.page_name(spec))}: new roles by email, once a week.</p>"
+                              f'<p><a href="{_esc(job_hubs.url_for(spec))}">Back to the roles</a></p>')
 
     def _evidence_request(self, body):
         """The applicant's evidence page (evidence_share.py). No account needed: the link is the key."""
@@ -9490,6 +9520,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_html(links.carry(page, urllib.parse.urlparse(self.path).query))
             return
 
+        elif path == "/jobs/alerts/confirm":
+            self._handle_hub_confirm(query.get("email", [""])[0], query.get("path", [""])[0], query.get("token", [""])[0])
+            return
         elif path == "/jobs" or path.startswith("/jobs/"):
             page = render_job_hub(path.rstrip("/") or "/jobs")
             if page is HUB_BUSY:
@@ -12813,6 +12846,29 @@ class DashboardHandler(BaseHTTPRequestHandler):
             c["starts_on"], c["ends_on"] = c["starts_on"].isoformat(), c["ends_on"].isoformat()
             self.send_json({**c, "join_url": campus_seats.join_url(PUBLIC_BASE_URL, c),
                             "report_url": campus_report.report_url(PUBLIC_BASE_URL, {"officer_token": officer})}, 201)
+            return
+        if path == "/api/hub-alerts":
+            # "Email me new roles" on a /jobs page (hub_alerts.py). Public, and always the same answer.
+            spec = job_hub_spec(str((body or {}).get("path") or "")[:200])
+            if (body or {}).get("_honey") or not hub_alerts.offered(spec) or not hub_alerts.ip_ok(self.get_client_ip()):
+                self.send_json({"ok": True})
+                return
+            conn = db_pool.getconn()
+            try:
+                out = hub_alerts.ask(conn, str(body.get("email") or "")[:254], spec, PUBLIC_BASE_URL)
+            except ValueError as e:
+                self.send_json({"error": "invalid", "message": str(e)}, status=400)
+                return
+            except Exception as e:
+                log.warning("jobs page email request failed: %s", type(e).__name__)
+                self.send_json({"error": "not_sent", "message": "That did not work. Try again in a few minutes."}, status=502)
+                return
+            finally:
+                conn.rollback()
+                db_pool.putconn(conn)
+            analytics.capture("hub_alert_requested", "hub-anonymous", hub_path=job_hubs.url_for(spec), hub_type=spec["kind"],
+                              outcome=out, **{"$process_person_profile": False})
+            self.send_json({"ok": True})
             return
         if path == "/api/campus/pilot-request":
             # "Start a 15-day pilot" on /campus (campus.py). Public: a placement officer has no
@@ -16627,6 +16683,7 @@ SITEMAP_XML = generate_sitemap_xml()
 
 
 # --- public job-market hubs (job_hubs.py) -------------------------------------------------
+import hub_alerts
 import job_hubs  # noqa: E402
 import map_hubs  # noqa: E402
 import hiring_index  # noqa: E402
@@ -16889,6 +16946,12 @@ def render_job_hub(path: str):
         _hub_refresh_async(key, lambda: _render_job_hub_fresh(spec, index, key, wait_s=120))
         return stale
     return _render_job_hub_fresh(spec, index, key)
+
+
+def job_hub_spec(path: str) -> dict | None:
+    """Which /jobs page an address means, or None."""
+    index = job_hubs.get_index(read_db()) if db_pool else None
+    return job_hubs.resolve(path, index) if index else None
 
 
 HUB_PREWARM_PAUSE_S = float(os.getenv("HUB_PREWARM_PAUSE_S", "3"))

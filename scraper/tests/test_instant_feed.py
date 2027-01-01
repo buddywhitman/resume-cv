@@ -63,6 +63,24 @@ class Widening(unittest.TestCase):
                                                      "Outside Software, in India"])
         self.assertGreaterEqual(sum(len(r) for _h, r in sections), F.MIN_ROLES)
 
+    def test_a_step_that_times_out_costs_its_own_section_only(self):
+        class Slow(Cursor):
+            def execute(self, sql, params=None):
+                super().execute(sql, params)
+                if sql.startswith("SELECT") and len(self.queries) in self.fail:
+                    raise TimeoutError
+        cur = Slow([[row(1)], [], [row(i, location="Remote") for i in range(4, 30)]])
+        cur.fail = {2}
+        self.assertEqual([h for h, _r in F.fetch(cur, "india", "Pune", "", True)], ["In Pune", "Remote"])
+        cur = Slow([[row(1)]])
+        cur.fail = set(range(2, 20))
+        self.assertEqual([h for h, _r in F.fetch(cur, "india", "Pune", "", True)], ["In Pune"])
+        self.assertEqual(len(cur.queries), 3)       # the second failure ends it
+        cur = Slow([])
+        cur.fail = set(range(1, 20))
+        with self.assertRaises(TimeoutError):
+            F.fetch(cur, "india", "Pune", "", True)
+
     def test_one_employer_and_one_repost_cannot_fill_the_page(self):
         flood = [row(i, company="Acme") for i in range(1, 10)]
         repost = [row(20, company="Beta", title="Analyst"), row(21, company="Beta", title="Analyst")]

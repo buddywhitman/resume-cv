@@ -965,7 +965,7 @@ runs before any `/api/intel/*` read and in `intel_api` for `/v1/intel/*`, and `/
 ## Intel workspace caching and request budget (2026-12-09)
 
 Incident: Postgres at ~190% CPU while the B2B workspace was in use. Measured read-only on prod (`pg_stat_activity` sampling,
-`pg_stat_user_tables`; `pg_stat_statements` is not installed) and with a signed-in Playwright run of every tab of every audience
+`pg_stat_user_tables`; `pg_stat_statements` was not loaded yet, it is since then: docs/observability.md) and with a signed-in Playwright run of every tab of every audience
 (`.agent/e2e-open.py` sign-in, GETs only).
 
 **Findings**
@@ -1023,12 +1023,19 @@ Regression test: `tests/test_intel_bootstrap.py` (client budget run under node: 
 reload paints from `sessionStorage`; canonical keys; batch without a connection; seat cap; new-board memo; every default card in
 `tests/data/intel_boot_views.json` is warmed).
 
-## Email budget (Resend free tier: 100 a day, 3,000 a month)
+## Email budget (Resend 100 a day and 3,000 a month, Brevo 300 a day, both free)
 
-**Two providers (2026-12-24).** Account mail, alerts, digests and exports stay on Resend.
-Campaigns and re-engagement mail use `email_alerts.send_marketing`: Brevo (300 a day free) when
-`BREVO_API_KEY` is set, else Resend. Brevo's own bounces and complaints are suppressed on its
-side and are not fed back into `email_suppressions`.
+Account mail, alerts, digests and exports go through Resend. Campaigns use `email_alerts.send_marketing`
+(Brevo when `BREVO_API_KEY` is set, else Resend). Reminders and come-back letters share one budget,
+**`mail_budget.py`** (2027-01):
+
+- **Room.** Brevo less `MAIL_BREVO_RESERVE` (100, for outreach), then Resend less `MAIL_RESEND_RESERVE` (35, for account
+  mail, alerts and outreach). Both are read from the provider, so mail sent by hand counts. Unreadable means full.
+- **Growth.** A day carries at most 1.5 times the busiest of the last seven, 40 at first (`MAIL_RAMP_START`).
+- **Brake.** Nothing goes out while Brevo's last seven days show two or more complaints above 0.3%, or more than 5% dead addresses.
+- **Who is left alone.** Brevo's blocked list is copied into `email_suppressions` and the unsubscribes before each run.
+- **Too soon.** Four days between any two letters. After three letters since they were last here, 14 days; after six,
+  nothing until they come back.
 
 | Mail | Cadence |
 |---|---|
@@ -1036,11 +1043,10 @@ side and are not fed back into `email_suppressions`.
 | New-role alerts (email) | Ultimate weekly, Pro monthly. Telegram and in-app still after each scrape. |
 | Company-alert digest (`email_alerts.py`) | Ultimate weekly, Pro monthly. |
 | Watchlist surge (`intel_alerts.py`) | At most weekly per user. |
-| Application reminders (`reminder_email.py`) | At most one batched email per person a week; runs 11:30 IST after the digest, at most `REMINDER_DAILY_CAP` (15) a day and never past `RESEND_DAILY_TOTAL` (100) minus `REMINDER_RESERVE` (55) minus what Resend says went out today. If Resend cannot be read it sends nothing. |
-| Come-back emails (`activation_email.py`) | Free accounts that stopped visiting, one of three: kept roles that are still open (weekly at most); accounts under 30 days, top 5 matches after 3 idle days and once more 10 days later; older accounts idle 14 days, at most twice. Never two within 4 days. |
-| Outreach (#227) | At most 10 a weekday, sent by hand. |
-
-That is about 30 digests plus 10 outreach a day, leaving about 60 for alerts and account mail.
+| New roles on a `/jobs` page (`hub_alerts.py`) | 11:20 IST. For visitors without an account who typed their address on a place, field, visa or entry-level page and opened the confirmation link. At most one email a week, only when that page has new roles; stopping deletes the address. Not on company pages (alerts for a chosen employer are part of Pro). |
+| Application reminders (`reminder_email.py`) | 11:30 IST. "Did you apply?" 3 days after an unanswered Apply, saved roles after 7 days, follow-ups after 10. One email per person every two weeks, at most `REMINDER_DAILY_CAP` (60) and half of the day's room. |
+| Come-back letters (`activation_email.py`) | 11:50 IST, every plan, staff and organisation members excepted. One of: `tracker` (kept roles still open), `limit` (free and past what the plan shows or allows, monthly, twice ever), `profile` (never said what they look for), `first_apply` (never opened a role), `new`, `dormant` (14 quiet days), `weekly` (new roles for people who are around and have no weekly digest). `--dry-run` counts them. |
+| Outreach (#227) | Sent by hand, from the reserves. |
 
 ## Intel pickers and search index (2026-12)
 

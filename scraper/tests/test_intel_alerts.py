@@ -70,10 +70,11 @@ class TestGuards(unittest.TestCase):
             A.run(object(), dry_run=False)
 
     def test_the_category_is_registered_everywhere_it_must_be(self):
+        import email_unsubscribe
         import notification_prefs
         self.assertIn("intel_alerts", notification_prefs.CATEGORIES)
-        src = (ROOT / "dashboard.py").read_text(encoding="utf-8")
-        self.assertIn('"role_alerts", "intel_alerts")', src)
+        for category in notification_prefs.CATEGORIES:      # a category missing here has an off link that is refused
+            self.assertIn(category, email_unsubscribe.SCOPES)
 
 
 class TestEvents(unittest.TestCase):

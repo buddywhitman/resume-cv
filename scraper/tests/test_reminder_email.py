@@ -1,34 +1,14 @@
-"""Reminder email: budget gate, batching, once-a-week rule and rendering. No network, no DB."""
+"""Reminder email: batching and rendering. No network, no DB."""
 import os
 import sys
 import unittest
 from unittest import mock
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import reminder_email as R  # noqa: E402
 
 NOW = datetime(2026, 12, 6, 12, 0, tzinfo=timezone.utc)
-
-
-def usage(n):
-    return lambda: {"data": [{"created_at": "2026-12-06 08:00:00+00"}] * n}
-
-
-class Budget(unittest.TestCase):
-    def test_leaves_the_reserve_for_other_mail(self):
-        self.assertEqual(R.budget(NOW, usage(10)), R.DAILY_CAP)
-        self.assertEqual(R.budget(NOW, usage(40)), 5)   # 100 - 55 - 40
-        self.assertEqual(R.budget(NOW, usage(60)), 0)
-
-    def test_yesterdays_mail_is_not_counted(self):
-        old = lambda: {"data": [{"created_at": "2026-12-05 23:59:00+00"}] * 99}  # noqa: E731
-        self.assertEqual(R.budget(NOW, old), R.DAILY_CAP)
-
-    def test_unreadable_usage_sends_nothing(self):
-        def boom():
-            raise OSError("down")
-        self.assertEqual(R.budget(NOW, boom), 0)
 
 
 class Render(unittest.TestCase):
@@ -44,26 +24,24 @@ class Render(unittest.TestCase):
 
 
 class Run(unittest.TestCase):
-    def test_sends_within_budget_in_batches_and_defers_the_rest(self):
-        class Cur:
-            def __init__(s): s.q = ""; s.n = 0
-            def __enter__(s): return s
-            def __exit__(s, *a): pass
-            def execute(s, q, p=None): s.q = q
-            def fetchall(s):
-                if "FROM user_job_applications" in s.q:
-                    return [(i, "saved", NOW - timedelta(days=9), i, "T", "Co", "https://x", True) for i in range(1, 6)]
-                if "FROM users u" in s.q:
-                    return [(i, f"c{i}", f"u{i}@x.co", "free", None) for i in range(1, 6)]
-                return []
-        class Conn:
-            def cursor(s): return Cur()
-            def commit(s): pass
-        sent, pauses = [], []
-        with mock.patch.object(R.notification_prefs, "may_email", return_value=True),                 mock.patch.object(R, "DAILY_CAP", 3), mock.patch.object(R, "BATCH", 2):
-            rep = R.run(Conn(), NOW, fetch=usage(0), send=lambda *a, **k: sent.append(a[0]), sleep=pauses.append)
+    def test_an_unanswered_open_is_asked_about_by_name(self):
+        items = [{"id": 1, "title": "Analyst", "company": "Acme", "url": "https://x/1", "kind": "ask", "days": 4}]
+        subject, text, _ = R.render(items, "a@b.co", "u1")
+        self.assertEqual(subject, "Did you apply to Analyst at Acme?")
+        self.assertIn("/go/1?s=reminder_email", text)
+
+    def test_sends_half_the_room_in_batches_and_defers_the_rest(self):
+        conn = mock.MagicMock()
+        cur = conn.cursor.return_value.__enter__.return_value
+        cur.fetchall.return_value = [(i, f"c{i}", f"u{i}@x.co", "free") for i in range(1, 6)]
+        item = {"id": 1, "title": "T", "company": "Co", "url": "https://x", "kind": "open", "days": 9}
+        pool, pauses = mock.Mock(left=6, **{"send.return_value": ("brevo", "id")}), []
+        with mock.patch.object(R.notification_prefs, "may_email", return_value=True), mock.patch.object(R, "BATCH", 2), \
+                mock.patch.object(R, "due_items", return_value={i: [item] for i in range(1, 6)}), \
+                mock.patch.object(R.mail_budget, "history", return_value={}), mock.patch.object(R.notify_events, "sent"):
+            rep = R.run(conn, NOW, pool=pool, sleep=pauses.append)
         self.assertEqual((rep["sent"], rep["deferred"]), (3, 2))
-        self.assertEqual(len(sent), 3)
+        self.assertEqual(pool.send.call_count, 3)
         self.assertIn(5, pauses)           # a pause between batches
 
 
