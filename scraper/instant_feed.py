@@ -12,6 +12,7 @@ the one-tap field chips) changes what is listed.
 from __future__ import annotations
 
 import html
+import logging
 import os
 import re
 from datetime import datetime, timezone
@@ -19,6 +20,7 @@ from datetime import datetime, timezone
 import job_hubs
 import taxonomy
 
+log = logging.getLogger("job_scraper.instant_feed")
 # Sending "/" visitors here is off until the owner has tried the page: NOW_REDIRECT=1 turns it on.
 REDIRECT_ON = os.getenv("NOW_REDIRECT", "") == "1"
 MIN_ROLES = 10          # keep widening until there are at least this many
@@ -120,13 +122,22 @@ def steps(scope: str | None, city: str | None, field: str, early: bool) -> list:
 def fetch(cur, scope: str | None, city: str | None, field: str, early: bool) -> list:
     """[(heading, [row, ...]), ...], newest first within a step, no role or employer flood twice."""
     cur.execute("SET LOCAL statement_timeout = %s", (f"{STATEMENT_TIMEOUT_MS}ms",))
-    seen_ids, seen_titles, per_company, sections, total = set(), set(), {}, [], 0
+    seen_ids, seen_titles, per_company, sections, total, slow = set(), set(), {}, [], 0, 0
     for heading, always, conds, prm in steps(scope, city, field, early):
         if total >= WANT_ROLES or (not always and total >= MIN_ROLES):
             break
         where = " AND ".join([job_hubs.LIVE_DIRECT] + conds)
-        cur.execute(f"SELECT {_COLS} FROM jobs_now WHERE {where} ORDER BY scraped_at DESC, id DESC LIMIT 120",
-                    prm)
+        cur.execute("SAVEPOINT step")
+        try:
+            cur.execute(f"SELECT {_COLS} FROM jobs_now WHERE {where} ORDER BY scraped_at DESC, id DESC LIMIT 120",
+                        prm)
+        except Exception as e:  # noqa: BLE001 - one slow step costs its own section, never the page
+            cur.execute("ROLLBACK TO SAVEPOINT step")
+            log.warning("/now skipped a step for %s: %s", scope, type(e).__name__)
+            slow += 1
+            if slow > 1:
+                break           # the database is struggling: show what there is
+            continue
         picked = []
         for row in cur.fetchall():
             jid, title, company = row[0], (row[1] or "").strip().lower(), (row[2] or "").strip().lower()
@@ -144,6 +155,8 @@ def fetch(cur, scope: str | None, city: str | None, field: str, early: bool) -> 
                 sections[-1][1].extend(picked)
             else:
                 sections.append((heading, picked))
+    if slow and not sections:
+        raise TimeoutError("no step answered")      # not an empty place: the caller must not keep this answer
     return sections
 
 

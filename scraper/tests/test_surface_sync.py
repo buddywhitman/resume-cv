@@ -36,6 +36,7 @@ import gen_reference  # noqa: E402
 
 # Public routes that are not in the static sitemap on purpose.
 NOT_INDEXED = {
+    "/jobs/alerts/confirm": "the signed link that starts a weekly email (hub_alerts.py), noindex",
     "/evidence": "noindex: opens only with the private link an employer sends an applicant",
     "/now": "lists roles near the visitor, so there is no one page to index (noindex)",
     "/hiring-intelligence": "same page as /intel with rel=canonical to /intel",

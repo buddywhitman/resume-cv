@@ -22,6 +22,8 @@ SCOPES = {
     "reminders": "reminders about your tracker",
     "role_alerts": "new-role alert emails",
     "intel_alerts": "hiring surge alert emails",
+    "jobs_page": "weekly emails from our jobs pages",      # hub_alerts.py: no account behind these two
+    "jobs_never": "anything from our jobs pages",
 }
 
 SCHEMA_SQL = """

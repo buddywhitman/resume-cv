@@ -965,7 +965,7 @@ runs before any `/api/intel/*` read and in `intel_api` for `/v1/intel/*`, and `/
 ## Intel workspace caching and request budget (2026-12-09)
 
 Incident: Postgres at ~190% CPU while the B2B workspace was in use. Measured read-only on prod (`pg_stat_activity` sampling,
-`pg_stat_user_tables`; `pg_stat_statements` is not installed) and with a signed-in Playwright run of every tab of every audience
+`pg_stat_user_tables`; `pg_stat_statements` was not loaded yet, it is since then: docs/observability.md) and with a signed-in Playwright run of every tab of every audience
 (`.agent/e2e-open.py` sign-in, GETs only).
 
 **Findings**
@@ -1043,6 +1043,7 @@ Account mail, alerts, digests and exports go through Resend. Campaigns use `emai
 | New-role alerts (email) | Ultimate weekly, Pro monthly. Telegram and in-app still after each scrape. |
 | Company-alert digest (`email_alerts.py`) | Ultimate weekly, Pro monthly. |
 | Watchlist surge (`intel_alerts.py`) | At most weekly per user. |
+| New roles on a `/jobs` page (`hub_alerts.py`) | 11:20 IST. For visitors without an account who typed their address on a place, field, visa or entry-level page and opened the confirmation link. At most one email a week, only when that page has new roles; stopping deletes the address. Not on company pages (alerts for a chosen employer are part of Pro). |
 | Application reminders (`reminder_email.py`) | 11:30 IST. "Did you apply?" 3 days after an unanswered Apply, saved roles after 7 days, follow-ups after 10. One email per person every two weeks, at most `REMINDER_DAILY_CAP` (60) and half of the day's room. |
 | Come-back letters (`activation_email.py`) | 11:50 IST, every plan, staff and organisation members excepted. One of: `tracker` (kept roles still open), `limit` (free and past what the plan shows or allows, monthly, twice ever), `profile` (never said what they look for), `first_apply` (never opened a role), `new`, `dormant` (14 quiet days), `weekly` (new roles for people who are around and have no weekly digest). `--dry-run` counts them. |
 | Outreach (#227) | Sent by hand, from the reserves. |

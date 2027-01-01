@@ -131,7 +131,7 @@ Benefit lines on the pricing table (`dodo_payments.PLAN_FEATURES`):
 
 `company_breakdown`, `company_daily`, `earnings_events`, `entity_map`, `market_breakdown`, `method_changes`, `ticker_features`, `ticker_signals`, `universe`
 
-## Public pages (24), from `dashboard.py` routes
+## Public pages (25), from `dashboard.py` routes
 
 The static sitemap is `dashboard.SITEMAP_XML`; job, map and index hubs are added to it at request time from the database.
 
@@ -153,6 +153,7 @@ The static sitemap is `dashboard.SITEMAP_XML`; job, map and index hubs are added
 | `/index` | no |
 | `/intel` | yes |
 | `/jobs` | no |
+| `/jobs/alerts/confirm` | no |
 | `/login` | no |
 | `/map` | no |
 | `/now` | no |

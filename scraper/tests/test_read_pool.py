@@ -126,7 +126,7 @@ class Routing(unittest.TestCase):
             if not line.startswith("def "):
                 users.add(re.findall(r"^(?:    )?def (\w+)", src[:m.start()], re.M)[-1])
         self.assertEqual(sorted(users), [
-            "_do_GET", "_handle_map_api", "_map_index", "_render_job_hub_fresh", "_warm_public_caches_once", "pool",
+            "_do_GET", "_handle_map_api", "_map_index", "_render_job_hub_fresh", "_warm_public_caches_once", "job_hub_spec", "pool",
             "prewarm_hubs", "render_job_hub", "render_map_hub", "sitemap_xml", "start_feed_index"])
 
 

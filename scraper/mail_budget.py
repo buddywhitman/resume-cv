@@ -141,6 +141,9 @@ CREATE TABLE IF NOT EXISTS activation_sends (
     clerk_id TEXT NOT NULL, sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), roles INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS idx_activation_sends_clerk ON activation_sends (clerk_id, sent_at);
 ALTER TABLE activation_sends ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'new';
+CREATE TABLE IF NOT EXISTS hub_alert_sends (
+    alert_id BIGINT NOT NULL, sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), roles INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS idx_hub_alert_sends_time ON hub_alert_sends (sent_at);
 """
 LETTERS = ("(SELECT clerk_id, sent_at, kind FROM activation_sends "
            "UNION ALL SELECT clerk_id, sent_at, 'reminder' FROM reminder_sends)")
@@ -154,8 +157,8 @@ LAST_ACTIVE = """GREATEST(u.created_at,
 
 def ramp(cur, now: datetime) -> int:
     """How many letters today may carry in all, less what it has carried."""
-    cur.execute(f"SELECT (sent_at AT TIME ZONE 'UTC')::date, COUNT(*) FROM {LETTERS} l "
-                "WHERE sent_at >= %s GROUP BY 1;", (now - timedelta(days=8),))
+    cur.execute(f"SELECT (sent_at AT TIME ZONE 'UTC')::date, COUNT(*) FROM (SELECT sent_at FROM {LETTERS} l "
+                "UNION ALL SELECT sent_at FROM hub_alert_sends) m WHERE sent_at >= %s GROUP BY 1;", (now - timedelta(days=8),))
     today = now.astimezone(timezone.utc).date()
     days = {d: int(n) for d, n in cur.fetchall()}
     busiest = max((n for d, n in days.items() if today - timedelta(days=7) <= d < today), default=0)

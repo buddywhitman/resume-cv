@@ -1763,6 +1763,8 @@ class JobPosting:
         self.posted_at = parse_posted_date(self.posted_at)
         if self.title:
             self.title = clean_job_title(self.title)
+        if self.location and "," in self.location:      # "San Francisco, California, , United States"
+            self.location = re.sub(r"\s*,(?:\s*,)+", ",", self.location).strip(" ,")
         known = known_fingerprints_ctx.get()
         if known:
             self.compute_fingerprint()

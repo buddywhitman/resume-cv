@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (216; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (217; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ Every variable the code reads (216; 73 explained nowhere else yet). Defaults are
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
 | `DASHBOARD_SCHEMA_INIT` | "1"; (required) | build_index.py, dashboard.py, migrate.py | docs/deployment/edge_node.md |
 | `DATABASE_REPLICA_URL` | "" | read_pool.py | docs/database.md, scraper/env.example |
-| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +64 | CLAUDE.md, docs/dashboard.md, docs/database.md |
+| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +65 | CLAUDE.md, docs/dashboard.md, docs/database.md |
 | `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
 | `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
 | `DB_POOL_MAX` | "75" | dashboard.py | - |
@@ -121,6 +121,7 @@ Every variable the code reads (216; 73 explained nowhere else yet). Defaults are
 | `HIRINGTHING_DELAY` | "0.3" | scraper.py | docs/ARCHITECTURE.md |
 | `HIRING_INDEX_REFRESH_HOUR_UTC` | "3" | hiring_index.py | docs/dashboard.md |
 | `HOST_CONCURRENCY` | "4" | crawl_policy.py | scraper/env.example |
+| `HUB_ALERT_CONFIRM_DAILY_CAP` | "20" | hub_alerts.py | scraper/env.example |
 | `HUB_COLD_RENDERS` | "2" | dashboard.py | docs/dashboard.md |
 | `HUB_COLD_WAIT_S` | "6" | dashboard.py | docs/dashboard.md |
 | `HUB_PREWARM_PAUSE_S` | "3" | dashboard.py | docs/dashboard.md, scraper/env.example |

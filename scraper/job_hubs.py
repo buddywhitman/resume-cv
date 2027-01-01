@@ -814,6 +814,7 @@ def read_rows(cur, ids: list) -> list:
 
 def _render_place(spec: dict, data: dict, index: dict, base: str) -> dict:
     what, where = subject(spec)
+    import hub_alerts                   # imports this module
     n, seen, rows = data["n"], data["seen"], distinct(data["rows"])
     ref = seen or index["built_at"]
     as_of, month = f"{ref.day} {ref:%B %Y}", f"{ref:%B %Y}"
@@ -836,6 +837,7 @@ def _render_place(spec: dict, data: dict, index: dict, base: str) -> dict:
 <h1>{_e(what)} {_e(where)}</h1>
 <p class="hub-lede">{_e(text)} Each links to the employer's own application page. Updated {as_of}.</p>
 {_hero(spec, "Show roles I can apply to")}
+{hub_alerts.form(spec)}
 <div class="hub-stats">{stat_tiles(stats)}</div>
 <h2>{shown}</h2>
 {_listing(_job_items(rows, company=True), spec)}
@@ -1075,6 +1077,11 @@ HUB_CSS = """
 .hub-hero{margin:16px 0}.hub-hero .btn{display:inline-block;text-decoration:none;padding:13px 20px;font-size:16px}
 .hub-hero p{margin:10px 0 0;font-size:13px;opacity:.85}
 .hub-sticky{display:none}
+.hub-mail{margin:16px 0;max-width:560px}.hub-mail label{display:block;font-weight:700;margin:0 0 6px}
+.hub-mail-row{display:flex;gap:8px}.hub-mail input[type=email]{flex:1 1 auto;min-width:0;padding:11px 12px;font:inherit;font-size:16px;
+  color:inherit;background:var(--surface,#fff);border:2px solid var(--line,#14110F)}
+.hub-mail .btn{flex:none;padding:11px 16px}.hub-mail small{display:block;margin-top:6px;font-size:13px}.hub-mail small a{color:inherit}
+.hub-mail-h{position:absolute;left:-9999px;width:1px}
 .hub-after{display:block;margin-top:6px;font-size:14px;font-weight:700}
 @media(max-width:640px){
 .hub-hero .btn{display:block;text-align:center}

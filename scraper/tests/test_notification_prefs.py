@@ -80,6 +80,7 @@ class NotificationPrefs(unittest.TestCase):
         for cat in np.CATEGORIES:
             h, out = mock.Mock(), []
             h.wfile.write = out.append
+            h._send_plain_page = lambda *a: dashboard.DashboardHandler._send_plain_page(h, *a)
             conn = psycopg2.connect(_DSN)
             with mock.patch.object(dashboard, "db_pool", mock.Mock(getconn=lambda: conn)):
                 dashboard.DashboardHandler._handle_unsubscribe(h, self.email, cat, eu.token(self.email, cat))
