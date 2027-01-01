@@ -1,6 +1,7 @@
 import re
 from typing import Dict, Any, List, Optional, Tuple
 
+import inference
 from sector_adapters import (
     DOMAIN_MATCHERS as _SHARED_DOMAIN_MATCHERS,
     _extend_with_intl as _add_intl,
@@ -981,12 +982,11 @@ _CLEARANCE_NEGATED = re.compile(
     r"background(?:\s+check)?|fingerprint|child\s+(?:abuse|protection)|working\s+with\s+children|medical|health|"
     r"customs|site)\s+(?:check\s+)?clearances?\b", re.I)
 
-
 def classify_clearance(text: str) -> str:
     """The security clearance `text` asks for: ts_sci, ts, secret or none."""
     low = (text or "").lower()
     if _has_any(low, ("secret", "clearance", "sci", "nv1", "nv2", "public trust", "vetting", "cleared", "polygraph")):
-        low = _CLEARANCE_NEGATED.sub(" ", low)
+        low = inference.CLEARANCE_OPTIONAL_RE.sub(" ", _CLEARANCE_NEGATED.sub(" ", low))
         for level, pat in CLEARANCE_PATTERNS.items():
             if pat.search(low):
                 return level

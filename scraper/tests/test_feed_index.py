@@ -28,12 +28,12 @@ DAY = 86400
 
 def _row(i, title, cat, loc, scope, rt="mid", emp="full_time", arr="", org="", yoe=0,
          inferred=(), visa=None, vlik=None, scopes=None, skills=(), posted_days=3, unpaid=False,
-         company=None, agg=False, url=None, edu="unspecified", hglob=None, rloc=None, pay=False):
+         company=None, agg=False, url=None, edu="unspecified", hglob=None, rloc=None, pay=False, cleared=False):
     posted = datetime.datetime.fromtimestamp(NOW - posted_days * DAY, datetime.timezone.utc).isoformat()
     return (i, company or f"Co{i}", title.lower(), loc.lower(), (url or f"https://boards.greenhouse.io/c{i}/{i}").lower(),
             agg, int(NOW - DAY), int(NOW - posted_days * DAY), posted, rt, emp, edu, yoe, list(inferred),
             scope, scopes if scopes is not None else ([scope] if scope else None), arr, visa, vlik, rloc,
-            hglob, cat, org, unpaid, list(skills), "tech", pay)
+            hglob, cat, org, unpaid, list(skills), "tech", pay, cleared)
 
 
 class _Cur:
@@ -282,6 +282,24 @@ class Routes(EngineCase):
         _, ids_home, _, _ = self.run_feed(prof, routes=["authorized"])
         self.assertIn(8, ids_all)
         self.assertNotIn(8, ids_home)
+
+    def test_a_cleared_role_needs_a_lasting_status_in_its_country(self):
+        job = "Data Engineer", "data_ai/data/data_eng"
+        ix = _index([_row(1, *job, "Austin, TX", "us", cleared=True), _row(2, *job, "Remote", "remote", scopes=[], cleared=True),
+                     _row(3, *job, "", "unspecified", scopes=[], cleared=True), _row(4, *job, "Austin, TX", "us"),
+                     _row(5, *job, "Remote", "remote", scopes=[]), _row(6, *job, "Pune, India", "india", cleared=True),
+                     _row(7, *job, "Austin; Pune", "multiple", scopes=["us", "india"], cleared=True),
+                     _row(8, *job, "Austin, TX", "us", vlik=0.9, hglob=True, cleared=True)])
+        def seen(auth):
+            m = self.eng.route_mask(ix, {"work_auth": auth}, fi.ROUTES)
+            return None if m is None else [int(i) for i in ix.id[m]]
+        self.assertEqual(sorted(seen({"us": ["citizen"]})), [1, 2, 3, 4, 5, 7, 8])
+        self.assertEqual(sorted(seen({"us": ["authorised"]})), [1, 2, 3, 4, 5, 7, 8])
+        self.assertEqual(sorted(seen({"us": ["f1_opt"]})), [4, 5])
+        self.assertEqual(sorted(seen({"us": ["h1b"], "in": ["citizen"]})), [4, 5, 6, 7])
+        self.assertEqual(sorted(seen({"in": ["citizen"]})), [5, 6, 7])
+        self.assertEqual(sorted(seen({"us": ["need_sponsorship"]})), [5])
+        self.assertIsNone(seen({}))
 
     def test_no_work_auth_means_no_route_restriction(self):
         prof = dict(STUDENT, work_auth={})

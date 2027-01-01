@@ -18,6 +18,10 @@ CLASSIFY = [
     ("Jamaica, NY", "us"), ("Holland, MI", "us"), ("Magdeburg, SA, Germany", "de"),
     ("Tbilisi, Georgia", "ge"), ("Athens, Georgia", "us"), ("US-CA-San Jose", "us"),
     ("San Francisco (Remote)", "us"), ("5 Locations", "unspecified"), ("", "unspecified"),
+    # The feed wrote the country, or the country and state, in front.
+    ("USA VA Arlington", "us"), ("USA VA Vienna - 801 Follin Ln (VAC136)", "us"), ("USA HI Schofield", "us"),
+    ("USA TX Fort Worth; USA FL Eglin AFB", "us"), ("CHN-Xinjiang-Urumqi", "cn"), ("CAN - Hamilton ON L8H 7P5", "ca"),
+    ("United States Utah Roy", "us"), ("Washington D.C.", "us"), ("Vienna", "at"), ("Can Tho", "vn"), ("US-IN-Muncie", "us"),
     ("Cambridge", "unspecified"), ("Birmingham", "unspecified"), ("Manchester", "unspecified"),
 ]
 RESOLVE = [
@@ -59,6 +63,23 @@ class LocationClassifier(unittest.TestCase):
             if got != (scope, basis):
                 bad.append(f"{loc!r} employer={company} -> {got} (want {(scope, basis)})")
         self.assertFalse(bad, "\n".join(bad))
+
+    def test_a_link_names_the_place_when_the_location_does_not(self):
+        import scraper
+        wd, sf = "https://mbda.wd3.myworkdayjobs.com/en-US/mbda-uk/job/%s/Head-of-Commercial_R39679", "https://careers.veeco.com/job/%s/1447071900/"
+        for loc, url, title, want in (
+                ("2 Locations", wd % "Stevenage", "Head of Commercial", ("2 Locations", "uk", ["uk"])),
+                ("2 Locations", wd % "United-States-Utah-Roy", "Head of Commercial", ("2 Locations", "us", ["us"])),
+                ("2 Locations", wd % "2-Locations", "Head of Commercial", ("2 Locations", "unspecified", [])),
+                ("Pune, India", wd % "Stevenage", "Head of Commercial", ("Pune, India", "india", ["india"])),
+                ("", sf % "San-Jose-Senior-Research-Scientist-CA-95101", "Senior Research Scientist", ("San Jose, CA", "us", ["us"])),
+                ("", sf % "Oklahoma-City-Sales-Associate%2C-PT-OK-73127", "Sales Associate, PT", ("Oklahoma City, OK", "us", ["us"])),
+                ("", sf % "Austin-Old-Title-TX-78701", "A Reworded Title", ("TX, United States", "us", ["us"])),
+                ("", "https://boards.greenhouse.io/x/jobs/1", "Analyst", ("", "unspecified", []))):
+            j = scraper.JobPosting(target_id="t", company="Acme", title=title, url=url, location=loc, job_id="1")
+            self.assertEqual((j.location, j.location_scope, j.location_scopes), want, url)
+        self.assertEqual(pr.infer_scope("2 Locations", "us", wd % "Stevenage"), ("uk", "link"))
+        self.assertEqual(pr.infer_scope("2 Locations", "us", wd % "2-Locations"), ("us", "company"))
 
     def test_company_prior_needs_a_clear_majority(self):
         rows = [("A", "us")] * 9 + [("A", "uk")] + [("B", "us")] * 3 + [("C", "us")] * 5 + [("C", "uk")] * 5

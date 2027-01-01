@@ -358,7 +358,8 @@ def title_years(conn, apply_changes):
 def infer_locations(conn, apply_changes):
     """Place rows the text classifier leaves 'unspecified' (see place_resolver.py).
 
-    Feed prefixes ("IND-BLR-...", "US FL JAX 347") are facts. A bare ambiguous name
+    Runs nightly (maintenance.sh); ingest keeps what it deduces (scraper.PLACE_SQL).
+    Feed prefixes ("IND-BLR-...", "US FL JAX 347") and the place in a posting's own link are facts. A bare ambiguous name
     ("Manchester") or no usable text at all is settled by the employer's other postings when
     >= 90% of >= 5 of them sit in one country; those are DEDUCTIONS and get 'location_scope'
     added to inferred_signals so the feed ranks them as "same country", never as an exact
@@ -366,20 +367,22 @@ def infer_locations(conn, apply_changes):
     import place_resolver as pr
     with conn.cursor() as cur:
         cur.execute("SELECT company, location_scope FROM jobs WHERE is_active "
-                    "AND location_scope IS NOT NULL AND location_scope NOT IN ('unspecified','multiple','remote');")
+                    "AND location_scope IS NOT NULL AND location_scope NOT IN ('unspecified','multiple','remote') "
+                    # A deduction is not evidence for the next one.
+                    "AND NOT 'location_scope' = ANY(COALESCE(inferred_signals, '{}'));")
         prior = pr.company_scopes(cur.fetchall())
-        cur.execute("SELECT id, company, location, inferred_signals FROM jobs WHERE is_active "
+        cur.execute("SELECT id, company, location, inferred_signals, url, title FROM jobs WHERE is_active "
                     "AND (location_scope IS NULL OR location_scope = 'unspecified');")
         rows = cur.fetchall()
     basis_n, scope_n, todo, undo = Counter(), Counter(), [], []
-    for jid, company, loc, inf in rows:
-        scope, basis = pr.infer_scope(loc or "", prior.get(company))
+    for jid, company, loc, inf, url, title in rows:
+        scope, basis = pr.infer_scope(loc or "", prior.get(company), url or "", title or "")
         if not scope:
             continue
         basis_n[basis] += 1
         scope_n[scope] += 1
         signals = list(inf or [])
-        if basis != "prefix" and "location_scope" not in signals:
+        if basis not in ("prefix", "link") and "location_scope" not in signals:
             signals.append("location_scope")
         todo.append((scope, [scope], signals, jid))
         undo.append({"id": jid, "location_scope": "unspecified", "inferred_signals": list(inf or [])})
@@ -387,6 +390,8 @@ def infer_locations(conn, apply_changes):
           f"({100.0 * len(todo) / max(1, len(rows)):.1f}%)")
     print("  by basis:", dict(basis_n))
     print("  top countries:", dict(scope_n.most_common(8)))
+    if not todo:
+        return
     if not apply_changes:
         print("\n(dry run - pass --apply to write)")
         return

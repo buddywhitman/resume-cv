@@ -121,6 +121,14 @@ _BLOCKS_SPONSORSHIP_RE = re.compile(
 _NO_CLEARANCE_RE = re.compile(
     r"\bno\s+(?:security\s+)?clearance\b|\bsecurity clearance (?:is )?not (?:required|needed)\b", re.I)
 
+# "Active Secret clearance preferred", "security clearance is a plus": welcome, not asked for. The words between may
+# not hold a verb of their own ("clearance required, AWS preferred" still asks for the clearance).
+CLEARANCE_OPTIONAL_RE = re.compile(
+    r"\b(?:active\s+|current\s+|existing\s+|an?\s+|u\.?s\.?\s+|government\s+)*(?:(?:top\s+)?secret|ts\s*[/-]\s*sci|public\s+trust|security|sc|dv|nv1|nv2)"
+    r"(?:\s*/\s*sci)?(?:\s+(?:security\s+)?(?:clearance|cleared))?\s*(?:is\s+|are\s+|[(\-,:]\s*)?(?:strongly\s+|highly\s+)?"
+    r"(?:preferred|desired|desirable|a\s+(?:big\s+|strong\s+)?plus|an?\s+(?:added\s+)?(?:advantage|bonus|asset)|nice\s+to\s+have|advantageous|beneficial|helpful)\b"
+    r"|\b(?:preferred|desired|desirable|nice\s+to\s+have|bonus)\s*[:\-]\s*(?:an?\s+)?(?:active\s+|current\s+)?(?:(?:top\s+)?secret|ts\s*/\s*sci|security)\s+clearance\b", re.I)
+
 # A role explicitly aimed at local/domestic candidates.
 _LOCAL_ONLY_RE = re.compile(
     r"\bmust (?:already )?(?:have|possess) (?:the )?(?:legal )?right to work\b"
@@ -214,7 +222,8 @@ def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
     blob = text or ""
     # Hard blockers first: a clearance requirement is not a probability. `clearance_req` is the
     # tagger's reading, which knows every scheme's wording and that "no clearance needed" is not one.
-    if clearance_req not in (None, "", "none") or _BLOCKS_SPONSORSHIP_RE.search(_NO_CLEARANCE_RE.sub(" ", blob)):
+    if clearance_req not in (None, "", "none") or _BLOCKS_SPONSORSHIP_RE.search(
+            CLEARANCE_OPTIONAL_RE.sub(" ", _NO_CLEARANCE_RE.sub(" ", blob))):
         return 0.0, "blocked"
     if _LOCAL_ONLY_RE.search(blob):
         return 0.05, "local_only"

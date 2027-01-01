@@ -69,10 +69,12 @@ class Education(unittest.TestCase):
 
 class Clearance(unittest.TestCase):
     ASKED = ("Active DOE Q clearance required.", "SC clearance required.", "Must hold DV clearance.", "NV1 clearance required.",
-             "Baseline clearance required.", "Public Trust clearance.", "TS/SCI with polygraph.")
+             "Baseline clearance required.", "Public Trust clearance.", "TS/SCI with polygraph.",
+             "Active Secret clearance required, AWS certification preferred.", "Secret clearance required; TS/SCI preferred.")
     OPEN = ("DBS clearance required.", "Police clearance is required.", "BPSS clearance required.",
             "Must obtain medical clearance.", "Child abuse clearances required.", "Customs clearance required.",
-            "No security clearance required.")
+            "No security clearance required.", "Active Secret clearance preferred.", "Security clearance is a plus.",
+            "TS/SCI clearance is highly desired.", "Nice to have: active security clearance.")
 
     def test_every_scheme_rules_out_sponsorship(self):
         for text in self.ASKED:

@@ -4404,7 +4404,7 @@ def needs_sponsorship_everywhere(prefs: dict) -> bool:
     return any("need_sponsorship" in (statuses or []) for statuses in auth.values())
 
 
-def eligibility_route_sql(routes, auth_scopes, city_patterns, needs_sponsorship: bool = False):
+def eligibility_route_sql(routes, auth_scopes, city_patterns, needs_sponsorship: bool = False, clearable=None):
     """`(sql, params)` for "I could actually take this job", or `(None, [])` for no
     restriction.
 
@@ -4419,6 +4419,9 @@ def eligibility_route_sql(routes, auth_scopes, city_patterns, needs_sponsorship:
     Zurich is not in Bangalore - so the feed returned 0 and looked like missing data.
     "Cities I want to live in" is a statement about roles I would take *locally*; it has
     nothing to say about a role I would relocate for or invoice from home.
+
+    `clearable` (feed_index.clearable_scopes) limits roles that ask for a security clearance to countries where the
+    person holds a lasting status; None leaves them alone.
     """
     if not auth_scopes and not needs_sponsorship:
         # Nothing to compare against - with no stated authorisation every route is
@@ -4495,7 +4498,14 @@ def eligibility_route_sql(routes, auth_scopes, city_patterns, needs_sponsorship:
                 " AND (LOWER(COALESCE(location_scope,'')) = 'remote'"
                 "      OR hires_globally IS TRUE))")
 
-    return "(" + " OR ".join(arms) + ")", params
+    sql = "(" + " OR ".join(arms) + ")"
+    if clearable is not None:
+        anywhere = bool(set(clearable) & set(taxonomy.CLEARANCE_SCOPES))
+        sql = (f"({sql} AND (COALESCE(clearance_req, 'none') = 'none' OR LOWER(COALESCE(location_scope, '')) = ANY(%s::text[])"
+               " OR location_scopes && %s::text[]"
+               + (" OR LOWER(COALESCE(location_scope, 'unspecified')) IN ('remote', 'unspecified')" if anywhere else "") + "))")
+        params += [list(clearable), list(clearable)]
+    return sql, params
 
 
 def record_preference_write(cur, user_id: int, source: str, ip: str = "",
@@ -5832,7 +5842,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     _auth_scopes = authorised_scopes(_p)
     _routes = routes if routes else LEGACY_AUTH_MODES.get(auth_mode, ELIGIBILITY_ROUTES)
     _route_sql, _route_params = eligibility_route_sql(_routes, _auth_scopes, None,
-                                                      needs_sponsorship_everywhere(_p))
+                                                      needs_sponsorship_everywhere(_p), feed_index.clearable_scopes(_p))
     tier_sql, tier_params = "0", []
     if _route_sql and routes_as_rank:
         tier_sql, tier_params = f"(CASE WHEN {_route_sql} THEN 0 ELSE 1 END)", list(_route_params)

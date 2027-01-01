@@ -51,6 +51,7 @@ from dotenv import load_dotenv
 from playwright.async_api import async_playwright, Page, Browser
 from target_resolver import sync_targets
 from hierarchical_tagger import tag_job_hierarchical, reconcile_domain
+import place_resolver
 from sector_adapters import classify_market_location_scope, is_location_placeholder, location_scopes
 try:
     from skill_syncer import note_description, watch_custom_skills
@@ -1859,9 +1860,15 @@ class JobPosting:
         # Persisted so /api/jobs can filter location in SQL instead of in Python after the
         # row LIMIT - see db_schema.py. Derived from the same classifier the dashboard used
         # to call at read time, so the value is identical, just computed once.
+        # A blank location whose link names the city ("/job/San-Jose-Senior-Research-Scientist-CA-95101/").
+        where = self.location or ""
+        if is_location_placeholder(where):
+            where = place_resolver.url_place(self.url or "", self.title or "") or where
+            if not (self.location or "").strip():
+                self.location = where
         try:
-            self.location_scope = classify_market_location_scope(self.location or "")
-            self.location_scopes = location_scopes(self.location or "")
+            self.location_scope = classify_market_location_scope(where)
+            self.location_scopes = location_scopes(where)
         except Exception:
             self.location_scope, self.location_scopes = "unspecified", []
         # A bare "Remote" role whose title names its country, "Business Development Manager
@@ -2128,6 +2135,34 @@ STANDS_FOR_ITSELF = """NOT (jobs.closed_reason = 'cleanup:duplicate' AND EXISTS 
                               WHERE s.fingerprint = jobs.fingerprint AND k.id <> jobs.id))"""
 
 
+# What a re-read posting does to the place already stored. Used in both halves of the upsert, what it writes and
+# whether anything changed, so a row whose stored place wins is not rewritten on every scrape.
+_NO_PLACE = "~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'"
+# The stored countries stay when the board's text names none and ours came from somewhere better:
+#   * a detail fetch ("5 Locations" on the board, real places here);
+#   * the posting's own page ("Remote" on the board, "Remote (United States)" here; refresh_postings.py);
+#   * a deduction from the employer's other roles, while the text is the same (retag_jobs.infer_locations).
+_STORED_PLACE_WINS = f"""(cardinality(COALESCE(jobs.location_scopes, '{{}}')) > 0 AND (
+    EXCLUDED.location {_NO_PLACE}
+    OR (EXCLUDED.location_scope IN ('remote', 'unspecified') AND (
+        (btrim(EXCLUDED.location) ~* '^remote$' AND jobs.location ~* '^remote [(]')
+        OR ('location_scope' = ANY(COALESCE(jobs.inferred_signals, '{{}}'))
+            AND COALESCE(EXCLUDED.location, '') = COALESCE(jobs.location, ''))))))"""
+PLACE_SQL = {
+    "LOCATION": f"""CASE WHEN jobs.location {_NO_PLACE} AND NOT EXCLUDED.location {_NO_PLACE} THEN EXCLUDED.location
+        -- The same main place with more after it, or a blank that now has a place: the card must show the
+        -- places the countries beside it were read from.
+        WHEN COALESCE(jobs.location, '') = '' OR starts_with(EXCLUDED.location, jobs.location || ';')
+             OR starts_with(EXCLUDED.location, jobs.location || ' (Remote)')
+        THEN EXCLUDED.location ELSE jobs.location END""",
+    "SCOPE": f"CASE WHEN {_STORED_PLACE_WINS} THEN jobs.location_scope ELSE EXCLUDED.location_scope END",
+    "SCOPES": f"CASE WHEN {_STORED_PLACE_WINS} THEN jobs.location_scopes ELSE EXCLUDED.location_scopes END",
+    "SIGNALS": f"""CASE WHEN {_STORED_PLACE_WINS} AND 'location_scope' = ANY(COALESCE(jobs.inferred_signals, '{{}}'))
+        AND NOT 'location_scope' = ANY(COALESCE(EXCLUDED.inferred_signals, '{{}}'))
+        THEN COALESCE(EXCLUDED.inferred_signals, '{{}}') || ARRAY['location_scope'] ELSE EXCLUDED.inferred_signals END""",
+}
+
+
 class DB:
     dsn: Optional[str] = None  # unset on test fakes, which skips the liveness check
     refresh_failed = False  # whether the last touch_seen hit a database error
@@ -2261,20 +2296,7 @@ class DB:
                         -- detail fetch already stored for this posting, and real places
                         -- replace a stored placeholder text (491 rows kept "N Locations"
                         -- text beside real countries because location was never updated).
-                        location = CASE WHEN jobs.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
-                                         AND NOT EXCLUDED.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
-                                    THEN EXCLUDED.location
-                                    -- The same main place with more after it, or a blank that now has a place: the
-                                    -- card must show the places the countries beside it were read from.
-                                    WHEN COALESCE(jobs.location, '') = '' OR starts_with(EXCLUDED.location, jobs.location || ';')
-                                         OR starts_with(EXCLUDED.location, jobs.location || ' (Remote)')
-                                    THEN EXCLUDED.location ELSE jobs.location END,
-                        location_scope = CASE WHEN EXCLUDED.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
-                                              AND cardinality(COALESCE(jobs.location_scopes, '{}')) > 0
-                                         THEN jobs.location_scope ELSE EXCLUDED.location_scope END,
-                        location_scopes = CASE WHEN EXCLUDED.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
-                                               AND cardinality(COALESCE(jobs.location_scopes, '{}')) > 0
-                                          THEN jobs.location_scopes ELSE EXCLUDED.location_scopes END,
+                        location = {LOCATION}, location_scope = {SCOPE}, location_scopes = {SCOPES},
                         work_arrangement = EXCLUDED.work_arrangement,
                         visa_supported = EXCLUDED.visa_supported,
                         hires_globally = EXCLUDED.hires_globally,
@@ -2289,7 +2311,7 @@ class DB:
                         grad_years = EXCLUDED.grad_years,
                         visa_likelihood = EXCLUDED.visa_likelihood,
                         visa_basis = EXCLUDED.visa_basis,
-                        inferred_signals = EXCLUDED.inferred_signals,
+                        inferred_signals = {SIGNALS},
                         -- Converge on what the source says NOW. 234,628 existing rows
                         -- carry a fabricated posting date (the old today's-date fallback)
                         -- and, because dedup means a known posting is never re-inserted,
@@ -2314,14 +2336,16 @@ class DB:
                         pay_kind = EXCLUDED.pay_kind
                     -- Write only what changed: a row already open, stamped lately and tagged the same is left alone.
                     WHERE NOT jobs.is_active OR jobs.last_seen_at IS NULL OR jobs.last_seen_at < NOW() - INTERVAL '10 hours'
-                       OR (EXCLUDED.location, EXCLUDED.location_scope, EXCLUDED.location_scopes, EXCLUDED.work_arrangement, EXCLUDED.visa_supported, EXCLUDED.hires_globally, EXCLUDED.requires_local_residence, EXCLUDED.is_aggregator, EXCLUDED.relocation_supported,
+                       OR ({LOCATION}, {SCOPE}, {SCOPES}, EXCLUDED.work_arrangement, EXCLUDED.visa_supported, EXCLUDED.hires_globally, EXCLUDED.requires_local_residence, EXCLUDED.is_aggregator, EXCLUDED.relocation_supported,
                            EXCLUDED.category_path, EXCLUDED.seniority_label, EXCLUDED.leadership, EXCLUDED.org_type, EXCLUDED.is_campus, EXCLUDED.grad_years, EXCLUDED.visa_likelihood,
-                           EXCLUDED.visa_basis, EXCLUDED.inferred_signals, EXCLUDED.posted_at, EXCLUDED.salary_min, EXCLUDED.salary_max, EXCLUDED.salary_currency, EXCLUDED.salary_period, EXCLUDED.pay_kind)
+                           EXCLUDED.visa_basis, {SIGNALS}, EXCLUDED.posted_at, EXCLUDED.salary_min, EXCLUDED.salary_max, EXCLUDED.salary_currency, EXCLUDED.salary_period, EXCLUDED.pay_kind)
                           IS DISTINCT FROM
                           (jobs.location, jobs.location_scope, jobs.location_scopes, jobs.work_arrangement, jobs.visa_supported, jobs.hires_globally, jobs.requires_local_residence, jobs.is_aggregator, jobs.relocation_supported,
                            jobs.category_path, jobs.seniority_label, jobs.leadership, jobs.org_type, jobs.is_campus, jobs.grad_years, jobs.visa_likelihood,
                            jobs.visa_basis, jobs.inferred_signals, jobs.posted_at, jobs.salary_min, jobs.salary_max, jobs.salary_currency, jobs.salary_period, jobs.pay_kind)
                 """
+                for name, sql in PLACE_SQL.items():
+                    query = query.replace("{" + name + "}", sql)
                 values = [
                     (
                         j.fingerprint,
