@@ -74,6 +74,9 @@ def delete_data(cur, user_id: int, clerk_id: str) -> dict:
     if "edu_employers" in have:      # their own placement list goes; a shared one only loses their name
         import edu_employers
         counts["edu_employers"] = edu_employers.forget(cur, clerk_id, email)
+    if "intel_lists" in have:         # a shared watchlist stays with the organisation, without their name
+        import market_brief
+        counts["intel_lists"] = market_brief.forget(cur, clerk_id)
     if "edu_programme_versions" in have:      # an organisation's programmes stay; the person's name comes off
         import edu_shared
         counts["edu_programme_versions"] = edu_shared.forget(cur, clerk_id)

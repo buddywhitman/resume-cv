@@ -114,6 +114,19 @@ async def wait_for_stable_count(page, settle_ms=300, timeout_ms=25000):
     return await card_count(page)
 
 
+async def open_with_counts(page):
+    """Load the feed as the finished index answers it. Until the index is built the server answers from SQL, without
+    the number of roles behind each option, and the pane offers every option. The next answer brings the numbers and
+    the options with nothing behind them go, so a list of chips read before that names some that no longer exist."""
+    for _ in range(20):
+        async with page.expect_response(lambda r: "/api/jobs?" in r.url and r.ok, timeout=30000) as got:
+            await page.goto(BASE_URL, wait_until="networkidle")
+        if (await (await got.value).json()).get("option_totals"):
+            return
+        await page.wait_for_timeout(1000)
+    raise AssertionError("the feed index was not ready within 20 loads")
+
+
 async def chip_values(page, group):
     return await page.locator(f'[data-multi="{group}"]').evaluate_all(
         "els => els.map(e => e.dataset.val)")
@@ -134,7 +147,7 @@ async def test_ui_filter_combinations():
             js_errors = []
             page.on("pageerror", lambda e: js_errors.append(str(e)))
 
-            await page.goto(BASE_URL, wait_until="networkidle")
+            await open_with_counts(page)
             await page.wait_for_selector(".card[data-job]", timeout=15000)
             # Settled, not merely painted. `#count` carries the server's total and is
             # written when the response lands, so reading it straight after the first

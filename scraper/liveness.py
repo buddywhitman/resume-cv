@@ -269,7 +269,7 @@ def check_now(url: str, timeout: float = CLICK_TIMEOUT_S) -> dict:
 # --- database ----------------------------------------------------------------------------
 CANDIDATES_SQL = """
 WITH clicked AS (
-    SELECT DISTINCT job_id FROM apply_events WHERE created_at > NOW() - INTERVAL '7 days'
+    SELECT DISTINCT job_id FROM apply_events WHERE created_at > NOW() - INTERVAL '7 days' AND clerk_id IS NOT NULL
 )
 SELECT j.id, j.url, j.target_id, l.state, EXTRACT(EPOCH FROM l.checked_at)::bigint,
        (c.job_id IS NOT NULL) AS clicked
@@ -298,7 +298,7 @@ def export_candidates(conn, limit: int) -> list:
         has_events, has_liveness = cur.fetchone()
         sql = CANDIDATES_SQL
         if not has_events:
-            sql = sql.replace("SELECT DISTINCT job_id FROM apply_events WHERE created_at > NOW() - INTERVAL '7 days'",
+            sql = sql.replace("SELECT DISTINCT job_id FROM apply_events WHERE created_at > NOW() - INTERVAL '7 days' AND clerk_id IS NOT NULL",
                               "SELECT NULL::bigint AS job_id WHERE FALSE")
         if not has_liveness:
             from db_schema import JOB_LIVENESS_SQL

@@ -21,18 +21,18 @@ CLASSIFY = [
     ("Process Engineer", "engineering/core_eng/chemical"),
     ("Electrical Engineering Intern", "engineering/hardware"),
     ("Electrical Design Engineer", "engineering/hardware"),
-    ("Backend Software Engineer", "engineering/software"),
-    ("Data Analyst", "data_ai/data"),
+    ("Backend Software Engineer", "engineering/software/backend"),
+    ("Data Analyst", "data_ai/data/analytics"),
     ("Machine Learning Engineer", "data_ai"),
     ("Product Designer", "design/product_design"),
     ("Product Manager", "product/pm"),
-    ("Account Executive", "business/sales"),
-    ("Customer Success Manager", "business/customer"),
+    ("Account Executive", "business/sales/ae"),
+    ("Customer Success Manager", "business/customer/cs"),
     ("Staff Nurse", "healthcare/nursing"),
     ("Registered Nurse", "healthcare/nursing"),
-    ("Physical Therapist", "healthcare/allied_health"),
-    ("Staff Accountant", "finance/accounting"),
-    ("Electrician", "trades/electrical_trade"),
+    ("Physical Therapist", "healthcare/allied_health/physio"),
+    ("Staff Accountant", "finance/accounting/accountants"),
+    ("Electrician", "trades/electrical_trade/electricians"),
     ("Software Engineer", "engineering/software"),
 ]
 
@@ -62,8 +62,8 @@ class SimilarOrdering(unittest.TestCase):
         (3, "Civil Engineer", "engineering/core_eng/civil", dict(rt="junior")),            # sibling
         (4, "Software Engineer", "engineering/software/backend", dict(rt="junior")),       # same field
         (5, "Production Associate", "operations/manufacturing", dict(rt="junior")),        # related field
-        (6, "Barista", "hospitality/fnb", dict(rt="junior")),                              # far
-        (7, "Retail Associate", "hospitality/retail_ops", dict(rt="junior")),              # far
+        (6, "Barista", "hospitality/fnb/barista", dict(rt="junior")),                              # far
+        (7, "Retail Associate", "hospitality/retail_ops/store_associates", dict(rt="junior")),              # far
     ]
 
     @classmethod

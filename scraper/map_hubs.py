@@ -485,9 +485,9 @@ def _dots(spec: dict, index: dict) -> list:
     """The dots a page draws: cities (with their count for this page's field, if any)."""
     k, sc, f = spec["kind"], spec.get("scope"), spec.get("field")
     out = []
-    for (csc, slug), c in index["cities"].items():
-        if sc and csc != sc:
-            continue
+    # A country's own cities, not all 21,000: crawlers open 200,000 of these pages a day.
+    places = (((sc, slug), index["cities"][(sc, slug)]) for slug in index["countries"][sc]["cities"]) if sc else index["cities"].items()
+    for (csc, slug), c in places:
         if k == "centry":
             if slug == spec["city"]:
                 out.append((c["pt"][0], c["pt"][1], c["entry"], c["name"], url_for({"kind": "city", "scope": csc, "city": slug})))

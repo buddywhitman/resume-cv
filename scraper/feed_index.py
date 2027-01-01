@@ -53,6 +53,8 @@ from suitability_scorer import wanted_role_types, is_fresher
 
 log = logging.getLogger("job_scraper.feed_index")
 
+STRICT_COLUMNS = {"domain": ("v_dom", "dom", "tech"), "role_type": ("v_rt", "rt", "internship"),
+                  "location_scope": ("v_scope", "scope", "unspecified"), "work_mode": ("v_arr", "arr", "unspecified")}
 INF_BITS = {"education": 1, "experience": 2, "seniority": 4, "work_arrangement": 8, "education_field": 16,
             "location_scope": 32}
 _GRADE_RE = re.compile(r"\b(ii|iii|iv)\b", re.I)
@@ -158,6 +160,28 @@ class _Vocab:
 
     def has(self, v):
         return self.codes is not None and v in self.codes
+
+    def find(self, wanted) -> np.ndarray:
+        """The codes of `wanted`. An append-only vocabulary has no lookup dict (append_only), and walking its
+        350,000 strings took 16 ms, four times for one map page: this looks the strings up by checksum (8 bytes each)
+        and compares only the few that share one."""
+        if self.codes is not None:
+            return np.array(sorted({self.codes[v] for v in wanted if v in self.codes}), dtype=np.int64)
+        import zlib
+        n, kept = len(self.values), self.memo("by_sum")
+        made = kept.get("at")
+        if made is None or n - made[0] > 5000:         # new strings are appended; the few since are walked below
+            sums = np.fromiter((zlib.crc32(v.encode("utf-8", "surrogatepass")) for v in self.values[:n]), np.uint32, n)
+            order = np.argsort(sums, kind="stable").astype(np.int32)
+            made = kept["at"] = (n, sums[order], order)
+        upto, sums, order = made
+        want = {v for v in wanted if isinstance(v, str)}
+        out = [c for c in range(upto, n) if self.values[c] in want]
+        for v in want:
+            s = np.uint32(zlib.crc32(v.encode("utf-8", "surrogatepass")))
+            a, b = np.searchsorted(sums, s, "left"), np.searchsorted(sums, s, "right")
+            out += [int(c) for c in order[a:b] if self.values[c] == v]
+        return np.array(sorted(out), dtype=np.int64)
 
     def mask(self, wanted) -> np.ndarray:
         """Boolean table over the vocabulary: True for the codes of `wanted`."""
@@ -267,7 +291,8 @@ SELECT id, company, LOWER(title), LOWER(COALESCE(location, '')), LOWER(url),
        inferred_signals, LOWER(location_scope), location_scopes, LOWER(COALESCE(work_arrangement, '')),
        visa_supported, visa_likelihood, requires_local_residence, hires_globally, category_path,
        LOWER(COALESCE(org_type, '')), pay_kind IS NOT NULL, tech_stack,
-       LOWER(COALESCE(industry_domain, '')), (salary_min IS NOT NULL OR salary_max IS NOT NULL)
+       LOWER(COALESCE(industry_domain, '')), (salary_min IS NOT NULL OR salary_max IS NOT NULL),
+       COALESCE(clearance_req, 'none') <> 'none'
 FROM jobs_now WHERE is_active AND id > %s ORDER BY id
 """
 
@@ -305,7 +330,8 @@ SELECT id, COALESCE(company, ''), LOWER(COALESCE(title, '')), LOWER(COALESCE(loc
        LOWER(COALESCE(array_to_string(tech_stack, '|'), '')), LOWER(COALESCE(industry_domain, '')),
        (COALESCE(title, '') ~* '\m(ii|iii|iv)\M')::int
          + 2 * (COALESCE(title, '') ~* '__SENIOR__')::int
-         + 4 * (COALESCE(title, '') ~* '__MANAGER__')::int,
+         + 4 * (COALESCE(title, '') ~* '__MANAGER__')::int
+         + 8 * (COALESCE(clearance_req, 'none') <> 'none')::int,
        (salary_min IS NOT NULL OR salary_max IS NOT NULL)::int
 FROM jobs_now WHERE is_active
 """
@@ -321,6 +347,9 @@ _FAST_STR = {"company": "v_company", "title": "v_title", "loc": "v_loc", "rt": "
 _FAST_DTYPE = {"company": np.int32, "title": np.int32, "loc": np.int32, "rt": np.int16, "emp": np.int16,
                "edu": np.int16, "scope": np.int16, "arr": np.int16, "cat": np.int16, "org": np.int16,
                "dom": np.int16, "posted": np.int32}
+
+
+CLEARED = 8      # bit of `grade`: the posting asks for a security clearance
 
 
 class FeedIndex:
@@ -364,7 +393,7 @@ class FeedIndex:
             n = 0
             for (jid, company, title, loc, url, agg, seen, scraped, posted_at, rt, emp, edu, yoe,
                  inferred, scope, scopes, arr, visa, vlik, rloc, hglob, cat, org, unpaid, skills,
-                 dom, paid) in cur:
+                 dom, paid, cleared) in cur:
                 cols["id"].append(jid)
                 cols["company"].append(self.v_company.code(company or ""))
                 title = title or ""
@@ -408,7 +437,8 @@ class FeedIndex:
                 cols["paid"].append(1 if paid else 0)
                 cols["grade"].append((1 if _GRADE_RE.search(title) else 0)
                                      | (2 if SENIOR_TITLE_RE.search(title) else 0)
-                                     | (4 if taxonomy.names_people_management(title) else 0))
+                                     | (4 if taxonomy.names_people_management(title) else 0)
+                                     | (CLEARED if cleared else 0))
                 for s in skills or ():
                     s = str(s).strip().lower()
                     if s:
@@ -643,6 +673,31 @@ class FeedIndex:
             out[idx[ok & is_agg & hit]] = True
             return out
         return self._cached(("aggtwin",), build)
+
+    def skill_counts(self, skills: tuple) -> np.ndarray:
+        """Per row, how many of `skills` it names. Kept per snapshot: every filter click by the
+        same person asks for the same count, and it took a third of a narrow feed's time."""
+        def build():
+            hits = np.flatnonzero(self.v_skill.mask(skills)[self.skills_codes])
+            rows = np.searchsorted(self.skills_ptr, hits, side="right") - 1
+            return np.bincount(rows, minlength=self.n).astype(np.int16)
+        return self._cached(("skillcount", skills), build)
+
+    def copy_groups(self) -> np.ndarray:
+        """Per row, a number shared by the live rows with the same employer, title and place, or
+        -1 where there is no other. Worked out once per snapshot, so a request only looks at the
+        copies: finding them among 650,000 sorted rows was a quarter of its time."""
+        def build():
+            out = np.full(self.n, -1, dtype=np.int32)
+            live = np.flatnonzero(self.alive)
+            key = np.zeros(len(live), dtype=np.int64)
+            for c in (self.company, self.title, self.loc):
+                key = key * np.int64(1000003) + c[live].astype(np.int64)    # wraps; collisions negligible
+            _, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+            more = cnt[inv] > 1
+            out[live[more]] = inv[more]
+            return out
+        return self._cached(("copies",), build)
 
     def sync_alive(self, active_ids: np.ndarray):
         """Flip rows that are no longer active (the stale sweep, a deactivation)."""
@@ -906,6 +961,15 @@ def authorised_scopes(p: dict) -> list:
                    if c in taxonomy.COUNTRY_TO_SCOPE})
 
 
+def clearable_scopes(p: dict) -> list:
+    """Countries where this person could hold a security clearance: a status there that does not run out."""
+    auth = p.get("work_auth") or {}
+    if not isinstance(auth, dict):
+        return []
+    return sorted({taxonomy.COUNTRY_TO_SCOPE[c] for c, st in ((str(k).strip().lower(), v) for k, v in auth.items())
+                   if c in taxonomy.COUNTRY_TO_SCOPE and any(s not in taxonomy.TEMPORARY_STATUSES for s in st or ())})
+
+
 def needs_sponsorship_everywhere(p: dict) -> bool:
     auth = p.get("work_auth") or {}
     if not isinstance(auth, dict) or authorised_scopes(p):
@@ -1044,6 +1108,7 @@ _EPOCH_HI = 4102444800          # 2100-01-01
 # penalty (suitability_scorer.age_penalty).
 _RECENCY_DAYS = np.array([3, 7, 14, 30, 60, 120])
 _RECENCY_PTS = np.array([0, -6, -12, -18, -24, -36, -48], dtype=np.int32)
+_RECENCY_BY_DAY = _RECENCY_PTS[np.searchsorted(_RECENCY_DAYS, np.arange(_RECENCY_DAYS[-1] + 2))]
 # Points alone did not stop a 140-day-old posting leading Best match, so within each match group
 # anything listed in the last STALE_LISTING_DAYS goes ahead of anything older.
 STALE_LISTING_DAYS = 60
@@ -1075,7 +1140,8 @@ STRICT_GATES = {
     "healthcare/physician": {"mbbs"},
     "healthcare/nursing": {"nursing", "mbbs"},
     "healthcare/pharma": {"pharmacy", "chemistry", "biology", "biotech_eng", "chem_eng", "mbbs"},
-    "healthcare/biotech": {"biology", "biotech_eng", "chemistry", "chem_eng", "pharmacy", "mbbs"},
+    "healthcare/biotech": {"biology", "biotech_eng", "chemistry", "chem_eng", "pharmacy", "mbbs",
+                           "food_sci", "animal_sci", "agronomy"},
     "healthcare/veterinary": {"veterinary"},
     "legal/counsel": _LAW, "legal/litigation": _LAW,
 }
@@ -1089,7 +1155,9 @@ SOFT_GATES = {
     "finance/accounting": {"finance", "commerce", "economics", "management", "business"},
     "finance/tax": {"finance", "commerce", "economics", "management", "business", "law"},
 }
-OPEN_INSIDE = ("engineering/it_support",)   # certifications and experience, not a degree
+OPEN_INSIDE = (                             # certifications and experience, not a degree
+    "engineering/it_support", "healthcare/nursing/care_assistant", "healthcare/veterinary/pet_care",
+    "legal/litigation/courts", "finance/accounting/bookkeeping", "finance/accounting/ap_ar")
 
 
 def study_field(p: dict):
@@ -1294,13 +1362,32 @@ def prewarm_search(ix: "FeedIndex", n: int = 200):
             ix.text_table("v_title", w)
 
 
-def _first_of_each(*cols) -> np.ndarray:
-    """Positions (ascending) of the first row for each distinct combination of the code columns."""
-    key = np.zeros(len(cols[0]), dtype=np.int64)
-    for c in cols:
-        key = key * np.int64(1000003) + np.asarray(c, dtype=np.int64)    # wraps; collisions negligible
-    _, first = np.unique(key, return_index=True)
-    return np.sort(first)
+def _drop_copies(order: np.ndarray, groups: np.ndarray) -> np.ndarray:
+    """`order` without the rows whose group (FeedIndex.copy_groups, by position) came earlier."""
+    g = groups[order]
+    at = np.flatnonzero(g >= 0)
+    if not len(at):
+        return order
+    _, first = np.unique(g[at], return_index=True)
+    keep = np.ones(len(order), dtype=bool)
+    keep[at] = False
+    keep[at[first]] = True
+    return order[keep]
+
+
+def _stable_argsort(key: np.ndarray) -> np.ndarray:
+    """np.argsort(key, kind="stable") for int64, about three times faster: numpy's default sort
+    uses the processor's vector instructions, and only equal keys then need putting in order."""
+    order = np.argsort(key)
+    if len(order) < 2:
+        return order
+    s = key[order]
+    same = s[1:] == s[:-1]
+    if same.any():
+        run = np.concatenate(([0], np.cumsum(~same)))
+        at = np.flatnonzero(np.concatenate((same, [False])) | np.concatenate(([False], same)))
+        order[at] = np.sort((run[at] << 32) | order[at]) & 0xFFFFFFFF
+    return order
 
 
 class Result:
@@ -1368,7 +1455,7 @@ class Engine:
             is_ng = rt == code("new_grad", -9)
             is_jr = rt == code("junior", -9)
             yoe0 = np.where(ix.yoe < 0, 0, ix.yoe)
-            plain = ix.grade == 0          # no roman grade, no senior title (bits 1 and 2)
+            plain = (ix.grade & 7) == 0          # no roman grade, no senior title (bits 1 and 2)
             entry = is_intern | ((is_ng | (is_jr & (yoe0 <= 1))) & plain)
             unstated = ((is_jr | is_mid) & seniority & (experience | (is_mid & (ix.yoe == 2)))
                         & plain)
@@ -1390,6 +1477,18 @@ class Engine:
             lo = exp[0] if isinstance(exp, list) and exp else 0
             if isinstance(lo, (int, float)) and lo >= 1:
                 m &= rt != ix.v_rt.codes.get("internship", -9)
+        # The older one-value filters (?work_mode=remote, ?domain=data), from saved links and API callers. Unlike a
+        # chip these match strictly, and a row that says nothing counts as the value the SQL feed gives it.
+        for key, wanted in (req.get("strict") or {}).items():
+            if key == "visa":
+                m &= ix.visa == 1
+                continue
+            vocab, col, silent = STRICT_COLUMNS[key]
+            names, vocab = {str(v).lower() for v in wanted}, getattr(ix, vocab)
+            if silent in names:
+                names |= {NULL, ""}              # a column keeps its blanks as one or the other
+            t = vocab.mask([v for v in vocab.values if str(v).lower() in names])
+            m &= t[getattr(ix, col)]
         if req.get("exclude_aggregators"):
             m &= ix.agg == 0
         excl = set(req.get("excluded_sources") or [])
@@ -1466,6 +1565,14 @@ class Engine:
         if "borderless" in routes:
             out |= visa_not_false & rloc_not_true & ((ix.scope == ix.v_scope.codes.get("remote", -9))
                                                      | (ix.hglob == 1))
+        cleared = (ix.grade & CLEARED) > 0
+        if cleared.any():
+            may = clearable_scopes(p)
+            may_t = ix.scope_table(may)
+            ok = may_t[ix.scope] | _scopes_any_full(ix, may_t)
+            if set(may) & set(taxonomy.CLEARANCE_SCOPES):
+                ok |= remote_or_unspec | (ix.scope == null_scope)
+            out &= ~cleared | ok
         return out
 
     def search_mask(self, ix: FeedIndex, query: str) -> np.ndarray:
@@ -1628,8 +1735,7 @@ class Engine:
         skills = sorted({str(s).strip().lower() for s in (p.get("skills") or []) if str(s).strip()})
         skill_hits = np.zeros(len(sub), dtype=np.int16)
         if skills:
-            st = ix.v_skill.mask(skills)
-            skill_hits = _csr_count_sub(ix, sub, st).astype(np.int16)
+            skill_hits = ix.skill_counts(tuple(skills))[sub]
             tt = ix.title_table_for(tuple(s for s in skills if len(s) >= 3))
             skill_hits = skill_hits + tt[ix.title[sub]].astype(np.int16)
         gate = self.study_gate(ix, p, sub, skill_hits)
@@ -1876,7 +1982,7 @@ class Engine:
             # newer looser role used to sit below an older exact one, so "Newest" was not.
             age = np.clip(age_s.astype(np.int64), 0, (1 << 30) - 1)
             skey = (tier.astype(np.int64) << 40) | age
-            order = np.argsort(skey, kind="stable")
+            order = _stable_argsort(skey)
         else:
             # One packed int64 key, one stable argsort (a lexsort over eight keys cost several
             # times more on the widest feeds). Most significant first:
@@ -1886,16 +1992,17 @@ class Engine:
             k_sk = np.where(exact, 0, 3 + sk_key).astype(np.int64)          # 0..3, skills first
             # Age is the posting date where the employer states one, else when we first saw it.
             age = np.clip(age_s.astype(np.int64), 0, (1 << 30) - 1)
-            fresh_rank = rank + _RECENCY_PTS[np.searchsorted(_RECENCY_DAYS, age // 86400)]
+            days = age // 86400
+            fresh_rank = rank + _RECENCY_BY_DAY[np.minimum(days, len(_RECENCY_BY_DAY) - 1)]
             k_rank = (_RANK_SPAN - 1 - np.clip(fresh_rank.astype(np.int64) + _RANK_OFFSET, 0, _RANK_SPAN - 1))
-            old = (age // 86400 > STALE_LISTING_DAYS).astype(np.int64)
+            old = (days > STALE_LISTING_DAYS).astype(np.int64)
             skey = ((tier.astype(np.int64) << 62) | (band.astype(np.int64) << 60) | (old << 59) | (k_sk << 57)
                    | (loose << 48) | (k_rank << 30) | age)
-            order = np.argsort(skey, kind="stable")
+            order = _stable_argsort(skey)
         # One row per identical posting. An employer that posts the same role several times
         # (JazzHR: five "Appointment Setter" ads, same title and place, five apply links) filled
         # a feed with copies, which read as a broken, random list. Keep the best-ranked copy.
-        order = order[_first_of_each(ix.company[sub][order], ix.title[sub][order], ix.loc[sub][order])]
+        order = _drop_copies(order, ix.copy_groups()[sub])
         # Compact dtypes: a result is cached per feed, and the widest feeds run to 500k rows.
         r.order = sub[order].astype(np.int32)
         r.exact = exact[order]
@@ -1917,8 +2024,9 @@ class Engine:
             ("field_far", fd >= 4), ("field_adjacent", fd == 3), ("field_root", fd == 2),
             ("field_profile", fd == 1), ("field_skills", sk_far),
         ]
+        loose_row = ~exact
         for name, mk in reasons:          # later entries win: field before place before chips
-            why = np.where(mk & ~exact, WHY_CODE[name], why).astype(np.int8)
+            np.putmask(why, mk & loose_row, WHY_CODE[name])
         r.why = why[order]
         # Facets: how many exact matches each pane option would give, other sections as they are.
         r.facets, r.option_totals = self.facets(ix, p, req, sub, sec, {
@@ -2067,14 +2175,6 @@ def _scopes_any_full(ix, table):
     if full[0] is not table:          # an id reused after eviction: recompute
         full = (table, _csr_any(ix.scopes_ptr, ix.scopes_codes, table))
     return full[1]
-
-
-def _csr_count_sub(ix, sub, table):
-    if not len(ix.skills_codes):
-        return np.zeros(len(sub), dtype=np.int32)
-    hit_all = table[ix.skills_codes].astype(np.int32)
-    csum = np.concatenate(([0], np.cumsum(hit_all)))
-    return csum[ix.skills_ptr[sub + 1]] - csum[ix.skills_ptr[sub]]
 
 
 _CITY_SCOPE_MEMO: dict = {}

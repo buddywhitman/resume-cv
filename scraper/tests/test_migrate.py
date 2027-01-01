@@ -66,6 +66,8 @@ class Split(unittest.TestCase):
         self.assertEqual(migrate.run_steps(self.conn, check=True), names)
         self.assertEqual(migrate.run_steps(self.conn), names)
         self.assertEqual(migrate.run_steps(self.conn), [])
+        import intel
+        self.assertEqual(self.one(intel.PLACE_DAY_SQL), self.today, "the day the change reached this database")
         self.assertEqual(self.one("SELECT COUNT(*) FROM company_daily"), 3)
         nxt = migrate.month(self.today, 1)
         up = ("INSERT INTO company_daily (snapshot_date, company, open_roles, opened, closed) VALUES (%s, 'Acme', %s, 0, 0) "

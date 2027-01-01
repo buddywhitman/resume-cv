@@ -175,7 +175,7 @@ class HubRenderSlots(unittest.TestCase):
     def test_a_query_over_the_ceiling_is_busy_not_an_error(self):
         conn = FakeConn(fail=True)
 
-        def page_data(cur, spec, ix=None):
+        def page_data(cur, spec, ix=None, listed=None):
             cur.execute("SELECT 1")
 
         with mock.patch.object(d, "db_pool", FakePool(conn)), \

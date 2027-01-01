@@ -12,13 +12,18 @@ presigned URLs instead of streaming from the edge node.
 
 POINT-IN-TIME HONESTY
 ---------------------
-A partition holds what the panel said about that day. Counts are raw (not same-store): every
+A partition holds what the panel said about that day, and once its day is over it never changes:
+a later run writes only the partitions that are missing. The employer mapping is the one we held
+that day (`company_entity_versions`); where we had not stored one yet the row says
+`reconstructed`. Every row carries `knowledge_ts`, when we computed it. A correction is a new file
+under `revisions/`, listed in the catalog beside the original (`--date D --revise "why"`).
+Counts are raw (not same-store): every
 company-day carries `coverage_step` and `first_seen` so a buyer can drop our reading changes the
 same way the workspace's chained indices do. `ticker_features` is market-os's own point-in-time
 row (`knowledge_ts` = when we computed it). Stated visa counts only; inferred visa never appears.
 
-Build: `python datasets.py` (the newest panel day, plus snapshots), `--date YYYY-MM-DD`,
-`--backfill` (every panel day; idempotent). Runs daily in ops/edge-node/bin/maintenance.sh.
+Build: `python datasets.py` (the newest panel day, any of the last two weeks not finished yet,
+and the snapshots), `--date YYYY-MM-DD`, `--backfill` (every panel day that has no finished file). Runs daily in ops/edge-node/bin/maintenance.sh.
 """
 from __future__ import annotations
 
@@ -35,7 +40,9 @@ from typing import Callable, Optional
 
 ROOT = Path(os.getenv("DATASETS_DIR") or Path(__file__).parent / "datasets_store")
 PART = "part-0.parquet"
-_PATH_RE = re.compile(r"^(?:date=\d{4}-\d{2}-\d{2}/part-0\.parquet|snapshot\.parquet)$")
+REVISIONS = "_revisions"      # beside the datasets, so a glob over one never reads a day twice
+_PATH_RE = re.compile(r"^(?:date=\d{4}-\d{2}-\d{2}/part-0\.parquet|snapshot\.parquet"
+                      r"|revisions/date=\d{4}-\d{2}-\d{2}/part-0\.r\d+\.parquet)$")
 
 # Mirrors intel.STEP_MIN / BIG_STEP_MIN: the same overnight jump the workspace excludes.
 _STEP = """((cu.open_roles >= 2 * p.open_roles AND cu.open_roles - p.open_roles >= {m})
@@ -59,9 +66,19 @@ def _q(conn, sql: str, args) -> tuple[list, list]:
         return [d[0] for d in cur.description], cur.fetchall()
 
 
+# The mapping we held for a day: the newest version stored by the morning after it, when the day's
+# files are finished. An employer whose first version is younger gets that one, marked `later`.
+_MAPPING = """mapping AS (
+            SELECT DISTINCT ON (raw_company) * FROM (
+                SELECT v.*, knowledge_ts >= ((%(d)s::date + 2)::timestamp AT TIME ZONE 'UTC') AS later
+                FROM company_entity_versions v) x
+            ORDER BY raw_company, later,
+                     CASE WHEN later THEN NULL ELSE knowledge_ts END DESC NULLS LAST, knowledge_ts)"""
+
+
 def build_company_daily(src, day, mkt=None):
     return _q(src, f"""
-        WITH prev AS (
+        WITH {_MAPPING}, prev AS (
             SELECT DISTINCT ON (company) company, open_roles
             FROM company_daily WHERE snapshot_date < %(d)s AND snapshot_date >= %(d)s - 7
               AND observed ORDER BY company, snapshot_date DESC)
@@ -76,10 +93,11 @@ def build_company_daily(src, day, mkt=None):
                p.open_roles AS prev_open_roles,
                COALESCE({_step_sql()}, false) AS coverage_step,
                NOT EXISTS (SELECT 1 FROM company_daily o
-                           WHERE o.company = cu.company AND o.snapshot_date < %(d)s) AS first_seen
+                           WHERE o.company = cu.company AND o.snapshot_date < %(d)s) AS first_seen,
+               COALESCE(e.later, false) AS reconstructed
         FROM company_daily cu
         LEFT JOIN prev p USING (company)
-        LEFT JOIN company_entities e ON e.raw_company = cu.company
+        LEFT JOIN mapping e ON e.raw_company = cu.company
         WHERE cu.snapshot_date = %(d)s ORDER BY cu.company""", {"d": day})
 
 
@@ -140,14 +158,21 @@ def build_market_breakdown(src, day, mkt=None):
 
 
 def build_entity_map(src, day, mkt=None):
-    return _q(src, """SELECT %(d)s::date AS date, raw_company, canonical, ticker, exchange,
-                             country, parent, business_unit, method, postings,
+    """The mapping held that day. An employer first mapped later is listed only if the panel had
+    already seen it, so a past day never names somebody we had not met."""
+    return _q(src, f"""WITH {_MAPPING}
+                      SELECT %(d)s::date AS date, e.raw_company, canonical, ticker, exchange,
+                             country, parent, business_unit, method, cu.open_roles AS postings,
                              sector, industry, sector_source, market_cap_usd, cap_band,
                              employees, employee_band, founded_year, size_as_of,
                              funding_stage, funding_last_round, funding_last_round_on,
                              funding_total_usd, funding_source, funding_as_of,
-                             reviewed_by IS NOT NULL AS reviewed
-                      FROM company_entities ORDER BY raw_company""", {"d": day})
+                             reviewed, e.knowledge_ts AS mapping_known_ts, e.later AS reconstructed
+                      FROM mapping e
+                      LEFT JOIN company_daily cu ON cu.company = e.raw_company AND cu.snapshot_date = %(d)s
+                      WHERE NOT e.later OR EXISTS (SELECT 1 FROM company_daily o
+                                                   WHERE o.company = e.raw_company AND o.snapshot_date <= %(d)s)
+                      ORDER BY e.raw_company""", {"d": day})
 
 
 def build_ticker_features(src, day, mkt=None):
@@ -160,7 +185,7 @@ def build_ticker_features(src, day, mkt=None):
     keys = ("idx_same_store", "open_roles", "chg_7d_pct", "chg_28d_pct", "opened_7d", "closed_7d",
             "coverage_events_28d", "coverage_step_today", "first_seen_today", "n_companies",
             "history_days", "backfilled", "change_rule", "before_7d", "after_7d", "mark_7d",
-            "before_28d", "after_28d", "mark_28d")
+            "before_28d", "after_28d", "mark_28d", "below_floor", "revision")
     out = []
     for sym, d, kts, f in rows:
         shares = {k[6:]: v for k, v in f.items() if k.startswith("share_")}
@@ -223,6 +248,29 @@ def build_earnings_events(src, day, mkt=None):
             "px_reaction_pct", "px_5d_pct"], out
 
 
+def build_universe(src, day, mkt=None):
+    """Every ticker we ever published, kept when it shrinks, is renamed or is delisted: dropping
+    those is survivorship bias. `ended` means no row on the newest day; we do not know why."""
+    if mkt is None:
+        return [], []
+    import market_export
+    rows = _q(mkt, """
+        WITH f AS (SELECT symbol, (asof_ts AT TIME ZONE 'UTC')::date AS d, features
+                   FROM marketos.features WHERE family = 'employed_hiring' AND symbol <> %(all)s)
+        SELECT symbol, MIN(d), MAX(d), COUNT(*), (SELECT MAX(d) FROM f),
+               (ARRAY_AGG((features ->> 'open_roles')::int ORDER BY d DESC))[1],
+               (ARRAY_AGG(features ->> 'below_floor' ORDER BY d DESC))[1]
+        FROM f GROUP BY symbol ORDER BY symbol""", {"all": market_export.BROADCAST_SYMBOL})[1]
+    out = [(sym, "ended" if last < newest else "below_floor" if below == "true" else "active",
+            first, last, n, roles) for sym, first, last, n, newest, roles, below in rows]
+    return ["symbol", "status", "first_date", "last_date", "days", "last_open_roles"], out
+
+
+def build_method_changes(src, day, mkt=None):
+    import intel
+    return ["change_date", "kind", "affects", "what_changed"], intel.change_log(src, mkt)
+
+
 # name -> (kind, builder, description). kind "daily" = one partition per panel day;
 # "snapshot" = one file, rewritten each run.
 DATASETS: dict[str, tuple[str, Callable, str]] = {
@@ -238,12 +286,13 @@ DATASETS: dict[str, tuple[str, Callable, str]] = {
                          "Market totals per dimension key per day, raw and with that day's coverage "
                          "steps and first-seen boards removed (roles_ex_coverage)."),
     "entity_map": ("daily", build_entity_map,
-                   "Security master as of each day: raw employer string -> canonical issuer, ticker, "
+                   "Security master as we held it each day: raw employer string -> canonical issuer, ticker, "
                    "exchange, country, parent, sector, industry and sector_source (GICS/ICB/NSE "
                    "or inferred:*), and for listed issuers market_cap_usd/cap_band (mega..nano), "
                    "employees/employee_band and founded_year with size_as_of; for private employers "
                    "funding_stage/last round/total raised (Crunchbase, funding_source) as of "
-                   "funding_as_of. Point-in-time, so a mapping change is visible."),
+                   "funding_as_of. mapping_known_ts is when we stored that answer; reconstructed marks "
+                   "days before we kept a history."),
     "ticker_features": ("daily", build_ticker_features,
                         "Per-ticker hiring features exactly as exported to market-os (chained "
                         "same-store index, 7d/28d change, coverage events); knowledge_ts is when "
@@ -254,6 +303,12 @@ DATASETS: dict[str, tuple[str, Callable, str]] = {
                        "blank with a reason and the first date it can exist. Ordinal, not a p-value."),
     "earnings_events": ("snapshot", build_earnings_events,
                         "Hiring before each earnings report next to the share move. Descriptive."),
+    "universe": ("snapshot", build_universe,
+                 "Every ticker ever published, with first and last day and status (active, below_floor, "
+                 "ended), so a test is not run on survivors only."),
+    "method_changes": ("snapshot", build_method_changes,
+                       "Dated list of our own changes in reading, tagging and mapping. A jump on one of "
+                       "these days is ours, not hiring."),
 }
 
 
@@ -261,13 +316,63 @@ DATASETS: dict[str, tuple[str, Callable, str]] = {
 # Writing
 # ------------------------------------------------------------------------------------------
 
+# A column with no value on some day still needs its type: readers take the first file's types for
+# the whole tree. First match wins; anything else is text.
+_EMPTY = [(re.compile(rx), t) for rx, t in (
+    (r"^(backfilled|below_floor|reconstructed|first_seen|coverage_step|observed|reviewed)$|_today$", "bool"),
+    (r"^(chg_|px_|idx_|z_7d$|median_age)", "double"),
+    (r"^(before_|after_)|roles|^opened|^closed|^employees$|_year$|_usd$|^revision$|_events_|^n_|_days$|_samples$", "int64"),
+    (r"_ts$", "timestamp"), (r"(_on|_as_of)$", "date32"))]
+
+
+def _typed(name: str, n: int):
+    import pyarrow as pa
+    t = next((t for rx, t in _EMPTY if rx.search(name)), "string")
+    return pa.nulls(n, pa.timestamp("us", tz="UTC") if t == "timestamp" else pa.type_for_alias(t))
+
+
 def _table(cols: list, rows: list):
     import pyarrow as pa
     data = {c: [r[i] for r in rows] for i, c in enumerate(cols)}
+    for c, v in data.items():
+        if v and all(x is None for x in v):
+            data[c] = _typed(c, len(v))
     for c, v in data.items():          # Decimal -> float; pyarrow would make decimal128
-        if v and any(type(x).__name__ == "Decimal" for x in v):
+        if isinstance(v, list) and any(type(x).__name__ == "Decimal" for x in v):
             data[c] = [float(x) if x is not None else None for x in v]
     return pa.table(data)
+
+
+_BUILT, _FINAL = b"employed.built_at", b"employed.final"
+
+
+def _utcnow() -> _dt.datetime:
+    return _dt.datetime.now(_dt.timezone.utc)
+
+
+def _finished(built: _dt.datetime, day: _dt.date) -> bool:
+    """The scrape was still writing a day's rows until the day was over."""
+    return built.date() > day
+
+
+def _dated(t, built: _dt.datetime, final: bool, reconstructed: Optional[bool] = None):
+    """The table with when we knew it, in every row and in the file's own metadata."""
+    import pyarrow as pa
+    if "knowledge_ts" not in t.column_names:
+        t = t.append_column("knowledge_ts", pa.array([built] * t.num_rows, pa.timestamp("us", tz="UTC")))
+    if reconstructed is not None and "reconstructed" not in t.column_names:
+        t = t.append_column("reconstructed", pa.array([reconstructed] * t.num_rows, pa.bool_()))
+    return t.replace_schema_metadata({**(t.schema.metadata or {}), _BUILT: built.isoformat().encode(),
+                                      _FINAL: b"1" if final else b"0"})
+
+
+def _facts(p: Path) -> Optional[dict]:
+    """{"built", "final"} from the file itself, or None for one written before files carried them."""
+    import pyarrow.parquet as pq
+    md = pq.read_schema(p).metadata or {}
+    if _BUILT not in md:
+        return None
+    return {"built": _dt.datetime.fromisoformat(md[_BUILT].decode()), "final": md.get(_FINAL) == b"1"}
 
 
 def _atomic_write(table, path: Path) -> None:
@@ -284,23 +389,85 @@ def file_for(name: str, day: Optional[_dt.date] = None, root: Path = ROOT) -> Pa
     return root / name / f"date={day.isoformat()}" / PART
 
 
-def build(src, day: _dt.date, mkt=None, names=None, root: Path = ROOT) -> list[Path]:
-    """Write every daily dataset for `day` (and every snapshot). Empty builds write nothing."""
+def is_final(name: str, day: _dt.date, root: Path = ROOT) -> bool:
+    p = file_for(name, day, root)
+    return p.exists() and bool((_facts(p) or {}).get("final"))
+
+
+def _like(t, schema):
+    """`t` with the newest file's columns in its order and types: a missing one is empty, and a
+    column the newest file no longer has stays at the end."""
+    import pyarrow as pa
+    cols = {f.name: (t[f.name].cast(f.type) if f.name in t.column_names else pa.nulls(t.num_rows, f.type)) for f in schema}
+    cols.update({c: t[c] for c in t.column_names if c not in cols})
+    return pa.table(cols).replace_schema_metadata(t.schema.metadata)
+
+
+def match_columns(paths: list, root: Path = ROOT) -> None:
+    """Give these old files the columns and types of their dataset's newest day, once."""
+    import pyarrow.parquet as pq
+    newest: dict = {}
+    for p in paths:
+        name = p.relative_to(root).parts[0]
+        if name not in newest:
+            newest[name] = pq.read_schema(max((root / name).glob("date=*/" + PART)))
+        t = pq.ParquetFile(p).read()
+        new = _like(t, newest[name])
+        if new.schema != t.schema:
+            _atomic_write(new, p)
+
+
+def date_old_files(root: Path = ROOT) -> list[Path]:
+    """Files written before they carried their own dates: add them once, from the time the file was
+    written. No value changes. Without this, readers would refuse to merge old and new days."""
+    import pyarrow.parquet as pq
     out = []
+    for name, (kind, _, _) in DATASETS.items():
+        for p in sorted((root / name).glob("date=*/" + PART)) if kind == "daily" else ():
+            if _facts(p):
+                continue
+            day = _dt.date.fromisoformat(p.parent.name[5:])
+            built = _dt.datetime.fromtimestamp(int(p.stat().st_mtime), _dt.timezone.utc)
+            late = built.date() > day + _dt.timedelta(days=1) if name in ("company_daily", "entity_map") else None
+            t = pq.ParquetFile(p).read()
+            _atomic_write(_dated(t, built, _finished(built, day), late), p)
+            out.append(p)
+    return out
+
+
+def _revision_path(name: str, day: _dt.date, root: Path) -> Path:
+    d = root / REVISIONS / name / f"date={day.isoformat()}"
+    return d / f"part-0.r{len(list(d.glob('part-0.r*.parquet'))) + 1}.parquet"
+
+
+def build(src, day: _dt.date, mkt=None, names=None, root: Path = ROOT, revise: str = "",
+          now: Optional[_dt.datetime] = None) -> list[Path]:
+    """Write every dataset for `day` that is not finished yet. Empty builds write nothing.
+
+    A finished partition is never written again. `revise` (the reason) writes a corrected copy
+    beside it instead, under `_revisions/`."""
+    out = []
+    now = now or _utcnow()
     for name, (kind, fn, _) in DATASETS.items():
         if names and name not in names:
+            continue
+        frozen = kind == "daily" and is_final(name, day, root)
+        if (frozen and not revise) or (revise and not frozen):
             continue
         t0 = time.time()
         cols, rows = fn(src, day, mkt)
         if not cols or not rows:
             continue
-        p = file_for(name, day, root)
+        p = _revision_path(name, day, root) if revise else file_for(name, day, root)
         print(f"{name} {day}: {len(rows)} rows in {time.time() - t0:.0f}s", flush=True)
         t = _table(cols, rows)
         if kind == "daily" and "date" in t.column_names:
             # The partition directory carries the date; a copy inside the file makes Hive
             # readers (pyarrow, Spark, Athena) refuse to merge the two.
             t = t.drop(["date"])
+        t = _dated(t, now, kind == "daily" and _finished(now, day))
+        if revise:
+            t = t.replace_schema_metadata({**t.schema.metadata, b"employed.reason": revise.encode()})
         _atomic_write(t, p)
         out.append(p)
     return out
@@ -314,11 +481,30 @@ def _sha256(p: Path) -> str:
     return h.hexdigest()
 
 
+def _entry(f: Path, rel: str, day: Optional[str]) -> dict:
+    """One file's catalog line, with the span of its knowledge_ts from the parquet statistics."""
+    import pyarrow.parquet as pq
+    md = pq.read_metadata(f)
+    facts = _facts(f) or {}
+    seen = []
+    for g in range(md.num_row_groups):
+        for c in range(md.num_columns):
+            col = md.row_group(g).column(c)
+            if col.path_in_schema == "knowledge_ts" and col.statistics and col.statistics.has_min_max:
+                seen += [col.statistics.min, col.statistics.max]
+    return {"path": rel, "date": day, "rows": md.num_rows, "bytes": f.stat().st_size, "sha256": _sha256(f),
+            "final": facts.get("final", False),
+            "first_knowledge_ts": min(seen).isoformat() if seen else None,
+            "last_knowledge_ts": max(seen).isoformat() if seen else None}
+
+
 def write_catalog(root: Path = ROOT) -> dict:
     """Scan the tree and write `_catalog.json`. The schema comes from the newest file."""
     import pyarrow.parquet as pq
-    cat = {"generated": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
+    cat = {"generated": _utcnow().isoformat(timespec="seconds"),
            "layout": "<dataset>/date=YYYY-MM-DD/part-0.parquet (Hive) or <dataset>/snapshot.parquet",
+           "policy": "A partition with final=true never changes. A correction is a separate file listed under "
+                     "`revisions`. For what was known at time T, keep rows with knowledge_ts <= T.",
            "datasets": {}}
     for name, (kind, _, desc) in DATASETS.items():
         files = sorted((root / name).glob("date=*/" + PART)) if kind == "daily" else \
@@ -326,18 +512,21 @@ def write_catalog(root: Path = ROOT) -> dict:
         if not files:
             continue
         schema = pq.read_schema(files[-1])
-        parts = []
-        for f in files:
-            md = pq.read_metadata(f)
-            parts.append({"path": f.relative_to(root / name).as_posix(),
-                          "date": f.parent.name[5:] if kind == "daily" else None,
-                          "rows": md.num_rows, "bytes": f.stat().st_size, "sha256": _sha256(f)})
+        parts = [_entry(f, f.relative_to(root / name).as_posix(), f.parent.name[5:] if kind == "daily" else None)
+                 for f in files]
+        revs = []
+        for f in sorted((root / REVISIONS / name).glob("date=*/part-0.r*.parquet")):
+            reason = (pq.read_schema(f).metadata or {}).get(b"employed.reason", b"").decode()
+            revs.append({**_entry(f, "revisions/" + f.relative_to(root / REVISIONS / name).as_posix(), f.parent.name[5:]),
+                         "revision": int(f.name.split(".")[1][1:]), "reason": reason})
+        known = [p["first_knowledge_ts"] for p in parts if p["first_knowledge_ts"]]
         cat["datasets"][name] = {
             "kind": kind, "description": desc,
             "columns": [{"name": fld.name, "type": str(fld.type)} for fld in schema],
-            "partitions": parts, "rows": sum(p["rows"] for p in parts),
+            "partitions": parts, "revisions": revs, "rows": sum(p["rows"] for p in parts),
             "bytes": sum(p["bytes"] for p in parts),
-            "first_date": parts[0]["date"], "last_date": parts[-1]["date"]}
+            "first_date": parts[0]["date"], "last_date": parts[-1]["date"],
+            "first_knowledge_date": min(known)[:10] if known else None}
     root.mkdir(parents=True, exist_ok=True)
     tmp = root / "_catalog.json.tmp"
     tmp.write_text(json.dumps(cat, indent=1), encoding="utf-8")
@@ -352,12 +541,17 @@ def read_catalog(root: Path = ROOT) -> dict:
         return {"datasets": {}}
 
 
+def key_for(name: str, rel: str) -> str:
+    """Where a catalogued path lives under the root, on disk and in the bucket."""
+    return f"{REVISIONS}/{name}/{rel[10:]}" if rel.startswith("revisions/") else f"{name}/{rel}"
+
+
 def resolve(name: str, rel: str, root: Path = ROOT) -> Optional[Path]:
-    """The file a request names, or None. Only catalogued dataset names and the two file
+    """The file a request names, or None. Only catalogued dataset names and the known file
     shapes are accepted, so no request can reach outside the tree."""
     if name not in DATASETS or not _PATH_RE.match(rel or ""):
         return None
-    p = (root / name / rel).resolve()
+    p = (root / key_for(name, rel)).resolve()
     try:
         p.relative_to(root.resolve())
     except ValueError:
@@ -366,13 +560,13 @@ def resolve(name: str, rel: str, root: Path = ROOT) -> Optional[Path]:
 
 
 def visible_partitions(entry: dict, history_days: Optional[int],
-                       today: Optional[_dt.date] = None) -> list:
-    """Partitions a tier may see: all of them, or the last `history_days` days."""
+                       today: Optional[_dt.date] = None, key: str = "partitions") -> list:
+    """Partitions (or `revisions`) a tier may see: all of them, or the last `history_days` days."""
     if not history_days:
-        return entry["partitions"]
+        return entry.get(key, [])
     today = today or _dt.datetime.now(_dt.timezone.utc).date()
     floor = (today - _dt.timedelta(days=int(history_days))).isoformat()
-    return [p for p in entry["partitions"] if p["date"] is None or p["date"] >= floor]
+    return [p for p in entry.get(key, []) if p["date"] is None or p["date"] >= floor]
 
 
 # ------------------------------------------------------------------------------------------
@@ -457,7 +651,10 @@ def main(argv=None) -> None:
     ap.add_argument("--date")
     ap.add_argument("--backfill", action="store_true")
     ap.add_argument("--only", help="comma-separated dataset names")
+    ap.add_argument("--revise", default="", metavar="WHY", help="with --date: write a corrected copy of a finished day")
     a = ap.parse_args(argv)
+    if a.revise and not a.date:
+        ap.error("--revise needs --date")
     db = os.getenv("DATABASE_URL")
     src = psycopg2.connect(db, options="-c default_transaction_read_only=on")
     src.autocommit = True
@@ -470,15 +667,27 @@ def main(argv=None) -> None:
         print(f"marketos unavailable, skipping ticker_features/earnings_events: {e}")
         mkt = None
     names = set(a.only.split(",")) if a.only else None
+    # A finished file is final, so never finish one against an empty mapping history.
+    if not _q(src, "SELECT EXISTS (SELECT 1 FROM company_entity_versions)", {})[1][0][0]:
+        raise SystemExit("company_entity_versions is empty: run the entity refresh first")
+    dated = date_old_files()
     days = panel_days(src)
     if a.date:
         days = [_dt.date.fromisoformat(a.date)]
     elif not a.backfill:
-        # The newest day may still be filling (the scrape writes it); re-write the day before too.
-        days = days[-2:]
-    written = []
+        # The newest day may still be filling (the scrape writes it), and a night that failed
+        # leaves a gap: finish whatever the last two weeks are missing.
+        days = days[-14:]
+    daily = [n for n, d in DATASETS.items() if d[0] == "daily" and (not names or n in names)]
+    snaps = {n for n, d in DATASETS.items() if d[0] == "snapshot" and (not names or n in names)}
+    written = set(dated)
     for d in days:
-        written += build(src, d, mkt, names)
+        if a.revise or not all(is_final(n, d) for n in daily):
+            written |= set(build(src, d, mkt, set(daily), revise=a.revise))
+    if snaps and days and not a.revise:
+        written |= set(build(src, days[-1], mkt, snaps))
+    match_columns(dated)
+    written = sorted(written)
     cat = write_catalog()
     up = mirror(written)
     print(json.dumps({"days": [d.isoformat() for d in days], "files": len(written),

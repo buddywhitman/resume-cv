@@ -36,7 +36,7 @@ class TestNeogov(unittest.TestCase):
 
     def test_legal_titles(self):
         self.assertTrue(self.jobs[0].category_path.startswith("legal"), self.jobs[0].category_path)
-        self.assertEqual(self.jobs[1].category_path, "legal/paralegal")
+        self.assertEqual(self.jobs[1].category_path, "legal/paralegal/legal_secretary")
         self.assertTrue(taxonomy.classify_category("Deputy Public Defender").startswith("legal"))
 
 

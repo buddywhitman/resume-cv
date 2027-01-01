@@ -16,6 +16,8 @@ ingest path and the backfill path were free to drift apart in the first place.)
     python retag_jobs.py --seniority-floor --apply # repair (see seniority_floor)
     python retag_jobs.py --rank-numerals [--apply] # "Engineer III" stored junior -> senior
     python retag_jobs.py --locations [--apply]     # "5 Locations" -> unspecified; every country listed
+    python retag_jobs.py --locations --misread-only [--apply]  # places once read as another country
+    python retag_jobs.py --false-skills [--apply]  # skills read out of "dem", "jest", "sen"
     python retag_jobs.py --categories [--apply]    # rows with no field gain one from the title
     python retag_jobs.py --levels [--apply]        # guessed levels the posting did state
     python retag_jobs.py --inference [--apply]     # education/work/visa defaults + title skills
@@ -358,7 +360,8 @@ def title_years(conn, apply_changes):
 def infer_locations(conn, apply_changes):
     """Place rows the text classifier leaves 'unspecified' (see place_resolver.py).
 
-    Feed prefixes ("IND-BLR-...", "US FL JAX 347") are facts. A bare ambiguous name
+    Runs nightly (maintenance.sh); ingest keeps what it deduces (scraper.PLACE_SQL).
+    Feed prefixes ("IND-BLR-...", "US FL JAX 347") and the place in a posting's own link are facts. A bare ambiguous name
     ("Manchester") or no usable text at all is settled by the employer's other postings when
     >= 90% of >= 5 of them sit in one country; those are DEDUCTIONS and get 'location_scope'
     added to inferred_signals so the feed ranks them as "same country", never as an exact
@@ -366,20 +369,22 @@ def infer_locations(conn, apply_changes):
     import place_resolver as pr
     with conn.cursor() as cur:
         cur.execute("SELECT company, location_scope FROM jobs WHERE is_active "
-                    "AND location_scope IS NOT NULL AND location_scope NOT IN ('unspecified','multiple','remote');")
+                    "AND location_scope IS NOT NULL AND location_scope NOT IN ('unspecified','multiple','remote') "
+                    # A deduction is not evidence for the next one.
+                    "AND NOT 'location_scope' = ANY(COALESCE(inferred_signals, '{}'));")
         prior = pr.company_scopes(cur.fetchall())
-        cur.execute("SELECT id, company, location, inferred_signals FROM jobs WHERE is_active "
+        cur.execute("SELECT id, company, location, inferred_signals, url, title FROM jobs WHERE is_active "
                     "AND (location_scope IS NULL OR location_scope = 'unspecified');")
         rows = cur.fetchall()
     basis_n, scope_n, todo, undo = Counter(), Counter(), [], []
-    for jid, company, loc, inf in rows:
-        scope, basis = pr.infer_scope(loc or "", prior.get(company))
+    for jid, company, loc, inf, url, title in rows:
+        scope, basis = pr.infer_scope(loc or "", prior.get(company), url or "", title or "")
         if not scope:
             continue
         basis_n[basis] += 1
         scope_n[scope] += 1
         signals = list(inf or [])
-        if basis != "prefix" and "location_scope" not in signals:
+        if basis not in ("prefix", "link") and "location_scope" not in signals:
             signals.append("location_scope")
         todo.append((scope, [scope], signals, jid))
         undo.append({"id": jid, "location_scope": "unspecified", "inferred_signals": list(inf or [])})
@@ -387,6 +392,8 @@ def infer_locations(conn, apply_changes):
           f"({100.0 * len(todo) / max(1, len(rows)):.1f}%)")
     print("  by basis:", dict(basis_n))
     print("  top countries:", dict(scope_n.most_common(8)))
+    if not todo:
+        return
     if not apply_changes:
         print("\n(dry run - pass --apply to write)")
         return
@@ -447,16 +454,25 @@ def rank_numerals(conn, apply_changes):
     print("done")
 
 
-def locations(conn, apply_changes):
+# "Dulce, New Mexico" was stored as Mexico and "New England" as the UK until 1 January 2027.
+MISREAD_PLACES = r"\mnew mexico\M|\mnuevo mexico\M|\mnew england\M|\meast jordan\M"
+
+
+def locations(conn, apply_changes, misread_only=False):
     """Re-derive location_scope and location_scopes from the stored location text.
 
     Both are pure functions of the text, so this loses no evidence. It turns "5 Locations"
     from 'multiple' (matched no one's work authorisation) into 'unspecified' (shown, ranked
     low), corrects rows stored with a stale classification ("Warsaw" as 'multiple'), and
-    lists every country of multi-place and region-locked rows ("Remote - APAC")."""
+    lists every country of multi-place and region-locked rows ("Remote - APAC").
+
+    misread_only is the weekly pass over the places a rule once read as another country
+    (MISREAD_PLACES). Re-reading every row instead would undo what a page or a source told us
+    better than the text does: it moved 694 rows from Tbilisi's country to the US state."""
     from sector_adapters import classify_market_location_scope, is_location_placeholder, location_scopes
     with conn.cursor() as cur:
-        cur.execute("SELECT id, location, location_scope, location_scopes FROM jobs WHERE is_active;")
+        cur.execute("SELECT id, location, location_scope, location_scopes FROM jobs WHERE is_active"
+                    + (" AND location ~* %s" if misread_only else ""), (MISREAD_PLACES,) if misread_only else None)
         rows = cur.fetchall()
     moves, todo, undo = Counter(), [], []
     for jid, loc, old, old_list in rows:
@@ -490,6 +506,58 @@ def locations(conn, apply_changes):
                 todo[i:i + 2000])
             conn.commit()
             print(f"  wrote {min(i + 2000, len(todo))}/{len(todo)}")
+    print("done")
+
+
+# Skills a rule once read out of an everyday word of another language ("dem", "sen", "jest", "rive") or
+# out of an employer's initials (NPS), each with the fields that really ask for it.
+FALSE_SKILLS = {
+    "digital elevation models": ("engineering", "environment", "data_ai"),
+    "special educational needs": ("education", "healthcare", "public"),
+    "jest": ("engineering", "data_ai"),
+    "rive": ("design", "media", "engineering"),
+    "net promoter score": ("business", "product", "data_ai", "hospitality"),
+}
+
+
+def skills_without_false(tech_stack, title, text, category=""):
+    """The stored skills minus every FALSE_SKILLS entry the posting does not name. Without the
+    posting's text that cannot be known, so the skill goes only where the job's field never asks for it."""
+    from hierarchical_tagger import extract_skills
+    named = set(extract_skills(f"{title or ''}\n{text or ''}".lower()))
+    root = (category or "").split("/")[0]
+    return [s for s in tech_stack if s not in FALSE_SKILLS or s in named
+            or (not text and root in FALSE_SKILLS[s])]
+
+
+def false_skills(conn, apply_changes):
+    """Take a skill off the stored rows that never asked for it (skills_without_false). Converges
+    at 0; writes an undo file first."""
+    todo, undo, gone = [], [], Counter()
+    with conn.cursor(name="false_skills", cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute("SELECT j.id, j.title, j.tech_stack, j.category_path, d.description FROM jobs j "
+                    "LEFT JOIN job_descriptions d ON d.fingerprint = j.fingerprint "
+                    "WHERE j.is_active AND j.tech_stack && %s::text[]", (list(FALSE_SKILLS),))
+        for r in cur:
+            keep = skills_without_false(r["tech_stack"], r["title"], r["description"], r["category_path"])
+            if keep != r["tech_stack"]:
+                gone.update(set(r["tech_stack"]) - set(keep))
+                todo.append((keep, r["id"]))
+                undo.append({"id": r["id"], "tech_stack": r["tech_stack"]})
+    conn.commit()
+    print(f"{len(todo)} active rows carry a skill their text does not name: {dict(gone)}")
+    if not todo or not apply_changes:
+        print("(dry run - pass --apply to write)" if todo else "nothing to do")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / "undo" / f"false_skills_undo_{stamp}.json"
+    undo_path.parent.mkdir(exist_ok=True)
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, "UPDATE jobs SET tech_stack = %s WHERE id = %s", todo[i:i + 2000])
+            conn.commit()
     print("done")
 
 
@@ -548,6 +616,10 @@ def levels(conn, apply_changes):
     print("done")
 
 
+# Fields a description used to hand out on one everyday word (taxonomy._NOT_IN_A_DESCRIPTION).
+MISREAD_FIELDS = ("trades/security_services", "data_ai/data")
+
+
 def categories(conn, apply_changes, recategorize=False):
     """Fill category_path on rows that have none, from the title, when the matchers now find
     one. Fill-only: a row that has a field keeps it (it may have come from a description,
@@ -557,19 +629,42 @@ def categories(conn, apply_changes, recategorize=False):
     a deeper node of the stored one. classify_category takes the top-level field from the
     title whenever the title names one, so for the root this is exactly what a fresh scrape
     would store; within the same root a stored leaf is kept (the description may have
-    refined it) unless the title names a node below it."""
-    from taxonomy import classify_category
+    refined it) unless the title names a node below it. A title that names no field keeps what the
+    description said, except in MISREAD_FIELDS: there the stored text is read again."""
+    from taxonomy import classify_category, refine_category
     with conn.cursor() as cur:
         cur.execute("SELECT id, title, coalesce(category_path, '') FROM jobs WHERE is_active"
                     + ("" if recategorize else " AND (category_path IS NULL OR category_path = '')"))
         rows = cur.fetchall()
+        texts = {}
+        if recategorize:
+            titles = {jid: title or "" for jid, title, _ in rows}
+            suspect = [jid for jid, title, stored in rows if stored in MISREAD_FIELDS and not classify_category(title or "")]
+            for i in range(0, len(suspect), 2000):
+                cur.execute("SELECT j.id, d.description FROM jobs j JOIN job_descriptions d ON d.fingerprint = j.fingerprint "
+                            "WHERE j.id = ANY(%s) AND d.description <> ''", (suspect[i:i + 2000],))
+                # Only the answer is kept: a few thousand full texts at once is memory for nothing.
+                texts.update({jid: classify_category(titles[jid], text) for jid, text in cur.fetchall()})
     todo, undo, moves = [], [], Counter()
     for jid, title, stored in rows:
         path = classify_category(title or "")
-        if not path or path == stored:
+        if path == stored:
             continue
+        if jid in texts and texts[jid] != stored:       # "" is an answer: the text names no field either
+            todo.append((texts[jid] or None, jid))
+            undo.append((jid, stored))
+            moves[f"{stored} misread -> {texts[jid] or '(none)'}"] += 1
+            continue
+        if not path:
+            path = refine_category(stored, title or "") if stored else ""
+            if not path or path == stored:
+                continue
         if stored and path.split("/")[0] == stored.split("/")[0] and not path.startswith(stored + "/"):
-            continue
+            # The stored node may have come from the description. Keep its branch, but let the
+            # title pick the speciality inside it (taxonomy.refine_category).
+            path = refine_category(stored, title or "")
+            if path == stored:
+                continue
         todo.append((path, jid))
         undo.append((jid, stored))
         moves[f"{stored.split('/')[0] or '(none)'} -> {path.split('/')[0]}"] += 1
@@ -790,7 +885,7 @@ def domains(conn, apply_changes):
     with conn.cursor() as cur:
         cur.execute("SELECT id, title, industry_domain, category_path FROM jobs WHERE is_active "
                     "AND category_path IS NOT NULL AND category_path <> '' AND industry_domain = ANY(%s)",
-                    (sorted(_DOMAIN_CLAIMS()),))
+                    (sorted(_DOMAIN_CLAIMS()) + ["unspecified"],))
         rows = cur.fetchall()
     moves, todo, undo = Counter(), [], []
     for jid, title, dom, cat in rows:
@@ -884,6 +979,67 @@ def visa_row(r, text):
     if stated is None and basis != "blocked":
         signals.append("visa")
     return stated, p, basis, signals
+
+
+def clearance_row(r, text):
+    """New (clearance_req, visa_supported, visa_likelihood, visa_basis, inferred_signals) for a
+    stored row that asks for a clearance, or None to leave it. The text is read again when we hold
+    it (a police or medical clearance used to count as a security one); without it the stored
+    level stands."""
+    import inference
+    from hierarchical_tagger import classify_clearance
+    blob = f"{r['title'] or ''}\n{r['location'] or ''}\n{text or ''}"
+    level = classify_clearance(blob) if text else r["clearance_req"]
+    signals = list(r["inferred_signals"] or [])
+    p, basis = _f(r["visa_likelihood"]), r["visa_basis"]
+    if r["visa_supported"] is None:
+        p, basis = inference.sponsorship_likelihood(
+            None, r["location_scope"], blob, role_type=r["role_type"] or "", org_type=r["org_type"] or "",
+            company=r["company"] or "", employment_type=r["employment_type"] or "",
+            work_arrangement="" if "work_arrangement" in signals else (r["work_arrangement"] or ""),
+            hires_globally=r["hires_globally"], clearance_req=level)
+        signals = [s for s in signals if s != "visa"] + ([] if basis == "blocked" else ["visa"])
+    new = (level, r["visa_supported"], _f(p), basis, signals)
+    old = (r["clearance_req"], r["visa_supported"], _f(r["visa_likelihood"]), r["visa_basis"])
+    return None if new[:4] == old else new
+
+
+def clearance_pass(conn, apply_changes):
+    """A role that needs a security clearance cannot sponsor: put that on stored rows whose clearance
+    was read in words the sponsorship estimate did not know (DOE Q, SC, DV, NV1)."""
+    todo, undo, moves, scanned = [], [], Counter(), 0
+    with conn.cursor(name="clearance_retag", cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute(
+            "SELECT j.id, j.title, j.location, j.company, j.location_scope, j.role_type, j.org_type,"
+            " j.employment_type, j.work_arrangement, j.hires_globally, j.clearance_req, j.visa_supported,"
+            " j.visa_likelihood::float AS visa_likelihood, j.visa_basis, j.inferred_signals, d.description"
+            " FROM jobs j LEFT JOIN job_descriptions d ON d.fingerprint = j.fingerprint"
+            " WHERE j.is_active AND j.clearance_req IN ('secret', 'ts', 'ts_sci')")
+        for r in cur:
+            scanned += 1
+            new = clearance_row(r, r.pop("description"))
+            if new is None:
+                continue
+            moves[f"{r['clearance_req']}, {r['visa_basis']} -> {new[0]}, {new[3]}"] += 1
+            todo.append(new + (r["id"],))
+            undo.append({"id": r["id"], "clearance_req": r["clearance_req"], **{c: r[c] for c in VISA_COLS}})
+    conn.commit()
+    print(f"scanned {scanned} active rows that ask for a clearance; {len(todo)} change")
+    for k, n in moves.most_common(20):
+        print(f"    {k:50} {n}")
+    if not todo or not apply_changes:
+        print("(dry run - pass --apply to write)" if todo else "nothing to do")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / "undo" / f"clearance_undo_{stamp}.json"
+    undo_path.parent.mkdir(exist_ok=True)
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, VISA_SQL.replace("SET ", "SET clearance_req = %s, ", 1), todo[i:i + 2000])
+            conn.commit()
+    print("done")
 
 
 async def _fetch_texts(rows, concurrency=6):
@@ -986,6 +1142,10 @@ def main():
     ap.add_argument("--locations", action="store_true",
                     help="only re-derive location_scope/location_scopes from the stored "
                          "location text (see locations)")
+    ap.add_argument("--misread-only", action="store_true",
+                    help="with --locations: only the places a rule once misread (MISREAD_PLACES)")
+    ap.add_argument("--false-skills", action="store_true",
+                    help="drop stored skills read out of an everyday word (see FALSE_SKILLS)")
     ap.add_argument("--title-levels", action="store_true",
                     help="only re-read the level from the title and move rows that cross the "
                          "entry/mid/senior line (see title_levels)")
@@ -1013,6 +1173,8 @@ def main():
                     help="only re-apply inference defaults + title skills (see inference_pass)")
     ap.add_argument("--visa", action="store_true",
                     help="only re-read stated sponsorship from the posting text (see visa_pass)")
+    ap.add_argument("--clearance", action="store_true",
+                    help="a role that needs a security clearance cannot sponsor: correct stored rows")
     ap.add_argument("--restore-visa", metavar="UNDO_JSON", default="",
                     help="write back the values a --visa --apply run replaced")
     ap.add_argument("--dsn", default=DB_DSN)
@@ -1020,6 +1182,9 @@ def main():
 
     if args.visa:
         visa_pass(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.clearance:
+        clearance_pass(psycopg2.connect(args.dsn), args.apply)
         return
     if args.restore_visa:
         restore_visa(psycopg2.connect(args.dsn), args.restore_visa, args.apply)
@@ -1049,6 +1214,9 @@ def main():
     if args.title_levels:
         title_levels(psycopg2.connect(args.dsn), args.apply)
         return
+    if args.false_skills:
+        false_skills(psycopg2.connect(args.dsn), args.apply)
+        return
     if args.levels:
         levels(psycopg2.connect(args.dsn), args.apply)
         return
@@ -1056,7 +1224,7 @@ def main():
         categories(psycopg2.connect(args.dsn), args.apply, args.recategorize)
         return
     if args.locations:
-        locations(psycopg2.connect(args.dsn), args.apply)
+        locations(psycopg2.connect(args.dsn), args.apply, args.misread_only)
         return
 
     if args.rank_numerals:

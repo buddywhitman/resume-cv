@@ -77,7 +77,7 @@ Last updated 2026-10-06.
 
 ## CSP rollout (do not skip the report-only step)
 
-The app is one document with large inline scripts plus Clerk, PostHog and Google Fonts. A
+The app is one document with large inline scripts plus Clerk and PostHog (fonts are our own files, `scraper/assets/fonts`). A
 strict `script-src` breaks sign-in. Roll out in this order:
 
 1. Send `Content-Security-Policy-Report-Only` with a `report-uri`/`report-to` endpoint.

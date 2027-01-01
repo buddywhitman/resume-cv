@@ -342,6 +342,15 @@ robots.txt is matched per RFC 9309 (`crawl_policy.Robots9309`: longest rule wins
 
 Workday tenants share one request gate (`WORKDAY_GLOBAL_CONCURRENCY`) and a short common cooldown after a 429; a read that runs out of time ends as partial.
 
+**A read costs what is new on the board, not its size (2026-12-31).** The run loop hands each board the fingerprints
+Postgres already holds (`known_fingerprints_ctx`). A posting in that set is confirmed as open and counted for
+`skill_candidates`, and not tagged: its new tags were always thrown away. Tagging them held the event loop, on the
+edge node for 6,914 s on one board (Anduril, 2,640 roles in one response), and every other board of that process
+ran into its limit meanwhile. Measured on a real board of 734 roles with 20 new: 74 s before, 2.5 s after.
+- `take_turn()` in the readers that get a whole board in one response lets the other boards run once a second.
+- `LoopLag` measures how long the loop was blocked, and `wait_for_hard` adds that to a board's limit, up to
+  `LAG_CREDIT_MAX_SECONDS` (3600). The run logs `[LOOP] blocked Ns` when it adds up to more than a minute.
+
 **429 strategy (2026-12-11).** Prod on 2026-12-11: 204 Workday boards `degraded`, 86,569 roles read against a
 192,716 peak; Workable 44 degraded, Oracle 4. Those boards are throttled per IP, not blocked, so the fix is
 pacing and resumption, not negotiation.
@@ -349,6 +358,12 @@ pacing and resumption, not negotiation.
   `WORKABLE_PACER`, `ORACLE_PACER`) shared by all tenants. A 429 widens the gap 1.5x (cap 8 s), a success narrows it
   2% (floor `WORKDAY_MIN_INTERVAL` 0.25 s, `WORKABLE_MIN_INTERVAL`/`ORACLE_MIN_INTERVAL` 0.5 s). `paced_send` retries
   a 429 with growing waits (2/6/14 s) or `Retry-After`, capped at 20 s.
+- **Time limit and the line (2027-01-01).** With six boards of eight pages waiting at the widest gap the line was
+  over five minutes, and the clock was read before joining it. In eight days 167 of 471 Workday boards (Applied
+  Materials, T-Mobile, Jabil) ended every read at the 300 s limit: all pages thrown away, no cursor saved, 1,640 reads
+  lost. `wait(deadline, first)` now takes no slot past the limit and stands at most `AHEAD` gaps in line, and a
+  board's first page goes ahead of deep pages. The request rate is unchanged. A read with no rows that was cut short
+  is an `error`, never `empty`.
 - Resume cursor: the Workday offsets that failed (429, time budget) are saved in `custom_site_state/workday_<id>.json`
   and read first next run. Before this the same tail of a big board lost the race every run and was never read.
 - Workable and Oracle now call `mark_read_incomplete` when a later page fails, so a short read can no longer purge.
@@ -449,6 +464,18 @@ detail pages); (4) `"rss"`. A page with no JobPosting markup yields no record; n
 - Tests: `tests/test_custom_site.py` (recorded fixture shapes, request counting, 304 reuse,
   429/403 back-off, host spacing).
 
+## Every place of a posting (2026-12-31)
+Ashby (`secondaryLocations`), Lever (`categories.allLocations`) and Workable (`locations`) list every place a role is open in; we kept
+the first. On 76 Ashby and Lever boards sampled that day 354 of 3,606 roles had more than one, so a role in San Francisco and Bengaluru
+never reached anyone in India. `join_places` writes them all, "San Francisco; Bengaluru", the board's main place first:
+- `location_scopes` reads the countries from the whole text and the feed matches on any of them. A role in several countries has
+  `location_scope` "multiple", which our country counts leave out. The day this reached a database is `migrate.py` step 2, and
+  `intel.change_log` shows it, so shifts between countries are withheld around it.
+- The daily city counts and a card's first line use the first place, so keep the main one first.
+- On a re-read a stored text is replaced only when the new one starts with it, so another main place never overwrites a real one.
+- A re-post on an aggregator counts as a copy when its country is any of the role's (`role_identity.match`).
+- A missing place stays blank. Workable's used to be written as "Remote", and Lever's as the team's name; both invented a fact.
+
 ## Retire unconfirmed rows (2026-12-07/08)
 
 `scripts/maintenance/retire_unconfirmed_rows.py` hides active rows that no scan can confirm or retire:
@@ -474,6 +501,16 @@ Configured targets by `scrape_method`: `jazzhr_api` 7,069, `hiringthing_html` 4,
 (SAP, Parexel, IKEA), `jobsyn_api` 3, `kula_api` 2. The Indian HRMS and niche readers (Keka, PeopleStrong,
 Zwayam, Zoho Recruit, Kula, Darwinbox) landed on 2026-10-15; `niche_ats` and the seed-to-board discovery on
 2026-12-08. Targets are configured, not necessarily live: compare with the board counts above.
+
+## Employers in thin fields (2027-01-01)
+
+42 boards for fields with few roles: childcare, museums and libraries, mining and metals, oil field
+services, waste and water, farming and food, conservation and aid, ambulance services, casinos and live
+shows, language work. About 12,900 open roles between them on the day; `woodside-energy` was pointed at
+its working SuccessFactors feed. The 163 employers looked at, with what was found for each, are in
+`scraper/scripts/coverage/niche_candidates.json`. Left out: Cargill, Co-op (UK), Terracon, Nutrien, Teck
+and Davey Tree (robots.txt disallows the listing endpoint), SWCA, PRG and Severn Trent (unreachable),
+Persefoni (no open roles), Corteva (the reader finds none).
 
 ## Niche startups and more ATS vendors (2026-12-08)
 
@@ -815,3 +852,18 @@ Next sources, in order (none of these are in yet):
 
 The older Overpass tech-park fetch (`fetch_osm_techparks.py`, `techparks-fetch.yml`, output
 `data/techparks_osm.json`) is superseded by the park list above for any country with an extract.
+
+## "Remote", but only for one country (2026-12-31)
+
+Many boards say just "Remote" while the posting's page names whose residents may apply, in its JSON-LD
+`applicantLocationRequirements`. We ignored it, so roles open only to the Philippines, Mexico or the US were
+shown to everyone. Now:
+
+* `custom_site.remote_places` reads it (codes and names; more than eight countries, or a name we cannot place,
+  says nothing) and the location becomes "Remote (Philippines)".
+* `backfill_descriptions` reads the page of a new "Remote" role even on the bulk vendors (JazzHR, HiringThing),
+  `BULK_REMOTE_READS` per board and one at a time.
+* `refresh_postings.py --bare-remote` does the same for stored rows, 500 a day in the nightly maintenance. Each
+  row is read once: step 3 of `migrate.py` records the date from which pages are read this way.
+* `title_country_scope` also takes a country at the end of a title ("Drug Screening Specialist - Philippines"),
+  and `clearance_country_scope` one named by a clearance (TS/SCI and SkillBridge are the US, SC and DV the UK).

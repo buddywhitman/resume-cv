@@ -133,6 +133,8 @@ class TestRefreshReachesInactiveCompanies(unittest.TestCase):
         upserts = []
 
         class Cur:
+            rowcount = 0
+
             def __enter__(self):
                 return self
 

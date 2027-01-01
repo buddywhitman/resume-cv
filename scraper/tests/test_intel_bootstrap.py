@@ -204,6 +204,26 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class AnswersMadeBeforeTheIndex(unittest.TestCase):
+    """The first visitor after a deploy can ask before the index is built. SQL answers, without counts or filter options, and a
+    signed-out feed is kept for ten minutes: that answer must not outlive the wait for the index."""
+
+    def test_the_index_replaces_what_sql_said_while_it_was_missing(self):
+        import dashboard as d
+        early, indexed = d.ScoredJobs([1]), d.ScoredJobs([2])
+        early.without_index = True
+        try:
+            d.set_cached_response("jobs_scored:early", early, 600)
+            d.set_cached_response("jobs_scored:indexed", indexed, 600)
+            self.assertIs(d.cached_feed("jobs_scored:early", use_index=False), early)       # still no index: no second SQL build
+            self.assertIsNone(d.cached_feed("jobs_scored:early", use_index=True))
+            self.assertIs(d.cached_feed("jobs_scored:indexed", use_index=True), indexed)
+            self.assertIsNone(d.cached_feed("jobs_scored:none", use_index=True))
+        finally:
+            for k in ("early", "indexed"):
+                d.RESPONSE_CACHE.pop(f"jobs_scored:{k}", None)
+
+
 class Snapshots(unittest.TestCase):
     def test_a_restart_serves_the_last_computed_answer_while_it_rebuilds(self):
         d.RESPONSE_CACHE.clear(); d._intel_stale.clear()

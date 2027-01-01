@@ -23,7 +23,12 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 import taxonomy
 from suitability_scorer import extract_resume_skills
 
-CURRENT_YEAR = datetime.now().year
+
+def _now() -> tuple[int, int]:
+    """(year, month), read every time: a server started in December still says December in January."""
+    d = datetime.now()
+    return d.year, d.month
+
 
 # A resume .docx/.zip is a handful of KB of real text; a zip bomb claims to hold much
 # more. `ZipInfo.file_size` is a fast first check, but it is metadata the archive itself
@@ -514,6 +519,9 @@ _DATES_ONLY_RE = re.compile(r"^\W*(?:(?:" + "jan|feb|mar|apr|may|jun|jul|aug|sep
                             r"(?:-|–|—|to)\s*(?:present|current|till date)\W*$", re.I)
 
 
+_SCHOOL_RE = re.compile(r"\bclass\b|\bschool\b|\b(?:x|xii|10th|12th|ssc|hsc|cbse|icse)\b", re.I)
+
+
 def _says_still_studying(window: str) -> bool:
     lines = window.split("\n")
     own = lines[:1] + [ln for ln in lines[1:2] if _DATES_ONLY_RE.match(ln)]
@@ -560,16 +568,24 @@ def _guess_education(text: str) -> tuple[str, int | None, bool, str]:
             if not m:
                 continue
             window = _line_and_next(source, m.start(), 1 if source is section else 2)
+            if source is section and not _YEAR_RE.search(window):
+                # Degree, college, dates, one to a line - unless the third line is the next qualification.
+                third = _line_and_next(source, m.start(), 2).split("\n")[2:]
+                if third and not _SCHOOL_RE.search(third[0]) and not any(rx.search(third[0]) for rx, _ in _DEGREE_RE):
+                    window += "\n" + third[0]
             years = [int(y.group()) for y in _YEAR_RE.finditer(window)]
             grad_year = max(years) if years else None
-            still_studying = bool(_EXPECTED_RE.search(window)) or _says_still_studying(window) or (
-                grad_year is not None and grad_year > CURRENT_YEAR)
-            if not still_studying and grad_year == CURRENT_YEAR:
-                month = _guess_grad_month(window, grad_year)
-                still_studying = bool(month and month > datetime.now().month)
-            # "2023 - Present" says when it started, not when it ends.
-            if still_studying and grad_year is not None and grad_year < CURRENT_YEAR:
-                grad_year = None
+            year, month = _now()
+            still_studying = _says_still_studying(window)
+            if grad_year is not None and grad_year < year:
+                # "2023 - Present" says when it started, not when it ends. "Expected 2026", read in 2027, has happened.
+                if still_studying:
+                    grad_year = None
+            elif grad_year == year:
+                ends = _guess_grad_month(window, grad_year)
+                still_studying = ends > month if ends else still_studying or bool(_EXPECTED_RE.search(window))
+            else:
+                still_studying = still_studying or grad_year is not None or bool(_EXPECTED_RE.search(window))
             return level, grad_year, still_studying, window
     return "", None, False, ""
 
@@ -599,6 +615,7 @@ def _guess_grad_month(window: str, grad_year: int | None) -> int | None:
 # Communication" has to be tested before "Electrical", "Biomedical Engineering" before
 # "Biology", and "Computer Applications" before "Computer Science".
 _FOS_PATTERNS = [
+    ("library_sci", r"library (?:and information )?science|\bb\.?lib\b|\bm\.?lib\b|\bmlis\b"),
     ("comp_apps", r"computer applications?|\bb\.?c\.?a\b|\bm\.?c\.?a\b"),
     # EE first: "Electrical and Electronics Engineering" ends in "electronics
     # engineering", which would otherwise be claimed by ece.
@@ -620,6 +637,13 @@ _FOS_PATTERNS = [
     ("mining", r"mining engineering|petroleum engineering|mineral engineering"),
     ("marine", r"marine engineering|naval architecture|ocean engineering"),
     ("agri_eng", r"agricultur\w* engineering|agricultural (?:and|&) food"),
+    ("horticulture", r"horticultur|floricultur|pomolog|viticultur"),
+    ("forestry", r"\bforestry\b|wildlife (?:science|biology|management)|silvicultur"),
+    ("fisheries", r"\bfisher(?:y|ies)\b|aquacultur"),
+    ("animal_sci", r"animal (?:science|husbandry)|dairy (?:science|technology)|poultry science"),
+    ("food_sci", r"food (?:science|technology|processing)"),
+    ("env_mgmt", r"environmental management|sustainability (?:studies|management|science)|natural resource"),
+    ("agronomy", r"agronom|\bagricultur|soil science|plant (?:pathology|breeding|protection)|entomolog"),
     ("mbbs", r"\bmbbs\b|doctor of medicine|\bm\.?b\.?b\.?s\b"),
     ("dental", r"\bdentistry\b|\bb\.?d\.?s\b|dental surgery"),
     ("nursing", r"\bnursing\b|midwifery"),
@@ -633,7 +657,9 @@ _FOS_PATTERNS = [
     ("physics", r"\bphysics\b|astrophysic"),
     ("astronomy", r"\bastronomy\b"),
     ("chemistry", r"\bchemistry\b|biochemistry"),
-    ("earth", r"\bgeolog|environmental science|earth science|atmospheric science"),
+    ("ocean_atmos", r"oceanograph|meteorolog|atmospheric science"),
+    ("geology", r"\bgeolog|geophysic"),
+    ("earth", r"environmental science|earth science"),
     ("biology", r"\bbiolog|life sciences?|microbiolog|zoolog|botan|genetics|biotech\b"),
     ("architecture", r"architecture|\bb\.?arch\b|\bm\.?arch\b|urban planning"),
     ("design", r"\b(?:product|industrial|graphic|interaction|ux|ui|communication) design"
@@ -655,7 +681,8 @@ _FOS_PATTERNS = [
     ("llb", r"\bll\.? ?[bm]\b|\bjuris doctor\b|\blaw\b(?! enforcement)|legal studies"),
     ("corporate_law", r"corporate law|business law"),
     ("ip_law", r"intellectual property|patent law"),
-    ("criminal_law", r"criminal law|criminolog"),
+    ("criminology", r"criminolog|criminal justice"),
+    ("criminal_law", r"criminal law"),
     ("company_sec", r"company secretar|\bicsi\b"),
     ("finance", r"\bfinance\b|financial (?:management|engineering)|\bcfa\b|chartered accountan"
                 r"|\bc\.?a\b(?= *(?:inter|final))|accountancy|accounting"),
@@ -668,6 +695,9 @@ _FOS_PATTERNS = [
     ("hospitality_mgmt", r"hotel management|hospitality (?:management|studies)|tourism"),
     ("management", r"business administration|\bmba\b|\bpgdm\b|\bmanagement studies\b"
                    r"|general management"),
+    ("early_childhood", r"early childhood|montessori|nursery teacher"),
+    ("sports_ed", r"physical education|sports? science|\bb\.?p\.?ed\b|kinesiolog"),
+    ("theology", r"theolog|divinity|religious studies"),
     ("bed", r"\bb\.?ed\b|\bm\.?ed\b|teacher (?:training|education)|pedagog"),
     ("special_ed", r"special education|inclusive education"),
     ("elementary_ed", r"elementary education|primary education|\bd\.?el\.?ed\b"),
@@ -769,7 +799,8 @@ def _dated_spans(text: str, internships: bool = True) -> tuple[list[tuple[int, i
     for pattern, _level in _DEGREE_RE:
         for m in pattern.finditer(text):
             degree_lines.add(_line_and_next(text, m.start()))
-    now = CURRENT_YEAR * 12 + datetime.now().month - 1
+    year, month = _now()
+    now = year * 12 + month - 1
     spans, has_present = [], False
     for m in _SPAN_RE.finditer(text):
         if _line_and_next(text, m.start()) in degree_lines:
@@ -982,7 +1013,7 @@ def parse_profile_fields(text: str) -> dict:
         out["stage"] = "professional"
         out["exp"] = [max(0, round(exp_years) - 1), round(exp_years) + 1]
     elif level in ("bachelors", "masters", "phd", "diploma") and grad_year and \
-            CURRENT_YEAR - 2 <= grad_year <= CURRENT_YEAR:
+            _now()[0] - 2 <= grad_year <= _now()[0]:
         # Finished a degree in the last couple of years and has at most some internships
         # behind them: "graduated, looking for my first job", the third stage card.
         out["stage"] = "professional"
@@ -1041,17 +1072,18 @@ def demo():
 
     # Degree line, institution line, THEN the date range two lines down - the shape
     # that motivated widening _line_and_next's window past "current line + 1".
-    grad_sample = """
+    next_year = _now()[0] + 1
+    grad_sample = f"""
     Education
     Bachelor of Technology in Electrical and Electronics Engineering
     Some University
-    Expected 2027
+    Expected {next_year}
     """
     grad_fields = parse_profile_fields(grad_sample)
     assert grad_fields.get("education") == "bachelors", grad_fields
     assert grad_fields.get("education_status") == "pursuing", grad_fields
     assert grad_fields.get("field_of_study") == "ee", grad_fields
-    assert grad_fields.get("grad_year") == 2027, grad_fields
+    assert grad_fields.get("grad_year") == next_year, grad_fields
     assert grad_fields.get("stage") == "in_college", grad_fields
 
     month_fields = parse_profile_fields(

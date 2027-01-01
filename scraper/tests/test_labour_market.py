@@ -47,7 +47,7 @@ def job(i, company, title="Software Engineer", loc="bengaluru", scope="india", r
         skills=(), cat="engineering/software", edu="bachelors", visa=None, agg=False, arr="remote"):
     scraped = int(NOW - age_days * DAY)
     return (i, company, title.lower(), loc, "https://x/" + str(i), agg, scraped, scraped, None, rt, "full-time",
-            edu, yoe, [], scope, [scope], arr, visa, None, None, None, cat, "", False, list(skills), "tech", False)
+            edu, yoe, [], scope, [scope], arr, visa, None, None, None, cat, "", False, list(skills), "tech", False, False)
 
 
 def build(rows, entities=None):
@@ -885,7 +885,7 @@ class TestPresetVocabulary(unittest.TestCase):
 
     def test_programme_functions_are_taxonomy_roots(self):
         roots = {"business", "data_ai", "design", "education", "engineering", "finance", "healthcare", "hospitality",
-                 "legal", "media", "operations", "people", "product", "public", "trades"}
+                 "legal", "media", "operations", "people", "product", "public", "trades", "environment"}
         for _p, _n, funcs, _s in lm.PROGRAMMES:
             self.assertTrue(set(funcs) <= roots, funcs)
 

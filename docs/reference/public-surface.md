@@ -5,14 +5,14 @@
 
 What the product exposes and promises, read from the code. Each section names its source.
 
-## MCP tools (79), from `guaq_mcp.TOOLS`
+## MCP tools (84), from `guaq_mcp.TOOLS`
 
 | Tool | Arguments | Required | Needs | Read-only |
 | --- | --- | --- | --- | --- |
-| `search_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, tech, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, limit, cursor | none | any key | yes |
-| `count_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, tech, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before | none | any key | yes |
+| `search_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, limit, cursor | none | any key | yes |
+| `count_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before | none | any key | yes |
 | `get_job` | id | id | any key | yes |
-| `list_companies` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, tech, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, limit | none | any key | yes |
+| `list_companies` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, limit | none | any key | yes |
 | `company_profile` | name | name | any key | yes |
 | `market_overview` | none | none | any key | yes |
 | `market_technologies` | none | none | any key | yes |
@@ -40,6 +40,11 @@ What the product exposes and promises, read from the code. Each section names it
 | `intel_skill_trends` | days, limit, min_mentions, entity, category | none | any key | yes |
 | `intel_lifecycle` | entity, days | entity | any key | yes |
 | `intel_ticker_screener` | days, min_roles, sector, country, index, sort, limit | none | any key | yes |
+| `intel_brief` | entity, days | entity | any key | yes |
+| `intel_brief_roles` | entity, days, state, function, country, city, skill, kind, limit, offset | entity | any key | yes |
+| `intel_name` | entity, days | entity | any key | yes |
+| `intel_evidence` | days | none | any key | yes |
+| `intel_check_names` | names | names | any key | yes |
 | `intel_hiring_signals` | entity, days | entity | any key | yes |
 | `intel_earnings_study` | none | none | any key | yes |
 | `intel_workforce_news` | entity, name, topic | none | any key | yes |
@@ -75,7 +80,7 @@ What the product exposes and promises, read from the code. Each section names it
 | `intel_programme_compare` | programmes, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | programmes | any key | yes |
 | `intel_unit_demand` | unit, programmes, priority_cities, taught, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
 | `intel_unit_compare` | units, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | units | any key | yes |
-| `export_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, tech, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, path, format | path | any key | no |
+| `export_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, path, format | path | any key | no |
 | `get_my_profile` | none | none | signed in | yes |
 | `profile_options` | none | none | signed in | yes |
 | `update_my_profile` | stage, college, branch, field_of_study, cgpa, education, education_status, grad_month, grad_year, exp, categories, skills, cities, location_countries, work_auth, routes, employment_types, modes, leadership_track, pay, completed | none | signed in | no |
@@ -105,9 +110,9 @@ What the product exposes and promises, read from the code. Each section names it
 - `/v1/meta`
 - `/v1/signals/{name}`
 
-## Hiring-intelligence endpoints (56), from `dashboard.INTEL_API_DOCS`
+## Hiring-intelligence endpoints (61), from `dashboard.INTEL_API_DOCS`
 
-`company`, `compare`, `earnings`, `entity`, `facets`, `flow`, `geography`, `lifecycle`, `lm_breakdown`, `lm_changes`, `lm_clusters`, `lm_company`, `lm_concept_check`, `lm_concepts`, `lm_coverage`, `lm_curriculum`, `lm_employers`, `lm_fdi`, `lm_flow`, `lm_market_map`, `lm_match`, `lm_meta`, `lm_peers`, `lm_portfolio`, `lm_portfolio_skills`, `lm_programme`, `lm_programme_compare`, `lm_programmes`, `lm_radar`, `lm_region`, `lm_regions`, `lm_resolve`, `lm_roles`, `lm_screener`, `lm_search`, `lm_skill_groups`, `lm_skill_tree`, `lm_skills`, `lm_unit`, `lm_unit_compare`, `movers`, `news`, `overview`, `roles`, `screener`, `sectors`, `series`, `signals`, `skill_trends`, `skills`, `technologies`, `tickers`, `vendors`, `visa`, `visa_breaks`, `visa_series`
+`brief`, `brief_roles`, `check_names`, `company`, `compare`, `earnings`, `entity`, `evidence`, `facets`, `flow`, `geography`, `lifecycle`, `lm_breakdown`, `lm_changes`, `lm_clusters`, `lm_company`, `lm_concept_check`, `lm_concepts`, `lm_coverage`, `lm_curriculum`, `lm_employers`, `lm_fdi`, `lm_flow`, `lm_market_map`, `lm_match`, `lm_meta`, `lm_peers`, `lm_portfolio`, `lm_portfolio_skills`, `lm_programme`, `lm_programme_compare`, `lm_programmes`, `lm_radar`, `lm_region`, `lm_regions`, `lm_resolve`, `lm_roles`, `lm_screener`, `lm_search`, `lm_skill_groups`, `lm_skill_tree`, `lm_skills`, `lm_unit`, `lm_unit_compare`, `movers`, `name`, `news`, `overview`, `roles`, `screener`, `sectors`, `series`, `signals`, `skill_trends`, `skills`, `technologies`, `tickers`, `vendors`, `visa`, `visa_breaks`, `visa_series`
 
 ## Plans, from `api_keys.CONSUMER_TIERS` and `dodo_payments`
 
@@ -118,15 +123,15 @@ What the product exposes and promises, read from the code. Each section names it
 
 Benefit lines on the pricing table (`dodo_payments.PLAN_FEATURES`):
 
-- **free**: Your top 15 matches, 10 applications a day; Eligibility filters; Save and track applications
-- **pro**: Every role you're eligible for - no 10-match cap; Alerts for any company, not just your list - notified the moment they post; API access (500 calls a day); Everything in Free
+- **free**: Your top 15 matches, 10 applications a day; Eligibility and field filters; Save and track applications
+- **pro**: Every role you're eligible for, not just the top 15; Alerts for any company, not just your list - notified the moment they post; API access (500 calls a day); Everything in Free
 - **ultimate**: Everything in Pro; Referral contacts at the company, for any role; Outreach messages drafted for you; API access (2,000 calls a day)
 
-## Datasets (7), from `datasets.DATASETS`
+## Datasets (9), from `datasets.DATASETS`
 
-`company_breakdown`, `company_daily`, `earnings_events`, `entity_map`, `market_breakdown`, `ticker_features`, `ticker_signals`
+`company_breakdown`, `company_daily`, `earnings_events`, `entity_map`, `market_breakdown`, `method_changes`, `ticker_features`, `ticker_signals`, `universe`
 
-## Public pages (24), from `dashboard.py` routes
+## Public pages (25), from `dashboard.py` routes
 
 The static sitemap is `dashboard.SITEMAP_XML`; job, map and index hubs are added to it at request time from the database.
 
@@ -148,6 +153,7 @@ The static sitemap is `dashboard.SITEMAP_XML`; job, map and index hubs are added
 | `/index` | no |
 | `/intel` | yes |
 | `/jobs` | no |
+| `/jobs/alerts/confirm` | no |
 | `/login` | no |
 | `/map` | no |
 | `/now` | no |

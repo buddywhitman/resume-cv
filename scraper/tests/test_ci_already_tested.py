@@ -120,5 +120,27 @@ class AlreadyTestedGate(unittest.TestCase):
         self.assertIn("grep -v -E $'\\tscraper/.*\\.md$'", self.sh)
 
 
+@unittest.skipUnless(WORKFLOW.exists(), "needs the repo checkout")
+class NothingSkipsEverywhere(unittest.TestCase):
+    """A suite that skips without a database or a browser must be named where one exists. Nine were not (31 Dec 2026): they
+    skipped on the unit-test line, ran nowhere else, and one had been failing since the jobs_now view arrived."""
+
+    HERE = Path(__file__).resolve().parent
+    BY_HAND = {"test_feed_eligibility_accuracy"}       # its last class needs a populated jobs table; the rest is a unit test
+    NEEDS = re.compile(r"skipUnless\((?:DSN|DB|dsn\(|os\.environ\.get)|[sS]kipTest\([^)]*(?:[Pp]ostgres|database)|sync_playwright|async_playwright")
+
+    def test_the_workflow_runs_every_database_suite(self):
+        import run_integration_tests
+        wf = _job(WORKFLOW.read_text(encoding="utf-8"), "integration-tests")
+        self.assertEqual([m for m in run_integration_tests.INTEGRATION_MODULES if not re.search(rf"\b{m}\b", wf)], [])
+
+    def test_a_suite_that_can_skip_is_listed(self):
+        listed = WORKFLOW.read_text(encoding="utf-8") + "".join(
+            (self.HERE / f).read_text(encoding="utf-8") for f in ("run_integration_tests.py", "run_browser_e2e.py"))
+        lost = [f.stem for f in sorted(self.HERE.glob("test_*.py")) if f != Path(__file__).resolve() and f.stem not in self.BY_HAND
+                and self.NEEDS.search(f.read_text(encoding="utf-8")) and not re.search(rf"\b{f.stem}\b", listed)]
+        self.assertEqual(lost, [], "add each to run_integration_tests.py and scraper-ci.yml, or to run_browser_e2e.py")
+
+
 if __name__ == "__main__":
     unittest.main()

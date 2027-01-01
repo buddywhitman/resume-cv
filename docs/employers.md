@@ -68,9 +68,32 @@ Only such a full read counts someone as gone. Provider calls happen with no data
 
 Ashby needs `candidatesRead` and `jobsRead`. Frappe HR needs read on Job Applicant, Job Opening and Custom Field.
 
+## Team access and interview guide
+
+Ops registers the seat as before. In Employers, an organisation admin opens Team access. Original access preserves
+all roles for existing analysts and viewers. Selected roles only hides every unassigned role, including names and
+direct applicant links. An empty selection grants no roles. Changing duties leaves other workspaces alone.
+
+| Access | Read | Decide | Request evidence | Independent notes | Export |
+| --- | --- | --- | --- | --- | --- |
+| Original viewer | All | No | No | No | No |
+| Original analyst or talent lead | All | Yes | Yes | No | No |
+| Compliance | All | No | No | No | Yes |
+| Recruiter | Assigned | Yes | Yes | No | No |
+| Hiring manager | Assigned | Yes | No | No | No |
+| Interviewer | Assigned | No | No | Yes | No |
+| Organisation admin | All | Yes | Yes | No | Yes |
+
+Open a person to compare the form answers, up to five shared claims and three fixed prompts. Interviewers get
+two prompts each in seat order, cycling after the available prompts run out. Each interviewer saves once. The
+server withholds the debrief and decision history from that interviewer until then. Observations belong to the
+application and are removed with it. The applicant file includes them. No numeric rating is calculated.
+
 ## API
 
-`GET /api/employers?org_key=&view=`: `queue` (default; `role, page, active, decision, stage, req, evidence, waiting,
-source`), `names`, `applicant`, `answers`, `ats`; admin only: `export`, `setup`, `form`. `POST /api/employers` with `action`: `decide`, `ask-evidence` (admin,
-analyst), `preview-role`, `save-role`, `sync`, `confirm-start` (admin). `POST /api/evidence-request` with `token` and
-`action` (`open, save, share, decline, withdraw, download, delete`) is the applicant's side. Provider failures answer 424, because 5xx bodies are replaced.
+`GET /api/employers?org_key=&view=` supports `queue` (default, filters `role, page, active, decision, stage, req,
+evidence, waiting, source`), `names`, `applicant`, `answers`, `ats` and `export` with the permissions above. Only admins
+can request `team`, `start`, `setup` and `form`. Start details are fetched separately for a verified referral.
+`POST /api/employers` accepts `decide`, `ask-evidence`, `interview` or, for admins, `set-access`, `preview-role`,
+`save-role`, `sync` and `confirm-start`. The applicant uses `POST /api/evidence-request` with a token and action
+(`open, save, share, decline, withdraw, download, delete`). Provider failures answer 424 because 5xx bodies are replaced.

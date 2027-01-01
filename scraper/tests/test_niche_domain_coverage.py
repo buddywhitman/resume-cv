@@ -67,11 +67,11 @@ class TestHospitalityDoesNotSwallowUnrelatedRoles(unittest.TestCase):
 
     def test_real_hospitality_roles_still_classify(self):
         """The fix must not cost the vertical its actual coverage."""
-        for title, expected in (("Head Chef", "hospitality/fnb"),
-                                ("F&B Service Attendant", "hospitality/fnb"),
-                                ("Store Manager", "hospitality/retail_ops"),
-                                ("Visual Merchandiser", "hospitality/retail_ops"),
-                                ("Guest Relations Executive", "hospitality/hotel_ops")):
+        for title, expected in (("Head Chef", "hospitality/fnb/chefs"),
+                                ("F&B Service Attendant", "hospitality/fnb/servers"),
+                                ("Store Manager", "hospitality/retail_ops/store_mgmt"),
+                                ("Visual Merchandiser", "hospitality/retail_ops/merchandising"),
+                                ("Guest Relations Executive", "hospitality/hotel_ops/guest_relations")):
             self.assertEqual(self._cat(title), expected, title)
 
 

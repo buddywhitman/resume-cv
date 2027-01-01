@@ -137,7 +137,7 @@ class TestEmployerPilot(unittest.TestCase):
         self.enterContext(patch.object(dashboard, "verify_clerk_session_token",
                             lambda token: {"sub": "user_registered"} if token == "local-fixture" else None))
         self.enterContext(patch.object(dashboard, "verified_email_for", lambda cur, actor: email))
-        self.enterContext(patch.object(dashboard, "job_liveness_gate", lambda conn, job_id: {"state": "active"}))
+        self.enterContext(patch.object(dashboard, "job_liveness_gate", lambda *a: {"state": "active"}))
         org, other = "org_test_employer", "org_test_university"
         ashby_job, source, positive, negative, application, candidate = [str(uuid4()) for _ in range(6)]
         posting = str(uuid4())
@@ -318,6 +318,77 @@ class Workspace:
             found = cur.fetchall()
         self.conn.commit()
         return found
+
+
+class TestTeam(unittest.TestCase):
+    def test_matrix(self):
+        reads = {"queue", "applicant", "names", "answers", "ats"}
+        edit = reads | {"ask-evidence", "decide"}
+        rights = {"org_admin": edit | {"start", "confirm-start", "setup", "team", "set-access", "form",
+                                       "preview-role", "save-role", "sync", "export"},
+                  "analyst": edit, "viewer": reads, "compliance": reads | {"export"}, "talent_lead": edit,
+                  "hiring_manager": reads | {"decide"}, "recruiter": edit, "interviewer": reads | {"interview"}}
+        self.assertEqual(set(rights), set(queue.PERMISSIONS))
+        for name, allowed in rights.items():
+            assigned = name in ("hiring_manager", "recruiter", "interviewer")
+            seat = {"role": "viewer", "scope": "assigned" if assigned else name, "duties": {"job": name}}
+            for action in set.union(*rights.values()) | {"unknown"}:
+                with self.subTest(name=name, action=action):
+                    self.assertEqual(queue.can(seat, action, "job"), action in allowed)
+                    self.assertEqual(queue.can(seat, action, "other"), not assigned and action in allowed)
+
+    def test_job_boundary(self):
+        w = Workspace(self)
+        w.sync()
+        app = next(iter(w.records))
+        other = str(uuid4())
+        pilot.save_role(w.conn, w.org, {"ashby_job_id": other, "title": "Other", "rules": [RULE]})
+        self.assertTrue(w.view()["can_decide"])
+        members = w.view("org_admin", view="team")["members"]
+        self.assertEqual(next(p["scope"] for p in members if p["role"] == "analyst"), "original")
+        fields = {"action": "set-access", "member": w.seats["analyst"]["member_id"],
+                  "scope": "assigned", "duties": {other: "hiring_manager"}}
+        with self.assertRaises(PermissionError):
+            queue.write(w.conn, w.seats["analyst"], "actor", fields, None)
+        queue.write(w.conn, w.seats["org_admin"], "actor", fields, None)
+        self.assertNotIn(w.job, json.dumps(w.view(), default=str))
+        self.assertEqual(w.view(view="names", ids=app), {"names": {}})
+        for view in ("queue", "applicant", "answers", "ats", "team", "start", "export"):
+            with self.subTest(view=view), self.assertRaises(PermissionError):
+                w.view(view=view, app=app, role=w.job)
+        with self.assertRaises(PermissionError):
+            queue.write(w.conn, w.seats["analyst"], "actor",
+                        {"action": "decide", "application_id": app, "kind": "meet"}, None)
+        for scope in ("original", "talent_lead", "compliance"):
+            queue.write(w.conn, w.seats["org_admin"], "actor", dict(fields, scope=scope, duties={}), None)
+            with self.assertRaises(PermissionError):
+                w.view(view="start", app=app)
+            for view in ["queue", "applicant"] + (["export"] if scope == "compliance" else []):
+                self.assertNotRegex(json.dumps(w.view(view=view, app=app), default=str), "commission|invoice|actual_start")
+
+    def test_blind_debrief(self):
+        w = Workspace(self)
+        w.sync()
+        app = next(iter(w.records))
+        for who in ("analyst", "viewer"):
+            queue.write(w.conn, w.seats["org_admin"], "actor",
+                        {"action": "set-access", "member": w.seats[who]["member_id"], "scope": "assigned",
+                         "duties": {w.job: "interviewer"}}, None)
+        prompts = set()
+        for who in ("analyst", "viewer"):
+            record = w.view(who, view="applicant", app=app)
+            self.assertNotIn("first finding", json.dumps(record, default=str))
+            self.assertEqual(record["panel"]["notes"], [])
+            questions = record["panel"]["questions"]
+            self.assertTrue(prompts.isdisjoint(questions))
+            prompts.update(questions)
+            fields = {"action": "interview", "application_id": app, "questions": questions,
+                      "note": "first finding" if who == "analyst" else "another finding"}
+            queue.write(w.conn, w.seats[who], "actor", fields, None)
+            with self.assertRaises(ValueError):
+                queue.write(w.conn, w.seats[who], "actor", fields, None)
+        self.assertEqual(len(w.view(view="applicant", app=app)["panel"]["notes"]), 2)
+        self.assertEqual(len(w.view("org_admin", view="export", app=app)["interviews"]), 2)
 
 
 class TestQueue(unittest.TestCase):

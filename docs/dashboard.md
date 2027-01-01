@@ -307,7 +307,7 @@
 - **Skills come from `taxonomy.SKILL_AREAS` (25 areas, ~380 skills), a two-level tree walked by the same
   `Cascade` component as categories/work-auth/location** - not a wall of chip-row groups. `SKILL_GROUPS` (13
   areas, 167 skills, flat chips) covered the shape of the problem but not its size: HR, teaching, government,
-  every trade and half of media had nowhere to live in it. A cascade is what makes covering all 15 top-level
+  every trade and half of media had nowhere to live in it. A cascade is what makes covering all 16 top-level
   categories tractable without the step outscrolling the roles it describes. `SKILL_AREA_FOR_CATEGORY` opens
   the branch matching the user's chosen category (longest-prefix-first, mirrored on the client in
   `skillAreaForCategories`) - nothing matching leaves the cascade collapsed rather than guessing.
@@ -575,6 +575,9 @@ before this the page ignored an existing Clerk session and always asked for the 
   auth lock an IP after 5 failures / 15 min.
 - `/healthz` is 200 only when `SELECT 1` succeeds (503 otherwise) - CI's post-deploy smoke test and
   rollback key off it.
+`GET /admin/login` redirects to `/admin`, because the form posts to that address and a refresh after a refused password
+asks for it. Each view opens on the panel named in `LEADS` (the page's script); the others start closed, and Refresh
+keeps every panel as it was left.
 
 ## Profile-driven eligibility (`dashboard.py`)
 Every axis the onboarding collects gets **both** a SQL pushdown and a scorer term. `fields`
@@ -628,7 +631,16 @@ something nothing acts on.
 
 **The same index answers every repeated count: `live_query.py`.** Public headline numbers, `/jobs` pages, city and country options and `/v1/jobs`, `/v1/jobs/count` and `/v1/companies` filter the snapshot in memory and read only the rows they show, by primary key. SQL stays as the fallback (index not built, or a filter it does not hold: `target_id`, `active=false`, `grad_year`, `seniority`, `campus`). On 24 Dec 2026 these scans were most of ~20,000 s of database time a day, and /v1/jobs ran at a p95 of 80 s. `tests/test_live_query_parity.py` compares both paths on Postgres: a new filter or page kind goes in both, or it must return None there.
 
-**Engine: `feed_index.py`, not SQL per click.** Every active job lives in numpy columns in the dashboard process (~540k rows, ~150 MB peak in build): `LiveIndex` builds it with COPY + pyarrow (5 s on a full core, almost no dashboard CPU), adds new rows and drops closed ones (`FEED_INDEX_DELTA_S`), and takes over the full build the worker makes after each scrape (`build_index.py`, see docs/database.md, "The index is built once"). Each full build is written to `scraper/.cache/feed_index.pkl` (`FEED_INDEX_SNAPSHOT`), and a restart serves that copy at once, then applies a delta, instead of leaving the feed on the SQL fallback for the 5-10 minutes a full build takes on the edge (see "Restarts and the snapshot" below). `Engine.run` computes eligibility, exact set, loosening order, `why` and facet counts in ~50-200 ms; Postgres is read once per page for the cards, by primary key (`_card`, shared with the SQL path). Measured on a prod snapshot: eligible sets identical row for row to `build_scored_jobs` for 18 persona/route/source/search cases (`scripts/audits/feed_index_parity.py`); 2.2 s SQL vs ~0.1 s index per request, search 9 s vs 0.04 s; a chip click in the browser updates in ~0.35 s including the 150 ms debounce. The SQL feed stays as the fallback (index not built yet, `?engine=sql`, legacy single-value params from the public API).
+**No public page or link walks the jobs table for a visitor (1 Jan 2027).** `tests/test_pages_answer_from_memory_e2e.py` opens every public page, the `/jobs` and `/map` pages of its own roles and the feed's filters three times: first, again, and with `utm_` tags. A repeat or tagged visit to a page may run no query at all; a first visit to a place may read its listed roles by id only; and no statement that ran for a visitor may read `jobs` without an id or an employer. Add a new public page to `PAGES` there. How each answer is kept:
+
+- `/map/*` and `/jobs/*`: counts and the choice of roles from `live_query.py`, the listed rows from `_LISTED` (`job_hubs.ListedRows`, 30,000 roles for six hours). Only an employer's page asks Postgres, for the roles it closed this week. Places are looked up by checksum (`feed_index._Vocab.find`): walking 350,000 location strings was three quarters of a map page (65 ms to 5 ms on a million roles; crawlers open 200,000 map pages a day).
+- `/api/stats/live`, `/api/landing/sample`, `/api/taxonomy`: `_KEPT_PUBLIC`, always answered from memory and renewed behind the reply. The dated figures of `/intel/*` and `llms.txt` (`refresh_b2b_facts_soon`) and the `/campus` market block (`_intel_soon`; the page asks again after 6 s) work the same way.
+- The lists behind `/jobs`, `/map` and the pins (`_page_lists`) are written to `.cache/lists` when they are made and read at the next start: 0.02 s instead of 28 s of walks over 810,000 roles. They are served at any age up to three days and renewed behind the pages after six hours; the file name carries a checksum of the code that made them. Not kept with `ENABLE_DEV_BYPASS` (tests) unless `PAGE_LISTS_DIR` is set.
+- `/now`, `/api/companies/search` and the engagement and source chips: `live_query.place_rows`, `companies_like`, `employment_counts`, `source_counts`.
+- `/go/<id>`: one read by id, and at most 0.9 s for the employer's own site (docs/liveness.md).
+
+
+**Engine: `feed_index.py`, not SQL per click.** Every active job lives in numpy columns in the dashboard process (~540k rows, ~150 MB peak in build): `LiveIndex` builds it with COPY + pyarrow (5 s on a full core, almost no dashboard CPU), adds new rows and drops closed ones (`FEED_INDEX_DELTA_S`), and takes over the full build the worker makes after each scrape (`build_index.py`, see docs/database.md, "The index is built once"). Each full build is written to `scraper/.cache/feed_index.pkl` (`FEED_INDEX_SNAPSHOT`), and a restart serves that copy at once, then applies a delta, instead of leaving the feed on the SQL fallback for the 5-10 minutes a full build takes on the edge (see "Restarts and the snapshot" below). `Engine.run` computes eligibility, exact set, loosening order, `why` and facet counts in ~50-200 ms; Postgres is read once per page for the cards, by primary key (`_card`, shared with the SQL path). Measured on a prod snapshot: eligible sets identical row for row to `build_scored_jobs` for 18 persona/route/source/search cases (`scripts/audits/feed_index_parity.py`); 2.2 s SQL vs ~0.1 s index per request, search 9 s vs 0.04 s; a chip click in the browser updates in ~0.35 s including the 150 ms debounce. The SQL feed stays as the fallback (index not built yet, `?engine=sql`, `?exact=1`). The older one-value filters (`?work_mode=remote`, `domain`, `role_type`, `location_scope`, `visa`, from saved links) are strict matches the index answers too (`STRICT_COLUMNS`): until 2027-01-01 each one scanned the whole table for 7 to 12 s.
 
 - Gotcha: `visa_likelihood` is a REAL; Postgres compares it to the 0.45 threshold in double precision, so rows stored at exactly 0.45 fail the sponsored route. The index compares in float64 to match.
 - Gotcha: `wireRanges` paints once on setup and reports it as a committed change. Refetching on that sent a duplicate feed request after every chip click (prod logs, Oct 2026); refetch only when the value changed.
@@ -666,21 +678,22 @@ back. Public numbers were already direct-only (`LIVE_DIRECT`). Tests:
 - Restarts and the snapshot (2026-12-10). Each deploy restarts the dashboard. Before the snapshot, the index was then missing for 400-650 s, every feed request went to the SQL feed, and with 3 build slots (`FEED_BUILD_CONCURRENCY`) and 45 s of waiting (`FEED_BUILD_WAIT_S`) /api/jobs answered 503 "Busy" or 409 "superseded": 36 503s in the 14 minutes after one restart, and about 15 restarts that day. Now `LiveIndex.restore()` loads the last full build from disk (refused if it is older than `FEED_INDEX_SNAPSHOT_MAX_AGE_S`, 6 h, or was written by a different `feed_index.py`), serves it at once, applies a delta, then warms the caches. The browser also retries a 503 or 409 up to 5 times (honouring `Retry-After`) and a timeout once before it shows "Couldn't load jobs", and the onboarding match count sends `lane=ob` so it no longer cancels the feed's own request on the SQL path. Tests: `tests/test_feed_index.py` `SnapshotSurvivesRestart`.
 - Pitfalls found on prod (Oct 2026): carrying vocabulary-sized tables into a grown vocabulary (IndexError, every request fell back to SQL, #136); the warm-up's dense search tables evicting the city tables from the 48 MB budget (2.5 s first feeds, #143); Python loops in the delta holding the GIL (requests stalled each minute, #141). Measured after #143: every feed 115-205 ms in the engine, first feed after a build 174 ms.
 - Server: per-feed result LRU (bytes-bounded) in the engine, table cache per snapshot, response cache 60 s.
+- Engine time (December 2026): production p50 was 517 ms, p95 1.5 s on 810,000 roles. Copies of a posting are now found once per snapshot (`FeedIndex.copy_groups`), a person's skill counts are kept per snapshot (`skill_counts`), and sorting uses numpy's vectorised sort with ties repaired (`_stable_argsort`). On 810,000 synthetic rows: 419 to 216 ms signed out, 297 to 159 ms for a US engineer, 162 to 79 ms for a student in India, with the same rows in the same order.
 - Browser: answers per request URL for the visit, 10 minutes, dropped when the server's `index_version` changes (new build: new and closed roles) or the profile changes (`feedCacheClear` on onboarding/profile edits). The default feed's first page is kept in localStorage (`guaq.feedSnap`, 6 h) and painted instantly on the next visit, then replaced by the live answer. Roles only change with the index (scrapes every ~8 h, refresh passes, closings), so this is safe; eligibility changes come only from profile edits, which clear it.
 
 ### Analytics
 - `filter_applied` (server, Axiom only): each pane change (`x_chg`/`x_val`/`x_on`/`x_prev` on the request) with exact matches before/after, the chips in force, and the profile's shape (`_profile_shape`: counts of fields/countries/cities/skills, stage, study family, routes; no content). `feed_served` carries the same shape plus engine, timings, `gated`, `search_corrected`. Both are Axiom-only (`analytics.AXIOM_ONLY_EVENTS`) to keep PostHog volume down. Axiom dashboard "Filters" (uid `filter-overview`) and monitor "feed index falling back to SQL".
 - **Apply clicks and tracker updates (`apply_tracking.py`, Oct 2026).** Written because a user got an interview from a role and nothing we stored said which role or from where (the digest email linked straight to the ATS; the in-page `apply_clicked` only covers the feed and dies with an ad blocker).
-  - `apply_events` (Postgres): one row per Apply click from any surface: `feed_exact` / `feed_similar` / `feed_search` / `feed_lucky` / `feed_newest` (from `doApply` via `recordApply`, fetch keepalive to `POST /api/events/apply`), `tracker` (the Tracker tab's Visit link), `digest_email` / `digest_telegram` / `role_alert_email` / `role_alert_telegram` (links go through `GET /go/<job_id>?s=&c=&t=&r=`, HMAC-signed per person + job + surface; redirects only to the job's stored URL, never one from the query, so no open redirect; an unsigned link still redirects but is recorded as anonymous). Each row has section (exact / similar), similar band, rank, match, the feed's exact and total counts at click time, how many exact / similar cards were on screen, and local hour + weekday (browser UTC offset; email clicks use the last offset seen in `feed_daily`, else IST).
+  - `apply_events` (Postgres): one row per Apply click from any surface: `feed_exact` / `feed_similar` / `feed_search` / `feed_lucky` / `feed_newest` (from `doApply` via `recordApply`, fetch keepalive to `POST /api/events/apply`), `tracker` (the Tracker tab's Visit link), `digest_email` / `digest_telegram` / `role_alert_email` / `role_alert_telegram` (links go through `GET /go/<job_id>?s=&c=&t=&r=`, HMAC-signed per person + job + surface; redirects only to the job's stored URL, never one from the query, so no open redirect; an unsigned link still redirects, and is recorded as anonymous only when the browser says a link was followed (`Sec-Fetch-Mode: navigate`, `apply_tracking.counts_open`): named crawlers and bots posing as browsers are not counted, and `feed` / `swipe` opens are left to `recordApply`). Each row has section (exact / similar), similar band, rank, match, the feed's exact and total counts at click time, how many exact / similar cards were on screen, and local hour + weekday (browser UTC offset; email clicks use the last offset seen in `feed_daily`, else IST).
   - `feed_daily`: per person per local day, feeds served and the largest exact / total counts. `/api/jobs` only notes it in memory (`FEED_DAILY.note`, page 0, no search); `_flush_feed_daily_forever` writes once a minute off the request path. Never a per-request write.
-  - Tracker history entries carry `source` (`APPLICATION_SOURCES`: apply_click, tracker_dropdown, why_dialog, save_button, apply_prompt, other); `application_status_updated` (PostHog) has `from_status`, `source`, `manual`; the browser also sends `tracker_status_changed`.
+  - Tracker history entries carry `source` (`APPLICATION_SOURCES`: apply_click, tracker_dropdown, why_dialog, save_button, apply_prompt, apply_return, connector, other); `application_status_updated` (PostHog) has `from_status`, `source`, `manual`; the browser also sends `tracker_status_changed`.
   - `GET /api/admin/usefulness?days=30[&include_admins=1]` (admin only; admin accounts and dev_admin excluded by default) feeds the admin console panel "Applications & usefulness" (Growth view): clicks by surface, exact vs similar, similar band, local hour, weekday, card rank p50/p90, the tracker funnel (opened, confirmed applied, interview, offer, decided not to), and per person (clicks exact / similar / from messages, largest exact and total feed shown, feeds served, tracker updates, furthest stage).
   - `apply_clicked` (PostHog) now also carries `surface`, `section`, `band`, `rank`, `exact_total`, `feed_total`, `local_hour`.
 - **API key card guide** (`mcpGuideHTML`): "Use Employed inside your AI assistant": the remote MCP address for Claude / ChatGPT connectors (OAuth sign-in, no key), a copyable setup prompt for coding agents (key filled in when just created), and three example asks. Open until any key has been used.
 
 ### Onboarding follow-ups (issue #132)
 - **Engagement step**: Level / Hours (full, part) / Contract (permanent, contract, freelance, volunteer; fellowship and postdoc behind "More options") are three sections. Full time + permanent start ticked for anyone working; a student starts with everything that fits alongside a degree (internship, apprenticeship, part time, freelance, contract, and in the final year the first-job shapes), never unpaid volunteering. Defaults apply once per run, to an empty answer (`ensureEmploymentDefaults`). A chip with fewer than `MIN_ROLES_FOR_ENGAGEMENT_CHIP` (10) live roles is not offered (`/api/taxonomy` carries `employment_counts`, built by `_live_employment_counts`, stale-while-revalidate like the city options; a thin index offers everything).
-- **Cascades** (`Cascade`): `rowSelectFrom` makes a row click select (and open) from that level down, only the checkbox deselects; `parentSelect` makes choosing a child choose its parents (never a `noParent` node such as "would need sponsorship"); `narrow: false` removes the "Narrow down" chip block (places: the City column is enough). Categories select from the speciality level, field of study from the broad field, work authorisation and places from the country.
+- **Cascades** (`Cascade`): `rowSelectFrom` makes a row click select (and open) from that level down, only the checkbox deselects; `parentSelect` makes choosing a child choose its parents (never a `noParent` node such as "would need sponsorship"); `narrow: false` removes the "Narrow down" chip block (places: the City column is enough). Categories select from the speciality level, field of study from the broad field, work authorisation and places from the country. The field step has a search box over it (`#obFieldQ`, `GET /api/taxonomy/find?q=`, `taxonomy.find_fields`): a typed job title goes through the classifier, so "phleb" or "gram sevak" finds its field.
 - **CV flow**: the summary lists every row; rows the CV did not answer say "Not found, we will ask" and are exactly the screens that follow (`resumeBlankSteps` snapshot in `_resumeImport.blank`, `resumeQueue`), then the referral screen on a first onboarding only (`referralStillUseful`: not onboarded and the account under 24 h old). Edit on a row is a one-screen detour (`state.ob.detour`) back to the summary, not a walk through the remaining list. No "Skip this question" on the summary. Work authorisation is a guess (`work_auth_guess`, one country with dated work or study, or an explicit statement; cancelled by "require sponsorship"), shown as its own row, never written as `work_auth` by the parser. Several countries on the CV: no remote-or-relocate question.
 - **Parser** (`resume_parser.py`): skills in the picker's spelling; "graduated, looking for my first job" (degree finished in the last two years, at most internships, `inferred: ["stage"]`); field of study inferred from work only for non-licence-gated fields; graduation month from the country's academic calendar when only the year is stated; experience is month-aware, merges overlaps, ignores study and gaps, and is not returned for students. `inferred` lists what was guessed and the summary labels those rows "our best guess".
 - **Mobile**: stage and degree are separate screens on a phone (`isMobileWizard`), "What are you studying?" being its own; desktop keeps the merged screen.
@@ -747,7 +760,7 @@ Geography, Visa & labour, Skills & vendors, Role explorer, News, Data & API, Set
     reviewed against the employer's board. See `scripts/audits/ticker_registry/README.md`.
 - **Caching**: `intel_cached()` keys each answer by its normalised query (identity excluded) with
   per-endpoint TTLs (`INTEL_TTL`: 30 min for panel views, 2 min for the role explorer), single-flight
-  per key; `_warm_intel_forever` precomputes the landing views every 25 min (`INTEL_WARM_QUERIES` must match the browser's keys exactly, `tests/test_visa_breaks.py`; warmed entries live at least `INTEL_WARM_MIN_TTL` so short-TTL views are not cold between passes); responses carry
+  per key; `_warm_intel_forever` precomputes the landing views 5 minutes after a start and then daily, leaving kept answers under 20 h old alone, so a deploy does not make them all again (`INTEL_WARM_QUERIES` must match the browser's keys exactly, `tests/test_visa_breaks.py`; warmed entries live at least `INTEL_WARM_MIN_TTL` so short-TTL views are not cold between passes); responses carry
   `Cache-Control: private, max-age=120`; the browser module keeps every promise for 5 min and aborts
   superseded requests. News is Google News RSS cached in `intel_news_cache` for 3 h (DTDs refused).
 - **Settings** (`intel_user_settings`, validated by `intel.clean_settings`): default tab, windows,
@@ -782,6 +795,8 @@ honest:
 - A skill nobody in the panel was tagged with on the base day is a word the tagger learned,
   not demand: it goes to `vocabulary_added` and is left out of the rows AND the denominator.
   Counted, a vocabulary push of ~300 skills read as python and go collapsing.
+  `intel.mix_rows` drops the same words before a name's skill shifts are computed (`_learned_skills`), so
+  adding a word to `vendors.py` needs no entry in the change log.
 - `new` is only a skill these employers did not name at the base though the panel already did.
 - `category=<vendor category>` (from `vendors.CATEGORY_MEMBERS`) returns `vendors`: each
   vendor's share of the category's mentions. The tab shows it beside `/api/intel/vendors`
@@ -816,7 +831,9 @@ One `employed_hiring` row per exportable ticker per observed day goes into `mark
 turns the write off). Symbols are bare US and bare NSE (`X.US` maps back to `X`); other
 exchanges are skipped because market-os has no prices for them. `asof_ts` is the snapshot day,
 `knowledge_ts` is when we computed it, and backfilled rows carry `backfilled: true`, so a
-backtest never sees a number before it existed. Rules: no row below 10 open roles, no row
+backtest never sees a number before it existed. A row settles the morning after its day; replacing it
+later takes `--backfill --revise`, which raises `revision`. Rules: no first row below 10 open roles, and a
+published ticker that falls below keeps a `below_floor` row without percentages; no row
 whose chained index collapsed to 1 or below, the 28-day change is blank when a coverage step
 or new board falls inside the window. A `_employed` broadcast row carries market, US, India
 and engineering indices. The daily step runs after `panel_snapshot` in `ops/edge-node/bin/maintenance.sh`
@@ -884,7 +901,8 @@ A reviewer's sector (reviewed_by set) survives refresh. Rebuild sectors with the
 **`/v1/intel/*` (#78 item 8).** Every workspace read except `settings` over an API key with
 the `signals` entitlement (organisation seats): `dashboard.intel_api` -> `intel_cached`, so the
 API and the workspace share one cache and one answer. `organizations.TIERS[*].intel_history_days`
-clamps `days` (trial 30, paid unlimited); `datasets` gates the bulk panels. Clients:
+clamps `days` (trial 30, paid unlimited); `datasets` gates the bulk panels. Every `/v1/intel` and `/v1/signals`
+answer carries `data_note` (`dashboard.DATA_NOTE`): open postings, not headcount or hires. Clients:
 `Guaq.intel()`, `guaq intel <name>`, and the MCP `intel_*` tools (stdio and, since plugin
 1.3.0 on 2026-11-16, the hosted connector: 19 tools).
 
@@ -959,7 +977,7 @@ runs before any `/api/intel/*` read and in `intel_api` for `/v1/intel/*`, and `/
 ## Intel workspace caching and request budget (2026-12-09)
 
 Incident: Postgres at ~190% CPU while the B2B workspace was in use. Measured read-only on prod (`pg_stat_activity` sampling,
-`pg_stat_user_tables`; `pg_stat_statements` is not installed) and with a signed-in Playwright run of every tab of every audience
+`pg_stat_user_tables`; `pg_stat_statements` was not loaded yet, it is since then: docs/observability.md) and with a signed-in Playwright run of every tab of every audience
 (`.agent/e2e-open.py` sign-in, GETs only).
 
 **Findings**
@@ -1017,12 +1035,19 @@ Regression test: `tests/test_intel_bootstrap.py` (client budget run under node: 
 reload paints from `sessionStorage`; canonical keys; batch without a connection; seat cap; new-board memo; every default card in
 `tests/data/intel_boot_views.json` is warmed).
 
-## Email budget (Resend free tier: 100 a day, 3,000 a month)
+## Email budget (Resend 100 a day and 3,000 a month, Brevo 300 a day, both free)
 
-**Two providers (2026-12-24).** Account mail, alerts, digests and exports stay on Resend.
-Campaigns and re-engagement mail use `email_alerts.send_marketing`: Brevo (300 a day free) when
-`BREVO_API_KEY` is set, else Resend. Brevo's own bounces and complaints are suppressed on its
-side and are not fed back into `email_suppressions`.
+Account mail, alerts, digests and exports go through Resend. Campaigns use `email_alerts.send_marketing`
+(Brevo when `BREVO_API_KEY` is set, else Resend). Reminders and come-back letters share one budget,
+**`mail_budget.py`** (2027-01):
+
+- **Room.** Brevo less `MAIL_BREVO_RESERVE` (100, for outreach), then Resend less `MAIL_RESEND_RESERVE` (35, for account
+  mail, alerts and outreach). Both are read from the provider, so mail sent by hand counts. Unreadable means full.
+- **Growth.** A day carries at most 1.5 times the busiest of the last seven, 40 at first (`MAIL_RAMP_START`).
+- **Brake.** Nothing goes out while Brevo's last seven days show two or more complaints above 0.3%, or more than 5% dead addresses.
+- **Who is left alone.** Brevo's blocked list is copied into `email_suppressions` and the unsubscribes before each run.
+- **Too soon.** Four days between any two letters. After three letters since they were last here, 14 days; after six,
+  nothing until they come back.
 
 | Mail | Cadence |
 |---|---|
@@ -1030,11 +1055,10 @@ side and are not fed back into `email_suppressions`.
 | New-role alerts (email) | Ultimate weekly, Pro monthly. Telegram and in-app still after each scrape. |
 | Company-alert digest (`email_alerts.py`) | Ultimate weekly, Pro monthly. |
 | Watchlist surge (`intel_alerts.py`) | At most weekly per user. |
-| Application reminders (`reminder_email.py`) | At most one batched email per person a week; runs 11:30 IST after the digest, at most `REMINDER_DAILY_CAP` (15) a day and never past `RESEND_DAILY_TOTAL` (100) minus `REMINDER_RESERVE` (55) minus what Resend says went out today. If Resend cannot be read it sends nothing. |
-| Come-back emails (`activation_email.py`) | Free accounts that stopped visiting, one of three: kept roles that are still open (weekly at most); accounts under 30 days, top 5 matches after 3 idle days and once more 10 days later; older accounts idle 14 days, at most twice. Never two within 4 days. |
-| Outreach (#227) | At most 10 a weekday, sent by hand. |
-
-That is about 30 digests plus 10 outreach a day, leaving about 60 for alerts and account mail.
+| New roles on a `/jobs` page (`hub_alerts.py`) | 11:20 IST. For visitors without an account who typed their address on a place, field, visa or entry-level page and opened the confirmation link. At most one email a week, only when that page has new roles; stopping deletes the address. Not on company pages (alerts for a chosen employer are part of Pro). |
+| Application reminders (`reminder_email.py`) | 11:30 IST. "Did you apply?" 3 days after an unanswered Apply, saved roles after 7 days, follow-ups after 10. One email per person every two weeks, at most `REMINDER_DAILY_CAP` (60) and half of the day's room. |
+| Come-back letters (`activation_email.py`) | 11:50 IST, every plan, staff and organisation members excepted. One of: `paused` (a paid plan on hold after a failed renewal, twice ever, docs/billing.md), `tracker` (kept roles still open), `limit` (free and past what the plan shows or allows, monthly, twice ever), `profile` (never said what they look for), `first_apply` (never opened a role), `new`, `dormant` (14 quiet days), `weekly` (new roles for people who are around and have no weekly digest). `--dry-run` counts them. |
+| Outreach (#227) | Sent by hand, from the reserves. |
 
 ## Intel pickers and search index (2026-12)
 
@@ -1311,3 +1335,13 @@ A `/jobs` page with no saved copy is built on request, `HUB_COLD_RENDERS` at a t
 Search Console counted 43 server errors and Bing reported limited crawl capacity. `prewarm_hubs()` builds every
 listed page that has no saved copy, one every `HUB_PREWARM_PAUSE_S` seconds, never waiting for a render slot, at
 start-up plus ten minutes and every six hours after.
+
+## Stand-in fonts and the old `auth` parameter
+
+`src/app.css` names a resized Arial after each web font (`Bricolage Fallback`, `Hanken Fallback`). Without them the
+landing headline is first set in Windows' wide weight-800 face: two lines, then one, and the buttons move 86px. Desktop
+layout shift was 0.37 at the 75th percentile in December 2026; reproduced at 0.23 to 0.44 and 0.005 with the stand-ins.
+A new `font-family` that names a web font needs its stand-in too (`tests/test_landing_paper.py` checks).
+
+`/api/jobs?auth=national|international` is turned into `routes` on arrival, so the in-memory index answers it. It used
+to fall through to the SQL feed, up to 28 s on 810,000 rows.

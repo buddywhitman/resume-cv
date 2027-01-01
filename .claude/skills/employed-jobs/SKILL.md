@@ -77,7 +77,7 @@ in pending project-level approval prompts.
 | `--location-scope` | `us`, `india`, `uk`, `remote`, ... |
 | `--city` | substring-matched, synonym-aware |
 | `--work-mode` | `remote`, `hybrid`, `on_site` |
-| `--tech` | a technology in the stack, repeatable |
+| `--skills` | a skill the posting names, comma-separated (`--tech` also works) |
 | `--visa` | `stated` \| `likely` \| `refused` - visa-sponsorship signal (`likely` is a probabilistic inference, never presented to the end user as a guaranteed fact; say so if you relay it) |
 | `--yoe-min` / `--yoe-max` | years-of-experience band |
 | `--grad-year` | graduating cohort a new-grad role targets |

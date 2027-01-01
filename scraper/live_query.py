@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import datetime
 import re
+import time
 
 import numpy as np
 
@@ -97,6 +98,33 @@ def scope_counts(ix, minimum: int = 25) -> list:
     return sorted(((s, c) for s, c in out.items() if c >= minimum), key=lambda x: -x[1])
 
 
+def employment_counts(ix) -> list:
+    """[(engagement, level, live roles)]: what an unstated one is called is the chips' own rule (full time, no level)."""
+    k = len(ix.v_rt.values) + 1
+    pair, n = np.unique(ix.emp[ix.alive].astype(np.int64) * k + ix.rt[ix.alive], return_counts=True)
+    name = lambda vocab, c, unstated: unstated if vocab.values[c] == feed_index.NULL else vocab.values[c]  # noqa: E731
+    return [(name(ix.v_emp, int(p // k), "full_time"), name(ix.v_rt, int(p % k), ""), int(c)) for p, c in zip(pair, n)]
+
+
+def source_counts(ix) -> list:
+    """Live roles by where they were read: [the employer's own board, then feed_index's numbered job boards]."""
+    return [int(c) for c in np.bincount(ix.host[ix.alive], minlength=4)]
+
+
+def companies_like(ix, text: str, k: int) -> list:
+    """Employers with open roles whose name contains `text`: names that start with it first, then the busiest."""
+    t = text.lower()
+    arr = ix._pa_values("v_company")
+    import pyarrow.compute as pc
+    codes = np.flatnonzero(pc.match_substring(arr, t).to_numpy(zero_copy_only=False))
+    if not len(codes):
+        return []
+    n = ix._cached(("co_live",), lambda: np.bincount(ix.company[ix.alive], minlength=len(arr)))
+    codes = [int(c) for c in codes if c < len(n) and n[c]]
+    codes.sort(key=lambda c: (not (ix.v_company.values[c] or "").lower().startswith(t), -n[c]))
+    return [ix.v_company.values[c] for c in codes[:k]]
+
+
 def city_counts(ix, by_country: dict) -> tuple:
     """({scope: {city: roles}}, [(scope, first part of the location, roles)]).
 
@@ -174,6 +202,27 @@ def hub_data(ix, spec: dict, sets: dict, listing: int) -> dict:
     return summary(ix, np.flatnonzero(hub_mask(ix, spec, sets)), listing)
 
 
+def company_flow(ix, company: str, places, fields) -> dict:
+    """job_hubs.company_flow without the closed roles: new this week, and where and in what the employer hires."""
+    r = np.flatnonzero(hub_mask(ix, {"kind": "company", "company": company}, {}))
+    scope = np.zeros(len(ix.v_scope.values), dtype=np.int64)
+    for i in r:
+        own = ix.scopes_codes[ix.scopes_ptr[i]:ix.scopes_ptr[i + 1]]
+        np.add.at(scope, own if len(own) else [ix.scope[i]], 1)
+    skip = ("unspecified", "multiple", "", feed_index.NULL)
+    where = [(ix.v_scope.values[c], int(scope[c])) for c in np.argsort(-scope, kind="stable") if scope[c]]
+    where = [(s, n) for s, n in where if s not in skip][:6]
+    n = {}
+    for c, k in zip(*np.unique(ix.cat[r], return_counts=True)):
+        v = ix.v_cat.values[int(c)]
+        if v != feed_index.NULL:
+            f = v.split("/", 1)[0]
+            n[f] = n.get(f, 0) + int(k)
+    what = sorted(n.items(), key=lambda x: -x[1])[:6]
+    return {"opened_7d": int((ix.scraped[r] >= time.time() - 7 * DAY).sum()),
+            "places": [(s, k) for s, k in where if s in places], "fields": [(f, k) for f, k in what if f in fields]}
+
+
 # A posting with one of these scopes can still name a city; the map places it by that city.
 _ANYWHERE = ("all", "remote", "multiple", "unspecified", feed_index.NULL)
 
@@ -196,7 +245,7 @@ def _rows_at(ix, codes: np.ndarray) -> np.ndarray:
 
 def map_rows(ix, scope: str, locs, field=None, kind=None) -> np.ndarray:
     """The rows of a /map page: roles whose location is one of `locs` (map_hubs.build_index)."""
-    r = _rows_at(ix, np.flatnonzero(_codes(ix.v_loc, locs)))
+    r = _rows_at(ix, ix.v_loc.find(locs))
     r = r[ix.alive[r] & (ix.agg[r] == 0) & _codes(ix.v_scope, (scope,) + _ANYWHERE)[ix.scope[r]]]
     if field:
         r = r[ix.cat_table([field])[ix.cat[r]]]
@@ -205,6 +254,23 @@ def map_rows(ix, scope: str, locs, field=None, kind=None) -> np.ndarray:
     if kind in ("entry", "centry"):
         r = r[_codes(ix.v_rt, ["internship", "new_grad"])[ix.rt[r]]]
     return r
+
+
+def place_rows(ix, scope=None, own_scope=None, places=None, category=None, levels=None) -> np.ndarray:
+    """The rows of one /now step (instant_feed.steps): roles on an employer's own board in a place, a field, at a level."""
+    m = ix.alive & (ix.agg == 0)
+    if scope:
+        t = ix.scope_table([scope])
+        m &= t[ix.scope] | (ix.scope_table(["multiple"])[ix.scope] & feed_index._scopes_any_full(ix, t))
+    if own_scope:
+        m &= ix.scope_table([own_scope])[ix.scope]
+    if category:
+        m &= ix.cat_table([category])[ix.cat]
+    if levels:
+        m &= _codes(ix.v_rt, levels)[ix.rt]
+    if places:
+        m &= ix._pa_match("v_loc", [p.lower() for p in places])[ix.loc]
+    return np.flatnonzero(m)
 
 
 def newest_of(ix, idx: np.ndarray, k: int) -> list:
@@ -239,7 +305,7 @@ def summary(ix, r: np.ndarray, listing: int) -> dict:
 # Filters the snapshot can answer. Anything else in the request sends the caller to SQL.
 API_FILTERS = frozenset((
     "q", "company", "domain", "role_type", "employment_type", "education", "org_type", "location_scope",
-    "work_mode", "category", "city", "tech", "visa", "yoe_min", "yoe_max", "seen_after", "seen_before",
+    "work_mode", "category", "city", "skills", "tech", "tech_stack", "visa", "yoe_min", "yoe_max", "seen_after", "seen_before",
     "posted_after", "posted_before", "scraped_after"))
 API_NEUTRAL = frozenset(("limit", "cursor", "api_key", "format", "fields"))
 _COLUMN = {"domain": ("v_dom", "dom"), "role_type": ("v_rt", "rt"), "employment_type": ("v_emp", "emp"),
@@ -274,9 +340,10 @@ def api_mask(ix, params: dict, many, one, whole, date) -> np.ndarray | None:
         if any("%" in s or "_" in s for s in spellings):
             return None
         m &= ix._pa_match("v_loc", sorted(spellings))[ix.loc]
-    tech = many(params, "tech")
-    if tech:
-        t = _codes(ix.v_skill, [x.lower() for x in tech])
+    import public_api
+    skills = public_api.skills_asked(params)
+    if skills:
+        t = _codes(ix.v_skill, skills)
         m &= feed_index._csr_any(ix.skills_ptr, ix.skills_codes, t) if len(ix.skills_codes) else False
     visa = one(params, "visa").lower()
     if visa in ("1", "true", "stated"):
@@ -321,7 +388,7 @@ def company_counts(ix, mask: np.ndarray, limit: int) -> list:
     co = ix.company[idx]
     n = np.bincount(co)
     seen = np.zeros(len(n), dtype=np.int64)
-    np.maximum.at(seen, co, ix.scraped[idx])
+    np.maximum.at(seen, co, ix.seen[idx])
     pairs = np.unique(co.astype(np.int64) * 65536 + ix.scope[idx][:])
     pairs = pairs[(pairs % 65536) != ix.v_scope.codes.get(feed_index.NULL, -1)]
     geo = np.bincount(pairs // 65536, minlength=len(n))

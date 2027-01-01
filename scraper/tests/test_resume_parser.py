@@ -64,6 +64,25 @@ class TestFieldExtraction(unittest.TestCase):
         self.assertIn("Python", fields["skills"])
         self.assertIn("React", fields["skills"])
 
+    def test_an_expected_date_that_has_passed_is_a_graduate(self):
+        """Read on 1 January 2027, "Expected 2026" left a graduate in college with no year."""
+        degree = "EDUCATION\nB.Tech, Computer Science, IIT Delhi\n"
+        for line, now, want in (("Expected 2026", (2026, 12), ("pursuing", 2026)), ("Expected 2026", (2027, 1), ("completed", 2026)),
+                                ("Expected May 2026", (2026, 4), ("pursuing", 2026)), ("Expected May 2026", (2026, 6), ("completed", 2026)),
+                                ("2023 - Present", (2027, 1), ("pursuing", None)), ("2022 - 2026", (2027, 1), ("completed", 2026)),
+                                ("2023 - 2027", (2026, 12), ("pursuing", 2027))):
+            with mock.patch.object(rp, "_now", return_value=now):
+                f = rp.parse_profile_fields(degree + line + "\n")
+            self.assertEqual((f["education_status"], f.get("grad_year")), want, (line, now))
+
+    def test_dates_two_lines_under_the_degree(self):
+        degree = "EDUCATION\nB.Tech in Computer Science\nIIT Delhi\n"
+        for third, want in (("Aug 2018 - May 2022", 2022), ("Class XII, 2018", None), ("M.Tech in Computer Science, 2024", 2024)):
+            self.assertEqual(rp.parse_profile_fields(degree + third + "\n").get("grad_year"), want, third)
+
+    def test_the_modules_own_checks_pass(self):
+        rp.demo()
+
     def test_professional_resume_reads_as_pro_with_yoe_range(self):
         fields = rp.parse_profile_fields(PRO_RESUME)
         self.assertEqual(fields["stage"], "professional")
@@ -110,7 +129,7 @@ class TestFieldExtraction(unittest.TestCase):
         self.assertEqual(len(fields["skills"]), len({s.lower() for s in fields["skills"]}))
 
     def test_graduated_looking_for_a_first_job_is_read_as_a_fresh_graduate(self):
-        grad = rp.CURRENT_YEAR - 1
+        grad = rp._now()[0] - 1
         fields = rp.parse_profile_fields(
             f"Education\nB.Tech in Computer Science, Some University, 2021 - {grad}\n"
             f"Experience\nSoftware Intern, Acme, Jun {grad - 1} - Aug {grad - 1}\n"

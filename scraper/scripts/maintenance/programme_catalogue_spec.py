@@ -61,7 +61,7 @@ DISCIPLINES = {
                  "molecular biology, cell culture, pcr, lab techniques, bioinformatics"),
     "phys_sci": ("Physical sciences & mathematics", "Sciences", ["data_ai", "engineering"], ["data_ai/data", "data_ai/research"],
                  "python, matlab, statistics, sql"),
-    "geo_env": ("Earth, environment & geospatial", "Sciences", ["engineering", "public"], ["engineering/core_eng", "public/development"],
+    "geo_env": ("Earth, environment & geospatial", "Sciences", ["engineering", "public", "environment"], ["engineering/core_eng", "environment/env_science"],
                 "qgis, arcgis, remote sensing, environmental impact assessment, python"),
     "law": ("Law", "Law", ["legal"], ["legal/counsel", "legal/compliance", "legal/litigation"],
             "legal research, legal writing, contract drafting & review, regulatory compliance"),
@@ -85,11 +85,11 @@ DISCIPLINES = {
               "mental health assessment, qualitative research, survey design, care planning"),
     "education": ("Education & teacher training", "Education", ["education"], ["education/school_teaching", "education/higher_ed", "education/edu_admin"],
                   "curriculum design, lesson planning, classroom management, assessment design"),
-    "agri": ("Agriculture, food & forestry", "Agriculture & food", ["operations", "healthcare", "public"], ["operations/manufacturing", "healthcare/biotech", "public/development"],
+    "agri": ("Agriculture, food & forestry", "Agriculture & food", ["environment", "operations", "healthcare"], ["environment/farming", "operations/manufacturing", "healthcare/biotech"],
              "food safety, haccp, quality assurance (gxp), lab techniques"),
     "sports_wellness": ("Sports, yoga & wellness", "Wellness & sports", ["healthcare", "hospitality", "media"], ["healthcare/allied_health", "hospitality/beauty_wellness", "media/sports"],
                         "patient care, coaching"),
-    "library": ("Library & information science", "Liberal arts & social sciences", ["education", "public"], ["education/higher_ed"], "data management, research methodology"),
+    "library": ("Library & information science", "Liberal arts & social sciences", ["education", "public"], ["education/library"], "data management, research methodology"),
 }
 
 # A field: (id, name, discipline, levels, sources, specialisations, skills, extra)
@@ -348,7 +348,7 @@ field("education_prog", "Education (B.Ed / M.Ed / Special Education)", "educatio
 
 # ------------------------------------------------------------- Agriculture
 field("agri_sci", "Agriculture & Horticulture", "agri", "ug:B.Sc:4;pg:M.Sc:2;pg:MBA:2", "a", "Agronomy;Horticulture (Post Harvest Technology);Agricultural Extension & Communication;Organic Agriculture;Agribusiness", "lab techniques, food safety, advanced excel, research methodology")
-field("forestry", "Forestry & Wildlife Science", "agri", "ug:B.Sc:4;pg:M.Sc:2", "a", "Wildlife Science", "qgis, remote sensing, environmental impact assessment, research methodology", cats=["public/development"], funcs=["public", "operations"])
+field("forestry", "Forestry & Wildlife Science", "agri", "ug:B.Sc:4;pg:M.Sc:2", "a", "Wildlife Science", "qgis, remote sensing, environmental impact assessment, research methodology", cats=["environment/forestry_fishing", "environment/conservation"], funcs=["environment"])
 field("veterinary", "Veterinary Science", "agri", "ug:BVSc:5.5;pg:MVSc:2", "c", "", "veterinary medicine, patient assessment", cats=["healthcare/veterinary"], funcs=["healthcare"])
 
 field("aviation", "Aviation, Pilot Training & Airport Operations", "hospitality", "ug:B.Sc:3;ug:BBA:3;diploma:Diploma:1;certificate:Certificate:0.5;pg:MBA:2", "r",
@@ -368,7 +368,7 @@ field("professional_courses", "Company Secretary, Cost & Management Accounting a
       cats=["finance", "legal/compliance"], funcs=["finance", "legal"], aliases=["company secretary", "CS", "CMA", "ICSI", "ICMAI"])
 field("animal_husbandry", "Dairy, Fisheries & Animal Husbandry", "agri", "ug:B.Tech:4;ug:B.Sc:4;pg:M.Sc:2;pg:M.Tech:2", "r",
       "Dairy Technology;Fisheries Science;Animal Husbandry;Poultry Science", "research methodology, quality assurance (gxp), lab techniques",
-      cats=["operations/manufacturing", "public/development"], funcs=["operations", "public"], aliases=["dairy", "fisheries", "poultry", "animal husbandry"])
+      cats=["environment/farming", "environment/forestry_fishing"], funcs=["environment", "operations"], aliases=["dairy", "fisheries", "poultry", "animal husbandry"])
 field("event_sports_mgmt", "Event, Sports & Entertainment Management", "hospitality", "ug:BBA:3;pg:MBA:2;diploma:PG Diploma:1;certificate:Certificate:0.5", "r",
       "Event Management;Sports Management;Entertainment & Live Production;Wedding & Hospitality Events", "event planning & coordination, customer service, social media marketing, advanced excel",
       cats=["hospitality/events", "media/sports"], funcs=["hospitality", "media"], aliases=["event management", "sports management", "entertainment"])
@@ -392,8 +392,7 @@ field("cert_skills", "Short Certificates & Skilling", "eng_cs", "certificate:Cer
 # The categories a programme is read against, at the taxonomy's leaves (three segments) where it has them.
 # This wins over `cats=` and the discipline's list. Reviewed judgement: the roles a graduate of the programme
 # usually enters, narrow enough that two programmes with different graduates do not read the same roles.
-# lm_programme widens a thin one a step at a time and says so. Allied health is one flat category in the
-# taxonomy, so its nine programmes still share a market; programmes.same_market() names them.
+# lm_programme widens a thin one a step at a time and says so.
 CATEGORIES = {
     "cse": ["engineering/software", "engineering/security", "data_ai/ai_ml"],
     "it": ["engineering/software", "engineering/infra", "engineering/it_support"],
@@ -411,9 +410,9 @@ CATEGORIES = {
     "industrial_eng": ["engineering/core_eng/industrial", "operations/manufacturing", "operations/supply_chain"],
     "marine_eng": ["engineering/core_eng/marine_eng", "operations/maritime_aviation/seafarer"],
     "civil_eng": ["engineering/core_eng/civil", "trades/construction"],
-    "environmental_eng": ["operations/manufacturing/ehs", "public/development"],
-    "geology_geo": ["engineering/core_eng/geospatial", "engineering/core_eng/energy"],
-    "ocean_atmos": ["data_ai/research/physical_sci", "engineering/core_eng/marine_eng"],
+    "environmental_eng": ["environment/env_science", "environment/water_waste", "environment/sustainability", "operations/manufacturing/ehs"],
+    "geology_geo": ["engineering/core_eng/geospatial", "environment/mining/mine_geology", "environment/env_science"],
+    "ocean_atmos": ["data_ai/research/physical_sci", "environment/env_science", "engineering/core_eng/marine_eng"],
     "chem_eng": ["engineering/core_eng/chemical", "operations/manufacturing/quality"],
     "materials": ["engineering/core_eng/chemical", "data_ai/research/physical_sci"],
     "space_sci": ["engineering/core_eng/aerospace", "data_ai/research/physical_sci"],
@@ -422,7 +421,7 @@ CATEGORIES = {
     "quantum": ["engineering/hardware/quantum", "data_ai/research/physical_sci"],
     "defence_tech": ["engineering/core_eng/aerospace", "public/defence"],
     "architecture": ["design/industrial_design", "engineering/core_eng/civil"],
-    "mining_metallurgy": ["engineering/core_eng/energy", "engineering/core_eng/geospatial", "operations/manufacturing/prod_ops"],
+    "mining_metallurgy": ["environment/mining", "environment/oil_gas", "operations/manufacturing/metal_mfg"],
     "biotech": ["healthcare/biotech", "healthcare/pharma/formulation"],
     "genomics": ["healthcare/biotech", "data_ai/research"],
     "bioinformatics": ["healthcare/biotech", "data_ai/data/data_sci", "data_ai/research"],
@@ -430,18 +429,33 @@ CATEGORIES = {
     "biochem": ["healthcare/biotech", "healthcare/pharma"],
     "basic_med_sci": ["healthcare/biotech", "healthcare/pharma/clinical_research", "data_ai/research"],
     "clin_research": ["healthcare/pharma/clinical_research", "healthcare/pharma/pv", "healthcare/pharma/reg_affairs"],
-    "dental": ["healthcare/physician/dental", "healthcare/allied_health"],
+    "dental": ["healthcare/physician/dental", "healthcare/allied_health/dental_team"],
     "physics": ["data_ai/research/physical_sci", "data_ai/data"],
-    "food_tech": ["operations/manufacturing/quality", "operations/manufacturing/prod_ops", "healthcare/biotech"],
+    "food_tech": ["operations/manufacturing/food_mfg", "operations/manufacturing/quality", "healthcare/biotech"],
     "bba": ["business/sales", "business/marketing", "business/customer", "operations/bizops"],
     "interior": ["design/industrial_design"],
-    "forestry": ["public/development", "trades/landscaping"],
+    "forestry": ["environment/forestry_fishing", "environment/conservation"],
+    "agri_sci": ["environment/farming", "trades/landscaping"],
+    "animal_husbandry": ["environment/farming/livestock", "environment/forestry_fishing/fisheries", "operations/manufacturing/food_mfg"],
+    "library_sci": ["education/library"],
+    "physio": ["healthcare/allied_health/physio"],
+    "ot": ["healthcare/allied_health/occupational"],
+    "mlt": ["healthcare/allied_health/lab"],
+    "radiology_tech": ["healthcare/allied_health/imaging"],
+    "optometry": ["healthcare/allied_health/optometry"],
+    "audio_slp": ["healthcare/allied_health/speech"],
+    "emergency_tech": ["healthcare/emergency", "healthcare/allied_health/cardio_resp", "healthcare/allied_health/theatre_tech"],
+    "nutrition": ["healthcare/allied_health/nutrition"],
+    "prosthetics": ["healthcare/allied_health/podiatry_po"],
+    "performing_arts": ["media/performing"],
+    "social_work": ["healthcare/allied_health/social_work", "public/community"],
 }
 
 LEGACY_FAMILY = {
     "cse_it": "cse", "ece": "ece", "eee": "eee", "mechanical": "mech", "civil": "civil_eng", "chemical": "chem_eng",
     "data_ai": "ai_ds", "mba": "mba", "bba_commerce": "bcom", "law": "law_prog", "nursing": "nursing_prog",
     "pharmacy": "pharm", "hospitality": "hotel_mgmt", "design": "visual_comm",
+    "agriculture": "agri_sci",
 }
 
 

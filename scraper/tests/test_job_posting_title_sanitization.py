@@ -239,6 +239,15 @@ class TestFingerprintIsTheUrl(unittest.TestCase):
                             self.fp("https://x.com/jobs?gh_jid=2"))
 
 
+class EmptyAddressParts(unittest.TestCase):
+    def test_a_location_has_no_blank_part(self):
+        for raw, want in (("San Francisco, California, , United States", "San Francisco, California, United States"),
+                          (", , Pune, India", "Pune, India"), ("Pune, India", "Pune, India"), ("Remote", "Remote")):
+            self.assertEqual(JobPosting(target_id="t", title="Engineer", company="Acme", url="https://a.test/1",
+                                        location=raw).location, want)
+
+
+
 if __name__ == "__main__":
     unittest.main()
 

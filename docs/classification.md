@@ -94,6 +94,7 @@
     that contradicts it, by the title's own domain else the category's neutral home; applied at ingest
     and to stored rows by `retag_jobs.py --domains`. Broad domains (business, operations, finance,
     marketing, consulting, hardware) are never touched.
+    A domain left `unspecified` takes its field's home (`DOMAIN_CATEGORY_HOME`): 2,300 business and hospitality rows.
   - `employment_type`: fellowship ("residency" is a work-authorisation phrase), postdoc and volunteer
     are title-only now, like volunteer already was; `--student-types` repairs stored rows (and
     new_grad rows typed internship off a description).
@@ -161,14 +162,96 @@
   (`hierarchical_tagger._SKILL_SKIP_ACRONYMS`).
 
 
+
+## Remote, hybrid or on-site: the board's own field first (2027-01-01)
+
+Twelve vendors say it themselves (Ashby, Lever, SmartRecruiters, Workable, Recruitee, Kula, Breezy, BambooHR, Pinpoint,
+Oracle, Eightfold and some Workday boards). `with_workplace` puts that answer on the main place, "Austin, TX (Hybrid)",
+because the location is what every later pass keeps, and `classify_work_arrangement` reads it before any other word. The
+card hides the suffix and shows the mode. Traps:
+
+- Ashby's `isRemote` is **true on hybrid roles** (1,267 of 1,878 roles on nine boards). Read `workplaceType`; the flag counts only without it.
+- SmartRecruiters with both flags false is a default, not "on site".
+- A location that differs only in this suffix must replace the stored one (`PLACE_SQL`), or an old "(Remote)" stays for good.
+
+For boards without the field, the wording rules (`_WORK_DESC`) claim a mode only from words about the job. "WFH stipend", "one day of
+remote work per week" and "work from anywhere for 4 weeks" are not remote jobs. Scored against the employers' own field on
+116 boards the rules were not written from: 585 of 1,470 roles placed correctly (517 before), 90% right when they say something.
+About half of all postings never mention it, and those stay unspecified.
+
+## A specialty is not a doctor (2027-01-01)
+
+A medical specialty in a title is where somebody works or what they sell, unless the title also names a doctor. Of 1,767
+real titles from NHS Jobs and a drug maker's board, 197 moved, nearly all from a plainly wrong place: ward nurses and pharmacists under the
+specialty's doctors, "Consultant Gastroenterologist" under business consulting, and oncology marketing under oncology.
+`_classify_category` now settles a healthcare title in this order: a sales job is sales; another clinical job (nurse, pharmacist,
+physiotherapist) beats the specialty; a desk job (`_DESK_JOB_RE`, no `_CLINICIAN_RE`) takes the other field the title
+names, else `healthcare`. French "chef de ..." is a head of something, except in a kitchen and except the jobs we know by
+name (chef de projet, de produit, de chantier).
+
+`tests/test_vertical_golden.py` holds 100 hand-labelled titles across sales, creative, healthcare and hospitality; 98
+must be right. Stored rows follow in the weekly `retag_jobs.py --categories --recategorize`.
+
+## A clearance, and what is not one (2026-12-31)
+
+`hierarchical_tagger.classify_clearance` is the one reader of clearances (US levels, DOE Q and L, UK SC and DV,
+Australia's Baseline and NV). A police, DBS, medical, customs, child-safety or BPSS check shares the word and is open
+to anybody, so none of them counts. `inference.sponsorship_likelihood` takes that reading (`clearance_req`): any level
+means 0, "requires clearance or citizenship". It used to look for a few phrases of its own and gave roles asking for
+DOE Q, SC or DV a small chance.
+
+A clearance that is only welcome ("Secret clearance preferred", "a plus", "nice to have") is not asked for either
+(`inference.CLEARANCE_OPTIONAL_RE`).
+
+In the feed, a role that asks for a clearance reaches only people who could hold one: a status that does not run out
+(`taxonomy.TEMPORARY_STATUSES` lists the ones that do, such as H-1B and OPT) in one of the role's countries. When the
+role names no country, that means a country whose clearances we read (`taxonomy.CLEARANCE_SCOPES`). The rule is in
+`feed_index.Engine.route_mask` and `dashboard.eligibility_route_sql`; change both.
+
+A changed rule reaches new postings only, because the scrape never re-reads one it holds. The weekly maintenance
+stores what a fresh read would: `retag_jobs.py --categories --recategorize`, `--domains` and `--clearance`, each with an
+undo file. `tests/test_issue_examples.py` holds the example titles from the tagging issues.
+
 ## Job taxonomy, seniority and profile matching (`taxonomy.py`)
 `industry_domain`'s 18 buckets stay - right granularity for a coarse Field chip, and the
 whole index is tagged with them - but they cannot express what people search on: Anthropic
 has ~10 teams under "AI", JPMC ~10 under finance, Narayana Health ~20 clinical departments.
-`taxonomy.py` adds a **236-node tree** stored per posting as `jobs.category_path`
+`taxonomy.py` and `subfields.py` hold a **720-node tree** (16 fields) stored per posting as `jobs.category_path`
 ("engineering/software/backend"), so a parent filter is a SQL prefix and reaches every
 child *plus* the parent's own misc roles (dropping those is how a category filter quietly
 loses real jobs).
+- **Specialities live in `subfields.py` (Jan 2027).** `SUBFIELDS` splits a second-level node
+  ("healthcare/nursing" into intensive care, theatre, community, care assistants...) with an
+  ordered list of `(id, name, regex)`; the first rule that matches the title wins.
+  `taxonomy.refine_category` runs it last, and it only ever goes deeper inside the field already
+  chosen, so adding a speciality can never move a role to another field. `NEW_FIELDS` and
+  `NEW_SPECIALITIES` add nodes (the `environment` field: farming, forestry and fishing,
+  conservation, environmental science, sustainability, water and waste, mining, oil and gas; plus
+  childcare, libraries and museums, emergency services, local government, community, faith,
+  performing arts, languages, crafts, casinos, funeral services, general management, trust and
+  safety). `KEYWORDS` is their vocabulary: a phrase belongs to one node only.
+  **`SETTING_WORDS` name where a job is, not what it is** ("retail", "farm", "dsp",
+  "administrator"): they decide a title only when nothing else in it names a field, which is what
+  keeps "Software Engineer, Retail" in engineering. Measured on 2,843 titles held out while the
+  vocabulary was written: untagged 24% to 12%, tagged to a speciality 17% to 64%.
+  Adding one: put the rule in `SUBFIELDS`, pin a title in `tests/test_subfields.py`, and measure
+  the moves on a real title sample before shipping.
+- **Titles in other languages: `title_words.py` (Jan 2027).** Job words in Spanish, Portuguese,
+  French, German, Italian, Dutch, Danish, Swedish, Norwegian and Polish, as one regex per
+  category. It is asked only when the English vocabulary names no field, or names a top-level
+  field and nothing below it, so it cannot move an English title that already has a place. The
+  earliest word wins ("Verkäufer mit Lagerverantwortung" sells). Measured on 1,132 titles from our
+  own country pages (14 countries, English ones included) that the list had not seen: 82% got a
+  category, 93% after filling the gaps they showed. `tests/test_title_words.py` pins real titles
+  and checks that every path in the table exists.
+- **Words that only count in a title** (`taxonomy._NOT_IN_A_DESCRIPTION`): every Polish posting
+  carries "ochrony danych osobowych" (data protection), which filed shop managers and crane
+  operators under security guards, and "data" is in every privacy notice. `retag_jobs.py
+  --categories --recategorize` reads the stored rows of those two fields again (`MISREAD_FIELDS`).
+- **Skills are checked against other languages too**: "dem" (German) is not digital elevation
+  models, "jest" (Polish) is not the test library unless a front-end word is near, "sen" is not
+  special educational needs, and NPS is often the National Park Service. `retag_jobs.py
+  --false-skills` (weekly) takes them off stored rows whose text does not name them.
 - **Matching is n-gram dict lookup, not a big alternation regex.** ~1,800 keywords in one
   compiled alternation is measurably slow on a description and gives no longest-match
   guarantee. Longest-phrase-wins-and-consume is the entire disambiguation strategy and is
@@ -295,6 +378,7 @@ statement showed a candidate **three roles**; the same feed on inferred likeliho
 ### Locations, categories and SQL parity (second pass)
 
 - `place_resolver.py` places rows the text classifier leaves `unspecified` (about 7% of live rows): feed prefixes (`IND-BLR-...`, `US FL JAX 347`) are facts; a bare ambiguous name (Manchester, Cambridge, Birmingham, Stafford) or an empty location is settled by the employer's country when at least 90% of its 5+ placed rows share one. Employer-derived placements are deductions: the backfill adds `location_scope` to `inferred_signals`, and the engine treats such a row as "same country" (never an exact place match). `python retag_jobs.py --infer-locations [--apply]` (dry run: 10,828 of 38,139 unplaced rows on the prod snapshot; 9,199 by employer, 1,494 by prefix, 135 ambiguous names settled). Genuinely unknown rows stay `unspecified`: reachable, ranked after the guessed-country rows, never exact for a single-country profile.
+- Facts are read at ingest too (2027-01-01): a country written in front (`USA VA Arlington`, `CHN-Xinjiang-Urumqi`) and, when the location is blank or "2 Locations", the place in the posting's own link (`place_resolver.url_place`: Workday, SuccessFactors). Deductions run nightly (`retag_jobs.py --infer-locations`), and a scrape that reads the same text again keeps them (`scraper.PLACE_SQL`). A deduced country is never evidence for the next deduction.
 - Categories: rows filed at a parent ("Project Engineer" at `engineering`) rank as the parent category (as close as a sibling of a pick). Discipline-engineering phrases (mechanical/civil/chemical/electrical engineering, draftsperson, BIM modeler, ...) now reach their leaves. Hand-labelled sample of 4 titles from each of the 26 largest leaf categories: about 91% right; the errors are description-only classifications of generic titles ("Operator" under legal/compliance, "Store Leader" under marketing).
 - SQL fallback (`?engine=sql`) now applies the same early-career and experienced rules as the engine (years ceiling +1, senior/manager titles out for at most 2 years, new-grad hidden for 2+ years, manager titles out for students). `scripts/audits/feed_index_parity.py`: 18/18 cases identical on the 542k-row snapshot. Engine-only: guessed-mid demotion and the parent/ancestor ordering (ranking, not eligibility).
 
@@ -304,3 +388,16 @@ statement showed a candidate **three roles**; the same feed on inferred likeliho
 `suitability_scorer._full_time_for`: for a profile past its first job, `full_time` expands without
 `senior`/`lead_exec` up to 3 years and without `lead_exec` up to 5. A `leadership_track` or unstated
 experience keeps the whole ladder. Those roles stay in the feed below the exact set.
+
+## A description cannot make a role a data or AI one by itself (2026-12-31)
+
+When a title names no field, the field comes from the description. At a data or AI company every description
+says data and AI, so "Client Manager" was filed under data and "APAC Tax Lead" under AI, and both led those
+feeds. Two rules in `taxonomy.py`:
+
+* `_TITLE_ONLY`: words that name the field in a title and mean little in a description (tax, policy,
+  recruiting, partnerships, client manager, trust and safety).
+* `_not_a_technical_title`: a title that names a subject, none of it technical, never takes `data_ai` or
+  `engineering/software` from its description. "Intern" and "Analyst II" name no subject, so they still do.
+
+On one 735-role AI company board 29 roles moved. The weekly `retag_categories` step re-files stored rows.

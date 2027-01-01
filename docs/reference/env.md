@@ -3,13 +3,14 @@
 
 # Environment variables
 
-Every variable the code reads (210; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (218; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
-| `ACTIVATION_DAILY_CAP` | "15" | activation_email.py | scraper/env.example |
+| `ACTIVATION_DAILY_CAP` | "200" | activation_email.py | scraper/env.example |
 | `ACTIVATION_DIGEST_GAP_DAYS` | "3" | activation_email.py | scraper/env.example |
 | `ACTIVATION_IDLE_DAYS` | "3" | activation_email.py | scraper/env.example |
+| `ACTIVATION_MAX_RUN_S` | "2700" | activation_email.py | scraper/env.example |
 | `ACTIVATION_SECOND_DAYS` | "10" | activation_email.py | scraper/env.example |
 | `ACTIVATION_WINDOW_DAYS` | "30" | activation_email.py | scraper/env.example |
 | `ADAPTIVE_CADENCE` | "1" | scraper.py | - |
@@ -30,6 +31,7 @@ Every variable the code reads (210; 73 explained nowhere else yet). Defaults are
 | `BRASSRING_DAYFIRST` | "false" | scraper.py | - |
 | `BRASSRING_DELAY` | "0.25" | scraper.py | - |
 | `BREVO_API_KEY` | ""; (required) | email_alerts.py, scripts/audits/brevo_outreach.py | docs/dashboard.md, scraper/env.example |
+| `BREVO_DAILY_TOTAL` | "300" | mail_budget.py | scraper/env.example |
 | `CLERK_FRONTEND_API` | "clerk.guaqai.me" | dashboard.py, security_engine.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/deployment/beta.md |
 | `CLERK_PUBLISHABLE_KEY` | "pk_live_Y2xlcmsuZ3VhcWFpLm1lJA" | dashboard.py | docs/dashboard.md, docs/deployment/beta.md, scraper/env.example |
 | `CLERK_SECRET_KEY` | "" | account_deletion.py, clerk_oauth.py, clerk_orgs.py, dashboard.py +2 | docs/deployment/beta.md, scraper/env.example |
@@ -45,7 +47,7 @@ Every variable the code reads (210; 73 explained nowhere else yet). Defaults are
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
 | `DASHBOARD_SCHEMA_INIT` | "1"; (required) | build_index.py, dashboard.py, migrate.py | docs/deployment/edge_node.md |
 | `DATABASE_REPLICA_URL` | "" | read_pool.py | docs/database.md, scraper/env.example |
-| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +63 | CLAUDE.md, docs/dashboard.md, docs/database.md |
+| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +65 | CLAUDE.md, docs/dashboard.md, docs/database.md |
 | `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
 | `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
 | `DB_POOL_MAX` | "75" | dashboard.py | - |
@@ -119,6 +121,7 @@ Every variable the code reads (210; 73 explained nowhere else yet). Defaults are
 | `HIRINGTHING_DELAY` | "0.3" | scraper.py | docs/ARCHITECTURE.md |
 | `HIRING_INDEX_REFRESH_HOUR_UTC` | "3" | hiring_index.py | docs/dashboard.md |
 | `HOST_CONCURRENCY` | "4" | crawl_policy.py | scraper/env.example |
+| `HUB_ALERT_CONFIRM_DAILY_CAP` | "20" | hub_alerts.py | scraper/env.example |
 | `HUB_COLD_RENDERS` | "2" | dashboard.py | docs/dashboard.md |
 | `HUB_COLD_WAIT_S` | "6" | dashboard.py | docs/dashboard.md |
 | `HUB_PREWARM_PAUSE_S` | "3" | dashboard.py | docs/dashboard.md, scraper/env.example |
@@ -131,10 +134,14 @@ Every variable the code reads (210; 73 explained nowhere else yet). Defaults are
 | `INTEL_SEAT_MAX` | "6" | dashboard.py | docs/dashboard.md |
 | `JAZZHR_CONCURRENCY` | str(SCRAPE_CONCURRENCY | scraper.py | docs/ARCHITECTURE.md, docs/ingestion.md |
 | `JAZZHR_DELAY` | "0.3" | scraper.py | docs/ARCHITECTURE.md, docs/ingestion.md |
+| `LAG_CREDIT_MAX_SECONDS` | "3600" | scraper.py | docs/ingestion.md |
 | `LAUNCH_WEEK_START` | "2026-08-21" | security_engine.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md |
 | `LINKEDIN_TARGET_BUDGET_SECONDS` | "2700" | scraper.py | - |
 | `LISTED_ISSUERS_FILE` | (none); (required) | entities.py, scripts/audits/nse_collision_audit.py, scripts/audits/nse_coverage.py | - |
 | `LIVE_CHECK_ON_APPLY` | "true" | dashboard.py | docs/liveness.md |
+| `MAIL_BREVO_RESERVE` | "100" | mail_budget.py | docs/dashboard.md, scraper/env.example |
+| `MAIL_RAMP_START` | "40" | mail_budget.py | docs/dashboard.md, scraper/env.example |
+| `MAIL_RESEND_RESERVE` | "35" | mail_budget.py | docs/dashboard.md, scraper/env.example |
 | `MARKETOS_DATABASE_URL` | (none) | dashboard.py, datasets.py, market_export.py, scripts/audits/hiring_backtest.py | - |
 | `MARKETOS_EXPORT` | "1" | market_export.py | docs/dashboard.md |
 | `MAX_DESCRIPTION_FETCHES_PER_TARGET` | "400" | scraper.py | - |
@@ -152,6 +159,7 @@ Every variable the code reads (210; 73 explained nowhere else yet). Defaults are
 | `OPENAI_APPS_CHALLENGE` | "" | dashboard.py | docs/mcp-connector.md |
 | `ORACLE_MIN_INTERVAL` | "0.5" | scraper.py | docs/ingestion.md |
 | `OVERPASS_URL` | ""; "https://overpass-api.de/api/interpreter" | scripts/maintenance/fetch_osm_city_offices.py, scripts/maintenance/fetch_osm_offices.py, scripts/maintenance/fetch_osm_techparks.py | - |
+| `PAGE_LISTS_DIR` | (none) | dashboard.py | docs/dashboard.md |
 | `PLAYWRIGHT_CONCURRENCY` | "4" | scraper.py | - |
 | `POSITION_SWAP_RATE` | "0" | position_swap.py | docs/evidencerank.md |
 | `POSTHOG_APP_HOST` | "https://us.posthog.com" | account_deletion.py | - |
@@ -170,16 +178,16 @@ Every variable the code reads (210; 73 explained nowhere else yet). Defaults are
 | `REDDIT_CLIENT_ID` | "" | scraper.py | - |
 | `REDDIT_CLIENT_SECRET` | "" | scraper.py | - |
 | `REMINDER_AFTER_DAYS` | "7" | reminder_email.py | - |
+| `REMINDER_ASK_AFTER_DAYS` | "3" | reminder_email.py | scraper/env.example |
 | `REMINDER_BATCH` | "10" | reminder_email.py | - |
-| `REMINDER_DAILY_CAP` | "15" | reminder_email.py | docs/dashboard.md |
+| `REMINDER_DAILY_CAP` | "60" | reminder_email.py | docs/dashboard.md |
 | `REMINDER_FOLLOWUP_DAYS` | "10" | reminder_email.py | - |
-| `REMINDER_MIN_GAP_DAYS` | "7" | reminder_email.py | - |
-| `REMINDER_RESERVE` | "55" | reminder_email.py | docs/dashboard.md |
+| `REMINDER_MIN_GAP_DAYS` | "14" | reminder_email.py | - |
 | `REPLICA_MAX_LAG_S` | "3600" | read_pool.py | docs/database.md, scraper/env.example |
 | `REPLICA_POOL_MAX` | "20" | read_pool.py | scraper/env.example |
 | `RESEARCH_LEDGER_FILE` | (none) | research_ledger.py | - |
 | `RESEND_API_KEY` | "" | email_alerts.py | docs/deployment/edge_node.md |
-| `RESEND_DAILY_TOTAL` | "100" | reminder_email.py | docs/dashboard.md |
+| `RESEND_DAILY_TOTAL` | "100" | mail_budget.py | scraper/env.example |
 | `RESEND_WEBHOOK_SECRET` | "" | security_engine.py | - |
 | `RESPONSE_CACHE_INTEL_MAX` | "1200" | dashboard.py | docs/deployment/edge_node.md |
 | `RESPONSE_CACHE_MAX` | "256" | dashboard.py | docs/dashboard.md, docs/deployment/edge_node.md |

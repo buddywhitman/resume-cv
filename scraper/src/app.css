@@ -60,9 +60,24 @@
 :root[data-theme="dark"] #view-landing .lang-pick{background:var(--c-cream);color:var(--c-ink);border-color:var(--c-ink)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
+/* Stand-ins shown until the web fonts arrive: Arial, resized to the same width. Left to itself Windows picks Arial Black
+   for weight 800, so the landing headline took two lines, then one, and pulled the buttons up 86px under the pointer
+   (layout shift 0.37 at the 75th percentile, December 2026). Widths measured against Liberation Sans, Arial's twin. */
+/* Our own copies (scraper/assets/fonts, SIL OFL): two fewer hosts on first paint and no visitor's address sent to
+   Google. The width axis is left out, nothing uses it. The file name is a hash of its bytes, cached for a year. */
+@font-face{font-family:'Bricolage Grotesque';font-weight:200 800;font-display:swap;src:url(/assets/fonts/bricolage-vietnamese.44fe22dd.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Bricolage Grotesque';font-weight:200 800;font-display:swap;src:url(/assets/fonts/bricolage-latin-ext.2c8e73ed.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Bricolage Grotesque';font-weight:200 800;font-display:swap;src:url(/assets/fonts/bricolage-latin.bfdc8b35.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Hanken Grotesk';font-weight:400 800;font-display:swap;src:url(/assets/fonts/hanken-cyrillic-ext.4b175383.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:'Hanken Grotesk';font-weight:400 800;font-display:swap;src:url(/assets/fonts/hanken-vietnamese.560d9f41.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Hanken Grotesk';font-weight:400 800;font-display:swap;src:url(/assets/fonts/hanken-latin-ext.2cba32d0.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Hanken Grotesk';font-weight:400 800;font-display:swap;src:url(/assets/fonts/hanken-latin.38c3847f.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Bricolage Fallback';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:94%;ascent-override:99%;descent-override:29%;line-gap-override:0%}
+@font-face{font-family:'Hanken Fallback';font-weight:300 600;src:local('Arial'),local('ArialMT'),local('Liberation Sans');size-adjust:101%;ascent-override:99%;descent-override:30%;line-gap-override:0%}
+@font-face{font-family:'Hanken Fallback';font-weight:700 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:95%;ascent-override:105%;descent-override:32%;line-gap-override:0%}
 body{
   background:var(--bg);color:var(--text);
-  font-family:'Hanken Grotesk',sans-serif;font-weight:500;
+  font-family:'Hanken Grotesk','Hanken Fallback',sans-serif;font-weight:500;
   font-size:var(--fs-16);line-height:1.65;-webkit-font-smoothing:antialiased;
 }
 a{color:inherit;text-decoration:none}
@@ -70,20 +85,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:none;cursor:pointer}
 
 /* ── Typography & Measure ───────────────────────────── */
-.dsp{font-family:'Bricolage Grotesque',sans-serif;font-variation-settings:'wdth' 100,'opsz' 72;font-weight:800;line-height:1.04;letter-spacing:-.028em}
+.dsp{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-variation-settings:'wdth' 100,'opsz' 72;font-weight:800;line-height:1.04;letter-spacing:-.028em}
 .dsp.lh{line-height:1.16}
-.eyebrow{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.eyebrow{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .brand,.btn,.tab,.opt,.chip,.role,.sec-h,.fhead,.path .t,.elig .hd,.pf .v,.idea h4,.stepcard h4,.logo,.trow .r{
-  font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.028em;
+  font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;letter-spacing:-.028em;
 }
-.mono,.k,.b,.ends,.step,.verified,.when,.proof,.per,.rlink,.count,.score,.tagline,.live-strip{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.mono,.k,.b,.ends,.step,.verified,.when,.proof,.per,.rlink,.count,.score,.tagline,.live-strip{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .s{display:inline-block}
 h1{font-size:clamp(30px,6.2vw,74px)}
 h2{font-size:clamp(25px,4vw,50px)}
-h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(21px,2.4vw,27px);letter-spacing:-.02em;line-height:1.14}
+h3{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;font-size:clamp(21px,2.4vw,27px);letter-spacing:-.02em;line-height:1.14}
 .lead{font-size:var(--fs-18);line-height:1.62;text-wrap:pretty}
 .lead + .lead{margin-top:18px}
-.ask{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(20px,2.3vw,26px);letter-spacing:-.02em;line-height:1.28;margin-bottom:16px;color:var(--muted);text-wrap:balance}
+.ask{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;font-size:clamp(20px,2.3vw,26px);letter-spacing:-.02em;line-height:1.28;margin-bottom:16px;color:var(--muted);text-wrap:balance}
 .hl{background:var(--lime);color:var(--ink);padding:.03em .08em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 24px}
 .wrapmid{max-width:1000px;margin:0 auto}
@@ -167,7 +182,7 @@ h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(
 }
 .btn.wide{width:100%;display:block}
 .btn.grow{flex:1}
-.btn .out{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);font-weight:700;margin-left:5px}
+.btn .out{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);font-weight:700;margin-left:5px}
 
 /* ── Common Header Nav ───────────────────────────────── */
 header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-bottom:var(--bd);
@@ -190,14 +205,14 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    rotated -4deg, which visually opens the gap further at the baseline, so the text is
    pulled back by a negative margin to compensate. gap:0 on the flex row keeps the
    byline spacing under the byline's own control. */
-.logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:var(--fs-24);display:flex;align-items:baseline;gap:0;letter-spacing:-.04em;white-space:nowrap;min-width:0}
+.logo{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;font-size:var(--fs-24);display:flex;align-items:baseline;gap:0;letter-spacing:-.04em;white-space:nowrap;min-width:0}
 .logo .emp-box{background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:0 5px;box-shadow:2px 2px 0 var(--ink);transform:rotate(-4deg);display:inline-block;margin-right:-1px;line-height:1.1;font-size:var(--fs-24)}
 .logo .emp-text{text-transform:lowercase;font-size:var(--fs-24);margin-left:1px}
 /* One class, four call sites. It is secondary information, so it is the first thing to
    go when the row runs out of room - it was previously an inline style repeated
    verbatim four times, which is why it could not be made responsive and wrapped onto a
    second line inside the header. */
-.logo-by{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-13);opacity:.6;font-weight:500;letter-spacing:0;margin-left:8px;white-space:nowrap}
+.logo-by{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-13);opacity:.6;font-weight:500;letter-spacing:0;margin-left:8px;white-space:nowrap}
 /* flex:none and nowrap for the same reason .tabs has them: a shrinkable row does not
    report that it ran out of room, it silently wraps each label onto two lines and grows
    taller. Spanish and Polish did exactly that at full desktop width. Refusing to shrink
@@ -278,7 +293,7 @@ html.had-session #bootSkel{display:block}
   padding:8px 28px 28px;margin-left:0;gap:0;overflow-y:auto;
 }
 .nav.collapsed .links.open a.n{
-  font-family:'Bricolage Grotesque',sans-serif;font-weight:800;
+  font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;
   font-size:clamp(26px,7vw,38px);padding:22px 6px;white-space:normal;
   border-bottom:2px solid var(--line-soft)}
 .nav.collapsed .links.open a.n:hover{background:var(--lime);color:var(--ink)}
@@ -320,7 +335,7 @@ html.had-session #bootSkel{display:block}
    wins on specificity and no media query can take it back. */
 .nav .tab#profileBtn{margin-left:8px}
 .tab[aria-current="true"]{background:var(--lime-soft);color:var(--text);border-color:var(--line-soft);box-shadow:none}
-.tab .n{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);margin-left:6px}
+.tab .n{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);margin-left:6px}
 /* flex:1 with no cap: this is the last flexible item in the header row (everything else
    - logo, tabs, hamburger - is flex:none), so it fills whatever the row leaves over
    rather than a fixed 320px pocket with dead space around it, per explicit request to
@@ -373,7 +388,7 @@ html.had-session #bootSkel{display:block}
 .slot{border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink);margin-top:52px;text-align:left}
 .slot .bar{display:flex;align-items:center;gap:8px;padding:11px 15px;border-bottom:var(--bd);background:var(--lime);color:var(--ink)}
 .slot .bar b{width:11px;height:11px;border:2px solid var(--ink);display:block;border-radius:50%;background:var(--cream)}
-.slot .bar .u{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:var(--fs-12);margin-left:10px}
+.slot .bar .u{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:var(--fs-12);margin-left:10px}
 .slot .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:34px 26px;color:var(--ink);background-image:linear-gradient(rgba(20,17,15,.08) 2px,transparent 2px),linear-gradient(90deg,rgba(20,17,15,.08) 2px,transparent 2px);background-size:34px 34px}
 .slot .drop.wide{aspect-ratio:16/9}
 /* A real recording/screenshot of the product replaces the old grid-pattern mockup
@@ -418,20 +433,20 @@ html.had-session #bootSkel{display:block}
 .hero-video-wrap:-webkit-full-screen video{object-fit:contain}
 .hero-video-wrap:-webkit-full-screen .hero-fs-btn{display:none}
 .slot .caption{padding:14px 20px 18px;font-size:var(--fs-13);color:var(--muted);text-align:center;
-  border-top:var(--bd);font-family:'Hanken Grotesk',system-ui,sans-serif}
-.slot .tg{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:var(--fs-12);letter-spacing:.1em;text-transform:uppercase;background:var(--turq);color:var(--ink);border:var(--bd);box-shadow:3px 3px 0 var(--ink);padding:8px 13px}
+  border-top:var(--bd);font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif}
+.slot .tg{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:var(--fs-12);letter-spacing:.1em;text-transform:uppercase;background:var(--turq);color:var(--ink);border:var(--bd);box-shadow:3px 3px 0 var(--ink);padding:8px 13px}
 .hero-name{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
 .band{background:var(--ink);color:var(--cream);border-bottom:var(--bd);padding:14px 0;overflow:hidden}
 .band-track{display:flex;width:max-content;animation:slide 32s linear infinite}
-.band span{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:var(--fs-18);letter-spacing:-.01em;white-space:nowrap;padding:0 20px;display:flex;align-items:center;gap:20px}
+.band span{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;font-size:var(--fs-18);letter-spacing:-.01em;white-space:nowrap;padding:0 20px;display:flex;align-items:center;gap:20px}
 .band span::after{content:'';width:10px;height:10px;background:var(--lime);transform:rotate(45deg);display:block}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 .proofwall{border-bottom:var(--bd);padding:52px 0 40px}
-.pw-h{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(var(--fs-24),3vw,var(--fs-d1));font-weight:800;line-height:1.15;margin:8px 0 0}
+.pw-h{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-size:clamp(var(--fs-24),3vw,var(--fs-d1));font-weight:800;line-height:1.15;margin:8px 0 0}
 .pw-list{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 34px;list-style:none;margin:28px 0 0;padding:0}
 .pw-list li{color:var(--muted);line-height:1.4;white-space:nowrap;font-size:var(--fs-22)}
-.pw-list li.pw-d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.02em;font-size:var(--fs-24)}
+.pw-list li.pw-d{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;letter-spacing:-.02em;font-size:var(--fs-24)}
 .pw-list li.pw-s{font-family:Georgia,'Times New Roman',serif}
 .pw-list li.pw-c{font-weight:700;text-transform:uppercase;letter-spacing:.13em;font-size:var(--fs-16)}
 .pw-note{color:var(--muted);font-size:var(--fs-13);margin:26px 0 0}
@@ -448,7 +463,7 @@ section.q{border-bottom:var(--bd);padding:86px 0}
 .q-cta{margin-top:40px}
 .proof{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;margin-top:46px;align-items:start}
 .proof[hidden]{display:none}
-.proof-k{font-family:'Hanken Grotesk',system-ui,sans-serif;font-weight:700;font-size:var(--fs-12);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.proof-k{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-weight:700;font-size:var(--fs-12);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
 .lp-shot .card{cursor:default;margin:0;box-shadow:var(--sh-lg)}
 .lp-shot .card .head{padding-right:0}
 .lp-shot .verified-row .btn{text-decoration:none}
@@ -457,7 +472,7 @@ section.q{border-bottom:var(--bd);padding:86px 0}
 .lp-asks .facts{margin-top:14px}
 .proof-note{font-size:var(--fs-13);color:var(--muted);margin:12px 0 0;max-width:52ch}
 @media (max-width:860px){.proof{grid-template-columns:1fr}}
-.q-tag{display:inline-block;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:var(--fs-13);letter-spacing:.1em;text-transform:uppercase;border:var(--bd);padding:7px 13px;background:var(--cream);color:var(--ink);box-shadow:3px 3px 0 var(--ink);margin-bottom:24px}
+.q-tag{display:inline-block;font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:var(--fs-13);letter-spacing:.1em;text-transform:uppercase;border:var(--bd);padding:7px 13px;background:var(--cream);color:var(--ink);box-shadow:3px 3px 0 var(--ink);margin-bottom:24px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:46px}
 /* turq/violet-mix/lime are fixed brand accents, not theme-aware - they look the same in
    light and dark mode. The text on top of them has to match that: color:var(--ink) here,
@@ -479,36 +494,36 @@ section.q{border-bottom:var(--bd);padding:86px 0}
 .counts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:52px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
 .counts>div{padding:24px 22px;border-right:2px solid var(--ink)}
 .counts>div:last-child{border-right:0}
-.counts .n{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(30px,4vw,46px);letter-spacing:-.03em;line-height:1}
-.counts .k{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);margin-top:10px;color:var(--muted)}
+.counts .n{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;font-size:clamp(30px,4vw,46px);letter-spacing:-.03em;line-height:1}
+.counts .k{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);margin-top:10px;color:var(--muted)}
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:46px}
 .vs .panel{border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
-.vs .panel .head{padding:14px 18px;border-bottom:var(--bd);font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:var(--fs-18)}
+.vs .panel .head{padding:14px 18px;border-bottom:var(--bd);font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;font-size:var(--fs-18)}
 .vs .them .head{background:#DAD6CC}
 .vs .us .head{background:var(--lime)}
 .vs .panel .in{padding:20px 18px}
 .stack{display:flex;flex-direction:column;gap:11px}
 .stack .row{border:2px solid #B9B4A8;padding:12px 13px;background:#F1EEE6;color:#4F4A41;font-size:var(--fs-15);font-weight:600}
-.stack .row .k{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px;color:#625D53}
+.stack .row .k{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px;color:#625D53}
 .clean{display:flex;flex-direction:column;gap:11px}
 .clean .row{border:2.5px solid var(--ink);padding:12px 13px;background:var(--cream);font-size:var(--fs-15);font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.clean .row .tick{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 7px}
+.clean .row .tick{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 7px}
 .chips{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px;justify-content:flex-start}
 .chip{border:var(--bd);box-shadow:var(--sh);background:var(--cream);color:var(--ink);padding:13px 18px;font-weight:800;font-size:var(--fs-16);display:flex;align-items:center;gap:11px}
-.chip .v{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-13);font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 8px}
+.chip .v{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-13);font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 8px}
 .bigstat{display:flex;align-items:center;justify-content:flex-start;gap:28px;flex-wrap:wrap;margin-top:44px;text-align:left;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink);padding:28px 30px}
-.bigstat .pct{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(58px,10vw,118px);line-height:.9;letter-spacing:-.04em}
+.bigstat .pct{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;font-size:clamp(58px,10vw,118px);line-height:.9;letter-spacing:-.04em}
 .bigstat .cap{font-weight:700;font-size:var(--fs-18);max-width:33ch}
 .tl{margin-top:42px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
 .tl-row{display:grid;grid-template-columns:118px 1fr auto;gap:18px;padding:18px 20px;border-bottom:2px solid var(--ink);align-items:center}
 .tl-row:last-child{border-bottom:0}
-.tl-row .tm{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:var(--fs-15)}
-.tl-row .who{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--ink);padding:3px 8px}
+.tl-row .tm{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:var(--fs-15)}
+.tl-row .who{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--ink);padding:3px 8px}
 .tl-row.mine{background:var(--lime);font-weight:800}
 .tblwrap{overflow-x:auto;margin-top:42px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream)}
 table{width:100%;min-width:660px;border-collapse:collapse;font-size:var(--fs-15);color:var(--ink)}
 th,td{text-align:left;padding:15px 16px;border-bottom:2px solid var(--ink);vertical-align:top}
-thead th{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:var(--fs-15);border-bottom:var(--bd)}
+thead th{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;font-size:var(--fs-15);border-bottom:var(--bd)}
 thead th.mine{background:var(--lime)}
 tbody th{font-weight:700;width:28%}
 td.mine{background:rgba(204,255,51,.4);font-weight:800}
@@ -539,8 +554,8 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    docs/footer.png, with the columns floating well under the tagline. */
 .f-cols{display:grid;grid-template-columns:repeat(3,minmax(140px,1fr));gap:28px;max-width:560px}
 .f-col{display:flex;flex-direction:column;gap:11px}
-.f-col .f-h{margin:0 0 2px;line-height:1.3;font-weight:700;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);letter-spacing:.1em;text-transform:uppercase;color:#8A8377;margin-bottom:2px}
-.f-col a{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-14);color:var(--lime)}
+.f-col .f-h{margin:0 0 2px;line-height:1.3;font-weight:700;font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);letter-spacing:.1em;text-transform:uppercase;color:#8A8377;margin-bottom:2px}
+.f-col a{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-14);color:var(--lime)}
 .f-col a:hover{text-decoration:underline}
 .ca-x{all:unset;cursor:pointer;font-size:var(--fs-18);line-height:1;padding:6px 8px;font-weight:700;opacity:.7}
 .ca-x:hover,.ca-x:focus-visible{opacity:1;background:var(--surface-2)}
@@ -556,7 +571,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
   /* Six community icons need a full row; squeezed into half the width one was pushed off the edge. */
   .f-cols .f-col:last-child{grid-column:1 / -1}
 }
-.f-base{margin-top:38px;padding-top:22px;border-top:2px solid rgba(255,249,236,.28);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);color:#CFC9BC}
+.f-base{margin-top:38px;padding-top:22px;border-top:2px solid rgba(255,249,236,.28);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);color:#CFC9BC}
 
 /* ── Landing/Header Responsive (tablet & mobile) ──────── */
 @media (max-width:700px){
@@ -724,7 +739,7 @@ body.detail-open{overflow:hidden}
 .fx-close{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:30px;display:inline-grid;place-items:center;font-size:var(--fs-18);font-weight:800;line-height:1;flex:none}
 .fx-close:hover,.fx-close:focus-visible{background:var(--surface-2)}
 .fpanel-head{justify-content:flex-start}
-.fpanel-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:var(--fs-16)}
+.fpanel-title{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;font-size:var(--fs-16)}
 /* Below the sidebar breakpoint the pane is a full-width block opened by
    #filtersToggleBtn, which is also what closes it - a second, differently-worded control
    for the same action in the same place is how a panel ends up with two states. */
@@ -751,10 +766,10 @@ body.detail-open{overflow:hidden}
 /* The recommended plan, marked the way every other emphasis on this page is: the lime
    fill and the ink border, not a bigger box that breaks the grid rhythm. */
 .price-card.feat{background:var(--lime-soft);border-color:var(--line)}
-.price-tier{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:var(--fs-18)}
-.price-amt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:var(--fs-d2);
+.price-tier{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;font-size:var(--fs-18)}
+.price-amt{font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;font-size:var(--fs-d2);
   line-height:1.1;margin:10px 0 2px}
-.price-per{font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:var(--fs-15);font-weight:600;
+.price-per{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-size:var(--fs-15);font-weight:600;
   opacity:.65;margin-left:3px}
 .price-billed{font-size:var(--fs-13);color:var(--muted);margin-bottom:6px}
 .price-feats{list-style:none;margin:14px 0 20px;display:flex;flex-direction:column;gap:8px;
@@ -1041,9 +1056,9 @@ body.detail-open{overflow:hidden}
 /* ── Filters & Cards in App ──────────────────────────────────────────────────── */
 .fgroup{border-bottom:2px solid var(--surface-2)}
 .fhead{width:100%;display:flex;align-items:center;gap:9px;padding:13px 0;font-size:var(--fs-14);text-align:left}
-.fhead .chev{margin-left:auto;transition:transform .15s;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-14)}
+.fhead .chev{margin-left:auto;transition:transform .15s;font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-14)}
 .fhead[aria-expanded="true"] .chev{transform:rotate(90deg)}
-.fhead .cnt{background:var(--lime-soft);color:var(--text);border:1px solid var(--line-soft);font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);padding:0 6px;font-weight:700}
+.fhead .cnt{background:var(--lime-soft);color:var(--text);border:1px solid var(--line-soft);font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);padding:0 6px;font-weight:700}
 .fbody{display:none;padding:0 0 16px}
 .fbody.on{display:block}
 /* Per-country city sub-groups inside the Location filter: same fgroup/fhead/fbody
@@ -1123,8 +1138,8 @@ body.detail-open{overflow:hidden}
    hierarchy, which a wrapped row of chips cannot express. */
 .cattree{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .catopt{display:inline-flex;align-items:center;gap:6px;text-align:left;max-width:100%}
-.catdash{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;opacity:.5;flex:none}
-.catmore{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;margin-left:auto;padding-left:6px;opacity:.6}
+.catdash{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;opacity:.5;flex:none}
+.catmore{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;margin-left:auto;padding-left:6px;opacity:.6}
 .b.visa{background:var(--lime);color:var(--ink);border:2px solid var(--ink)}
 /* Visibly weaker than .b.visa: outlined rather than filled, because it is an
    estimate and must not read like the employer's own promise. */
@@ -1215,7 +1230,7 @@ body.detail-open{overflow:hidden}
    inside a 142px box and pushed the whole document into horizontal scroll. */
 .role{font-size:var(--fs-18);line-height:1.2;overflow-wrap:anywhere}
 .co{font-size:var(--fs-14);color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
-.savebtn{flex:none;border:2px solid var(--line);background:var(--surface);color:var(--text);padding:6px 10px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:6px;box-shadow:2px 2px 0 var(--line)}
+.savebtn{flex:none;border:2px solid var(--line);background:var(--surface);color:var(--text);padding:6px 10px;font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:6px;box-shadow:2px 2px 0 var(--line)}
 .savebtn[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 /* Application-tracking cards (Saved tab) - status pipeline + remarks per update. */
 .app-card{cursor:default;position:relative;border-left:6px solid var(--line);padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
@@ -1247,7 +1262,7 @@ body.detail-open{overflow:hidden}
 .app-card .app-status-update{margin:0}
 @media (max-width:520px){.ac-step span{font-size:var(--fs-12)}.app-card .ac-badge{font-size:var(--fs-12);padding:4px 7px}}
 .app-status-badge{flex:none;border:2px solid var(--line);background:var(--surface-2);
-  padding:5px 9px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  padding:5px 9px;font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;
   font-size:var(--fs-12);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
 .app-status-update{display:flex;flex-direction:column;gap:8px}
 .app-status-select{height:var(--ctl-h);border:var(--bd);border-radius:9px;background:var(--surface);
@@ -1695,7 +1710,7 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 @media (max-width:560px){#accountPanel .btn{flex:1 1 100%}}
 .coinbox{border:var(--bd);background:var(--violet);color:var(--cream);box-shadow:var(--sh-lg);padding:32px;text-align:center}
 .coins{display:flex;justify-content:center;align-items:center;margin-bottom:16px}
-.coin{width:64px;height:64px;border:3px solid var(--ink);background:var(--turq);color:var(--ink);display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:var(--fs-24);border-radius:50%;box-shadow:3px 3px 0 var(--ink);margin-left:-16px}
+.coin{width:64px;height:64px;border:3px solid var(--ink);background:var(--turq);color:var(--ink);display:grid;place-items:center;font-family:'Bricolage Grotesque','Bricolage Fallback',sans-serif;font-weight:800;font-size:var(--fs-24);border-radius:50%;box-shadow:3px 3px 0 var(--ink);margin-left:-16px}
 .coin:first-child{margin-left:0}
 .coin.c2{background:var(--lime)}
 /* Three coins, three colours - the third repeated the first, so a stack of three read as
@@ -1703,7 +1718,7 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
    takes flame: the stack sits on the violet panel and a violet coin on it is a hole. */
 .coin.c3{background:var(--flame)}
 .coinnum{font-size:var(--fs-d4);margin-top:2px}
-.coinlbl{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);letter-spacing:.1em;text-transform:uppercase}
+.coinlbl{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);letter-spacing:.1em;text-transform:uppercase}
 .rlink{border:var(--bd);background:var(--surface);color:var(--text);padding:13px;font-size:var(--fs-14);word-break:break-all;margin-top:14px;box-shadow:var(--sh)}
 /* Referrals (design brief A1): the link row is the first thing on the screen. */
 .ref-link{margin-top:16px}
@@ -1769,6 +1784,9 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 .ob-search .field{width:100%;min-height:48px;border:var(--bd);background:var(--surface);padding:10px 14px;font-weight:700;font-size:var(--fs-16)}
 .ob-search .opts{margin-top:10px}
 .ob-search .opts:empty{margin:0}
+.ob-search+.casc-all{margin-top:16px}
+.ob-search [data-fieldhit]{text-align:left}
+.ob-search .opt small{display:block;margin-top:2px;font-size:var(--fs-12);font-weight:500;opacity:.75}
 @media (max-width:700px){
   .ob{padding:18px 18px 24px}
   .ob .step{font-size:var(--fs-13);color:var(--muted)}
@@ -1795,7 +1813,7 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 }
 @keyframes obBump{0%{background:var(--lime-soft)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){.ob .ob-match.bump{animation:none}}
-.skip{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-decoration:underline;margin-left:auto}
+.skip{font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-decoration:underline;margin-left:auto}
 .pathpick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
 @media (max-width:640px){.pathpick{grid-template-columns:1fr}}
 .path{border:var(--bd);background:var(--surface);padding:20px;text-align:left;box-shadow:var(--sh)}
@@ -1835,7 +1853,7 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 .casc-ph .casc-head{background:transparent;border-bottom:1px solid var(--line-soft)}
 .casc-ph p{margin:0;padding:14px 12px;font-size:var(--fs-14);line-height:1.45}
 .casc-head{position:sticky;top:0;background:var(--surface-2);border-bottom:2px solid var(--line);
-           padding:9px 12px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);
+           padding:9px 12px;font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);
            text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;z-index:1}
 .casc-item{width:100%;display:flex;align-items:center;gap:8px;padding:11px 12px;
            text-align:left;font-size:var(--fs-14);font-weight:600;border:0;
@@ -1851,7 +1869,7 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 /* A region with only some of what is under it picked. */
 .casc-item[aria-pressed="mixed"] .casc-tick{background:var(--lime);color:var(--ink);border-color:var(--ink)}
 .casc-all{margin-bottom:10px}
-.casc-more{margin-left:auto;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);flex:none}
+.casc-more{margin-left:auto;font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);flex:none}
 .casc-item[aria-pressed="true"] .casc-more{color:var(--ink)}
 .casc-empty{padding:14px 12px;font-size:var(--fs-13);color:var(--muted)}
 /* Breadcrumb of the columns currently open, so getting back to an earlier one is a tap
@@ -1900,6 +1918,7 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 .gradrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .gradrow select{border:var(--bd);background:var(--surface);color:var(--text);
                 padding:12px;font-weight:700;font-size:var(--fs-14);min-width:130px}
+.pay-paused{border:2px solid var(--line);padding:14px 16px;margin-top:16px}.pay-paused[hidden]{display:none}.pay-paused p{margin:0 0 12px}
 .pricegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}
 
 /* Changelog: a scrollable list of releases, each opening its notes. */
@@ -1951,7 +1970,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .panel.wide{max-width:min(1060px,100%)}
 .panel{width:100%;max-width:520px;background:var(--bg);border:var(--bd);box-shadow:var(--sh-lg);padding:26px;max-height:90vh;overflow-y:auto}
 .plan{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:18px;margin-top:16px}
-.dmtpl{width:100%;border:var(--bd);background:var(--surface);padding:10px;font-size:var(--fs-13);font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;resize:vertical;margin-top:6px}
+.dmtpl{width:100%;border:var(--bd);background:var(--surface);padding:10px;font-size:var(--fs-13);font-family:'Hanken Grotesk','Hanken Fallback',system-ui,sans-serif;font-variant-numeric:tabular-nums;resize:vertical;margin-top:6px}
 .price{font-size:var(--fs-d3)}
 .plan-ivs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .plan-ivs .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;line-height:1.15}
@@ -1959,7 +1978,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .plan ul{list-style:none;margin-top:14px}
 .plan li{display:flex;gap:9px;font-size:var(--fs-14);padding:6px 0;font-weight:600}
 .plan li .m{width:18px;height:18px;flex:none;background:var(--turq);border:2px solid var(--ink);display:grid;place-items:center;font-size:var(--fs-11);color:var(--ink);font-weight:700}
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:100;background:var(--lime);color:var(--ink);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:13px 18px;font-weight:800;font-size:var(--fs-14);opacity:0;pointer-events:none;transition:all .22s ease}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:100;background:var(--lime);color:var(--ink);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:13px 18px;font-weight:800;font-size:var(--fs-14);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* Intelligence workspace: label left, figure right, digits aligned so a column of
@@ -2118,7 +2137,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 :root[data-theme=dark] .ia-fchips .ia-fchip{background:var(--surface-2);color:var(--text)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ia-fchips .ia-fchip{background:var(--surface-2);color:var(--text)}}
 [data-tip]{position:relative;cursor:help}
-[data-tip]:hover::after,[data-tip]:focus::after{content:attr(data-tip);position:absolute;z-index:70;left:0;bottom:calc(100% + 6px);width:max-content;max-width:min(260px,70vw);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--text);color:var(--bg);font:400 var(--fs-12)/1.4 'Hanken Grotesk',sans-serif;text-align:left;white-space:normal;pointer-events:none}
+[data-tip]:hover::after,[data-tip]:focus::after{content:attr(data-tip);position:absolute;z-index:70;left:0;bottom:calc(100% + 6px);width:max-content;max-width:min(260px,70vw);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--text);color:var(--bg);font:400 var(--fs-12)/1.4 'Hanken Grotesk','Hanken Fallback',sans-serif;text-align:left;white-space:normal;pointer-events:none}
 .ia-why{color:var(--muted)}
 .ia-fit{font-weight:700}.ia-fit.high{background:var(--lime);color:var(--ink);border-color:var(--ink)}.ia-fit.low{border-style:dashed}
 .ia-late{color:var(--ia-dn);font-weight:700}
@@ -2128,7 +2147,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .ia-ed{width:min(440px,100vw)}
 .ia-morenav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 18px}
 .ia-moreblk{margin:0 0 20px}.ia-moreblk>summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:24px}
-.ia-start h4{margin:0 0 4px;font-size:var(--fs-18,18px)}.ia-start p{margin:0 0 12px}
+.ia-start h4{margin:0 0 4px;font-size:var(--fs-18)}.ia-start p{margin:0 0 12px}
 .ia-back{display:inline-block;margin:0 0 6px}
 .ia-pft{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-height:34px}.ia-pft .sec-h{margin:0}
 .ia-tick{display:inline-grid;vertical-align:middle;margin-right:6px;place-items:center;width:28px;height:28px;cursor:pointer}.ia-tick input{width:18px;height:18px}
@@ -2138,7 +2157,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .ia-evd.ia-on{transform:none;visibility:visible;transition:transform .2s ease}
 body.ia-evon .ia-scrim{display:block;position:fixed;inset:0;z-index:2090;background:rgba(0,0,0,.45)}
 .ia-ev-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--line)}
-.ia-ev-h h2{font:800 var(--fs-24,24px)/1.15 'Bricolage Grotesque',sans-serif;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.ia-ev-h h2{font:800 var(--fs-24,24px)/1.15 'Bricolage Grotesque','Bricolage Fallback',sans-serif;margin:0 0 8px;font-variant-numeric:tabular-nums}
 .ia-ev-c{display:flex;flex-wrap:wrap;gap:5px}.ia-ev-c .ia-tag{margin:0}
 .ia-ev-c .on{background:var(--lime);color:var(--ink);border-color:var(--ink)}.ia-ev-c .wide{border-style:dashed}
 .ia-ev-b{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 20px 20px}
@@ -2296,6 +2315,15 @@ button.gov-hb[aria-pressed=true] .l{font-weight:700}
 .ia-grid{stroke:var(--ia-grid);stroke-width:1}
 .ia-base{stroke:var(--ia-axis);stroke-width:1}
 .ia-annot{stroke:var(--ia-axis);stroke-width:1;stroke-dasharray:4 4}
+.ia-annot.m-event{stroke:var(--ia-s2);stroke-dasharray:none}.ia-annot.m-report{stroke:var(--ia-s4);stroke-dasharray:1 3;stroke-width:2}
+.ia-gap{fill:var(--ia-axis);opacity:.16}
+#view-org .nm-marks i{width:0;height:14px;border-radius:0;background:none;border-left:2px dashed var(--ia-axis)}#view-org .nm-marks i.m-event{border-left:2px solid var(--ia-s2)}#view-org .nm-marks i.m-report{border-left:2px dotted var(--ia-s4)}
+#view-org .nm-marks i.m-gap{width:12px;border:0;background:var(--ia-axis);opacity:.3}
+.ia-fam{margin:0 0 16px;display:flex}#evR .ia-seg{margin-top:16px}
+.nm-id h4{margin:0 0 2px;font-size:var(--fs-18,18px)}.nm-warn{margin:12px 0;padding:10px 12px;border:1px solid var(--ia-warn);border-radius:8px;font-size:var(--fs-14)}
+.nm-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 12px}.nm-two b{display:block;font-size:var(--fs-24);font-variant-numeric:tabular-nums}.nm-two b .ia-ev{font:inherit}.nm-two span{color:var(--muted);font-size:var(--fs-13)}
+.nm-pv,.nm-hyp{margin:0 0 12px;padding-left:18px}.nm-pv li{margin:0 0 10px;overflow-wrap:anywhere}.nm-pv code{font-size:var(--fs-12);overflow-wrap:anywhere}.nm-pv summary{cursor:pointer}
+.nm-v{margin:0;white-space:nowrap}.nm-b{display:block}
 .ia-ax{fill:var(--ia-axis);font-size:var(--fs-11);font-variant-numeric:tabular-nums}
 .ia-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .ia-dot{stroke:var(--surface);stroke-width:2}
@@ -2317,9 +2345,9 @@ button.gov-hb[aria-pressed=true] .l{font-weight:700}
 .ia-tipnote{color:var(--muted);font-size:var(--fs-12);margin-top:4px}
 .ia-spark{width:80px;height:22px;display:block}
 .ia-spark path{fill:none;stroke:var(--ia-s1);stroke-width:1.6}
-.ia-sortbar{display:none;align-items:center;gap:8px;margin:0 0 8px;font-size:var(--fs-13)}
+.ia-sortbar{display:none;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 8px;font-size:var(--fs-13)}
 .ia-sortbar select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-16)}
-.ia-sortbar .ia-btn{min-height:44px}
+.ia-sortbar .ia-btn{min-height:44px;flex:none}.ia-sortbar label{min-width:0}.ia-sortbar select{max-width:100%}
 @media (max-width:640px){.ia-sortbar{display:flex}}
 .ia-tablewrap{overflow-x:auto;max-width:100%}
 .ia-table{width:100%;min-width:0;border-collapse:collapse;font-size:var(--fs-13);color:var(--text)}
@@ -2339,6 +2367,7 @@ button.gov-hb[aria-pressed=true] .l{font-weight:700}
 .ia-tag.warn{border-style:dashed}
 .ia-sub{font-size:var(--fs-12);color:var(--muted);margin-left:4px}
 .ia-small{font-size:var(--fs-12);margin:8px 0 0}
+.ia-small a { text-decoration: underline; }
 .ia-facets{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-size:var(--fs-13)}
 .ia-fchip{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:3px 9px;margin:2px;font:inherit;font-size:var(--fs-12);cursor:pointer}
 .ia-fchip span{color:var(--muted)}
@@ -2386,6 +2415,16 @@ button.gov-hb[aria-pressed=true] .l{font-weight:700}
 .sc-list .sc-open{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;box-sizing:border-box;padding:9px 0;min-height:44px}
 .sc-list .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc-list .r{text-align:end}.sc-list small{color:var(--muted);font-variant-numeric:tabular-nums}
 @media (max-width:640px){.sc-plot{display:none}}
+.ia-f .bf-seg{margin:0}.bf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
+.bf-paste .ia-f{display:block;margin:0 0 12px}.bf-paste textarea,.bf-paste input{width:100%;box-sizing:border-box;margin-top:4px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-15)}
+.bf-c{font:inherit;cursor:pointer}.bf-s{all:unset;cursor:pointer}.bf-s:hover{text-decoration:underline}
+.bf-c:focus-visible{outline:2px solid var(--ia-s1);outline-offset:2px;border-radius:4px}
+.bf-ul{list-style:none;margin:0 0 12px;padding:0}.bf-ul li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--surface-2);overflow-wrap:anywhere}
+.bf-ul time{flex:none;width:52px;color:var(--muted);font-size:var(--fs-13);font-variant-numeric:tabular-nums}.bf-ul li>div{min-width:0}
+.bf-ul li:last-child{border-bottom:0}.bf-off li{display:block}.bf-off .ia-sub{display:block;margin:0}
+.bf-nw{margin:0}.bf-tie{margin:14px 0;font-variant-numeric:tabular-nums}.bf-reads{margin:0 0 14px}.bf-reads summary{cursor:pointer;font-weight:600;padding:8px 0}
+.sc-table .sc-flag{margin-left:0}.bf-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:5px 0;align-items:center}.bf-list .sc-open{display:inline-block;width:auto;padding:6px 0;min-height:0}.bf-list .l{white-space:normal}.bf-list small{grid-column:1/-1}.bf-list small .ia-ev{padding:5px 3px}
+@media (max-width:800px){.bf-grid{grid-template-columns:minmax(0,1fr)}}
 .ia-seg{display:inline-flex;flex-wrap:wrap;gap:4px;margin:0 0 14px}
 .ia-seg button{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-13);font-weight:600;cursor:pointer}
 .ia-seg button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
@@ -2760,9 +2799,10 @@ button.gov-hb[aria-pressed=true] .l{font-weight:700}
 .auth-slow button{font:inherit;font-weight:700;text-decoration:underline;color:inherit;
   background:none;border:0;padding:0 2px;cursor:pointer}
 /* A toast that carries an action has to be clickable and stay long enough to use. */
-.toast.act{pointer-events:auto}
-.toast.act button{margin-left:10px;font:inherit;font-weight:800;text-decoration:underline;
-  background:none;border:0;color:inherit;cursor:pointer}
+.toast.act{pointer-events:auto;width:max-content;max-width:calc(100vw - 32px)}
+@media (max-width:760px){.toast.act{bottom:104px}}      /* clear of the swipe deck's Apply button */
+.toast.act button{margin:-12px -4px -12px 4px;padding:12px 8px;font:inherit;font-weight:800;text-decoration:underline;
+  background:none;border:0;color:inherit;cursor:pointer;touch-action:manipulation}
 .feed-error{border-style:solid}
 /* Onboarding's escape to the feed is a real (secondary) button, not a second tiny
    underlined link beside "Skip this question" that read as "quit setup". */

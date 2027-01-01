@@ -61,14 +61,63 @@ DIM_COLUMNS = {
     "country_visa": "by_country_visa",
 }
 MAX_DAYS = 180
-# Days on which a bulk re-tag changed what the tags say about existing roles (the workspace
-# draws the same days as annotations). Skill, function and seniority series jump on them
-# without any hiring change.
-RETAG_DAYS = ("2026-10-13", "2026-10-14")
-# Days the visa tagging itself changed. 2026-12-09 is the first snapshot after the refusal-detection
-# fix (#392) was re-tagged on prod: stated sponsorship fell from about 3.3% to 0.7% of roles overnight
-# at full coverage. That is our tagging, not employers, so charts start after it.
-VISA_RETAG_DAYS = ("2026-12-09",)
+# Every dated change in how we read, tag or map (the `method_changes` dataset): a jump on one of
+# these days is ours, not hiring. (first day affected, kind, what it affects, what changed). Add a
+# row here when a change moves numbers; the charts and the mix events take their days from it.
+METHOD_CHANGES = (
+    ("2026-10-13", "retag", "function, seniority and skill counts",
+     "Every live role was tagged again under new rules, first pass."),
+    ("2026-10-14", "retag", "function, seniority and skill counts",
+     "Every live role was tagged again under new rules, second pass."),
+    # Stated sponsorship fell from about 3.3% to 0.7% of roles overnight at full coverage (#392).
+    ("2026-12-09", "visa_retag", "stated visa counts",
+     "Postings that refuse sponsorship are no longer counted as offering it. Earlier days are not comparable."),
+    ("2026-12-09", "mapping", "tickers on Indian exchanges",
+     "A name with 5 or more live roles and under 10% of them in India no longer maps to an Indian ticker "
+     "unless its board was checked to be the issuer's own."),
+)
+
+
+def method_days(kind: str) -> tuple:
+    return tuple(d for d, k, *_ in METHOD_CHANGES if k == kind)
+
+
+# The day the readers began to keep every place (migrate.every_place_read).
+PLACE_DAY_SQL = "SELECT applied_at::date FROM schema_migrations WHERE name = 'every place read'"
+
+
+def change_log(conn, mkt=None) -> list[tuple]:
+    """METHOD_CHANGES plus the days a new fact began to be stored, read from the data: (day, kind,
+    what it affects, what changed), oldest first. The one list behind the `method_changes` dataset,
+    the Name chart and the Evidence page. `mkt` is a marketos connection, or None."""
+    out = [(_dt.date.fromisoformat(d), kind, scope, what) for d, kind, scope, what in METHOD_CHANGES]
+    for sql, c, kind, scope, what in (
+            ("SELECT MIN(snapshot_date) FROM panel_coverage WHERE read_states IS NOT NULL", conn, "read_state",
+             "closed", "How completely each board was read is stored from this day. The closed count takes in every role that "
+             "left from here on and used to miss some, so do not compare it across this day."),
+            ("SELECT (MIN(knowledge_ts) AT TIME ZONE 'UTC')::date FROM company_entity_versions", conn, "mapping_history",
+             "ticker, sector and size", "Every change to an employer's mapping is stored with its date from this day. "
+             "Files finished before it used the mapping of the day they were written."),
+            (PLACE_DAY_SQL, conn, "places", "country counts",
+             "Every place of a posting is read from this day on Ashby, Lever and Workable boards, not only the first. "
+             "A role open in several countries is no longer counted under one of them."),
+            ("SELECT (MIN(knowledge_ts) AT TIME ZONE 'UTC')::date FROM marketos.features "
+             "WHERE family = 'employed_hiring'", mkt, "backfill", "ticker_features",
+             "The first ticker rows were computed on this day, the ones for earlier days included (marked backfilled).")):
+        if c is None:
+            continue
+        with c.cursor() as cur:
+            cur.execute(sql)
+            first = [r[0] for r in cur.fetchall() if r[0]]
+        if first:
+            out.append((first[0], kind, scope, what))
+    return sorted(out)
+
+
+# Skill, function and seniority series jump on these days without any hiring change.
+RETAG_DAYS = method_days("retag")
+# Stated sponsorship before these days used other rules, so visa charts start after them.
+VISA_RETAG_DAYS = method_days("visa_retag")
 MAX_ENTITIES = 8          # series on one chart; more folds into small multiples client-side
 
 
@@ -1126,9 +1175,13 @@ def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
 
 def _ours(conn, companies: list, panel) -> list:
     """Days on which our reading or tagging of these employers changed: no mix event crosses one."""
+    import hiring_signals
     days = [_dt.date.fromordinal(d) for co in companies for d in panel.steps(co)]
     days += [_dt.date.fromordinal(d) for co in companies for d in panel.boards.get(co, [])]
-    return sorted(set(days) | {_dt.date.fromisoformat(d) for d in RETAG_DAYS})
+    with conn.cursor() as cur:
+        cur.execute(PLACE_DAY_SQL)
+        places = {hiring_signals.PlaceDay(d.year, d.month, d.day) for d, in cur.fetchall()}
+    return sorted(set(days) | {_dt.date.fromisoformat(d) for d in RETAG_DAYS} | places)
 
 
 def _distinct_titles(conn, companies: list, ev: dict) -> int:
@@ -1147,18 +1200,9 @@ def _distinct_titles(conn, companies: list, ev: dict) -> int:
     return len({t for t, c, _s, co in rows if c and city_resolver.label(c, co) == b["place"]})
 
 
-def signals(conn, companies: list, days: int = 180, ticker: Optional[str] = None) -> dict:
-    """Changes, tested weekly events and mix for one entity (hiring_signals.py).
-
-    A listed name (`ticker`) carries the rises, falls and stopped openings that survived the test
-    against every other listed name that week. Places are resolved before they are compared, so an
-    office typed ten ways is one city."""
-    import hiring_signals as hs
-    days = max(_days(days), 60)
-    u = universe(conn) if ticker else {"day": latest_day(conn)}
-    day = u["day"]
-    listed = bool(ticker and u.get("groups", {}).get(ticker))
-    panel = u["panel"] if listed else load_panel(conn, companies, MAX_DAYS, day)
+def mix_rows(conn, companies: list, days: int) -> list[dict]:
+    """The mix of open roles on each day these employers were read, summed over them, oldest first.
+    Places are resolved, so an office typed ten ways is one city."""
     mix: dict = {}
     with conn.cursor() as cur:
         cur.execute("""SELECT snapshot_date, company, by_country, by_city, by_seniority, by_function, by_skill FROM company_daily
@@ -1173,8 +1217,45 @@ def signals(conn, companies: list, days: int = 180, ticker: Optional[str] = None
                     if name == "by_city":
                         k = city_resolver.label(k, co)
                     row[name][k] = row[name].get(k, 0) + int(n or 0)
+    rows = sorted(mix.values(), key=lambda r: r["d"])
+    for k in _learned_skills(conn, rows):
+        for r in rows:
+            r["by_skill"].pop(k, None)
+    return rows
+
+
+def _learned_skills(conn, rows: list, days: int = 35) -> set:
+    """Skills the tagger learned inside the window hiring_signals.mix_shift compares (its 28 + 7 days): new to these
+    employers and to every employer we read on its first day. Counted, a word we added reads as demand, and it
+    shrinks every older skill's share. skill_movers leaves them out the same way."""
+    if not rows:
+        return set()
+    lo = (_dt.date.fromisoformat(rows[-1]["d"]) - _dt.timedelta(days=days)).isoformat()
+    window = [r for r in rows if r["d"] > lo]
+    fresh = sorted({k for r in window[1:] for k in r["by_skill"]} - set(window[0]["by_skill"]))
+    if not fresh:
+        return set()
+    with conn.cursor() as cur:
+        cur.execute("SELECT DISTINCT t.k FROM company_daily c, jsonb_object_keys(COALESCE(c.by_skill, '{}'::jsonb)) t(k) "
+                    "WHERE c.snapshot_date = %s AND t.k = ANY(%s)", (window[0]["d"], fresh))
+        return set(fresh) - {r[0] for r in cur.fetchall()}
+
+
+def signals(conn, companies: list, days: int = 180, ticker: Optional[str] = None) -> dict:
+    """Changes, tested weekly events and mix for one entity (hiring_signals.py).
+
+    A listed name (`ticker`) carries the rises, falls and stopped openings that survived the test
+    against every other listed name that week. Places are resolved before they are compared, so an
+    office typed ten ways is one city."""
+    import hiring_signals as hs
+    days = max(_days(days), 60)
+    u = universe(conn) if ticker else {"day": latest_day(conn)}
+    day = u["day"]
+    listed = bool(ticker and u.get("groups", {}).get(ticker))
+    panel = u["panel"] if listed else load_panel(conn, companies, MAX_DAYS, day)
+    mix = mix_rows(conn, companies, days)
     ev = u["weekly"]["events"].get(ticker, []) if listed else []
-    out = hs.signals(panel, companies, day, ev, sorted(mix.values(), key=lambda r: r["d"]),
+    out = hs.signals(panel, companies, day, ev, mix,
                      _ours(conn, companies, panel), tested=listed,
                      shared=lambda end, n: shared_moves(conn, end, n)["ratios"])
     kept = []
@@ -2032,9 +2113,42 @@ def _expand_entity_params(conn, params: dict) -> dict:
     return params
 
 
+def _role_window(p: dict, where: str, args: list) -> tuple[str, list]:
+    """state=opened|closed with since= and until= (dates, both included): the postings first seen, or closed by
+    the employer, between them. Without a state the list is what is open now."""
+    state = (p.get("state") or ["open"])[0] or "open"
+    if state not in ("open", "opened", "closed"):
+        raise ValueError("state must be open, opened or closed.")
+    try:
+        since, until = ((_dt.date.fromisoformat(v) if v else None) for v in ((p.get(k) or [""])[0] for k in ("since", "until")))
+    except ValueError:
+        raise ValueError("since and until must be dates, YYYY-MM-DD.") from None
+    cap = (p.get("_hist") or [""])[0]          # a trial's window (dashboard.cap_intel_query)
+    if cap and since:
+        since = max(since, _dt.date.today() - _dt.timedelta(days=int(cap)))
+    if state != "open" and not since:
+        raise ValueError(f"state={state} needs since=YYYY-MM-DD.")
+    col = "j.scraped_at"
+    if state != "open":
+        # build_where starts with the open-roles rule; these two states replace it.
+        first, _, rest = where.partition(" AND ")
+        assert first == "j.is_active = %s", first
+        where, args = rest or "TRUE", args[1:]
+    if state == "closed":
+        from market_panel import OUR_CLOSE_REASONS
+        col = "j.closed_at"
+        where += " AND NOT j.is_active AND j.closed_reason IS NOT NULL AND j.closed_reason NOT LIKE ALL(%s)"
+        args = args + [list(OUR_CLOSE_REASONS)]
+    if since:
+        where, args = where + f" AND {col} >= %s", args + [since]
+    if until:
+        where, args = where + f" AND {col} < %s::date + 1", args + [until]
+    return where, args
+
+
 def roles(conn, params: dict) -> dict:
     p = _expand_entity_params(conn, params)
-    where, args = public_api.build_where(p)
+    where, args = _role_window(p, *public_api.build_where(p))
     sort = (p.get("sort") or ["newest"])[0]
     order = _SORTS.get(sort, _SORTS["newest"])
     try:
@@ -2195,7 +2309,7 @@ PERSONA_TAB_IDS = ("edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "e
                    "edu_compare", "edu_outreach", "edu_report",
                    "gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_skills", "gov_forecast", "gov_evidence",
                    "vc_home", "vc_companies", "vc_company", "vc_peers", "vc_screener", "vc_map", "vc_radar")   # = labour_market.PERSONA_TABS
-TABS = ("overview", "watchlist", "screener", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "data",
+TABS = ("brief", "overview", "watchlist", "screener", "name", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "evidence", "data",
         "settings") + PERSONA_TAB_IDS
 PERSONAS = ("edu", "gov", "vc", "quant")
 PREF_KEYS = ("regions", "programmes", "sectors", "functions", "portfolio", "competitors", "thesis", "outreach",
@@ -2207,7 +2321,7 @@ PREF_RADIOS = {"level_focus": ("entry", "all"), "talent_focus": ("experienced", 
                # universities: which desk a person sits at decides the tab that opens first
                "desk": ("leadership", "dean", "hod", "faculty", "placement")}
 DEFAULT_SETTINGS = {
-    "default_tab": "overview",
+    "default_tab": "brief",
     "window_days": 30,
     "movers_days": 7,
     "normalize": "index",          # index | level | share

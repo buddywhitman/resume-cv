@@ -3,3 +3,6 @@ geonamescache>=2.0
 pycountry>=23.0
 # Makes the PDFs in tests/test_resume_scan.py.
 reportlab>=4.2
+# The Data tab quick starts, run as printed (tests/test_dataset_quickstarts.py).
+duckdb>=1.1
+pandas>=2.2

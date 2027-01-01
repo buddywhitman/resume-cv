@@ -31,7 +31,10 @@ INTEGRATION_MODULES = [
     "test_panel_reads",
     "test_read_ledger",
     "test_one_change",
+    "test_dataset_vintages",
     "test_market_series_store",
+    "test_market_brief",
+    "test_market_name",
     "test_risk_gate_e2e",
     "test_admin_issue_api_key",
     "test_admin_session_and_suspension",
@@ -41,6 +44,8 @@ INTEGRATION_MODULES = [
     "test_campus_report_db",
     "test_edu_employers_db",
     "test_edu_shared_db",
+    "test_lifecycle_mail_db",
+    "test_hub_alerts_db",
     "test_phase0_storage_e2e",
     "test_source_windows",
     "test_remote_unreachable",
@@ -55,6 +60,7 @@ INTEGRATION_MODULES = [
     "test_feed_integrity_e2e",
     "test_private_markets_db",
     "test_live_query_parity",
+    "test_pages_answer_from_memory_e2e",
     "test_corpus_archive",
     "test_demo_links",
     "test_schema_locks",
@@ -66,15 +72,19 @@ INTEGRATION_MODULES = [
     "test_digest_webhook_locks",
     "test_report_roles_and_feedback",
     "test_gov_briefs_db",
+    "test_official_stats_db",
     "test_employer_pilot",
     "test_evidence_share",
+    "test_company_alerts",
+    "test_read_pool",
 ]
-# These two make and drop their own schema, and are skipped without this variable.
-if os.environ.get("DATABASE_URL"):
-    os.environ.setdefault("EMPLOYER_PILOT_TEST_DSN", os.environ["DATABASE_URL"])
 
 
 def main():
+    # Two suites make and drop their own schema and are skipped without this variable. Set here and not on import: the
+    # unit-test line reads INTEGRATION_MODULES, and has no database.
+    if os.environ.get("DATABASE_URL"):
+        os.environ.setdefault("EMPLOYER_PILOT_TEST_DSN", os.environ["DATABASE_URL"])
     parser = argparse.ArgumentParser(description="Run DB & API integration test suites")
     parser.add_argument("-v", "--verbose", action="store_true", help="Verbose test output")
     parser.add_argument("-f", "--failfast", action="store_true", help="Stop on first error/failure")

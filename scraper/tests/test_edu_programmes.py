@@ -657,10 +657,10 @@ class TestLeaves(unittest.TestCase):
         self.assertEqual(self.call("lm_breakdown", by="level", category="engineering/core_eng/nope")["ignored"], {"category": ["engineering/core_eng/nope"]})
 
     def test_programmes_that_still_share_a_market_say_so(self):
-        self.assertIn("Optometry & Vision Sciences", self.call("lm_programme", programme="physio")["same_market"])
+        self.assertEqual(self.call("lm_programme", programme="physio")["same_market"], [])     # allied health has its own splits now
         self.assertEqual(self.call("lm_programme", programme="mech")["same_market"], [])
-        d = self.call("lm_programme_compare", programmes="physio,optometry")
-        self.assertIn("Physiotherapy", d["programmes"][1]["same_market"])
+        d = self.call("lm_programme_compare", programmes="health_info,hosp_admin")
+        self.assertTrue(d["programmes"][0]["same_market"])
         shared = {tuple(sorted(p["categories"])) for p in programmes.all_programmes() if programmes.same_market(p["id"])}
         self.assertLessEqual(len(shared), 3)                 # was 15 groups
 

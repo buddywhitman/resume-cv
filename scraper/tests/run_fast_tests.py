@@ -48,6 +48,8 @@ EXCLUDED_FROM_FAST_UNIT = {
     "test_university_workspace_e2e",
     "test_intel_privacy_e2e",
     "test_intel_screen_e2e",
+    "test_intel_brief_e2e",
+    "test_intel_name_e2e",
     "test_mobile_layout_e2e",
     "test_onboarding_filter_ui_e2e",
     "test_onboarding_followups_e2e",
@@ -67,7 +69,10 @@ EXCLUDED_FROM_FAST_UNIT = {
     "test_panel_reads",
     "test_read_ledger",
     "test_one_change",
+    "test_dataset_vintages",
     "test_market_series_store",
+    "test_market_brief",
+    "test_market_name",
     "test_risk_gate_e2e",
     "test_admin_issue_api_key",
     "test_admin_session_and_suspension",
@@ -77,6 +82,8 @@ EXCLUDED_FROM_FAST_UNIT = {
     "test_campus_report_db",
     "test_edu_employers_db",
     "test_edu_shared_db",
+    "test_lifecycle_mail_db",
+    "test_hub_alerts_db",
     "test_source_windows",
     "test_remote_unreachable",
     "test_resume_import_e2e",
@@ -93,6 +100,7 @@ EXCLUDED_FROM_FAST_UNIT = {
 
     # Live production persona audit (needs production database/URL)
     "test_persona_feeds_e2e",
+    "test_persona_coverage_matrix_e2e",
 }
 
 

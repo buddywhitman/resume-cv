@@ -124,6 +124,16 @@ VENDOR_DEFS: dict[str, tuple[str, tuple[str, ...], str]] = {
     "ray":           ("ai_ml", ("ray",), r"\bray\.io\b|\bray\s+(serve|tune|train|cluster|core)\b|\banyscale\b"),
     "triton":        ("ai_ml", ("triton",), r"\btriton\s+(inference|server)\b|\bopenai\s+triton\b"),
     "vllm":          ("ai_ml", ("vllm",), r"\bvllm\b"),
+    "sglang":        ("ai_ml", ("sglang",), r"\bsglang\b"),
+    "deepspeed":     ("ai_ml", ("deepspeed",), r"\bdeepspeed\b"),
+    "megatron":      ("ai_ml", ("megatron",), r"\bmegatron\b"),
+    "flashattention": ("ai_ml", ("flashattention", "flash attention"), r"\bflash\s?attention\b"),
+    "rocm":          ("ai_ml", ("rocm",), r"\brocm\b"),
+    # "mlx" and "xla" bare are a cable maker's part prefix and an airport code: only beside what they run.
+    "mlx":           ("ai_ml", ("mlx",), r"\bapple('s)?\s+mlx\b|\bmlx\s+(framework|lm|swift)\b"),
+    "xla":           ("ai_ml", ("xla",), r"\bopen\s?xla\b|\bxla\b[^.]{0,60}\b(mlir|jax|tensorflow|pytorch|compilers?|hlo|llvm)\b|"
+                      r"\b(mlir|jax|tensorflow|pytorch|compilers?|llvm|tvm)\b[^.]{0,60}\bxla\b"),
+    "slurm":         ("infra", ("slurm",), r"\bslurm\b"),
 
     # --- Payments / fintech infra ----------------------------------------------------------------
     "stripe_api":    ("fintech", ("stripe",), r"\bstripe\s+(api|connect|billing|integration)\b"),
@@ -196,6 +206,8 @@ SKILL_LABEL: dict[str, str] = {
     "node": "Node.js", "html": "HTML", "css": "CSS", "gpu": "GPU", "ios": "iOS", "api": "API",
     "sap": "SAP", "salesforce": "Salesforce", "servicenow": "ServiceNow", "github": "GitHub",
     "gitlab": "GitLab", "openai": "OpenAI", "tensorflow": "TensorFlow", "numpy": "NumPy",
+    "vllm": "vLLM", "sglang": "SGLang", "deepspeed": "DeepSpeed", "megatron": "Megatron-LM", "flashattention": "FlashAttention",
+    "rocm": "ROCm", "mlx": "MLX", "xla": "XLA",
     "dynamodb": "DynamoDB", "cockroachdb": "CockroachDB", "oracle_db": "Oracle Database",
 }
 

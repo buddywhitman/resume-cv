@@ -533,6 +533,31 @@ class TestOAuthServer(unittest.TestCase):
             self.assertEqual(api_keys.identify(_PlanConn("pro"), tok), "user_1")
             self.assertEqual(sum(counts.values()), 3)  # a paid plan is not counted
 
+    def test_a_refused_search_names_the_tools_a_free_account_has(self):
+        """25 people hit this refusal in December 2026 and one came back to the site: it said what the
+        plan lacks and nothing about the feed, which is free. No upgrade line: ChatGPT rejects those."""
+        import api_keys
+        import guaq_mcp
+        from guaq_client import GuaqError
+        tok, _ = oauth_flow._mint("a", "user_1", "cid", "read:jobs account", 600)
+
+        def ask(tool, args, free_calls):
+            with mock.patch.object(api_keys, "FREE_ACCOUNT_CALLS", free_calls), \
+                    self.assertRaises(api_keys.AuthError) as ctx:
+                api_keys.verify(_PlanConn("free"), tok)
+            e = ctx.exception
+            with mock.patch.object(guaq_mcp, "call_tool", side_effect=GuaqError(str(e), e.status, e.extra)):
+                out = guaq_mcp.handle(None, {"method": "tools/call", "params": {"name": tool, "arguments": args}})
+            self.assertTrue(out["isError"])
+            return out["content"][0]["text"]
+        said = ask("search_jobs", {"q": "nurse"}, 5)
+        self.assertIn("get_my_feed works on this account", said)
+        self.assertIn("5 requests a day", said)
+        self.assertNotRegex(said.lower(), r"upgrade|/pricing|buy|subscribe")
+        self.assertEqual(mcp_transport._error_type(said), "permission")
+        self.assertNotIn("get_my_feed", ask("search_jobs", {"q": "nurse"}, 0))      # switched off: not offered
+        self.assertNotIn("get_my_feed works", ask("get_my_profile", {}, 5))
+
     def test_free_accounts_can_be_made_paid_only_again(self):
         import api_keys
         tok, _ = oauth_flow._mint("a", "user_1", "cid", "read:jobs account", 600)

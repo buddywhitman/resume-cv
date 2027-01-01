@@ -421,8 +421,11 @@ class TestEmployerBrowser(unittest.TestCase):
         })
         response = candidate.goto(f"{self.base}/go/{self.closed}?s=email")
         self.assertEqual(response.status, 410)
-        tracked = candidate.request.get(f"{self.base}/go/{self.indexed}?s=email", max_redirects=0)
-        self.assertEqual(tracked.status, 302)
+        # A bare request (curl, a link scanner) gets the link and is not an Apply click; a browser
+        # opening the page is one.
+        for headers in ({}, {"Sec-Fetch-Mode": "navigate"}):
+            tracked = candidate.request.get(f"{self.base}/go/{self.indexed}?s=email", max_redirects=0, headers=headers)
+            self.assertEqual(tracked.status, 302)
         self.assertEqual(tracked.headers["location"], self.tracked)
         candidate.goto(tracked.headers["location"])
         self.assertEqual(len(self.records), 2)
@@ -597,6 +600,39 @@ class TestEmployerBrowser(unittest.TestCase):
         self.assertGreaterEqual(phone.evaluate(self.VISIBLE), 7)
         self.assertTrue(phone.evaluate("document.documentElement.scrollWidth <= innerWidth"))
 
+    def test_team_packet(self):
+        org, made = self.workspace(people=500)
+        page = self.signed_in()
+        page.locator("#teamOpen").click()
+        page.locator("#member").select_option(label="analyst@fixture.invalid · analyst")
+        page.locator("#scope").select_option("assigned")
+        page.locator("#assignments select").select_option("interviewer")
+        page.locator("#accessSave").click()
+        expect(page.locator("#accessStatus")).to_contain_text("Access saved")
+        self.assert_contrast(page, "#team")
+        page.locator("#teamClose").click()
+        claims = [{"text": f"Built pipeline {i}", "lane": "private", "state": "self",
+                   "facts": [], "note": "Removed an extra copy from the import."} for i in range(5)]
+        with self.control.cursor() as cur:
+            cur.execute("""INSERT INTO evidence_requests (id,org_id,ashby_job_id,application_id,token_hash,
+                           expires_at,shared_at,status,snapshot) VALUES (%s,%s,%s,%s,'fixture',NOW()+interval '1 day',
+                           NOW(),'shared',%s)""", (str(uuid4()), org, self.job, made[0], json.dumps({"claims": claims})))
+        self.open_row(page, made[0])
+        expect(page.locator(".packet .ev-claim")).to_have_count(5)
+        self.assertTrue(page.evaluate("""[...document.querySelectorAll('.packet .ev-claim,.packet ol li,#drawerChecks li')]
+                        .every(n => n.getBoundingClientRect().bottom <= drawerBody.getBoundingClientRect().bottom)"""))
+        self.assert_contrast(page, "#drawer")
+        for width in (320, 390, 768, 1440):
+            page.set_viewport_size({"width": width, "height": 900})
+            self.assertTrue(page.evaluate("""[drawer, drawerBody, drawerFoot].every(n => n.scrollWidth <= n.clientWidth)"""), width)
+        person = self.signed_in("analyst", viewport={"width": 390, "height": 844})
+        self.open_row(person, made[0])
+        expect(person.locator(".packet ol li")).to_have_count(2)
+        expect(person.locator("#drawerFoot form")).to_have_count(0)
+        person.locator(".packet textarea").fill("Explained the rollback plan.")
+        person.get_by_role("button", name="Save & see debrief").click()
+        expect(person.locator(".packet q").last).to_have_text("Explained the rollback plan.")
+
     def test_queue_works_without_a_mouse(self):
         _, made = self.workspace(people=30)
         page = self.signed_in()
@@ -645,6 +681,26 @@ class TestEmployerBrowser(unittest.TestCase):
         page.keyboard.press("m")
         page.wait_for_timeout(300)
         self.assertEqual(page.locator("#total").inner_text(), "29 people, longest waiting first")
+
+    def test_a_late_answer_does_not_wipe_the_note_being_typed(self):
+        """Opened, closed and opened again for a note: the first request's answer must not redraw the drawer."""
+        self.workspace(people=3)
+        page = self.signed_in()
+        page.wait_for_function("document.activeElement.dataset.open")
+        held = []
+        page.route("**/api/employers?*view=applicant*", lambda route: held.append(route) if not held else route.continue_())
+        page.keyboard.press("Enter")
+        expect(page.locator("#drawer")).to_be_visible()
+        page.go_back()
+        expect(page.locator("#drawer")).to_be_hidden()
+        page.keyboard.press("n")
+        expect(page.locator("#noteText")).to_be_focused()
+        page.keyboard.type("Knows compilers")
+        with page.expect_response("**/api/employers?*view=applicant*"):
+            held[0].continue_()
+        page.wait_for_timeout(200)
+        expect(page.locator("#noteText")).to_be_focused()
+        expect(page.locator("#noteText")).to_have_value("Knows compilers")
 
     def test_role_setup_previews_and_points_at_the_mistake(self):
         self.workspace(people=6)

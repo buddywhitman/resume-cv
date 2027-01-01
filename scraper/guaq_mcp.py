@@ -99,7 +99,8 @@ _FILTERS = {
                       "'uk' (not 'gb'). There is no 'eu' bucket.",
     "city": "City name. Matched as a substring with synonyms, so 'bangalore' also finds 'Bengaluru'.",
     "work_mode": "Work arrangement.",
-    "tech": "A technology named in the stack, e.g. kubernetes. Comma-separated for several.",
+    "skills": "A skill the posting names, in any field: python, kubernetes, autocad, financial modeling. "
+              "Comma-separated for several; a role naming any of them matches.",
     "visa": "stated (the posting says it sponsors), likely (stated or inferred), or refused.",
     "yoe_min": "Minimum years of experience.",
     "yoe_max": "Maximum years of experience.",
@@ -150,8 +151,10 @@ TOOLS = [
         "name": "get_job",
         "title": "Get one job posting",
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
-        "description": "Use this to read one posting in full by its numeric id (the id "
-                       "field of a search_jobs row).",
+        "description": "Use this to read every field of one posting by its numeric id (the "
+                       "id field of a search_jobs row). visa_quote is the employer's own "
+                       "sentence on sponsorship when the posting has one. The full description "
+                       "is on the employer's page, at url.",
         "inputSchema": {"type": "object",
                         "properties": {"id": {"type": "integer"}},
                         "required": ["id"]},
@@ -219,7 +222,7 @@ TOOLS = [
         "title": "Profile field values",
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "description": "Use this to look up the exact ids each profile field accepts "
-                       "(the values update_my_profile takes): category paths with their names, country "
+                       "(the values update_my_profile takes): category paths with their names and specialities, country "
                        "codes with the work-authorisation statuses offered there, "
                        "employment types, education levels, cities and tracker statuses.",
         "inputSchema": {"type": "object", "properties": {}},
@@ -253,7 +256,7 @@ TOOLS = [
                 "exp": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2,
                         "description": "[min, max] years of experience wanted, e.g. [0, 2]."},
                 "categories": {"type": "array", "items": {"type": "string"},
-                               "description": "Category paths from profile_options, e.g. engineering/software/backend."},
+                               "description": "Category paths from profile_options, or a path plus one of its specialities, e.g. healthcare/nursing/icu."},
                 "skills": {"type": "array", "items": {"type": "string"}},
                 "cities": {"type": "array", "items": {"type": "string"},
                            "description": "City names; synonyms match (bangalore finds Bengaluru)."},
@@ -439,6 +442,11 @@ _INTEL = [
     ("intel_skill_trends", "skill_trends", "Emerging and declining skills", "Emerging, declining and new skills by share of all mentions; with a vendor category, vendor share within it.", ("days", "limit", "min_mentions", "entity", "category"), ()),
     ("intel_lifecycle", "lifecycle", "Posting lifecycle", "Days open, same-day closes and repost rate for an entity.", ("entity", "days"), ("entity",)),
     ("intel_ticker_screener", "screener", "Ticker hiring screener", "Tickers ranked by same-store hiring change, with universe and sector percentiles.", ("days", "min_roles", "sector", "country", "index", "sort", "limit"), ()),
+    ("intel_brief", "brief", "The week for a list of names", "One week for up to 50 tickers or companies: change on the same employers, what is unusual, what could not be measured and why, events, coming reports.", ("entity", "days"), ("entity",)),
+    ("intel_brief_roles", "brief_roles", "Postings behind a change", "The postings opened, closed or open behind one name's change, with first and last seen, the closing reason, and how they add up to the change.", ("entity", "days", "state", "function", "country", "city", "skill", "kind", "limit", "offset"), ("entity",)),
+    ("intel_name", "name", "One listed name in full", "One ticker or employer: hiring line against its sector's median, events and report dates, function, place and skill mix, growth against replacement (our proxy), and the employers and boards behind the ticker.", ("entity", "days"), ("entity",)),
+    ("intel_evidence", "evidence", "Evidence and coverage", "How complete the hiring data is: read quality by day, our own method changes by date, index coverage, dataset first dates, every back-test run and conduct statements.", ("days",), ()),
+    ("intel_check_names", "check_names", "Check a universe", "A verdict for each of up to 1,000 tickers or names: read completely, partly read, no board, not listed or ambiguous, with the reason.", ("names",), ("names",)),
     ("intel_hiring_signals", "signals", "Hiring momentum and events", "Hiring momentum (7, 28 and 90 day change, z-score) and dated events such as surge, freeze or mass removal for an entity.", ("entity", "days"), ("entity",)),
     ("intel_earnings_study", "earnings", "Hiring before earnings", "Hiring before each earnings report next to the share move. Descriptive only.", (), ()),
     ("intel_workforce_news", "news", "Workforce news", "Recent workforce news headlines for an entity, from a public news feed.", ("entity", "name", "topic"), ()),
@@ -484,6 +492,14 @@ _PARAM_OVERRIDES = {
                      "group": _s("What to rank.", enum=["company", "ticker", "sector", "industry", "cap_band", "employee_band", "funding_stage", "market"]),
                      "include_coverage": {"type": "boolean", "description": "Include changes that come from our own coverage."}},
     "intel_visa": {"group": _s("Grouping.", enum=["country", "company", "ticker", "function"])},
+    "intel_brief": {"entity": _s("Up to 50 names: T:<ticker> or an employer name, comma-separated."), "days": _i("Window: 7, 28 or 90 days.")},
+    "intel_brief_roles": {"entity": _s("One name: T:<ticker> or an employer name."), "days": _i("Window: 7, 28 or 90 days."),
+                          "state": _s("Which postings.", enum=["opened", "closed", "open"]), "offset": _i("First posting of the page."),
+                          "function": _s("Only this function, as name gives it."), "country": _s("Only this country."), "city": _s("Only this city."),
+                          "skill": _s("Only this skill."), "kind": _s("Only this side of the growth proxy.", enum=["growth", "replacement"])},
+    "intel_name": {"entity": _s("One name: T:<ticker> or an employer name."), "days": _i("Days of history on the line, 90 by default.")},
+    "intel_evidence": {"days": _i("Days of read quality, 30 by default.")},
+    "intel_check_names": {"names": _s("Tickers or names, one per line.")},
     "intel_search_entities": {"kind": _s("What to search.", enum=["company", "location", "city", "country", "skill", "sector"])},
 }
 _PARAMS_EXTRA = {
@@ -581,7 +597,7 @@ _OUTPUT_SCHEMAS = {
         "required": ["showing", "jobs"]},
     "count_jobs": {"type": "object", "properties": {"count": {"type": "integer"}},
                    "required": ["count"]},
-    "get_job": _JOB_ROW_SCHEMA,
+    "get_job": {"type": "object", "properties": {**_JOB_ROW_SCHEMA["properties"], "visa_quote": {"type": "string"}}},
     "list_companies": {"type": "object", "properties": {"companies": {"type": "array", "items": {
         "type": "object", "properties": {"company": {"type": "string"},
                                          "open_roles": {"type": "integer"}}}}},
@@ -666,7 +682,12 @@ def _trim(row: dict) -> dict:
 
 
 def _filters(args: dict) -> dict:
-    return {k: v for k, v in args.items() if k in _FILTERS and v not in (None, "")}
+    out = {k: v for k, v in args.items() if k in _FILTERS and k != "skills" and v not in (None, "")}
+    # Sent as `tech`, the name every version of the API knows; `tech` is also what this filter used to be called here.
+    skills = [str(s) for k in ("skills", "tech") for s in (args.get(k) if isinstance(args.get(k), list) else [args.get(k)]) if s]
+    if skills:
+        out["tech"] = ",".join(skills)
+    return out
 
 
 def _feed_row(card: dict) -> dict:
@@ -868,6 +889,12 @@ def handle(g: Guaq, msg: dict):
             # reply. The account page is where the person manages their own plan.
             if e.payload.get("trial_exhausted") or e.payload.get("tier") == "free":
                 hint = " Account details: https://jobs.guaqai.me/profile"
+                per_day = e.payload.get("account_calls_per_day")
+                if per_day and name not in ACCOUNT_TOOLS:
+                    # What does work here, or the assistant stops at "not included".
+                    hint = (" get_my_feed works on this account: it lists live roles that match the saved "
+                            "profile, and update_my_profile changes what it matches. The profile, feed, "
+                            f"tracker and alert tools share {per_day} requests a day.") + hint
             elif e.payload.get("reconnect"):
                 hint = (" The search and job tools still work on this connection. To use the profile, "
                         "feed, tracker and alert tools, disconnect Employed in your assistant's "

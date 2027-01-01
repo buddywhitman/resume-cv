@@ -33,6 +33,7 @@ class OpenCounts(unittest.TestCase):
         self.assertFalse(oc.due())
         self.assertIn("COUNT(DISTINCT", cur.sql)
         self.assertIn("dev_admin", cur.sql)
+        self.assertNotIn("anon:", cur.sql)      # an anonymous open is not a person
         self.assertEqual(cur.params, (apply_tracking.OpenCounts.WINDOW_DAYS,))
 
     def test_served_on_every_card_and_refreshed_off_the_request_path(self):

@@ -12,7 +12,9 @@ import urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Only while dashboard is imported: left in place, every later test in the process got a fake pool.
-with mock.patch("psycopg2.pool.ThreadedConnectionPool"):
+# `closed` is 0 or the pool takes every fake connection for a dead one and asks for another, for ever.
+with mock.patch("psycopg2.pool.ThreadedConnectionPool") as _pool:
+    _pool.return_value.getconn.return_value.closed = 0
     import dashboard
 import mcp_transport
 import oauth_flow
