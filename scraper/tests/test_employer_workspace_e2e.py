@@ -488,7 +488,8 @@ class TestEmployerBrowser(unittest.TestCase):
         self.assertEqual(fallback.headers["location"], self.careers)
         after_stop = self.application(self.source)
         self.sync(recruiter)
-        recruiter.locator('[data-chip="source"]').click()
+        with recruiter.expect_response(lambda r: "view=queue" in r.url and "source=" not in r.url and r.ok):
+            recruiter.locator('[data-chip="source"]').click()
         expect(self.row(recruiter, after_stop)).to_be_visible()
         expect(self.row(recruiter, after_stop).locator(".tag")).to_have_count(0)
         # Hired people have left the ATS's active list.
