@@ -293,7 +293,8 @@ SELECT id, company, LOWER(title), LOWER(COALESCE(location, '')), LOWER(url),
        visa_supported, visa_likelihood, requires_local_residence, hires_globally, category_path,
        LOWER(COALESCE(org_type, '')), pay_kind IS NOT NULL, tech_stack,
        LOWER(COALESCE(industry_domain, '')), (salary_min IS NOT NULL OR salary_max IS NOT NULL),
-       COALESCE(clearance_req, 'none') <> 'none'
+       8 * (COALESCE(clearance_req, 'none') <> 'none')::int
+         + CASE citizenship_req WHEN 'resident' THEN 16 WHEN 'citizen' THEN 32 ELSE 0 END      -- CLEARED, RESIDENT, CITIZEN
 FROM jobs_now WHERE is_active AND id > %s ORDER BY id
 """
 
@@ -332,7 +333,8 @@ SELECT id, COALESCE(company, ''), LOWER(COALESCE(title, '')), LOWER(COALESCE(loc
        (COALESCE(title, '') ~* '\m(ii|iii|iv)\M')::int
          + 2 * (COALESCE(title, '') ~* '__SENIOR__')::int
          + 4 * (COALESCE(title, '') ~* '__MANAGER__')::int
-         + 8 * (COALESCE(clearance_req, 'none') <> 'none')::int,
+         + 8 * (COALESCE(clearance_req, 'none') <> 'none')::int
+         + CASE citizenship_req WHEN 'resident' THEN 16 WHEN 'citizen' THEN 32 ELSE 0 END,
        (salary_min IS NOT NULL OR salary_max IS NOT NULL)::int
 FROM jobs_now WHERE is_active
 """
@@ -350,7 +352,8 @@ _FAST_DTYPE = {"company": np.int32, "title": np.int32, "loc": np.int32, "rt": np
                "dom": np.int16, "posted": np.int32}
 
 
-CLEARED = 8      # bit of `grade`: the posting asks for a security clearance
+# Bits of `grade`: the posting asks for a security clearance, for citizens or permanent residents, for citizens only.
+CLEARED, RESIDENT, CITIZEN = 8, 16, 32
 
 
 def _by_norm(values) -> dict:
@@ -401,7 +404,7 @@ class FeedIndex:
             n = 0
             for (jid, company, title, loc, url, agg, seen, scraped, posted_at, rt, emp, edu, yoe,
                  inferred, scope, scopes, arr, visa, vlik, rloc, hglob, cat, org, unpaid, skills,
-                 dom, paid, cleared) in cur:
+                 dom, paid, asks) in cur:
                 cols["id"].append(jid)
                 cols["company"].append(self.v_company.code(company or ""))
                 title = title or ""
@@ -446,7 +449,7 @@ class FeedIndex:
                 cols["grade"].append((1 if _GRADE_RE.search(title) else 0)
                                      | (2 if SENIOR_TITLE_RE.search(title) else 0)
                                      | (4 if taxonomy.names_people_management(title) else 0)
-                                     | (CLEARED if cleared else 0))
+                                     | int(asks or 0))
                 for s in skills or ():
                     s = str(s).strip().lower()
                     if s:
@@ -978,13 +981,24 @@ def authorised_scopes(p: dict) -> list:
                    if c in taxonomy.COUNTRY_TO_SCOPE})
 
 
-def clearable_scopes(p: dict) -> list:
-    """Countries where this person could hold a security clearance: a status there that does not run out."""
+def _scopes_where(p: dict, holds) -> list:
     auth = p.get("work_auth") or {}
     if not isinstance(auth, dict):
         return []
     return sorted({taxonomy.COUNTRY_TO_SCOPE[c] for c, st in ((str(k).strip().lower(), v) for k, v in auth.items())
-                   if c in taxonomy.COUNTRY_TO_SCOPE and any(s not in taxonomy.TEMPORARY_STATUSES for s in st or ())})
+                   if c in taxonomy.COUNTRY_TO_SCOPE and any(holds(s) for s in st or ())})
+
+
+def clearable_scopes(p: dict) -> list:
+    """Countries where this person could hold a security clearance, or a role open to citizens and permanent
+    residents: a status there that does not run out."""
+    return _scopes_where(p, lambda s: s not in taxonomy.TEMPORARY_STATUSES)
+
+
+def citizen_scopes(p: dict) -> list:
+    """Countries whose citizens-only roles this person could hold. "I can work here" says nothing either way, so it
+    keeps them."""
+    return _scopes_where(p, lambda s: s in taxonomy.CITIZEN_STATUSES)
 
 
 def needs_sponsorship_everywhere(p: dict) -> bool:
@@ -1582,14 +1596,15 @@ class Engine:
         if "borderless" in routes:
             out |= visa_not_false & rloc_not_true & ((ix.scope == ix.v_scope.codes.get("remote", -9))
                                                      | (ix.hglob == 1))
-        cleared = (ix.grade & CLEARED) > 0
-        if cleared.any():
-            may = clearable_scopes(p)
+        for bits, may in ((CLEARED | RESIDENT, clearable_scopes(p)), (CITIZEN, citizen_scopes(p))):
+            asks = (ix.grade & bits) > 0
+            if not asks.any():
+                continue
             may_t = ix.scope_table(may)
             ok = may_t[ix.scope] | _scopes_any_full(ix, may_t)
             if set(may) & set(taxonomy.CLEARANCE_SCOPES):
                 ok |= remote_or_unspec | (ix.scope == null_scope)
-            out &= ~cleared | ok
+            out &= ~asks | ok
         return out
 
     def search_mask(self, ix: FeedIndex, query: str) -> np.ndarray:

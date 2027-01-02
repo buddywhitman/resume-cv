@@ -1096,6 +1096,58 @@ def classify_clearance(text: str) -> str:
     return "none"
 
 
+# Who may hold the job, where the posting says so: "citizen" (nationals only) or "resident" (nationals
+# and permanent residents, which is what US export rules call a "U.S. person"). A work visa is enough
+# for neither, so this is a different question from sponsorship, and from a clearance: FedRAMP support
+# roles ask for citizens and name none.
+_NATION = (r"(?:us|usa|american|united\s+states|uk|british|canad(?:a|ian)|australian?|new\s+zealand|nz|indian?|"
+           r"singapore(?:an)?|german|french|dutch|irish|italian|spanish|swiss|israeli|japanese|eu|uae|emirati|saudi|"
+           r"qatari|omani|kuwaiti|bahraini|malaysian?|south\s+african)")
+_PERSON_TERM_RE = re.compile(
+    r"\b(?:" + _NATION + r"(?:\s+(?:or|and|/)\s+" + _NATION + r")?\s+(?:citizen(?:s|ship)?|nationals?|nationality)"
+    r"|us\s+persons?|citizens?(?:hip)?\s+of\s+(?:the\s+)?" + _NATION + r"|singaporeans?|emiratis?)\b")
+# As the whole of a bullet: "U.S. citizenship", "US Citizen or Permanent Resident", "Citizenship: US Citizen".
+_PERSON_BULLET_RE = re.compile(r"^\W*(?:(?:\w+\s+){0,2}\w+\s*:\s*)?(?:proof\s+of\s+|active\s+)?(?=(" + _PERSON_TERM_RE.pattern + r"))")
+_PERSON_ASKED_RE = re.compile(
+    r"\b(?:must|require[sd]?|requirement|requiring|requires|only|need(?:s|ed)?\s+to\s+be|restricted\s+to|limited\s+to|"
+    r"open\s+(?:only\s+)?to|establish\w*|mandatory|be\s+an?)\b")
+_RESIDENT_TOO_RE = re.compile(
+    r"\bus\s+persons?\b|permanent\s+residen|green[\s-]*card|\bprs?\b|lawful(?:ly)?\s+(?:admitted|resident)|refugee|asylee")
+# Not a demand: it says citizenship does not matter, is welcome, may matter elsewhere, or that a
+# work permit does as well.
+_PERSON_FREE_RE = re.compile(
+    r"\b(?:no|not|without|regardless|irrespective|any|whatever)\b(?:\W+\w+){0,5}?\W+(?:citizen|national)|"
+    r"(?:citizenship|nationality|citizen|person)(?:\s+status)?\s+(?:is\s+)?(?:not|preferred|desired|a\s+plus|an\s+advantage)\b|"
+    r"\b(?:prefer(?:red|ence|ably)?|ideally|nice\s+to\s+have|a\s+plus|may|might|some\s+of|certain\s+(?:roles|positions)|"
+    r"if\s+(?:required|applicable|needed)|depending\s+on)\b|"
+    r"discriminat|equal\s+(?:employment\s+)?opportunit|protected\s+(?:class|veteran|characteristic)|"
+    r"citizens?\s+(?:data|services?|developers?|scien\w+|engagement|experience|value)|"
+    r"\bor\b[^.]{0,70}?(?:authori[sz]|right\s+to\s+work|work(?:ing)?\s+(?:permit|visa|pass|rights)|valid\s+(?:\w+\s+)?visa|"
+    r"\bvisa\s+holder|\bh-?1-?b\b|\bead\b|employment\s+pass)")
+
+
+def classify_citizenship(text: str) -> str:
+    """Who `text` says may hold the job: "citizen", "resident" (citizens and permanent residents) or "none"."""
+    if not _has_any((text or "").lower(), ("citizen", "national", "person", "singaporean", "emirati")):
+        return "none"
+    # Split while the capitals are there: they are what tells a new bullet from a wrapped line.
+    text = re.sub(r"\bU\.\s?S\.(?:\s?A\.)?|\bU\.S\b", "US", text, flags=re.I).replace("U.K.", "UK").replace(";", ",")
+    found = "none"
+    for seg in _visa_segments(text):
+        seg = seg.lower()
+        if not _PERSON_TERM_RE.search(seg) or seg.rstrip().endswith("?") or _PERSON_FREE_RE.search(seg):
+            continue
+        if not (_PERSON_ASKED_RE.search(seg) or (len(seg) <= 200 and _PERSON_BULLET_RE.search(seg))):
+            continue
+        if _RESIDENT_TOO_RE.search(seg):
+            found = "resident"      # spelled out: it stands even if another line says only "citizens"
+            if "citizen" in seg or "permanent" in seg:
+                return found
+        elif found == "none":
+            found = "citizen"
+    return found
+
+
 # A domain that only the DESCRIPTION supports is boilerplate in some categories: a restaurant
 # posting repeats "policy", "compliance" and "privacy" in its legal footer, so a Chef (title
 # names no domain at all) scored 10+ description points for law_policy and was filed there
@@ -1654,6 +1706,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # "none" unless the posting names one: silence about clearance means none is needed,
     # so this is a decided value on every row, not an unknown.
     clearance_req = classify_clearance(text_all)
+    citizenship_req = classify_citizenship(f"{title}\n{location}\n{description}")     # its capitals mark the bullets
 
     # 10. Employment Type
     # The vocabulary lives in taxonomy.py, because the onboarding offers these as choices
@@ -1695,6 +1748,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         "compensation": comp_str,
         "education_req": edu_req,
         "clearance_req": clearance_req,
+        "citizenship_req": citizenship_req,
         "employment_type": emp_type,
         "certifications": cert_reqs,
         "confidence_score": confidence

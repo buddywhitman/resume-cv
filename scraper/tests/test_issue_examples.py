@@ -92,15 +92,17 @@ class Clearance(unittest.TestCase):
     def row(self, **over):
         return {"title": "Engineer", "location": "Leeds, UK", "company": "Acme", "location_scope": "uk", "role_type": "mid",
                 "org_type": "", "employment_type": "full_time", "work_arrangement": "on_site", "hires_globally": None,
-                "clearance_req": "secret", "visa_supported": None, "visa_likelihood": 0.4, "visa_basis": "country_prior",
+                "clearance_req": "secret", "citizenship_req": "none", "visa_supported": None, "visa_likelihood": 0.4, "visa_basis": "country_prior",
                 "inferred_signals": ["visa", "seniority"], **over}
 
     def test_stored_rows_are_corrected(self):
         new = retag_jobs.clearance_row(self.row(), "SC clearance required.")
-        self.assertEqual(new, ("secret", None, 0.0, "blocked", ["seniority"]))
+        self.assertEqual(new, ("secret", "none", None, 0.0, "blocked", ["seniority"]))
         new = retag_jobs.clearance_row(self.row(visa_basis="blocked", visa_likelihood=0.0), "DBS clearance required.")
         self.assertEqual(new[0], "none")
-        self.assertGreater(new[2], 0)
+        self.assertGreater(new[3], 0)
+        new = retag_jobs.clearance_row(self.row(clearance_req="none"), "Must be a British citizen.")
+        self.assertEqual(new, ("none", "citizen", None, 0.0, "blocked", ["seniority"]))
 
     def test_a_right_or_stated_row_is_left(self):
         self.assertIsNone(retag_jobs.clearance_row(self.row(visa_basis="blocked", visa_likelihood=0.0), None))

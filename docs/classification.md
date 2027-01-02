@@ -200,6 +200,15 @@ to anybody, so none of them counts. `inference.sponsorship_likelihood` takes tha
 means 0, "requires clearance or citizenship". It used to look for a few phrases of its own and gave roles asking for
 DOE Q, SC or DV a small chance.
 
+**Who may hold the job** (`classify_citizenship`, column `citizenship_req`, January 2027). `citizen`: nationals only.
+`resident`: citizens and permanent residents, which US export rules call a "U.S. person". `none`: not stated. A work visa is
+enough for neither, and many such roles (FedRAMP support, export-controlled data) name no clearance. Sentences that say
+citizenship does not matter, may matter on some projects, or that a work permit does as well are not a demand. On 4,151
+real postings it reads 108, all correct on reading them, and misses 2; 43 of them name no clearance. The feed
+(`feed_index.route_mask` and `dashboard.eligibility_route_sql`, one rule in two places) shows a `resident` role only to
+people with a lasting status in its country (as for a clearance), and a `citizen` role only to citizens; "I can work here"
+keeps both. Stored rows are read weekly by `retag_jobs.py --clearance`.
+
 A clearance that is only welcome ("Secret clearance preferred", "a plus", "nice to have") is not asked for either
 (`inference.CLEARANCE_OPTIONAL_RE`).
 

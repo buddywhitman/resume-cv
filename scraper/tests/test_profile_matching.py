@@ -276,7 +276,7 @@ class TestRetagNeverDowngrades(unittest.TestCase):
 
     RICH = {
         "industry_domain": "life_sciences", "role_type": "senior", "yoe_min": 8,
-        "education_req": "masters", "clearance_req": "secret",
+        "education_req": "masters", "clearance_req": "secret", "citizenship_req": "citizen",
         "employment_type": "contract", "work_arrangement": "remote",
         "visa_supported": True, "tech_stack": ["python"], "relocation_supported": True,
     }
@@ -286,7 +286,7 @@ class TestRetagNeverDowngrades(unittest.TestCase):
         v = retag_jobs.classify(title, "Remote", "https://example.com/jobs/1",
                                 existing, **kw)
         keys = ["industry_domain", "role_type", "yoe_min", "grad_year", "tech_stack",
-                "education_req", "clearance_req", "employment_type", "certifications",
+                "education_req", "clearance_req", "citizenship_req", "employment_type", "certifications",
                 "location_scope", "work_arrangement", "visa_supported",
                 "relocation_supported", "category_path", "seniority_label",
                 "leadership", "org_type", "is_campus", "grad_years"]
@@ -320,6 +320,7 @@ class TestRetagNeverDowngrades(unittest.TestCase):
         got = self._retag("Specialist", self.RICH)
         self.assertEqual(got["education_req"], "masters")
         self.assertEqual(got["clearance_req"], "secret")
+        self.assertEqual(got["citizenship_req"], "citizen")
         self.assertEqual(got["employment_type"], "contract")
         self.assertEqual(got["work_arrangement"], "remote")
         self.assertIs(got["visa_supported"], True)

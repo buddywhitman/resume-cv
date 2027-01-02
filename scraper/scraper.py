@@ -1744,6 +1744,7 @@ class JobPosting:
     tech_stack: list[str] = field(default_factory=list)
     education_req: str = "high_school"
     clearance_req: str = "none"
+    citizenship_req: str = "none"      # citizen | resident | none
     employment_type: str = "full-time"
     certifications: list[str] = field(default_factory=list)
     location_scope: str = "unspecified"
@@ -1901,7 +1902,7 @@ class JobPosting:
             self.grad_year = tags["grad_year"]
         if tags.get("tech_stack"):
             self.tech_stack = tags["tech_stack"]
-        for fld in ("education_req", "clearance_req", "employment_type"):
+        for fld in ("education_req", "clearance_req", "citizenship_req", "employment_type"):
             if tags.get(fld):
                 setattr(self, fld, tags[fld])
         if tags.get("certifications"):
@@ -1994,7 +1995,7 @@ class JobPosting:
                 role_type=self.role_type, org_type=self.org_type, company=self.company,
                 employment_type=self.employment_type,
                 work_arrangement="" if wa_inferred else self.work_arrangement,
-                hires_globally=self.hires_globally, clearance_req=self.clearance_req)
+                hires_globally=self.hires_globally, clearance_req=self.clearance_req, citizenship_req=self.citizenship_req)
             inferred = []
             if wa_inferred:
                 inferred.append("work_arrangement")
@@ -2336,7 +2337,7 @@ class DB:
             with self.conn.cursor() as cur:
                 query = """
                     INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, hires_globally, requires_local_residence, is_aggregator, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, location_scopes)
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, citizenship_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, hires_globally, requires_local_residence, is_aggregator, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, location_scopes)
                     VALUES %s
                     ON CONFLICT (fingerprint) DO UPDATE SET
                         last_seen_at = NOW(), is_active = TRUE, closed_at = NULL, closed_reason = NULL,
@@ -2416,6 +2417,7 @@ class DB:
                         j.tech_stack,
                         j.education_req,
                         j.clearance_req,
+                        j.citizenship_req,
                         j.employment_type,
                         # `certifications` is a jsonb column (unlike tech_stack, which is
                         # text[]), and psycopg2 adapts a bare Python list to text[] - so a

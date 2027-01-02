@@ -64,6 +64,25 @@ class Clearance(unittest.TestCase):
         self.assertEqual(tag("Engineer", "No security clearance required.")["clearance_req"], "none")
         self.assertEqual(tag("Nurse", "Experience with SCI patients.")["clearance_req"], "none")
 
+    def test_who_may_hold_the_job(self):
+        for text, want in (
+                ("Must be a U.S. citizen.", "citizen"),
+                ("This role will support FedRAMP customers, which requires U.S. citizenship.", "citizen"),
+                ("Minimum requirements\nUS Citizen\nBS in engineering", "citizen"),
+                ("Only Singaporeans need apply.", "citizen"),
+                ("Must be a U.S. person (citizen or lawful permanent resident).", "resident"),
+                ("US Citizen or Permanent Resident", "resident"),
+                ("U.S. person status is required to access controlled data.", "resident"),
+                ("Additional requirements: There is no citizenship requirement.", "none"),
+                ("U.S. citizenship may be required for certain government engagements.", "none"),
+                ("US citizenship (if required for program access).", "none"),
+                ("Work with citizen developers across teams.", "none"),
+                ("We hire without regard to race, citizenship or national origin.", "none"),
+                ("You must be a US citizen or hold a valid work visa.", "none"),
+                ("Are you a U.S. citizen?", "none"),
+                ("Build web apps.", "none")):
+            self.assertEqual(tag("Engineer", text)["citizenship_req"], want, text)
+
 
 class ExplicitVisa(unittest.TestCase):
     def test_refusals(self):

@@ -33,7 +33,7 @@ def _row(i, title, cat, loc, scope, rt="mid", emp="full_time", arr="", org="", y
     return (i, company or f"Co{i}", title.lower(), loc.lower(), (url or f"https://boards.greenhouse.io/c{i}/{i}").lower(),
             agg, int(NOW - DAY), int(NOW - posted_days * DAY), posted, rt, emp, edu, yoe, list(inferred),
             scope, scopes if scopes is not None else ([scope] if scope else None), arr, visa, vlik, rloc,
-            hglob, cat, org, unpaid, list(skills), "tech", pay, cleared)
+            hglob, cat, org, unpaid, list(skills), "tech", pay, fi.CLEARED if cleared else 0)
 
 
 class _Cur:
