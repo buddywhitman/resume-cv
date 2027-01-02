@@ -191,6 +191,49 @@ class TestFeedThreshold(unittest.TestCase):
             inference.SPONSOR_FEED_THRESHOLD)
 
 
+class OfficialShortageLists(unittest.TestCase):
+    def odds(self, scope, category, **kw):
+        return inference.sponsorship_likelihood(None, scope, "", category_path=category, **kw)
+
+    def test_every_field_named_exists(self):
+        import taxonomy
+        for scope, lists in inference.SHORTAGE_OCCUPATIONS.items():
+            self.assertIn(scope, taxonomy.SCOPE_TO_COUNTRY)
+            for path in lists[0] + lists[1]:
+                self.assertIn(path, taxonomy.CATEGORY_INDEX, scope)
+
+    def test_listed_jobs_say_why(self):
+        for scope, category in (("de", "healthcare/nursing/icu"), ("de", "engineering/software/backend"), ("ie", "engineering/infra/cloud"),
+                                ("au", "trades/electrical_trade/electricians"), ("ca", "healthcare/nursing/care_assistant"),
+                                ("ca", "engineering/core_eng/civil")):
+            odds, basis = self.odds(scope, category)
+            self.assertEqual(basis, "shortage_occupation", (scope, category))
+            self.assertGreaterEqual(odds, 0.75)
+
+    def test_jobs_not_on_the_list_keep_the_countrys_estimate(self):
+        for scope, category in (("ca", "engineering/software/backend"), ("ie", "healthcare/physician/dental"), ("de", "business/sales/ae"),
+                                ("de", "healthcare/nursing/care_assistant"), ("nl", "healthcare/nursing/icu"), ("de", "")):
+            self.assertEqual(self.odds(scope, category), inference.sponsorship_likelihood(None, scope), (scope, category))
+
+    def test_a_guess_is_never_certain(self):
+        for scope in inference.COUNTRY_SPONSOR_PRIOR:
+            odds, _ = inference.sponsorship_likelihood(None, scope, "Principal Security Engineer, relocation assistance",
+                                                       org_type="startup", category_path="engineering/security")
+            self.assertLessEqual(odds, 0.95, scope)
+        self.assertEqual(inference.sponsorship_likelihood(True, "de")[0], 1.0)
+
+    def test_what_still_outranks_it(self):
+        nurse = "healthcare/nursing/icu"
+        self.assertEqual(inference.sponsorship_likelihood(False, "de", "", category_path=nurse), (0.0, "explicit_no"))
+        self.assertEqual(self.odds("de", nurse, citizenship_req="citizen"), (0.0, "blocked"))
+        # The shortage list must not lift a multinational that hires at home into the sponsored feed.
+        odds, basis = self.odds("de", "engineering/software/backend", company="Accenture")
+        self.assertEqual(basis, "mnc_local_hiring")
+        self.assertLess(odds, inference.SPONSOR_FEED_THRESHOLD)
+        junior = self.odds("de", nurse, role_type="junior")[0]
+        self.assertTrue(inference.SPONSOR_FEED_THRESHOLD < junior < 0.75, junior)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 

@@ -1997,7 +1997,8 @@ class JobPosting:
                 role_type=self.role_type, org_type=self.org_type, company=self.company,
                 employment_type=self.employment_type,
                 work_arrangement="" if wa_inferred else self.work_arrangement,
-                hires_globally=self.hires_globally, clearance_req=self.clearance_req, citizenship_req=self.citizenship_req)
+                hires_globally=self.hires_globally, clearance_req=self.clearance_req, citizenship_req=self.citizenship_req,
+                category_path=self.category_path)
             inferred = []
             if wa_inferred:
                 inferred.append("work_arrangement")

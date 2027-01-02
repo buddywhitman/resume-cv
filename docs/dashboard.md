@@ -1341,8 +1341,11 @@ and `update_my_profile` / `POST /v1/me/profile`. It is not an onboarding questio
 category out from the title; a client's own category is ignored. A save without the key keeps what is stored, `[]` empties it.
 
 It only orders. `feed_index` adds up to 6 points for a role in a field they worked in (3 under a year or with no dates; a
-top-level category such as `engineering` earns nothing) and 2 for a former employer, and only where the role is already in the
-fields they asked for. Together that is no more than one matched skill. The card's asks list says why: "You have worked as ..."
+top-level category such as `engineering` earns nothing), half as much for work next to it (a security architect's years count for
+the rest of security), and 2 more when such a role is at a former employer. A former employer alone earns nothing, and a role is
+lifted only where it is already in the fields they asked for. Together that is no more than one matched skill. Eight profiles on
+4,151 real roles (2 January 2027): no role entered or left any feed, and nothing moved for people with no history or one in
+another field. The card's asks list says why: "You have worked as ..."
 or "You have worked at ...", in the person's own words.
 
 The browser leaves the history out of `/api/jobs` (`feedUrl`), because addresses are logged; `with_work_history` reads it from

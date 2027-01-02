@@ -6067,6 +6067,7 @@ var VISA_BASIS = {
   relocation: "The posting offers relocation or visa support.",
   hub: "In a market where a work visa is the normal route for professional hires.",
   scarce_skill: "A specialism employers routinely hire abroad for.",
+  shortage_occupation: "On this country's official list of jobs it is short of workers for.",
   country_prior: "Typical for this country - the posting does not say either way.",
   local_only: "Asks for existing right to work.",
   blocked: "Requires clearance or citizenship."

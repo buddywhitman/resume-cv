@@ -204,7 +204,12 @@ def field_points(rows) -> dict[str, int]:
         cat = r.get("category") if isinstance(r, dict) else ""
         if isinstance(cat, str) and "/" in cat:
             months[cat] = months.get(cat, 0) + _months(r)
-    return {c: CATEGORY_POINTS if m >= FULL_MONTHS else CATEGORY_POINTS // 2 for c, m in months.items()}
+    out = {c: CATEGORY_POINTS if m >= FULL_MONTHS else CATEGORY_POINTS // 2 for c, m in months.items()}
+    # Work next to it counts half: a security architect's years count for the rest of security, an intensive care nurse's for nursing.
+    for c, p in list(out.items()):
+        near = "/".join(c.split("/")[:2])
+        out[near] = max(out.get(near, 0), p // 2)
+    return out
 
 
 def employers(rows) -> set[str]:
@@ -218,18 +223,24 @@ def points(rows, category: str, company: str) -> int:
     if not rows:
         return 0
     got = max((p for c, p in field_points(rows).items() if category == c or (category or "").startswith(c + "/")), default=0)
-    return got + (EMPLOYER_POINTS if company and norm_company(company) in employers(rows) else 0)
+    # A past employer alone is no reason: someone who left it does not want its sales jobs for having written its software.
+    return got + (EMPLOYER_POINTS if got and company and norm_company(company) in employers(rows) else 0)
 
 
 def worked_here(rows, category: str, company: str) -> dict | None:
     """Why a card was lifted, repeating only what the history says: {"at": employer} or {"as": title}."""
     rows = [r for r in (rows if isinstance(rows, list) and ENABLED else []) if isinstance(r, dict)]
+    if not points(rows, category, company):             # not lifted, so there is nothing to explain
+        return None
     here = norm_company(company) if company else ""
     for r in rows:
         if here and r.get("employer") and norm_company(str(r["employer"])) == here:
             return {"at": r["employer"]}
-    for r in rows:
-        cat = r.get("category") or ""
-        if "/" in cat and (category == cat or (category or "").startswith(cat + "/")):
-            return {"as": r["title"]}
+    depth = len((category or "").split("/"))
+    for n in range(depth, 1, -1):                       # the closest work they have done: the same job before the one next to it
+        near = "/".join(category.split("/")[:n])
+        for r in rows:
+            cat = r.get("category") or ""
+            if "/" in cat and (cat == near or (n == 2 and cat.startswith(near + "/"))):
+                return {"as": r["title"]}
     return None

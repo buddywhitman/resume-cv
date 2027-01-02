@@ -101,7 +101,7 @@ class WhatTheTextSays(unittest.TestCase):
                     "San Francisco, CA | 5 days / week in-office", "Location: Culver City (onsite).", "On-site presence required",
                     "be in our new downtown Nashville, TN office five days a week", "Work is performed in a warehouse environment",
                     "This is a hospital-based role"),
-        "hybrid": ("Workplace type: Hybrid", "#LI-Hybrid", "You may work from home up to two days a week", "on average one day of remote work per week",
+        "hybrid": ("Workplace type: Hybrid", "#LI-Hybrid", "#LI - hybrid #REQ5", "This role is hybrid. You will live near the office.", "You may work from home up to two days a week", "on average one day of remote work per week",
                    "work from home 2 days per week", "2 jours de télétravail par semaine", "zwei Tage Homeoffice pro Woche",
                    "we ask for three days a week in our London office", "required to be in office 4 days/week (Mon-Thurs)",
                    "You will work on-site at Fort Carson, Colorado, three days per week", "up to 40 % remote", "a hybrid remote role"),

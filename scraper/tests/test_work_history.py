@@ -119,6 +119,22 @@ class Ordering(unittest.TestCase):
         self.assertEqual(wh.points(self.HISTORY, "sales", "Other"), 0)
         self.assertLessEqual(wh.CATEGORY_POINTS + wh.EMPLOYER_POINTS, 8)        # one matched skill (feed_index)
 
+    def test_work_next_to_it_counts_half_and_an_employer_alone_counts_nothing(self):
+        icu = wh.clean([{"title": "ICU Registered Nurse", "employer": "City Hospital", "start": "2019-01", "end": "2024-01"}])
+        self.assertEqual(icu[0]["category"], "healthcare/nursing/icu")
+        self.assertEqual(wh.points(icu, "healthcare/nursing/icu", ""), wh.CATEGORY_POINTS)
+        for near in ("healthcare/nursing", "healthcare/nursing/midwifery"):
+            self.assertEqual(wh.points(icu, near, ""), wh.CATEGORY_POINTS // 2, near)
+            self.assertEqual(wh.worked_here(icu, near, ""), {"as": "ICU Registered Nurse"})
+        self.assertEqual(wh.points(icu, "healthcare/physician", ""), 0)
+        # They left City Hospital: its finance jobs are not for them, and the card does not claim a reason.
+        self.assertEqual(wh.points(icu, "finance/accounting", "City Hospital"), 0)
+        self.assertIsNone(wh.worked_here(icu, "finance/accounting", "City Hospital"))
+
+    def test_the_closest_work_is_the_one_named(self):
+        both = wh.clean([{"title": "ICU Registered Nurse", "start": "2022-01"}, {"title": "Midwife", "start": "2015-01", "end": "2021-12"}])
+        self.assertEqual(wh.worked_here(both, "healthcare/nursing/midwifery", ""), {"as": "Midwife"})
+
     def test_a_summer_counts_for_less_than_a_year(self):
         summer = wh.clean([{"title": "Registered Nurse", "start": "2024-05", "end": "2024-07"}])
         self.assertLess(wh.points(summer, "healthcare/nursing", ""), wh.points(self.HISTORY, "healthcare/nursing", ""))

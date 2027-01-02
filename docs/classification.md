@@ -200,6 +200,14 @@ to anybody, so none of them counts. `inference.sponsorship_likelihood` takes tha
 means 0, "requires clearance or citizenship". It used to look for a few phrases of its own and gave roles asking for
 DOE Q, SC or DV a small chance.
 
+**Official shortage lists** (`inference.SHORTAGE_OCCUPATIONS`, January 2027). Germany (EU Blue Card list), Ireland (Critical
+Skills Occupations List), Australia (Core Skills Occupation List) and Canada (Express Entry occupation categories) publish
+the jobs they are short of. A silent posting in a listed field gets an estimate of at least 0.80 with the basis
+`shortage_occupation`, and the tooltip says why. The table holds fields of our tree, only where the whole field is on the
+list, with its sources and the day they were read; the lists change about once a year, so read them again each January.
+The Netherlands has no such list (its route goes by salary). Stored rows follow weekly (`retag_jobs.py --shortage`). An
+estimate stops at 0.95: 1.0 means the posting said so.
+
 **Who may hold the job** (`classify_citizenship`, column `citizenship_req`, January 2027). `citizen`: nationals only.
 `resident`: citizens and permanent residents, which US export rules call a "U.S. person". `none`: not stated. A work visa is
 enough for neither, and many such roles (FedRAMP support, export-controlled data) name no clearance. Sentences that say
