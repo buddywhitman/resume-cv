@@ -208,5 +208,27 @@ class LinksLeadToTheEmployer(unittest.TestCase):
         jobs, _ = read("phenom", no_apply)
         self.assertEqual({j.url for j in jobs}, {f"https://careers.acme.com/global/en/job/{i}" for i in range(3)})
 
+
+class AJibeRoleOpensOnItsOwnEmployersSite(unittest.TestCase):
+    """The fallback link was written for the first employer on Jibe and sent every other one's applicants to Atlassian."""
+    def test_a_role_without_a_link_gets_the_boards_own(self):
+        import asyncio
+        import scraper as S
+
+        class Page:
+            status_code = 200
+            def __init__(self, jobs): self.jobs = jobs
+            def raise_for_status(self): pass
+            def json(self): return {"jobs": self.jobs}
+
+        class Client:
+            async def get(self, url, params=None, **kw):
+                role = {"title": "Software Engineer", "slug": "77", "city": "Pune", "country": "India", "description": "Build."}
+                return Page([{"data": role}] if params["page"] == 1 else [])
+        out = asyncio.run(S.JibeScraper(Client()).scrape(
+            {"id": "acme", "name": "Acme", "scrape_url": "https://careers.acme.test/api/jobs", "relax_location": True}))
+        self.assertEqual([j.url for j in out], ["https://careers.acme.test/jobs/77"])
+
+
 if __name__ == "__main__":
     unittest.main()

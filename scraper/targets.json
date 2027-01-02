@@ -50,7 +50,7 @@
   {
     "id": "abb",
     "timeout_seconds": 900,
-    "name": "Abb",
+    "name": "ABB",
     "tier": 2,
     "track": [
       "hardware"
@@ -768,7 +768,7 @@
   },
   {
     "id": "akamai_india",
-    "name": "Akamai India",
+    "name": "Akamai",
     "tier": 3,
     "track": [
       "infra",
@@ -1313,7 +1313,7 @@
   },
   {
     "id": "amex",
-    "name": "Amex",
+    "name": "American Express",
     "tier": 2,
     "track": [
       "finance"
@@ -1566,7 +1566,7 @@
   },
   {
     "id": "anz",
-    "name": "Anz",
+    "name": "ANZ",
     "tier": 2,
     "track": [
       "finance"
@@ -1729,7 +1729,7 @@
   },
   {
     "id": "applovin",
-    "name": "Applovin",
+    "name": "AppLovin",
     "tier": 2,
     "track": [
       "software"
@@ -1949,7 +1949,7 @@
   {
     "id": "arista",
     "name": "Arista Networks",
-    "tier": 2,
+    "tier": 1,
     "track": [
       "software",
       "embedded",
@@ -1963,20 +1963,6 @@
       "Bengaluru"
     ],
     "notes": "Network OS EOS in C++. Low-level protocol stack work fits your profile. Filter Bengaluru + intern/engineer."
-  },
-  {
-    "id": "arista-networks",
-    "name": "Arista Networks",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
-    "careers_url": "https://www.arista-networks.com/careers",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/aristanetworks/postings",
-    "scrape_method": "smartrecruiters_api",
-    "region": "us_tech_and_defense",
-    "repaired_from": "playwright_html"
   },
   {
     "id": "ark",
@@ -2044,7 +2030,7 @@
   },
   {
     "id": "arm_india",
-    "name": "Arm India",
+    "name": "Arm",
     "tier": 2,
     "track": [
       "embedded",
@@ -2153,7 +2139,7 @@
     "id": "asml",
     "unresolvable": true,
     "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
-    "name": "Asml",
+    "name": "ASML",
     "tier": 2,
     "track": [
       "embedded",
@@ -2355,7 +2341,7 @@
   },
   {
     "id": "asus",
-    "name": "Asus",
+    "name": "ASUS",
     "tier": 2,
     "track": [
       "hardware"
@@ -2775,7 +2761,7 @@
   {
     "id": "bae",
     "timeout_seconds": 900,
-    "name": "Bae",
+    "name": "BAE Systems",
     "tier": 2,
     "track": [
       "embedded"
@@ -3003,7 +2989,7 @@
   },
   {
     "id": "barc",
-    "name": "Barc",
+    "name": "BARC",
     "tier": 2,
     "track": [
       "research-govt"
@@ -3094,7 +3080,7 @@
   },
   {
     "id": "bcg",
-    "name": "Bcg",
+    "name": "BCG",
     "tier": 2,
     "track": [
       "finance"
@@ -3107,7 +3093,7 @@
   },
   {
     "id": "bdl",
-    "name": "Bdl",
+    "name": "BDL",
     "tier": 2,
     "track": [
       "software"
@@ -3194,7 +3180,7 @@
   },
   {
     "id": "bel",
-    "name": "Bel",
+    "name": "BEL",
     "tier": 2,
     "track": [
       "research-govt",
@@ -3328,7 +3314,7 @@
   },
   {
     "id": "bhel",
-    "name": "Bhel",
+    "name": "BHEL",
     "tier": 2,
     "track": [
       "research-govt"
@@ -3532,7 +3518,7 @@
   },
   {
     "id": "bitgo",
-    "name": "Bitgo",
+    "name": "BitGo",
     "tier": 2,
     "track": [
       "software"
@@ -3630,7 +3616,7 @@
   },
   {
     "id": "blackrock",
-    "name": "Blackrock",
+    "name": "BlackRock",
     "tier": 2,
     "track": [
       "finance"
@@ -3706,10 +3692,12 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://blizzard.com/careers",
-    "scrape_url": "https://blizzard.com/careers",
-    "scrape_method": "eightfold_api"
+    "ats": "phenom",
+    "careers_url": "https://careers.blizzard.com/global/en/search-results",
+    "scrape_url": "https://careers.blizzard.com/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "BLENGLOBAL",
+    "repaired_from": "eightfold_api"
   },
   {
     "id": "block",
@@ -3818,7 +3806,7 @@
   },
   {
     "id": "bmw",
-    "name": "Bmw",
+    "name": "BMW",
     "tier": 2,
     "track": [
       "embedded"
@@ -3843,7 +3831,7 @@
   },
   {
     "id": "bny",
-    "name": "Bny",
+    "name": "BNY",
     "tier": 2,
     "track": [
       "finance"
@@ -4000,7 +3988,7 @@
   {
     "id": "bosch_india",
     "timeout_seconds": 900,
-    "name": "Bosch India (RBEI)",
+    "name": "Bosch",
     "tier": 2,
     "track": [
       "embedded"
@@ -4199,26 +4187,12 @@
     "ats": "workday",
     "careers_url": "https://broadcom.wd1.myworkdayjobs.com/External_Career",
     "scrape_url": "https://broadcom.wd1.myworkdayjobs.com/wday/cxs/broadcom/External_Career/jobs",
-    "scrape_method": "workday_api"
-  },
-  {
-    "id": "broadcom_india",
-    "name": "Broadcom India",
-    "tier": 2,
-    "track": [
-      "embedded",
-      "systems"
-    ],
-    "ats": "workday",
-    "careers_url": "https://broadcom.wd1.myworkdayjobs.com/External_Career",
-    "scrape_url": "https://broadcom.wd1.myworkdayjobs.com/wday/cxs/broadcom/External_Career/jobs",
     "scrape_method": "workday_api",
     "india_offices": [
       "Bengaluru",
-      "Pune",
-      "Hyderabad"
-    ],
-    "notes": "Network ASICs, SoC SW, WiFi firmware. Filter India + intern + software/firmware."
+      "Hyderabad",
+      "Pune"
+    ]
   },
   {
     "id": "broadridge",
@@ -4433,7 +4407,7 @@
     "id": "bytedance",
     "unresolvable": true,
     "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
-    "name": "Bytedance",
+    "name": "ByteDance",
     "tier": 2,
     "track": [
       "ai",
@@ -4461,7 +4435,7 @@
   {
     "id": "caci",
     "timeout_seconds": 900,
-    "name": "Caci",
+    "name": "CACI",
     "tier": 2,
     "track": [
       "software"
@@ -4509,26 +4483,12 @@
     "ats": "workday",
     "careers_url": "https://www.cadence.com/en_US/home/company/careers.html",
     "scrape_url": "https://cadence.wd1.myworkdayjobs.com/wday/cxs/cadence/External_Careers/jobs",
-    "scrape_method": "workday_api"
-  },
-  {
-    "id": "cadence_india",
-    "name": "Cadence Design Systems India",
-    "tier": 2,
-    "track": [
-      "embedded",
-      "systems"
-    ],
-    "ats": "workday",
-    "careers_url": "https://cadence.wd1.myworkdayjobs.com/en-US/External_Careers",
-    "scrape_url": "https://cadence.wd1.myworkdayjobs.com/wday/cxs/cadence/External_Careers/jobs",
     "scrape_method": "workday_api",
     "india_offices": [
       "Bengaluru",
-      "Pune",
-      "Hyderabad"
-    ],
-    "notes": "EDA tools, Tensilica DSP, Palladium emulation. Your RTL/verification background (CoreEL) is relevant."
+      "Hyderabad",
+      "Pune"
+    ]
   },
   {
     "id": "caidp",
@@ -5003,7 +4963,7 @@
   },
   {
     "id": "cdac",
-    "name": "Cdac",
+    "name": "C-DAC",
     "tier": 2,
     "track": [
       "research-govt"
@@ -5170,7 +5130,7 @@
   },
   {
     "id": "cern",
-    "name": "Cern",
+    "name": "CERN",
     "tier": 2,
     "track": [
       "research-govt"
@@ -5586,25 +5546,10 @@
     "ref_num": "CISCISGLOBAL",
     "careers_url": "https://careers.cisco.com/global/en/search-results",
     "scrape_url": "https://careers.cisco.com/widgets",
-    "scrape_method": "phenom_api"
-  },
-  {
-    "id": "cisco_silicon_one",
-    "name": "Cisco (Silicon One)",
-    "tier": 2,
-    "track": [
-      "systems",
-      "embedded"
-    ],
-    "ats": "phenom",
-    "ref_num": "CISCISGLOBAL",
-    "careers_url": "https://careers.cisco.com/global/en/search-results",
-    "scrape_url": "https://careers.cisco.com/widgets",
     "scrape_method": "phenom_api",
     "india_offices": [
       "Bengaluru"
-    ],
-    "notes": "Silicon One custom ASIC SW layer. RTL + embedded background is a fit. Filter India + software + silicon/hardware."
+    ]
   },
   {
     "id": "citadel",
@@ -5794,19 +5739,6 @@
     "repaired_from": "playwright_html"
   },
   {
-    "id": "cliffordchance",
-    "name": "Clifford Chance",
-    "tier": 1,
-    "track": [
-      "law_policy"
-    ],
-    "ats": "custom",
-    "careers_url": "https://www.cliffordchance.com/careers",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/cliffordchance/postings",
-    "scrape_method": "smartrecruiters_api",
-    "repaired_from": "playwright_html"
-  },
-  {
     "id": "clorox",
     "name": "Clorox",
     "tier": 1,
@@ -5887,7 +5819,7 @@
   },
   {
     "id": "cmu",
-    "name": "Cmu",
+    "name": "Carnegie Mellon University",
     "tier": 2,
     "track": [
       "research-govt"
@@ -6042,33 +5974,18 @@
     "region": "us_tech_and_defense"
   },
   {
-    "id": "cohesity",
-    "name": "Cohesity India",
-    "tier": 2,
-    "track": [
-      "software",
-      "infra",
-      "systems"
-    ],
-    "ats": "custom_cohesity",
-    "careers_url": "https://www.cohesity.com/careers/open-positions/",
-    "scrape_url": "https://www.cohesity.com/bin/cohesity/open-positions/",
-    "scrape_method": "cohesity_api",
-    "india_offices": [
-      "Bengaluru",
-      "Pune"
-    ],
-    "notes": "Distributed storage, data management. Bengaluru R&D. Filter India + intern."
-  },
-  {
     "id": "cohesity-cohesity-careers",
-    "name": "Cohesity India",
+    "name": "Cohesity",
     "scrape_method": "workday_api",
     "scrape_url": "https://cohesity.wd5.myworkdayjobs.com/wday/cxs/cohesity/Cohesity_Careers/jobs",
     "careers_url": "https://cohesity.wd5.myworkdayjobs.com/en-US/Cohesity_Careers",
-    "tier": 3,
+    "tier": 2,
     "track": "general",
-    "discovered_from": "ingested_job_urls"
+    "discovered_from": "ingested_job_urls",
+    "india_offices": [
+      "Bengaluru",
+      "Pune"
+    ]
   },
   {
     "id": "cohu",
@@ -6352,20 +6269,6 @@
     "repaired_from": "playwright_html"
   },
   {
-    "id": "continental-india",
-    "name": "Continental India",
-    "tier": 2,
-    "track": [
-      "embedded"
-    ],
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/continentalindia",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/continental/postings",
-    "scrape_method": "smartrecruiters_api",
-    "smartrecruiters_id": "continental",
-    "repaired_from": "smartrecruiters_api"
-  },
-  {
     "id": "coopercompanies",
     "name": "CooperCompanies",
     "tier": 1,
@@ -6574,18 +6477,6 @@
     "region": "france_benelux"
   },
   {
-    "id": "credit-karma",
-    "name": "Credit Karma",
-    "tier": 2,
-    "track": [
-      "software"
-    ],
-    "ats": "talentbrew",
-    "careers_url": "https://jobs.intuit.com/",
-    "scrape_url": "https://jobs.intuit.com/search-jobs/results?SearchResultsModuleName=Search+Results",
-    "scrape_method": "talentbrew_api"
-  },
-  {
     "id": "credit-suisse",
     "name": "Credit Suisse",
     "tier": 2,
@@ -6688,24 +6579,11 @@
     "scrape_url": "https://crowdstrike.wd5.myworkdayjobs.com/wday/cxs/crowdstrike/crowdstrikecareers/jobs",
     "scrape_method": "workday_api",
     "market": "us",
-    "repaired_from": "playwright_html"
-  },
-  {
-    "id": "crowdstrike_india",
-    "name": "CrowdStrike India",
-    "tier": 2,
-    "track": [
-      "systems"
-    ],
-    "ats": "workday",
-    "careers_url": "https://www.crowdstrike.com/en-us/careers/",
-    "scrape_url": "https://crowdstrike.wd5.myworkdayjobs.com/wday/cxs/crowdstrike/crowdstrikecareers/jobs",
-    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html",
     "india_offices": [
       "Bengaluru",
       "Pune"
-    ],
-    "notes": "Kernel-level endpoint security. C++ + OS internals. Filter India + intern + software/kernel/platform."
+    ]
   },
   {
     "id": "crucial",
@@ -6777,7 +6655,7 @@
   },
   {
     "id": "csir",
-    "name": "Csir",
+    "name": "CSIR",
     "tier": 2,
     "track": [
       "research-govt"
@@ -7556,7 +7434,7 @@
   {
     "id": "dhl",
     "timeout_seconds": 900,
-    "name": "Dhl",
+    "name": "DHL",
     "tier": 2,
     "track": [
       "ai"
@@ -7849,7 +7727,7 @@
   },
   {
     "id": "doordash",
-    "name": "Doordash",
+    "name": "DoorDash",
     "tier": 2,
     "track": [
       "software"
@@ -7964,7 +7842,7 @@
   },
   {
     "id": "drdo",
-    "name": "Drdo",
+    "name": "DRDO",
     "tier": 2,
     "track": [
       "research-govt",
@@ -8052,7 +7930,7 @@
   },
   {
     "id": "drw",
-    "name": "Drw",
+    "name": "DRW",
     "tier": 2,
     "track": [
       "finance"
@@ -8106,7 +7984,7 @@
   },
   {
     "id": "dtcc",
-    "name": "Dtcc",
+    "name": "DTCC",
     "tier": 2,
     "track": [
       "software"
@@ -8241,7 +8119,7 @@
   },
   {
     "id": "ea",
-    "name": "Ea",
+    "name": "Electronic Arts",
     "tier": 2,
     "track": [
       "software"
@@ -8772,7 +8650,7 @@
   },
   {
     "id": "epfl",
-    "name": "Epfl",
+    "name": "EPFL",
     "tier": 2,
     "track": [
       "research-govt"
@@ -8899,7 +8777,7 @@
   {
     "id": "ericsson_india",
     "timeout_seconds": 900,
-    "name": "Ericsson India",
+    "name": "Ericsson",
     "tier": 2,
     "track": [
       "embedded",
@@ -9032,7 +8910,7 @@
   },
   {
     "id": "etas",
-    "name": "Etas",
+    "name": "ETAS",
     "tier": 2,
     "track": [
       "embedded"
@@ -9060,7 +8938,7 @@
   },
   {
     "id": "eth",
-    "name": "Eth",
+    "name": "ETH Zurich",
     "tier": 2,
     "track": [
       "research-govt"
@@ -9290,7 +9168,7 @@
   {
     "id": "ey",
     "timeout_seconds": 900,
-    "name": "Ey",
+    "name": "EY",
     "tier": 2,
     "track": [
       "finance"
@@ -9922,7 +9800,7 @@
   {
     "id": "freshworks",
     "name": "Freshworks",
-    "tier": 2,
+    "tier": 1,
     "track": [
       "software"
     ],
@@ -9931,20 +9809,6 @@
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/freshworks/postings",
     "scrape_method": "smartrecruiters_api",
     "lever_slug": "freshworks",
-    "repaired_from": "playwright_html"
-  },
-  {
-    "id": "freshworks-india",
-    "name": "Freshworks India",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
-    "careers_url": "https://www.freshworksindia.com/careers",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/freshworks/postings",
-    "scrape_method": "smartrecruiters_api",
-    "region": "india_conglomerates_nifty",
     "repaired_from": "playwright_html"
   },
   {
@@ -10164,7 +10028,7 @@
   },
   {
     "id": "ge",
-    "name": "Ge",
+    "name": "GE Aerospace",
     "tier": 2,
     "track": [
       "hardware"
@@ -10177,7 +10041,7 @@
   },
   {
     "id": "ge_aerospace_india",
-    "name": "GE Aerospace India",
+    "name": "GE Aerospace",
     "tier": 2,
     "track": [
       "embedded"
@@ -10324,7 +10188,7 @@
   },
   {
     "id": "genpt-careers",
-    "name": "GPC",
+    "name": "Genuine Parts Company",
     "scrape_method": "workday_api",
     "scrape_url": "https://genpt.wd1.myworkdayjobs.com/wday/cxs/genpt/careers/jobs",
     "careers_url": "https://genpt.wd1.myworkdayjobs.com/en-US/careers",
@@ -10445,7 +10309,7 @@
   },
   {
     "id": "github",
-    "name": "Github",
+    "name": "GitHub",
     "tier": 2,
     "track": [
       "software"
@@ -10510,7 +10374,7 @@
   },
   {
     "id": "glmx",
-    "name": "Glmx",
+    "name": "GLMX",
     "tier": 2,
     "track": [
       "finance"
@@ -10887,7 +10751,7 @@
   },
   {
     "id": "gs",
-    "name": "Gs",
+    "name": "Goldman Sachs",
     "tier": 2,
     "track": [
       "finance"
@@ -11003,7 +10867,7 @@
   },
   {
     "id": "hackerearth",
-    "name": "Hackerearth",
+    "name": "HackerEarth",
     "tier": 2,
     "track": [
       "platform"
@@ -11015,7 +10879,7 @@
   },
   {
     "id": "hackerrank",
-    "name": "Hackerrank",
+    "name": "HackerRank",
     "tier": 2,
     "track": [
       "platform"
@@ -11038,7 +10902,7 @@
   },
   {
     "id": "hal",
-    "name": "Hal",
+    "name": "HAL",
     "tier": 2,
     "track": [
       "research-govt",
@@ -11840,7 +11704,7 @@
   },
   {
     "id": "hp",
-    "name": "Hp",
+    "name": "HP",
     "tier": 2,
     "track": [
       "hardware"
@@ -11958,7 +11822,7 @@
   },
   {
     "id": "hubspot",
-    "name": "Hubspot",
+    "name": "HubSpot",
     "tier": 2,
     "track": [
       "software"
@@ -12108,7 +11972,7 @@
   },
   {
     "id": "ibm",
-    "name": "Ibm",
+    "name": "IBM",
     "tier": 2,
     "track": [
       "software"
@@ -12318,7 +12182,7 @@
   },
   {
     "id": "igel",
-    "name": "Igel",
+    "name": "IGEL",
     "tier": 2,
     "track": [
       "embedded"
@@ -12342,7 +12206,7 @@
   },
   {
     "id": "iisc",
-    "name": "Iisc",
+    "name": "IISc",
     "tier": 2,
     "track": [
       "research-govt"
@@ -12406,7 +12270,7 @@
   },
   {
     "id": "imc",
-    "name": "Imc",
+    "name": "IMC",
     "tier": 2,
     "track": [
       "finance",
@@ -12461,7 +12325,7 @@
   {
     "id": "infineon",
     "timeout_seconds": 900,
-    "name": "Infineon Technologies India",
+    "name": "Infineon Technologies",
     "tier": 2,
     "track": [
       "embedded",
@@ -12586,7 +12450,7 @@
   },
   {
     "id": "inmobi",
-    "name": "Inmobi",
+    "name": "InMobi",
     "tier": 2,
     "track": [
       "software"
@@ -12701,7 +12565,7 @@
   },
   {
     "id": "intel_india",
-    "name": "Intel India (AI SoC / Compiler)",
+    "name": "Intel",
     "tier": 2,
     "track": [
       "systems",
@@ -13029,7 +12893,7 @@
   },
   {
     "id": "isro",
-    "name": "Isro",
+    "name": "ISRO",
     "tier": 2,
     "track": [
       "research-govt"
@@ -13302,7 +13166,7 @@
   },
   {
     "id": "jll",
-    "name": "Jll",
+    "name": "JLL",
     "tier": 2,
     "track": [
       "finance",
@@ -13315,7 +13179,7 @@
   },
   {
     "id": "jlr",
-    "name": "Jlr",
+    "name": "JLR",
     "tier": 2,
     "track": [
       "embedded"
@@ -13412,7 +13276,7 @@
   },
   {
     "id": "jpl",
-    "name": "Jpl",
+    "name": "JPL",
     "tier": 2,
     "track": [
       "embedded",
@@ -13818,7 +13682,7 @@
   },
   {
     "id": "kiongroup-kion-scs",
-    "name": "Kion Group",
+    "name": "KION Group",
     "scrape_method": "workday_api",
     "scrape_url": "https://kiongroup.wd3.myworkdayjobs.com/wday/cxs/kiongroup/kion_scs/jobs",
     "careers_url": "https://kiongroup.wd3.myworkdayjobs.com/en-US/kion_scs",
@@ -13828,25 +13692,13 @@
   },
   {
     "id": "kiongroup-kiongroup",
-    "name": "Kion Group",
+    "name": "KION Group",
     "scrape_method": "workday_api",
     "scrape_url": "https://kiongroup.wd3.myworkdayjobs.com/wday/cxs/kiongroup/kiongroup/jobs",
     "careers_url": "https://kiongroup.wd3.myworkdayjobs.com/en-US/kiongroup",
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
-  },
-  {
-    "id": "kirkland",
-    "name": "Kirkland & Ellis",
-    "tier": 1,
-    "track": [
-      "law_policy"
-    ],
-    "ats": "custom",
-    "scrape_method": "playwright_html",
-    "careers_url": "https://www.kirkland.com/careers",
-    "scrape_url": "https://www.kirkland.com/careers"
   },
   {
     "id": "kirkland-ellis",
@@ -13900,7 +13752,7 @@
   },
   {
     "id": "kla",
-    "name": "Kla",
+    "name": "KLA",
     "tier": 2,
     "track": [
       "finance",
@@ -14028,7 +13880,7 @@
   },
   {
     "id": "kpmg",
-    "name": "Kpmg",
+    "name": "KPMG",
     "tier": 2,
     "track": [
       "finance"
@@ -14108,7 +13960,7 @@
   },
   {
     "id": "kuka",
-    "name": "Kuka",
+    "name": "KUKA",
     "tier": 2,
     "track": [
       "hardware"
@@ -14429,7 +14281,7 @@
   },
   {
     "id": "lego",
-    "name": "Lego",
+    "name": "LEGO",
     "tier": 2,
     "track": [
       "hardware"
@@ -14578,7 +14430,7 @@
   },
   {
     "id": "lg",
-    "name": "Lg",
+    "name": "LG",
     "tier": 2,
     "track": [
       "hardware"
@@ -14682,7 +14534,7 @@
   },
   {
     "id": "linkedin",
-    "name": "Linkedin",
+    "name": "LinkedIn",
     "tier": 2,
     "track": [
       "ai",
@@ -15289,7 +15141,7 @@
   },
   {
     "id": "makemytrip",
-    "name": "Makemytrip",
+    "name": "MakeMyTrip",
     "tier": 2,
     "track": [
       "software"
@@ -15542,7 +15394,7 @@
   },
   {
     "id": "marvell_india",
-    "name": "Marvell Technology India",
+    "name": "Marvell",
     "tier": 2,
     "track": [
       "embedded",
@@ -15746,7 +15598,7 @@
   },
   {
     "id": "mckinsey",
-    "name": "Mckinsey",
+    "name": "McKinsey",
     "tier": 2,
     "track": [
       "finance"
@@ -15785,7 +15637,7 @@
   },
   {
     "id": "mediatek",
-    "name": "Mediatek",
+    "name": "MediaTek",
     "tier": 2,
     "track": [
       "hardware"
@@ -16132,7 +15984,7 @@
   {
     "id": "micron_india",
     "timeout_seconds": 900,
-    "name": "Micron Technology India",
+    "name": "Micron",
     "tier": 2,
     "track": [
       "embedded",
@@ -16405,21 +16257,6 @@
     "repaired_from": "playwright_html"
   },
   {
-    "id": "modal_labs",
-    "name": "Modal Labs",
-    "tier": 2,
-    "track": [
-      "systems",
-      "infra"
-    ],
-    "ats": "ashby",
-    "careers_url": "https://modal.com/careers",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/modal",
-    "scrape_method": "ashby_api",
-    "india_offices": [],
-    "notes": "Serverless GPU compute, Python, infra. Small team, high-performance systems focus."
-  },
-  {
     "id": "modern-meadow",
     "name": "Modern Meadow",
     "tier": 1,
@@ -16555,7 +16392,7 @@
   },
   {
     "id": "mongodb",
-    "name": "MongoDB (WiredTiger)",
+    "name": "MongoDB",
     "tier": 2,
     "track": [
       "software",
@@ -16768,11 +16605,18 @@
     "track": [
       "software"
     ],
-    "ats": "jibe",
-    "careers_url": "https://www.msci.com/careers",
-    "scrape_url": "https://www.msci.com/careers",
-    "scrape_method": "jibe_api",
-    "region": "us_finance_pe_banking"
+    "ats": "custom",
+    "careers_url": "https://careers.msci.com/job-search",
+    "scrape_url": "https://careers.msci.com/sitemap.xml",
+    "scrape_method": "custom_site",
+    "region": "us_finance_pe_banking",
+    "site": {
+      "kind": "sitemap",
+      "url": "https://careers.msci.com/sitemap.xml",
+      "job_url": "/job/[^/]+/[^/]+/[^/]+/\\d{4}-\\d+",
+      "max_details": 150
+    },
+    "repaired_from": "jibe_api"
   },
   {
     "id": "msr_india",
@@ -17776,7 +17620,7 @@
   {
     "id": "northrop",
     "timeout_seconds": 900,
-    "name": "Northrop",
+    "name": "Northrop Grumman",
     "tier": 2,
     "track": [
       "embedded"
@@ -17948,7 +17792,7 @@
   },
   {
     "id": "ntu",
-    "name": "Ntu",
+    "name": "NTU",
     "tier": 2,
     "track": [
       "research-govt"
@@ -17998,7 +17842,7 @@
   },
   {
     "id": "nus",
-    "name": "Nus",
+    "name": "NUS",
     "tier": 2,
     "track": [
       "research-govt"
@@ -18031,7 +17875,7 @@
   },
   {
     "id": "nxp",
-    "name": "NXP Semiconductors India",
+    "name": "NXP Semiconductors",
     "tier": 1,
     "track": [
       "embedded",
@@ -18404,7 +18248,7 @@
   },
   {
     "id": "ongc",
-    "name": "Ongc",
+    "name": "ONGC",
     "tier": 2,
     "track": [
       "software"
@@ -18516,21 +18360,6 @@
     "scrape_url": "https://boards-api.greenhouse.io/v1/boards/optiver/jobs?content=true",
     "scrape_method": "greenhouse_api",
     "greenhouse_id": "optiver"
-  },
-  {
-    "id": "optiver_india",
-    "name": "Optiver (APAC/India reach)",
-    "tier": 2,
-    "track": [
-      "hft"
-    ],
-    "ats": "greenhouse",
-    "careers_url": "https://optiver.com/working-at-optiver/career-opportunities/",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/optiver/jobs?content=true",
-    "scrape_method": "greenhouse_api",
-    "greenhouse_id": "optiver",
-    "india_offices": [],
-    "notes": "Amsterdam/Sydney/Chicago. No India office but India nationals hired for Singapore/HK offices. Filter APAC."
   },
   {
     "id": "optumin",
@@ -18724,7 +18553,7 @@
   },
   {
     "id": "oyo",
-    "name": "Oyo",
+    "name": "OYO",
     "tier": 2,
     "track": [
       "software"
@@ -18936,7 +18765,7 @@
   },
   {
     "id": "paypal",
-    "name": "Paypal",
+    "name": "PayPal",
     "tier": 2,
     "track": [
       "finance",
@@ -19156,7 +18985,7 @@
   },
   {
     "id": "pg-1000",
-    "name": "P&G - Procter & Gamble",
+    "name": "Procter & Gamble",
     "scrape_method": "workday_api",
     "scrape_url": "https://pg.wd5.myworkdayjobs.com/wday/cxs/pg/1000/jobs",
     "careers_url": "https://pg.wd5.myworkdayjobs.com/en-US/1000",
@@ -19215,7 +19044,7 @@
   },
   {
     "id": "phonepe",
-    "name": "Phonepe",
+    "name": "PhonePe",
     "tier": 2,
     "track": [
       "software"
@@ -19877,7 +19706,7 @@
   },
   {
     "id": "puma-jobs-at-puma",
-    "name": "Puma",
+    "name": "PUMA",
     "scrape_method": "workday_api",
     "scrape_url": "https://puma.wd502.myworkdayjobs.com/wday/cxs/puma/jobs_at_puma/jobs",
     "careers_url": "https://puma.wd502.myworkdayjobs.com/en-US/jobs_at_puma",
@@ -19900,7 +19729,7 @@
   },
   {
     "id": "pwc",
-    "name": "Pwc",
+    "name": "PwC",
     "tier": 2,
     "track": [
       "finance"
@@ -19960,7 +19789,7 @@
   },
   {
     "id": "qnx",
-    "name": "Qnx",
+    "name": "QNX",
     "tier": 2,
     "track": [
       "embedded"
@@ -20044,31 +19873,11 @@
     "scrape_url": "https://qualcomm.eightfold.ai/api/pcsx/search",
     "scrape_method": "eightfold_api",
     "india_offices": [
-      "Hyderabad",
       "Bengaluru",
-      "Chennai"
+      "Chennai",
+      "Hyderabad"
     ],
     "notes": "QNN team Hyderabad, Automotive ADAS. Filter: India + 'intern' + 'embedded' OR 'AI' OR 'compiler'."
-  },
-  {
-    "id": "qualcomm_india",
-    "timeout_seconds": 900,
-    "name": "Qualcomm India (QNN/ADAS)",
-    "tier": 1,
-    "track": [
-      "embedded",
-      "ai"
-    ],
-    "ats": "eightfold",
-    "careers_url": "https://careers.qualcomm.com/careers/search#q=intern&sortCriteria=postedOn&sortDirection=descending&location=India",
-    "scrape_url": "https://qualcomm.eightfold.ai/api/pcsx/search",
-    "scrape_method": "eightfold_api",
-    "india_offices": [
-      "Hyderabad",
-      "Bengaluru",
-      "Chennai"
-    ],
-    "notes": "Same Workday as main Qualcomm but filter location=India + department=AI or Embedded. QNN is Hyderabad."
   },
   {
     "id": "qualtrics",
@@ -20468,7 +20277,7 @@
   },
   {
     "id": "rbc",
-    "name": "Rbc",
+    "name": "RBC",
     "tier": 2,
     "track": [
       "finance"
@@ -20975,7 +20784,7 @@
   },
   {
     "id": "renesas",
-    "name": "Renesas Electronics India",
+    "name": "Renesas Electronics",
     "tier": 1,
     "track": [
       "embedded",
@@ -21214,7 +21023,7 @@
   },
   {
     "id": "ringcentral",
-    "name": "Ringcentral",
+    "name": "RingCentral",
     "tier": 2,
     "track": [
       "software"
@@ -21603,26 +21412,11 @@
     "careers_url": "https://boards.greenhouse.io/rubrik",
     "scrape_url": "https://boards-api.greenhouse.io/v1/boards/rubrik/jobs?content=true",
     "scrape_method": "greenhouse_api",
-    "greenhouse_id": "rubrik"
-  },
-  {
-    "id": "rubrik_india",
-    "name": "Rubrik India",
-    "tier": 2,
-    "track": [
-      "systems",
-      "infra"
-    ],
-    "ats": "greenhouse",
-    "careers_url": "https://www.rubrik.com/company/careers",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/rubrik/jobs?content=true",
-    "scrape_method": "greenhouse_api",
     "greenhouse_id": "rubrik",
     "india_offices": [
       "Bengaluru",
       "Pune"
-    ],
-    "notes": "Data security/backup infra. Distributed systems. Filter India + intern + software/data/infra."
+    ]
   },
   {
     "id": "runway",
@@ -21691,7 +21485,7 @@
   },
   {
     "id": "sada",
-    "name": "Sada",
+    "name": "SADA",
     "tier": 2,
     "track": [
       "software"
@@ -21865,24 +21659,6 @@
     "discovered_from": "mnc_expansion"
   },
   {
-    "id": "sap",
-    "name": "Sap",
-    "tier": 2,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
-    "careers_url": "https://jobs.sap.com/",
-    "scrape_url": "https://jobs.sap.com/en/jobs/sitemap.xml",
-    "scrape_method": "custom_site",
-    "site": {
-      "kind": "sitemap",
-      "url": "https://jobs.sap.com/en/jobs/sitemap.xml",
-      "job_url": "/en/jobs/\\d+/",
-      "max_details": 150
-    }
-  },
-  {
     "id": "sartorius",
     "name": "Sartorius",
     "tier": 1,
@@ -21899,32 +21675,18 @@
   {
     "id": "sarvam",
     "name": "Sarvam AI",
-    "tier": 2,
-    "track": [
-      "ai"
-    ],
-    "ats": "ashby",
-    "careers_url": "https://jobs.ashbyhq.com/sarvam",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/sarvam",
-    "scrape_method": "ashby_api",
-    "ashby_slug": "sarvam"
-  },
-  {
-    "id": "sarvam_ai",
-    "name": "Sarvam AI",
     "tier": 1,
     "track": [
-      "systems",
       "ai"
     ],
     "ats": "ashby",
     "careers_url": "https://jobs.ashbyhq.com/sarvam",
     "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/sarvam",
     "scrape_method": "ashby_api",
+    "ashby_slug": "sarvam",
     "india_offices": [
       "Bengaluru"
-    ],
-    "notes": "Indian LLM company. Ashby API: GET returns JSON with jobs array. Inference, platform, core AI."
+    ]
   },
   {
     "id": "sasol",
@@ -22295,7 +22057,7 @@
   },
   {
     "id": "servicenow",
-    "name": "Servicenow",
+    "name": "ServiceNow",
     "tier": 2,
     "track": [
       "software"
@@ -22320,7 +22082,7 @@
   },
   {
     "id": "sharechat",
-    "name": "Sharechat",
+    "name": "ShareChat",
     "tier": 2,
     "track": [
       "software"
@@ -22772,18 +22534,6 @@
     "repaired_from": "zero_jobs_2026-11-16"
   },
   {
-    "id": "skyworks",
-    "name": "Skyworks",
-    "tier": 2,
-    "track": [
-      "hardware"
-    ],
-    "ats": "successfactors",
-    "careers_url": "https://www.skyworksinc.com/en/Careers",
-    "scrape_url": "https://careers.skyworksinc.com/search/",
-    "scrape_method": "successfactors_api"
-  },
-  {
     "id": "skyworks-solutions",
     "name": "Skyworks Solutions",
     "tier": 1,
@@ -23132,7 +22882,7 @@
   },
   {
     "id": "spacex",
-    "name": "Spacex",
+    "name": "SpaceX",
     "tier": 2,
     "track": [
       "embedded"
@@ -23367,7 +23117,7 @@
   {
     "id": "st_micro",
     "timeout_seconds": 900,
-    "name": "STMicroelectronics India",
+    "name": "STMicroelectronics",
     "tier": 1,
     "track": [
       "embedded"
@@ -23621,7 +23371,7 @@
   },
   {
     "id": "str",
-    "name": "Str",
+    "name": "STR",
     "tier": 2,
     "track": [
       "ai"
@@ -23824,7 +23574,7 @@
   },
   {
     "id": "suse",
-    "name": "Suse",
+    "name": "SUSE",
     "tier": 2,
     "track": [
       "software"
@@ -24005,7 +23755,7 @@
   },
   {
     "id": "t-mobile",
-    "name": "T Mobile",
+    "name": "T-Mobile",
     "tier": 2,
     "track": [
       "software"
@@ -24816,7 +24566,7 @@
   },
   {
     "id": "thoughtspot",
-    "name": "Thoughtspot",
+    "name": "ThoughtSpot",
     "tier": 2,
     "track": [
       "software"
@@ -24854,7 +24604,7 @@
   },
   {
     "id": "ti",
-    "name": "Ti",
+    "name": "Texas Instruments",
     "tier": 2,
     "track": [
       "hardware"
@@ -24866,7 +24616,7 @@
   },
   {
     "id": "ti_india",
-    "name": "Texas Instruments India",
+    "name": "Texas Instruments",
     "tier": 1,
     "track": [
       "embedded"
@@ -24884,7 +24634,7 @@
   },
   {
     "id": "tifr",
-    "name": "Tifr",
+    "name": "TIFR",
     "tier": 2,
     "track": [
       "research-govt"
@@ -24975,22 +24725,6 @@
     "scrape_method": "greenhouse_api",
     "category": "series_b_plus_and_global_mnc",
     "repaired_from": "playwright_html"
-  },
-  {
-    "id": "together_ai",
-    "name": "Together AI",
-    "tier": 1,
-    "track": [
-      "systems",
-      "ai"
-    ],
-    "ats": "greenhouse",
-    "careers_url": "https://boards.greenhouse.io/togetherai",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/togetherai/jobs?content=true",
-    "scrape_method": "greenhouse_api",
-    "greenhouse_id": "togetherai",
-    "india_offices": [],
-    "notes": "Inference platform. Remote-friendly for engineering. Small team, DM founders."
   },
   {
     "id": "tokyo-electron",
@@ -25138,7 +24872,7 @@
   },
   {
     "id": "tower_research",
-    "name": "Tower Research Capital India",
+    "name": "Tower Research Capital",
     "tier": 2,
     "track": [
       "hft"
@@ -25224,7 +24958,7 @@
   },
   {
     "id": "trane",
-    "name": "Trane",
+    "name": "Trane Technologies",
     "tier": 2,
     "track": [
       "software"
@@ -25375,7 +25109,7 @@
   },
   {
     "id": "trimble_india",
-    "name": "Trimble India",
+    "name": "Trimble",
     "tier": 3,
     "track": [
       "embedded",
@@ -25534,7 +25268,7 @@
   },
   {
     "id": "tum",
-    "name": "Tum",
+    "name": "TUM",
     "tier": 2,
     "track": [
       "research-govt"
@@ -25757,7 +25491,7 @@
   },
   {
     "id": "uber_india",
-    "name": "Uber (Bengaluru Infra/Geo)",
+    "name": "Uber",
     "tier": 2,
     "track": [
       "systems",
@@ -25806,7 +25540,7 @@
   },
   {
     "id": "ucb",
-    "name": "Ucb",
+    "name": "UCB",
     "tier": 2,
     "track": [
       "research-govt"
@@ -25868,7 +25602,7 @@
   },
   {
     "id": "uipath",
-    "name": "Uipath",
+    "name": "UiPath",
     "tier": 2,
     "track": [
       "software"
@@ -26949,7 +26683,7 @@
   },
   {
     "id": "vmware",
-    "name": "Vmware",
+    "name": "VMware",
     "tier": 2,
     "track": [
       "software"
@@ -27290,7 +27024,7 @@
   },
   {
     "id": "wd",
-    "name": "Wd",
+    "name": "Western Digital",
     "tier": 2,
     "track": [
       "hardware"
@@ -28325,7 +28059,7 @@
   },
   {
     "id": "rbc-rbcglobal1",
-    "name": "Rbc",
+    "name": "RBC",
     "scrape_method": "workday_api",
     "scrape_url": "https://rbc.wd3.myworkdayjobs.com/wday/cxs/rbc/RBCGLOBAL1/jobs",
     "careers_url": "https://rbc.wd3.myworkdayjobs.com/en-US/RBCGLOBAL1",
@@ -28335,7 +28069,7 @@
   },
   {
     "id": "rbc-rbcearlytalent1",
-    "name": "Rbc",
+    "name": "RBC",
     "scrape_method": "workday_api",
     "scrape_url": "https://rbc.wd3.myworkdayjobs.com/wday/cxs/rbc/RBCEARLYTALENT1/jobs",
     "careers_url": "https://rbc.wd3.myworkdayjobs.com/en-US/RBCEARLYTALENT1",
@@ -28668,7 +28402,7 @@
   },
   {
     "id": "homedepot-careerdepot",
-    "name": "Home Depot",
+    "name": "The Home Depot",
     "scrape_method": "workday_api",
     "scrape_url": "https://homedepot.wd5.myworkdayjobs.com/wday/cxs/homedepot/CareerDepot/jobs",
     "careers_url": "https://homedepot.wd5.myworkdayjobs.com/en-US/CareerDepot",
@@ -169127,7 +168861,7 @@
   },
   {
     "id": "cmu-cmu",
-    "name": "Cmu",
+    "name": "Carnegie Mellon University",
     "scrape_method": "workday_api",
     "scrape_url": "https://cmu.wd115.myworkdayjobs.com/wday/cxs/cmu/CMU/jobs",
     "careers_url": "https://cmu.wd115.myworkdayjobs.com/en-US/CMU",
@@ -169649,7 +169383,7 @@
   },
   {
     "id": "assystem",
-    "name": "ASSYSTEM",
+    "name": "Assystem",
     "tier": 3,
     "track": "general",
     "ats": "smartrecruiters",
@@ -169660,7 +169394,7 @@
   },
   {
     "id": "accorcorpo",
-    "name": "AccorCorpo",
+    "name": "Accor",
     "tier": 3,
     "track": "general",
     "ats": "smartrecruiters",
@@ -169672,7 +169406,7 @@
   {
     "id": "accorhotel",
     "timeout_seconds": 900,
-    "name": "AccorHotel",
+    "name": "Accor",
     "tier": 3,
     "track": "general",
     "ats": "smartrecruiters",
@@ -170699,8 +170433,8 @@
   },
   {
     "id": "sapitbusinesssysteme",
-    "name": "SAP IT Business Systeme",
-    "tier": 3,
+    "name": "SAP",
+    "tier": 2,
     "track": "general",
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/SAPITBusinessSysteme",
@@ -170988,7 +170722,7 @@
   {
     "id": "veoliaenvironnementsa",
     "timeout_seconds": 900,
-    "name": "Veolia Environnement SA",
+    "name": "Veolia",
     "tier": 3,
     "track": "general",
     "ats": "smartrecruiters",
@@ -175320,7 +175054,7 @@
   },
   {
     "id": "bertelsmann-jobs",
-    "name": "Bertelsmann-Jobs",
+    "name": "Bertelsmann",
     "scrape_method": "smartrecruiters_api",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/bertelsmann-jobs/postings",
     "careers_url": "https://api.smartrecruiters.com/v1/companies/bertelsmann-jobs/postings",
@@ -200782,7 +200516,7 @@
   },
   {
     "id": "mubi",
-    "name": "Mubi",
+    "name": "MUBI",
     "ats": "ashby",
     "scrape_method": "ashby_api",
     "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/mubi",
