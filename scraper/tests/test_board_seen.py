@@ -176,11 +176,11 @@ class WhoMayTakeIt(unittest.TestCase):
                   ("multiple", ["us", "india"]))
         with self.conn.cursor() as cur:
             cur.execute("UPDATE jobs SET is_active = FALSE WHERE is_active")
-            for n, ((scope, scopes), clr, visa, hg) in enumerate(itertools.product(
-                    places, ("none", None, "secret", "ts_sci"), (True, False, None), (True, None))):
-                cur.execute("INSERT INTO jobs (fingerprint, target_id, company, title, url, location_scope, location_scopes, clearance_req, "
-                            "visa_supported, visa_likelihood, hires_globally) VALUES (%s, %s, 'Route Co', 'Engineer', %s, %s, %s, %s, %s, %s, %s)",
-                            (f"route-{n}", self.T, f"https://x.test/r{n}", scope, scopes, clr, visa, 0.9 if n % 2 else 0.1, hg))
+            for n, ((scope, scopes), clr, who, visa, hg) in enumerate(itertools.product(
+                    places, ("none", None, "secret", "ts_sci"), ("none", None, "resident", "citizen"), (True, False, None), (True, None))):
+                cur.execute("INSERT INTO jobs (fingerprint, target_id, company, title, url, location_scope, location_scopes, clearance_req, citizenship_req, "
+                            "visa_supported, visa_likelihood, hires_globally) VALUES (%s, %s, 'Route Co', 'Engineer', %s, %s, %s, %s, %s, %s, %s, %s)",
+                            (f"route-{n}", self.T, f"https://x.test/r{n}", scope, scopes, clr, who, visa, 0.9 if n % 2 else 0.1, hg))
 
     def test_the_engine_and_the_query_agree(self):
         import dashboard as D
@@ -195,10 +195,25 @@ class WhoMayTakeIt(unittest.TestCase):
             p = {"work_auth": auth}
             for routes in (D.ELIGIBILITY_ROUTES, ("authorized",), ("sponsored",), ("borderless",), ("authorized", "borderless")):
                 mine = {int(i) for i in ix.id[eng.route_mask(ix, p, routes)]}
-                sql, params = D.eligibility_route_sql(routes, D.authorised_scopes(p), None, D.needs_sponsorship_everywhere(p), fi.clearable_scopes(p))
+                sql, params = D.eligibility_route_sql(routes, D.authorised_scopes(p), None, D.needs_sponsorship_everywhere(p), fi.clearable_scopes(p),
+                                                      fi.citizen_scopes(p))
                 with self.conn.cursor() as cur:
                     cur.execute("SELECT id FROM jobs WHERE is_active AND " + sql, params)
                     self.assertEqual(mine, {r[0] for r in cur.fetchall()}, (auth, routes))
+
+    def test_a_visa_is_not_enough_where_citizens_are_asked_for(self):
+        import feed_index as fi
+        with self.conn.cursor() as cur:
+            cur.execute("UPDATE jobs SET is_active = FALSE WHERE is_active")
+            for who in ("none", "resident", "citizen"):
+                cur.execute("INSERT INTO jobs (fingerprint, target_id, company, title, url, location_scope, location_scopes, citizenship_req)"
+                            " VALUES (%s, %s, 'Route Co', %s, %s, 'us', '{us}', %s)", (f"who-{who}", self.T, who, f"https://x.test/{who}", who))
+        ix, eng = fi.FeedIndex.load(self.conn, lambda v: None), fi.Engine({}, lambda: (), min_rows=1)
+        for status, sees in (("citizen", {"none", "resident", "citizen"}), ("green_card", {"none", "resident"}), ("h1b", {"none"}),
+                             ("f1_opt", {"none"}), ("authorised", {"none", "resident", "citizen"})):
+            mask = eng.route_mask(ix, {"work_auth": {"us": [status]}}, ("authorized",))
+            titles = {ix.v_title.values[c] for c in ix.title[mask]}
+            self.assertEqual(titles, sees, status)
 
 
 if __name__ == "__main__":

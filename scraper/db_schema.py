@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     tech_stack      TEXT[],
     education_req   VARCHAR(50) DEFAULT 'bachelors',
     clearance_req   VARCHAR(50) DEFAULT 'none',
+    citizenship_req VARCHAR(20) DEFAULT 'none',
     employment_type VARCHAR(50) DEFAULT 'full-time',
     certifications  JSONB DEFAULT '[]'::jsonb
 );
@@ -49,6 +50,9 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS grad_year INTEGER;
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS tech_stack TEXT[];
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS education_req VARCHAR(50) DEFAULT 'bachelors';
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS clearance_req VARCHAR(50) DEFAULT 'none';
+-- Who the posting says may hold the job: 'citizen', 'resident' (citizens and permanent residents, a "U.S. person")
+-- or 'none'. hierarchical_tagger.classify_citizenship.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS citizenship_req VARCHAR(20) DEFAULT 'none';
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employment_type VARCHAR(50) DEFAULT 'full-time';
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS certifications JSONB DEFAULT '[]'::jsonb;
 -- Market scope ('us', 'india', 'remote', 'unspecified', ...) persisted at ingest so the

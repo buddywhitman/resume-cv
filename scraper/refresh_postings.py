@@ -44,7 +44,7 @@ UA = (BOT_UA)
 
 # Columns re-derived from the posting. `location` only changes when it was a placeholder.
 FIELDS = ["location", "role_type", "industry_domain", "yoe_min", "grad_year", "tech_stack",
-          "education_req", "clearance_req", "employment_type", "certifications",
+          "education_req", "clearance_req", "citizenship_req", "employment_type", "certifications",
           "location_scope", "location_scopes", "work_arrangement", "visa_supported",
           "hires_globally", "requires_local_residence", "relocation_supported",
           "category_path", "seniority_label", "leadership", "org_type", "is_campus",
@@ -154,6 +154,7 @@ def derive(row: dict, text: str, places: list, ours: bool = False) -> dict | Non
         "industry_domain": posting.industry_domain, "yoe_min": posting.yoe_min,
         "grad_year": posting.grad_year, "tech_stack": list(posting.tech_stack or []),
         "education_req": posting.education_req, "clearance_req": posting.clearance_req,
+        "citizenship_req": posting.citizenship_req,
         "employment_type": posting.employment_type,
         "certifications": list(posting.certifications or []),
         "location_scope": posting.location_scope,

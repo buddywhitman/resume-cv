@@ -198,7 +198,7 @@ _INFORMAL_TYPES = {"contract", "contractor", "freelance"}
 
 def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
                            org_type="", company="", employment_type="",
-                           work_arrangement="", hires_globally=None, clearance_req="none") -> tuple[float, str]:
+                           work_arrangement="", hires_globally=None, clearance_req="none", citizenship_req="none") -> tuple[float, str]:
     """(probability 0..1, basis key) that a foreign candidate could be sponsored.
 
     `explicit` is the tri-state the extractor produced: True/False when the posting says
@@ -224,7 +224,7 @@ def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
     blob = text or ""
     # Hard blockers first: a clearance requirement is not a probability. `clearance_req` is the
     # tagger's reading, which knows every scheme's wording and that "no clearance needed" is not one.
-    if clearance_req not in (None, "", "none") or _BLOCKS_SPONSORSHIP_RE.search(
+    if {clearance_req, citizenship_req} - {None, "", "none"} or _BLOCKS_SPONSORSHIP_RE.search(
             CLEARANCE_OPTIONAL_RE.sub(" ", _NO_CLEARANCE_RE.sub(" ", blob))):
         return 0.0, "blocked"
     if _LOCAL_ONLY_RE.search(blob):

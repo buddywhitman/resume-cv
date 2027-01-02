@@ -106,6 +106,14 @@ async def run():
             page = await browser.new_page(viewport=PHONE)
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
+
+            async def citizens_only(route):
+                res = await route.fetch()
+                body = await res.json()
+                for job in body.get("jobs") or []:
+                    job["citizenship"] = "citizen"
+                await route.fulfill(response=res, json=body)
+            await page.route("**/api/jobs?*", citizens_only)
             cards = await seed_feed(page, base)
             c.ok("feed renders cards", cards >= 4, f"{cards} cards")
 
@@ -172,6 +180,7 @@ async def run():
                  ("What the posting asks for" in txt
                   or "Skills named in the posting" in txt
                   or "not read this posting" in txt))
+            c.ok("the detail says who can apply when the posting does", "Who can apply" in txt and "Citizens only" in txt)
             import re
             src_lines = len(re.findall(r"checked on \S", txt, re.I))
             c.ok("source and age are not repeated twice in the body",

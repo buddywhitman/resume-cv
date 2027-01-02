@@ -2622,6 +2622,8 @@ TEMPORARY_STATUSES = frozenset((
     "need_sponsorship", "work_permit", "work_visa", "h1b", "l1", "o1", "tn", "e3", "f1_opt", "f1_cpt", "j1", "pgwp",
     "skilled_worker", "graduate_visa", "critical_skills", "blue_card", "talent_passport", "highly_skilled_migrant",
     "b_permit", "employment_pass", "s_pass", "residence_visa", "iqama", "482_visa", "485_visa"))
+# Statuses that may answer "citizens only".
+CITIZEN_STATUSES = frozenset(("citizen", "eu_national", "authorised"))
 # Countries whose clearances hierarchical_tagger.classify_clearance reads: a cleared role that names no country is in one.
 CLEARANCE_SCOPES = ("au", "ca", "nz", "uk", "us")
 

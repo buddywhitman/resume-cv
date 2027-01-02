@@ -55,6 +55,7 @@ sys.modules.setdefault("_scraper_module", _scraper)
 _spec.loader.exec_module(_scraper)
 JobPosting = _scraper.JobPosting
 
+import description_store  # noqa: E402
 from hierarchical_tagger import extract_title_yoe, tag_job_hierarchical  # noqa: E402
 from taxonomy import names_people_management, title_rank_numeral  # noqa: E402
 
@@ -63,7 +64,7 @@ DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 
 UPDATE_SQL = """
 UPDATE jobs SET industry_domain = %s, role_type = %s, yoe_min = %s, grad_year = %s,
-                tech_stack = %s, education_req = %s, clearance_req = %s,
+                tech_stack = %s, education_req = %s, clearance_req = %s, citizenship_req = %s,
                 employment_type = %s, certifications = %s, location_scope = %s,
                 work_arrangement = %s, visa_supported = %s, relocation_supported = %s,
                 category_path = %s, seniority_label = %s, leadership = %s,
@@ -81,6 +82,7 @@ _UNKNOWN = {
     "industry_domain": ("unspecified", "", None),
     "education_req": ("unspecified", "", None),
     "clearance_req": ("none", "", None),
+    "citizenship_req": ("none", "", None),
     "work_arrangement": ("unspecified", "", None),
     "employment_type": ("full_time", "full-time", "", None),
 }
@@ -139,6 +141,7 @@ def classify(title, location, url, existing=None, force=False):
     return (fill_only("industry_domain", j.industry_domain), role_type, yoe_min,
             j.grad_year or old.get("grad_year"), tech_stack,
             keep("education_req", j.education_req), keep("clearance_req", j.clearance_req),
+            keep("citizenship_req", j.citizenship_req),
             keep("employment_type", j.employment_type),
             # jsonb column, unlike text[] tech_stack - a bare list adapts to text[] and
             # fails the batch. Same trap as DB.insert_many; see ADR 011.
@@ -982,14 +985,17 @@ def visa_row(r, text):
 
 
 def clearance_row(r, text):
-    """New (clearance_req, visa_supported, visa_likelihood, visa_basis, inferred_signals) for a
-    stored row that asks for a clearance, or None to leave it. The text is read again when we hold
+    """New (clearance_req, citizenship_req, visa_supported, visa_likelihood, visa_basis, inferred_signals) for a
+    stored row that asks for a clearance or for citizens, or None to leave it. The text is read again when we hold
     it (a police or medical clearance used to count as a security one); without it the stored
     level stands."""
     import inference
-    from hierarchical_tagger import classify_clearance
+    from hierarchical_tagger import classify_citizenship, classify_clearance
+    if description_store.is_markup(text or ""):
+        text = description_store.plain_text(text)
     blob = f"{r['title'] or ''}\n{r['location'] or ''}\n{text or ''}"
     level = classify_clearance(blob) if text else r["clearance_req"]
+    who = classify_citizenship(blob) if text else r["citizenship_req"]
     signals = list(r["inferred_signals"] or [])
     p, basis = _f(r["visa_likelihood"]), r["visa_basis"]
     if r["visa_supported"] is None:
@@ -997,34 +1003,37 @@ def clearance_row(r, text):
             None, r["location_scope"], blob, role_type=r["role_type"] or "", org_type=r["org_type"] or "",
             company=r["company"] or "", employment_type=r["employment_type"] or "",
             work_arrangement="" if "work_arrangement" in signals else (r["work_arrangement"] or ""),
-            hires_globally=r["hires_globally"], clearance_req=level)
+            hires_globally=r["hires_globally"], clearance_req=level, citizenship_req=who)
         signals = [s for s in signals if s != "visa"] + ([] if basis == "blocked" else ["visa"])
-    new = (level, r["visa_supported"], _f(p), basis, signals)
-    old = (r["clearance_req"], r["visa_supported"], _f(r["visa_likelihood"]), r["visa_basis"])
-    return None if new[:4] == old else new
+    new = (level, who, r["visa_supported"], _f(p), basis, signals)
+    old = (r["clearance_req"], r["citizenship_req"], r["visa_supported"], _f(r["visa_likelihood"]), r["visa_basis"])
+    return None if new[:5] == old else new
 
 
 def clearance_pass(conn, apply_changes):
-    """A role that needs a security clearance cannot sponsor: put that on stored rows whose clearance
-    was read in words the sponsorship estimate did not know (DOE Q, SC, DV, NV1)."""
+    """A role that needs a security clearance, or that only citizens or permanent residents may hold, cannot sponsor:
+    put that on stored rows whose clearance was read in words the sponsorship estimate did not know (DOE Q, SC, DV,
+    NV1), and read who may hold the job from the text we keep."""
     todo, undo, moves, scanned = [], [], Counter(), 0
     with conn.cursor(name="clearance_retag", cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         cur.execute(
             "SELECT j.id, j.title, j.location, j.company, j.location_scope, j.role_type, j.org_type,"
-            " j.employment_type, j.work_arrangement, j.hires_globally, j.clearance_req, j.visa_supported,"
+            " j.employment_type, j.work_arrangement, j.hires_globally, COALESCE(j.clearance_req, 'none') AS clearance_req,"
+            " COALESCE(j.citizenship_req, 'none') AS citizenship_req, j.visa_supported,"
             " j.visa_likelihood::float AS visa_likelihood, j.visa_basis, j.inferred_signals, d.description"
             " FROM jobs j LEFT JOIN job_descriptions d ON d.fingerprint = j.fingerprint"
-            " WHERE j.is_active AND j.clearance_req IN ('secret', 'ts', 'ts_sci')")
+            " WHERE j.is_active AND (j.clearance_req IN ('secret', 'ts', 'ts_sci') OR j.citizenship_req <> 'none'"
+            r" OR d.description ~* '\mcitizen(s|ship)?\M|\mU\.? ?S\.? persons?\M|\m(singaporean|emirati)s?\M|\mnationals?\M only')")
         for r in cur:
             scanned += 1
             new = clearance_row(r, r.pop("description"))
             if new is None:
                 continue
-            moves[f"{r['clearance_req']}, {r['visa_basis']} -> {new[0]}, {new[3]}"] += 1
+            moves[f"{r['clearance_req']}, {r['citizenship_req']}, {r['visa_basis']} -> {new[0]}, {new[1]}, {new[4]}"] += 1
             todo.append(new + (r["id"],))
-            undo.append({"id": r["id"], "clearance_req": r["clearance_req"], **{c: r[c] for c in VISA_COLS}})
+            undo.append({"id": r["id"], "clearance_req": r["clearance_req"], "citizenship_req": r["citizenship_req"], **{c: r[c] for c in VISA_COLS}})
     conn.commit()
-    print(f"scanned {scanned} active rows that ask for a clearance; {len(todo)} change")
+    print(f"scanned {scanned} active rows that name a clearance or citizens; {len(todo)} change")
     for k, n in moves.most_common(20):
         print(f"    {k:50} {n}")
     if not todo or not apply_changes:
@@ -1037,7 +1046,7 @@ def clearance_pass(conn, apply_changes):
     print(f"  undo: {undo_path}")
     with conn.cursor() as cur:
         for i in range(0, len(todo), 2000):
-            psycopg2.extras.execute_batch(cur, VISA_SQL.replace("SET ", "SET clearance_req = %s, ", 1), todo[i:i + 2000])
+            psycopg2.extras.execute_batch(cur, VISA_SQL.replace("SET ", "SET clearance_req = %s, citizenship_req = %s, ", 1), todo[i:i + 2000])
             conn.commit()
     print("done")
 
@@ -1174,7 +1183,7 @@ def main():
     ap.add_argument("--visa", action="store_true",
                     help="only re-read stated sponsorship from the posting text (see visa_pass)")
     ap.add_argument("--clearance", action="store_true",
-                    help="a role that needs a security clearance cannot sponsor: correct stored rows")
+                    help="read clearance and citizenship requirements from stored texts; such a role cannot sponsor")
     ap.add_argument("--restore-visa", metavar="UNDO_JSON", default="",
                     help="write back the values a --visa --apply run replaced")
     ap.add_argument("--dsn", default=DB_DSN)
@@ -1246,7 +1255,7 @@ def main():
     # Every column the merge in classify() consults. Selecting only id/title/location/url
     # is what made the first version a blind overwrite.
     cols = ("id, title, location, url, industry_domain, role_type, yoe_min, grad_year, "
-            "tech_stack, education_req, clearance_req, employment_type, certifications, "
+            "tech_stack, education_req, clearance_req, citizenship_req, employment_type, certifications, "
             "work_arrangement, visa_supported, relocation_supported, "
             "visa_likelihood, visa_basis")
     with conn.cursor() as cur:
@@ -1260,10 +1269,10 @@ def main():
         existing = {
             "industry_domain": old_dom, "role_type": old_role, "yoe_min": r[6],
             "grad_year": r[7], "tech_stack": r[8], "education_req": r[9],
-            "clearance_req": r[10], "employment_type": r[11], "certifications": r[12],
-            "work_arrangement": r[13], "visa_supported": r[14],
-            "relocation_supported": r[15], "visa_likelihood": r[16],
-            "visa_basis": r[17],
+            "clearance_req": r[10], "citizenship_req": r[11], "employment_type": r[12], "certifications": r[13],
+            "work_arrangement": r[14], "visa_supported": r[15],
+            "relocation_supported": r[16], "visa_likelihood": r[17],
+            "visa_basis": r[18],
         }
         vals = classify(title, location, url, existing, force=args.force)
         if vals[0] != old_dom:

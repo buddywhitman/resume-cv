@@ -7912,6 +7912,8 @@ function detailFacts(j){
     rows.push(factRow("Employment type", vocabLabel(TAX.employment_types, normEmp(j.employment)), false));
   if (j.clearance && j.clearance !== "none")
     rows.push(factRow("Clearance", j.clearance, false));
+  if (j.citizenship === "citizen" || j.citizenship === "resident")
+    rows.push(factRow("Who can apply", j.citizenship === "citizen" ? "Citizens only" : "Citizens and permanent residents", false));
   if (j.grad_year)     rows.push(factRow("Graduation year", j.grad_year, false));
   if (j.relocation)    rows.push(factRow("Relocation", "Supported", false));
   if (j.org_type && j.org_type !== "unspecified")

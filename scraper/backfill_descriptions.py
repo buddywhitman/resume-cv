@@ -80,6 +80,7 @@ UPDATE_SQL = """
     UPDATE jobs SET
         role_type = %s, industry_domain = %s, yoe_min = %s, grad_year = %s,
         tech_stack = %s, education_req = %s, clearance_req = %s,
+        citizenship_req = %s,
         employment_type = %s, certifications = %s, location_scope = %s,
         work_arrangement = %s, visa_supported = %s, relocation_supported = %s,
         category_path = %s, seniority_label = %s, leadership = %s,
@@ -135,7 +136,7 @@ async def process(rows, targets_by_id, concurrency, apply, conn):
                 # text[] rejects as a malformed array literal. retag_jobs.py documents
                 # the same distinction.
                 posting.grad_year, list(posting.tech_stack or []),
-                posting.education_req, posting.clearance_req,
+                posting.education_req, posting.clearance_req, posting.citizenship_req,
                 posting.employment_type,
                 psycopg2.extras.Json(posting.certifications or []),
                 posting.location_scope, posting.work_arrangement,
