@@ -71,6 +71,14 @@ class Ledger(Base):
         self.assertEqual(h, S.reader_hash({**t, "notes": "b", "name": "X Inc"}, S.WorkdayScraper))
         self.assertNotEqual(h, S.reader_hash({**t, "max_jobs": 20000}, S.WorkdayScraper))
         self.assertNotEqual(h, S.reader_hash(t, S.LeverScraper))
+        # Boards whose roles the quality gate used to refuse read as changed by us; the others do not.
+        import hashlib, json as J
+        def before(x, cls):
+            cfg = J.dumps({k: v for k, v in x.items() if k not in S._NOT_READER_CONFIG}, sort_keys=True, default=str)
+            return hashlib.sha1((cfg + S.reader_code(cls)).encode()).hexdigest()[:16]
+        for method, changed in (("workday_api", False), ("playwright_html", False), ("jazzhr_api", True), ("successfactors_api", True)):
+            x = {**t, "scrape_method": method}
+            self.assertEqual(S.reader_hash(x, S.LeverScraper) != before(x, S.LeverScraper), changed, method)
 
     def snapshot(self):
         self.conn.commit()

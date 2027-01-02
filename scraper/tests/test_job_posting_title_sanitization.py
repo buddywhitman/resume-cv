@@ -102,6 +102,43 @@ class TestIsProbablyAJobTitle(unittest.TestCase):
         self.assertFalse(is_probably_a_job_title(""))
         self.assertFalse(is_probably_a_job_title(None))
 
+
+    def test_a_refusal_has_a_reason(self):
+        why = _scraper.drop_reason
+        own = "https://careers.example.com/jobs/4411-data-engineer"
+        self.assertEqual(why("Data Engineer", own), "")
+        self.assertEqual(why("Data Engineer", "https://careers.example.com/careers"), "link")
+        self.assertEqual(why("Skip to main content", own), "title")
+        self.assertEqual(why("Join Our Talent Community", "https://x.wd1.myworkdayjobs.com/en-US/Careers/job/Join_R1"), "talent_pool")
+
+    def test_a_job_systems_own_records_need_no_role_noun(self):
+        why = _scraper.drop_reason
+        own = "https://careers.outokumpu.com/job/Degerfors-Industrielektriker-dagtid/1462173633/"
+        for title in ("Industrielektriker dagtid", "Front of House Team Member", "AM/DM Dispatch Planning"):
+            self.assertEqual(why(title, own, "successfactors_api"), "", title)
+        for title in ("Skip to main content", "Privacy Policy", ""):
+            self.assertEqual(why(title, own, "successfactors_api"), "title", title)
+        for title in ("Talent Pool - Nurses", "Initiativbewerbung (m/w/d)", "Candidature spontanée", "General Interest",
+                      "Don't see your role? Apply here", "TEST - DO NOT APPLY", "Test Job"):
+            self.assertEqual(why(title, own, "jazzhr_api"), "talent_pool", title)
+        for title in ("Test Engineer", "Interest Rate Derivatives Trader", "General Manager", "Testing Specialist"):
+            self.assertEqual(why(title, own, "jazzhr_api"), "", title)
+        # A page's links still have to name a role, as does a row whose reader is not known.
+        self.assertEqual(why("Industrielektriker dagtid", own, "playwright_html"), "title")
+        self.assertEqual(why("Industrielektriker dagtid", own), "title")
+
+    def test_the_nightly_purge_agrees_with_the_scraper(self):
+        import purge_junk_listings as P
+        own = "https://careers.outokumpu.com/job/Degerfors-Industrielektriker-dagtid/1462173633/"
+        self.assertIsNone(P.classify("Industrielektriker dagtid", own, "successfactors_api"))
+        self.assertEqual(P.classify("Industrielektriker dagtid", own, "playwright_html"), "not_a_job_title")
+        self.assertEqual(P.classify("Data Engineer", "https://careers.example.com/careers", "jazzhr_api"), "bad_url")
+
+    def test_every_link_reader_is_a_real_reader(self):
+        import json, pathlib
+        used = {t.get("scrape_method") for t in json.loads((pathlib.Path(_scraper.__file__).parent / "targets.json").read_text("utf-8"))}
+        self.assertEqual(_scraper.LINK_READERS - used, set())
+
     def test_accepts_real_titles(self):
         self.assertTrue(is_probably_a_job_title("Software Engineer Intern"))
         self.assertTrue(is_probably_a_job_title("Quantitative Research Intern (July 2026)"))

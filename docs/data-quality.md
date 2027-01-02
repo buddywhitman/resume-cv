@@ -15,8 +15,12 @@ Postgres - fix scraped-data-quality bugs there once rather than per-source:
   return for every posting instead of a per-role URL.
 - `is_probably_a_job_title(title, url)` is **two-tier, and the tiering is load-bearing** (see ADR 010). A row
   on an ATS's own host (`_ATS_HOST_RE`: greenhouse/lever/workday/smartrecruiters/…) is a real posting by
-  construction and only has to clear the boilerplate blocklist. Anything else was scraped off a generic
-  company page and must positively name a role (`_ROLE_NOUN_RE` / `_CJK_ROLE_RE`). Do **not** apply the
+  construction and only has to clear the boilerplate blocklist. So is a row whose **reader** took it from a job
+  system's records, whatever the host (`reads_records(scrape_method)`, every reader but `LINK_READERS`): on
+  2 January 2027 the host test alone was refusing 501 of 3,415 openings (15%) on 18 such boards, 170 of 320 at
+  Maruti Suzuki and 29 of 73 at Outokumpu, plus "Front of House Team Member", "Painter" and "Deputy Sheriff" on
+  small-business and government boards; all 421 titles were real openings. When such a read fails and falls back to
+  the careers page, its rows are judged as links. Anything else was scraped off a generic company page and must positively name a role (`_ROLE_NOUN_RE` / `_CJK_ROLE_RE`). Do **not** apply the
   role-noun bar to ATS rows "for consistency" - it's English-biased and rejected ~7% of structured-API rows,
   almost all of them legitimate Korean/Japanese/Portuguese/German postings. The old version was an exact-match
   blocklist only, which is why 65.7% of the live feed was things like "Overview", "Neck Creams" and
@@ -242,6 +246,14 @@ rows we de-duplicated were counted.
 - `panel_coverage.read_states` holds the day's count of employers per state.
 
 Tests: `tests/test_panel_reads.py` (Postgres).
+
+## What the gate refused, per board (`target_reads.dropped`, 2027-01)
+
+A refused row used to leave no trace, which is how the gap above lasted for months. `drop_reason(title, url, method)`
+names the reason (`link`, `talent_pool`, `title`) and each read stores the counts with up to five of the titles:
+`{"title": 3, "link": 1, "titles": ["..."]}`, NULL when nothing was refused. The ops console lists them under
+Ingestion, "Refused postings". **A real job title in that list is a gap in our rules.** `purge_junk_listings.py` asks
+the same function with the board's reader, or every night it would retire what the scraper keeps.
 
 ## Was that change the employer, or our reader? (`target_reads`, 2026-12)
 

@@ -26,19 +26,17 @@ import psycopg2
 from dotenv import load_dotenv
 
 sys.path.insert(0, str(Path(__file__).parent))
-from scraper import clean_job_title, is_probably_a_job_title, is_valid_job_url  # noqa: E402
+from scraper import clean_job_title, drop_reason  # noqa: E402
 
 load_dotenv()
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 
 
-def classify(title, url):
-    """Returns None if the row is fine, else the reason it should be dropped."""
-    if not is_valid_job_url(url):
-        return "bad_url"
-    if not is_probably_a_job_title(title, url):
-        return "not_a_job_title"
-    return None
+def classify(title, url, method=None):
+    """Returns None if the row is fine, else the reason it should be dropped. `method` is the board's reader: without it
+    this pass would retire, every night, the openings the scraper keeps because they came from a job system's records."""
+    why = drop_reason(title, url, method)
+    return {"": None, "link": "bad_url"}.get(why, "not_a_job_title")
 
 
 STALE_SQL = """
@@ -155,19 +153,20 @@ def main():
         return purge_stale(conn, args.apply)
 
     with conn.cursor() as cur:
-        cur.execute("SELECT id, title, url FROM jobs WHERE is_active;")
+        cur.execute("SELECT j.id, j.title, j.url, h.scrape_method FROM jobs j"
+                    " LEFT JOIN target_health h ON h.target_id = j.target_id WHERE j.is_active;")
         rows = cur.fetchall()
     print(f"scanned {len(rows)} active rows")
 
     to_drop, to_retitle, reasons = [], [], Counter()
-    for jid, title, url in rows:
+    for jid, title, url, method in rows:
         # Clean BEFORE classifying, matching the scraper's own order (JobPosting
         # cleans in __post_init__, long before the ingest choke point validates).
         # Classifying the raw title instead lets a row survive whose *cleaned* title
         # is junk - e.g. '“ ... 2 days ago' passes, then cleans down to a bare '“'
         # that then sits in the feed as a job. Judge the value that will be stored.
         cleaned = clean_job_title(title)
-        reason = classify(cleaned, url)
+        reason = classify(cleaned, url, method)
         if reason:
             to_drop.append(jid)
             reasons[reason] += 1
