@@ -223,6 +223,12 @@ job asks for. They were read as that until 3 January 2027: 12,539 live openings 
 followed, so guards, drivers and shop staff were "senior" and hidden from the people who could take them. Stored rows are put
 right weekly by `retag_jobs.py --years` (ingest never rewrites `yoe_min` or `role_type` on a row it has).
 
+**"Hires anywhere" is a promise, not a product** (January 2027). "Globally distributed" is what a database, a cluster and a
+team are; it made 418 of MongoDB's 426 openings jobs to do from any country. 463 of 478 readings on real postings were wrong.
+`HIRES_GLOBALLY_KEYWORDS` now needs work, hiring or candidates in the same clause as "anywhere in the world", an employer of
+record the job goes *through*, and no number of weeks beside it (a perk). "Schedule: Part time (20 hours)" and PRN titles are
+part-time. Stored rows: `retag_jobs.py --facts`, weekly.
+
 **"LLM" is not a degree** (January 2027). `\bll\.?m\b` read every mention of a language model as the law degree, so an AI role
 that stated no degree asked for a master's: 173 of 226 such readings on 4,524 real postings. The law degree now needs its
 dots, "in law" or an LLB beside it. `_edu_stated` also skips "optional", "is desirable" and "you don't need a PhD". Stored

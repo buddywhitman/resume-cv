@@ -203,6 +203,39 @@ class DegreesThatAreAskedFor(unittest.TestCase):
             self.assertIn(got, (want, "unspecified") if want is None else (want,), text)
 
 
+class WhereAndHowMuch(unittest.TestCase):
+    def test_a_distributed_database_hires_nobody(self):
+        """463 of 478 "hires anywhere" on 4,524 real postings were a product, a team or a perk."""
+        from hierarchical_tagger import detect_hires_globally
+        for text in ("the most widely available, globally distributed data platform on the market", "you'll lead a globally distributed team",
+                     "interact with their work from any endpoint, anywhere in the world", "You can work from anywhere for four weeks a year",
+                     "20 days of work from anywhere", "We sell payroll and employer of record services"):
+            self.assertIsNone(detect_hires_globally(text.lower()), text)
+        for text in ("The best engineers can do world-class work from anywhere, and we hire accordingly.", "Work from anywhere in the world",
+                     "We are remote: candidates can be based anywhere in the world", "You will be employed through a global employer of record (EOR)",
+                     "We employ through Deel", "We hire globally"):
+            self.assertTrue(detect_hires_globally(text.lower()), text)
+
+    def test_the_right_to_work_is_asked_for(self):
+        from hierarchical_tagger import detect_visa_support
+        for text in ("Please note: Right to work in the UK required", "Based in the United Kingdom with the legal right to work in the United Kingdom",
+                     "Permanent authorisation to work in India", "Valid authorization to work within Japan is required",
+                     "Candidates must have current and future U.S. work authorization",
+                     "Applicants are personally responsible for obtaining and maintaining the right to work in Mexico"):
+            self.assertIs(detect_visa_support(text), False, text)
+        for text in ("Offers are contingent upon the legal right to work at the company and in the specified work location", "Build executive sponsorship",
+                     "The Group confirms each employee's identity and authorization to work by participating in E-Verify"):
+            self.assertIsNone(detect_visa_support(text), text)
+
+    def test_part_time(self):
+        from taxonomy import classify_employment_type as read
+        for title, text, want in (("Pharmacy Technician", "Schedule: Part time (20 hours) Monday through Friday", "part_time"),
+                                  ("Clinical Pharmacist Inpatient PRN", "", "part_time"), ("Nutrition Care Associate", "Schedule: Full-time (40 hour); weekends", "full_time"),
+                                  ("Greeter", "Part-time and full-time positions available.", "full_time"),
+                                  ("Truck Driver CDL A", "Per Diem Pay: $60 per night", "full_time")):
+            self.assertEqual(read(f"{title} {text}".lower(), title=title, entry_level=False), want, title)
+
+
 class FrontLineTitles(unittest.TestCase):
     def test_level(self):
         from hierarchical_tagger import tag_job_hierarchical

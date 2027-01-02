@@ -584,7 +584,12 @@ NO_VISA_KEYWORDS = re.compile(
     r"indefinite\s+leave\s+to\s+remain|"
     r"must\s+be\s+a\s+citizen|us\s+citizens?\s+only|citizens?\s+only|"
     r"must\s+(?:have|possess)\s+(?:the\s+)?(?:legal\s+)?right\s+to\s+work|"
-    r"authoriz\w+\s+to\s+work\s+(?:in|without)|"
+    r"authori[sz]\w+\s+to\s+work\s+(?:in|within|without)|"
+    # "Right to work in the UK required", "with the legal right to work in the UK", and the two-sided American form
+    r"(?:with\s+(?:the\s+|a\s+)?(?:full\s+|legal\s+|valid\s+)?)right\s+to\s+work\s+in|"
+    r"right\s+to\s+work\s+in\s+(?:the\s+)?[\w.]+(?:\s+\w+)?\s+(?:is\s+)?required|"
+    r"(?:must|should)\s+(?:\w+\s+){0,2}have\s+current\s+and\s+future\s+(?:[\w.]+\s+){0,2}work\s+authori[sz]ation|"
+    r"responsible\s+for\s+obtaining\s+(?:and\s+maintaining\s+)?(?:the\s+|their\s+own\s+)?(?:right\s+to\s+work|work\s+permit|visa)|"
     r"c2c\s+not\s+allowed|no\s+visa|"
     # "Visa sponsorship: No", "not sponsoring", "not eligible for sponsorship", "must not
     # require sponsorship now or in the future", "U.S. person" (ITAR's citizen-or-green-
@@ -710,7 +715,7 @@ def _visa_segments(text: str):
 
 
 # Every pattern above needs one of these, so other sentences are skipped without running them.
-_VISA_HINTS = ("sponsor", "visa", "citizen", "authoriz", "right to work", "green", "residen",
+_VISA_HINTS = ("sponsor", "visa", "citizen", "authoriz", "authoris", "right to work", "green", "residen",
                "remain", "c2c", "person", "immigration", "permit", "pass", "blue card")
 
 
@@ -809,14 +814,16 @@ RELOCATION_KEYWORDS = re.compile(r"\b(relocation\s+assistance|relocation\s+packa
 # remote contract role that still requires US work authorisation, and there are ~50,000
 # contract rows in the index to get wrong. The BORDERLESS route is narrow on purpose -
 # a false positive here tells someone they can take a job they legally cannot.
+# "Globally distributed" was here until 3 January 2027: it is what a database, a cluster and a team are, and it made
+# 418 of MongoDB's 426 openings jobs to do from anywhere. Of 478 such readings on 4,524 real postings 463 were wrong.
 HIRES_GLOBALLY_KEYWORDS = re.compile(
     r"\b(work\s+from\s+anywhere|"
     r"(?:hire|employ|work\s+with)\s+(?:people\s+|talent\s+|team\s?mates\s+)?"
     r"(?:from\s+)?anywhere(?:\s+in\s+the\s+world)?|"
-    r"anywhere\s+in\s+the\s+world|"
-    r"globally\s+distributed|fully\s+distributed|"
+    r"(?:work\w*|live|living|based|located|remote(?:ly)?|hir(?:e|ing)|candidates?|applicants?|apply)\b[^.,;:\n]{0,25}\banywhere\s+in\s+the\s+world|"
     r"(?:we\s+)?hire\s+globally|hiring\s+globally|"
-    r"employer\s+of\s+record|\beor\b|"
+    r"(?:through|via|using|by|with)\s+(?:an?\s+|our\s+|the\s+)?(?:\w+\s+)?(?:employer\s+of\s+record|eor\b)|"
+    r"employer\s+of\s+record\s+for\s+(?:our\s+)?(?:international|overseas|global|remote|non-us)|"
     r"(?:through|via|using)\s+(?:deel|remote\.com|oyster|velocity\s+global|papaya\s+global|multiplier|globalization\s+partners|g-?p\b)|"
     r"no\s+(?:visa|work\s+permit)\s+(?:is\s+)?required|"
     r"regardless\s+of\s+(?:where\s+you|your\s+)(?:are\s+)?(?:based|located|live))\b", re.I)
@@ -880,6 +887,11 @@ def detect_requires_local_residence(text: str):
     return True if _RESIDENCY_REQUIRED_RE.search(text) else None
 
 
+# A perk: "four weeks a year to work from anywhere".
+_AWAY_WEEKS_RE = re.compile(r"\b(?:\d+|one|two|three|four|five|six|eight|a\s+few|several)[\s-]+(?:additional\s+|paid\s+|extra\s+)?(?:weeks?|days?|months?)\b"
+                            r"|\banywhere\W+(?:weeks?|days?|months?|program\w*|polic\w+|perk|benefit)\b", re.I)
+
+
 def detect_hires_globally(text: str):
     """Tri-state, like visa_supported: True stated, None never said.
 
@@ -890,7 +902,10 @@ def detect_hires_globally(text: str):
         return None
     if NOT_ACTUALLY_GLOBAL.search(text):
         return None
-    return True if HIRES_GLOBALLY_KEYWORDS.search(text) else None
+    for m in HIRES_GLOBALLY_KEYWORDS.finditer(text):
+        if not _AWAY_WEEKS_RE.search(text[max(0, m.start() - 45):m.end() + 40]):
+            return True
+    return None
 SALARY_PATTERN = re.compile(r"(\$|₹|£|€)\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?|lac|pa|yr|year)?\s*(-|to)?\s*(\$|₹|£|€)?\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?|lac|pa|yr|year)?", re.I)
 
 # E.g. "3-5 years", "10+ years"

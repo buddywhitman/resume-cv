@@ -3554,7 +3554,7 @@ EMPLOYMENT_TYPE_PATTERNS = [
     ("postdoc", r"\bpost[\s-]?doc(toral)?\b"),
     ("fellowship", r"\bfellowship\b|\bresidency\b|\bfellow programme?\b"),
     ("volunteer", r"\bvolunteer\b|\bpro bono\b|\bunpaid\b"),
-    ("part_time", r"\bpart[\s-]?time\b|\bpart time\b|\bteilzeit\b|\btiempo parcial\b|\btemps\s+partiel\b|"
+    ("part_time", r"\bprn\b|^\s*per[\s-]diem\b|\bpart[\s-]?time\b|\bpart time\b|\bteilzeit\b|\btiempo parcial\b|\btemps\s+partiel\b|"
                   r"\bmi-temps\b|\btempo\s+parcial\b|"
                   r"\b(20|24|25|30)\s*(hours|hrs)\s*(a|per)\s*week\b"),
     ("freelance", r"\bfreelance\b|\bfreelancer\b|\bindependent contractor\b|\b1099\b"),
@@ -3664,7 +3664,9 @@ def classify_employment_type(text: str, title: str = "", entry_level: bool = Tru
 _EMP_LABEL = re.compile(
     r"\b(?:employment|job|position|worker|contract)\s+type|\btype\s+of\s+(?:contract|employment)"
     r"|\bworking\s+pattern|\btime\s+type|\bemployment\s+(?:status|category)|\bwork\s+schedule"
-    r"|\bcontract\s+length\s*/?\s*type|\bemployment\s*:", re.I)
+    r"|\bcontract\s+length\s*/?\s*type|\bemployment\s*:"
+    # "Schedule: Part time (20 hours)", "Shifts Available: Part-Time Night Shift"
+    r"|\bschedule(?=\s*:)|\bshift\s+details(?=\s*:)|\bshifts?\s+available(?=\s*:)", re.I)
 _EMP_VALUES = [
     ("internship", re.compile(r"^(?:intern(?:ship)?|co[\s-]?op|placement|stage)\b", re.I)),
     ("apprenticeship", re.compile(r"^apprentice", re.I)),
