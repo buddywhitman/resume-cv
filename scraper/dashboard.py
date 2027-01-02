@@ -6842,7 +6842,7 @@ def job_liveness_gate(conn, job_id: int, wait_s: float = CLICK_WAIT_S) -> dict:
         if not active:
             return {**out, "state": "closed"}
         if seen_recently or checked_recently or not LIVE_CHECK_ENABLED:
-            if LIVE_CHECK_ENABLED and not (just_seen or checked_recently):
+            if LIVE_CHECK_ENABLED and wait_s and not (just_seen or checked_recently):
                 _check_later(job_id, url)
             return {**out, "state": "open"}
         if not wait_s:               # a crawler following the link: nobody is about to spend an evening on it
@@ -6900,6 +6900,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "status": status,
                 "duration_ms": (round((time.perf_counter() - started) * 1000, 1)
                                 if started is not None else None),
+                # Where that time went: our own work, the database, and (what is left) waiting for the processor.
+                "cpu_ms": round((time.thread_time() - self._req_cpu) * 1000, 1) if getattr(self, "_req_cpu", None) is not None else None,
+                "db_ms": round(db_timing.stats()[1], 1), "db_queries": db_timing.stats()[0],
                 "country": (self.headers.get("CF-IPCountry", "") if self.headers else ""),
                 # Which crawler or AI agent this is ("" for a person). How AEO/GEO is
                 # measured: are GPTBot, ClaudeBot, PerplexityBot... reaching /jobs, and
@@ -7910,7 +7913,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if conn:
                 # A crawler is not applying: it gets the address, and neither the employer's site nor the click count hears of it.
                 crawler = bool(telemetry.agent_class(self.headers.get("User-Agent", "") if self.headers else ""))
-                gate = job_liveness_gate(conn, job_id, 0 if crawler else CLICK_WAIT_S)
+                # Most requests here come from bots that give no name, about 2,000 a day on 2 Jan 2027, and each had us
+                # ask an employer's site. A browser says a link was followed; a signed link was sent to a person.
+                mode = self.headers.get("Sec-Fetch-Mode") if self.headers else None
+                person = not crawler and (signed or mode == "navigate")
+                gate = job_liveness_gate(conn, job_id, CLICK_WAIT_S if person else 0)
                 if gate.get("state") == "closed":
                     gone = gate
                 with conn.cursor() as cur:
@@ -7940,7 +7947,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             cur.execute("ROLLBACK TO SAVEPOINT apply_destination")
                         cur.execute("RELEASE SAVEPOINT apply_destination")
                     event_id = None
-                    mode = self.headers.get("Sec-Fetch-Mode")
                     if dest and apply_tracking.counts_open(signed, surface, crawler, mode):
                         ev = apply_tracking.normalise({"job_id": job_id, "surface": surface,
                                                        "rank": query.get("r", [None])[0]})
@@ -8531,7 +8537,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if hasattr(self, "_req_start_time"):
             dur_ms = (time.perf_counter() - self._req_start_time) * 1000
             db = db_timing.server_timing()
-            self.send_header("Server-Timing", f"total;dur={dur_ms:.1f}" + (", " + db if db else ""))
+            ranked = getattr(self, "_score_ms", None)       # /api/jobs, when this request did the ranking
+            self.send_header("Server-Timing", f"total;dur={dur_ms:.1f}" + (", " + db if db else "")
+                             + (f", score;dur={ranked:.1f}" if ranked else ""))
 
         self.send_header("Connection", "close")
         self.close_connection = True
@@ -8662,7 +8670,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if hasattr(self, "_req_start_time"):
             dur_ms = (time.perf_counter() - self._req_start_time) * 1000
             db = db_timing.server_timing()
-            self.send_header("Server-Timing", f"total;dur={dur_ms:.1f}" + (", " + db if db else ""))
+            ranked = getattr(self, "_score_ms", None)       # /api/jobs, when this request did the ranking
+            self.send_header("Server-Timing", f"total;dur={dur_ms:.1f}" + (", " + db if db else "")
+                             + (f", score;dur={ranked:.1f}" if ranked else ""))
         self.send_header("Connection", "close")
         self.close_connection = True
 
@@ -8916,7 +8926,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         DASHBOARD_ADMISSION_WAIT_S gets a fast 503 with Retry-After, rather than another
         thread piling onto a database pool that is already full. Under a launch spike this
         is what keeps the server answering at all."""
-        self._req_start_time = time.perf_counter()
+        self._req_start_time, self._req_cpu = time.perf_counter(), time.thread_time()
         db_timing.begin(getattr(self, "path", ""))
         self._crawler_slot = False
         path = (getattr(self, "path", "") or "").split("?")[0]
@@ -10372,6 +10382,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                         "sort": sort_by, "seed": user_prefs_str, "tracked": tracked, "strict": strict,
                                         "cache_key": f"{_feed_id}:{sort_by}"})
                                 scored_jobs.search_corrected = search_corrected
+                                self._score_ms = scored_jobs.engine_ms
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=600 if anonymous else 60)
                             except FeedBusy:
                                 conn.rollback()
@@ -18571,13 +18582,14 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       }));
 
     html += panel("pressure", "Refused or out of time", "boards read in the last 48 hours, by system", null,
-      table(["System","Boards","Refused (403, 429)","Out of time","Median read"], D.pressure, function(r){
+      table(["System","Boards","Refused (403, 429)","Out of time","Median read","Slowest 1 in 20"], D.pressure, function(r){
         var bad = (r.refused + r.out_of_time) / Math.max(r.boards, 1);
         return ['<td class="mono">'+esc(r.source)+'</td>',
                 '<td class="num tnum">'+num(r.boards)+'</td>',
                 '<td class="num tnum"><span class="pill '+(bad<0.05?"ok":bad<0.2?"warn":"bad")+'">'+num(r.refused)+'</span></td>',
                 '<td class="num tnum">'+num(r.out_of_time)+'</td>',
-                '<td class="num tnum">'+(r.median_read_s == null ? "" : r.median_read_s+" s")+'</td>'];
+                '<td class="num tnum">'+(r.median_read_s == null ? "" : r.median_read_s+" s")+'</td>',
+                '<td class="num tnum">'+(r.p95_read_s == null ? "" : r.p95_read_s+" s")+'</td>'];
       }));
 
     html += panel("composition", "Index composition",

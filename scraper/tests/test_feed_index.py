@@ -175,6 +175,25 @@ class TheProfileIsTheExactSet(EngineCase):
         self.assertNotIn(9, ids, "a US role that will not sponsor never reaches someone without US authorisation")
 
 
+class SharedAnswers(EngineCase):
+    """Two people with the same right to work share one mask, so nobody may write into it."""
+
+    def test_the_route_mask_is_shared_and_read_only(self):
+        other = dict(STUDENT, categories=["healthcare"], skills=["nursing"])
+        a, b = (self.eng.route_mask(self.ix, p, ("authorized",)) for p in (STUDENT, other))
+        self.assertIs(a, b)
+        self.assertFalse(a.flags.writeable)
+        self.assertIsNot(a, self.eng.route_mask(self.ix, dict(STUDENT, work_auth={"us": ["citizen"]}), ("authorized",)))
+
+    def test_skill_counts_are_per_row(self):
+        names = ("python", "sql", "nobody has this")
+        want = [sum(1 for c in self.ix.skills_codes[a:b] if self.ix.v_skill.values[c] in names)
+                for a, b in zip(self.ix.skills_ptr[:-1], self.ix.skills_ptr[1:])]
+        self.assertEqual(self.ix.skill_counts(names).tolist(), want)
+        self.assertTrue(any(want))
+        self.assertEqual(self.ix.skill_counts(("nobody has this",)).tolist(), [0] * self.ix.n)
+
+
 class ChipsNarrowTheirOwnSection(EngineCase):
     def test_a_field_chip_narrows_only_the_field(self):
         r, _, exact, why = self.run_feed(STUDENT, categories=["data_ai/data/data_eng"])

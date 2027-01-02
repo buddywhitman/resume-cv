@@ -68,16 +68,18 @@ def pressure(cur, limit: int = 15) -> list[dict]:
         "WITH h AS (SELECT scrape_method AS m, target_id, status,"
         "   COALESCE(error_message, '') || ' ' || COALESCE(degraded_reason, '') AS why"
         "  FROM target_health WHERE last_run_at > NOW() - INTERVAL '48 hours'),"
-        " r AS (SELECT source_group AS m, percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_s) AS med"
+        " r AS (SELECT source_group AS m, percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_s) AS med,"
+        "   percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_s) AS p95"
         "  FROM target_reads WHERE day >= CURRENT_DATE - 2 AND duration_s IS NOT NULL GROUP BY 1),"
         " c AS (SELECT m, COUNT(*) AS boards, COUNT(*) FILTER (WHERE status <> 'ok' AND why ~* %s) AS refused,"
         "   COUNT(*) FILTER (WHERE status <> 'ok' AND why !~* %s AND (status = 'timeout' OR why ~* %s)) AS slow"
         "  FROM h GROUP BY 1)"
-        " SELECT c.m, boards, refused, slow, r.med FROM c LEFT JOIN r ON r.m = c.m"
+        " SELECT c.m, boards, refused, slow, r.med, r.p95 FROM c LEFT JOIN r ON r.m = c.m"
         " WHERE refused + slow > 0 ORDER BY refused + slow DESC, boards DESC LIMIT %s",
         (REFUSED, REFUSED, OUT_OF_TIME, limit))
     return [{"source": m or "?", "boards": b, "refused": f, "out_of_time": s,
-             "median_read_s": round(float(d), 1) if d is not None else None} for m, b, f, s, d in cur.fetchall()]
+             "median_read_s": round(float(d), 1) if d is not None else None,
+             "p95_read_s": round(float(p), 1) if p is not None else None} for m, b, f, s, d, p in cur.fetchall()]
 
 
 def get(cur, ttl: float = _TTL) -> dict:

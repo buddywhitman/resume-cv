@@ -36,7 +36,8 @@
 ## Performance telemetry (Oct 2026)
 Where each latency question is answered, so nobody has to add a fourth tool:
 - **Server time per route: Axiom**, `kind == 'http'` events carry `route` (ids collapsed to
-  `{id}`), `duration_ms` (admission to status line) and `country`, unsampled, so p50/p95/p99 are
+  `{id}`), `duration_ms` (admission to status line), where it went (`cpu_ms` our own work, `db_ms` and `db_queries` the
+  database; the rest is waiting for the processor) and `country`, unsampled, so p50/p95/p99 are
   exact. Dashboard **"Employed: latency & capacity"**; monitor **"/api/jobs p95 over 3s"**.
 - **Traces: Sentry**, one `http.server` transaction per request (`telemetry.transaction`), 10%
   sampled. Before this, zero transactions were recorded: `BaseHTTPRequestHandler` isn't wrapped
@@ -284,7 +285,8 @@ here no longer exists in the code.
 
 ## Database time per request and query plans (db_timing.py, 2026-12-15)
 
-- **Every request** carries `Server-Timing: total;dur=…, db;dur=…;desc="N queries"`. The pool is
+- **Every request** carries `Server-Timing: total;dur=…, db;dur=…;desc="N queries"` (and `score;dur=…` on an `/api/jobs` answer that was
+  ranked for this request rather than repeated from the last minute). The pool is
   built with `db_timing.TimedConnection`, so every cursor is measured, including explicit
   `RealDictCursor` ones. Browser devtools show it in the network panel's Timing tab. CI's perf
   suite fails a warm request that runs more than 6 statements or spends more than 150 ms in the
