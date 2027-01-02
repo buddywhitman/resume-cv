@@ -22,7 +22,7 @@ SAVED = {"status": "Student", "stage": "in_college", "college": "IIT Delhi", "br
          "education_status": "pursuing", "field_of_study": "", "grad_month": 6, "grad_year": 2027,
          "categories": ["engineering/software"], "work_auth": {"in": ["citizen"]},
          "location_countries": ["in"], "employment_types": ["internship"],
-         "leadership_track": "", "routes": [], "plan_tier": "free", "is_pro": False,
+         "leadership_track": "", "routes": [], "work_history": [], "plan_tier": "free", "is_pro": False,
          "referral_code": "ref_x", "telegram": {"chat_id": "", "enabled": False}}
 
 

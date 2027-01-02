@@ -120,6 +120,7 @@ import public_numbers
 import read_pool
 import blobs
 import taxonomy
+import work_history
 import inference
 import dodo_payments
 import telemetry
@@ -2647,6 +2648,9 @@ def init_db_schema():
                 -- employment types are offered.
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS stage TEXT;
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS field_of_study TEXT;
+                -- [{title, employer, start, end, category}]: the jobs they have had (work_history.py). On this row
+                -- so that deleting an account and exporting its data already cover it.
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS work_history JSONB;
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS grad_month INT;
                 -- taxonomy.py category paths ("engineering/software/backend"). Stored as
                 -- paths, not ids, so a parent selection is a prefix and reaches children.
@@ -3497,7 +3501,7 @@ def best_tier(tiers) -> str:
 def load_profile_preferences(cur, user_id: int) -> dict | None:
     """The stored profile for one user, in the shape the client and the feed read. None when the user
     has no preferences row yet. Used by the profile route and by the digest, so both rank the same profile."""
-    cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes, job_deadline, permission_end FROM user_preferences WHERE user_id = %s;", (user_id,))
+    cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes, job_deadline, permission_end, work_history FROM user_preferences WHERE user_id = %s;", (user_id,))
     p_row = cur.fetchone()
     if not p_row:
         return None
@@ -3506,7 +3510,7 @@ def load_profile_preferences(cur, user_id: int) -> dict | None:
      edu_level, edu_status, stage, field_of_study, grad_month,
      grad_year, categories, work_auth, location_countries,
      employment_types, leadership_track, eligibility_routes,
-     job_deadline, permission_end) = p_row
+     job_deadline, permission_end, history) = p_row
     preferences = {
         "status": status or "Student",
         "college": college or "",
@@ -3533,6 +3537,7 @@ def load_profile_preferences(cur, user_id: int) -> dict | None:
         "routes": eligibility_routes or [],
         "job_deadline": job_deadline or "",
         "permission_end": permission_end or "",
+        "work_history": history or [],
         # Inside preferences: every profile-card value rides one object.
         "telegram": {"chat_id": tg_chat or "", "enabled": bool(tg_on)},
     }
@@ -3570,6 +3575,20 @@ def feed_prefs_for_request(sent: str, cur, user_id) -> str:
         log.info("[feed] request carried no profile answers; ranking with user %s's saved profile", user_id)
         return json.dumps(loaded["preferences"])
     return sent
+
+
+def with_work_history(prefs_str: str, cur, user_id) -> str:
+    """The request's profile with the jobs this person has had, read from their saved profile. The browser
+    leaves them out of the request: a feed request is a GET, and its address is kept in logs."""
+    p = _safe_prefs(prefs_str)
+    if not p or user_id is None:
+        return prefs_str
+    cur.execute("SELECT work_history FROM user_preferences WHERE user_id = %s;", (user_id,))
+    row = cur.fetchone()
+    p.pop("work_history", None)
+    if row and row[0]:
+        p["work_history"] = row[0]
+    return json.dumps(p)
 
 
 def digest_feed_for(cur, clerk_id: str, n: int, since=None) -> list[dict]:
@@ -4121,7 +4140,7 @@ V1_ME_ROUTES = {
 PROFILE_FIELDS = ("stage", "college", "branch", "cgpa", "exp", "skills", "fields", "cities",
                   "modes", "kinds", "pay", "education", "education_status", "field_of_study",
                   "grad_month", "grad_year", "categories", "work_auth", "location_countries",
-                  "employment_types", "leadership_track", "routes", "completed")
+                  "employment_types", "leadership_track", "routes", "work_history", "completed")
 
 
 def profile_options() -> dict:
@@ -4218,6 +4237,11 @@ def merge_profile_patch(current: dict, onboarded: bool, patch: dict) -> dict:
         errors.append("education must be one of " + ", ".join(k for k, _ in UI_EDUCATION_LEVELS))
     if patch.get("leadership_track") not in (None, "", "ic", "manager"):
         errors.append("leadership_track must be ic or manager")
+    if "work_history" in patch:
+        if not isinstance(patch["work_history"], list):
+            errors.append("work_history must be a list of {title, employer, start, end}, months as YYYY-MM")
+        else:
+            patch["work_history"] = work_history.clean(patch["work_history"])
     if "work_auth" in patch:
         wa = patch["work_auth"]
         if not isinstance(wa, dict):
@@ -6090,6 +6114,7 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
     tracks = get_job_tracks(target_id)
     job_meta = {
         "yoe_min": yoe_min or 0,
+        "company": company or "",
         "grad_year": grad_year,
         "tech_stack": tech_stack or [],
         "education_req": education_req or "bachelors",
@@ -6250,6 +6275,7 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
         "mode": mode,
         "match": suitability,
         "asks": asks,
+        "worked": work_history.worked_here(user_prefs.get("work_history"), category_path or "", company or ""),
         "mins": mins_ago,
         # True when `mins` is measured from the employer's own posting date. False
         # means we only know when we first saw it, and the card says so.
@@ -9864,7 +9890,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "stage": "", "field_of_study": "", "grad_month": None,
                         "grad_year": None, "categories": [], "work_auth": {},
                         "location_countries": [], "employment_types": [],
-                        "leadership_track": "", "education": "", "routes": [],
+                        "leadership_track": "", "education": "", "routes": [], "work_history": [],
                     }
                 }
                 # The shared anonymous row is never read back in production: before
@@ -10174,6 +10200,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 _sent_prefs = user_prefs_str
                                 user_prefs_str = feed_prefs_for_request(user_prefs_str, cur, u_row[6])
                                 profile_fallback = user_prefs_str != _sent_prefs
+                                user_prefs_str = with_work_history(user_prefs_str, cur, u_row[6])
                             except Exception as e:
                                 conn.rollback()
                                 log.warning(f"[feed] saved-profile fallback failed: {e}")
@@ -13686,9 +13713,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 grad_month, grad_year, categories, work_auth,
                                 location_countries, employment_types, leadership_track,
                                 eligibility_routes, onboarding_completed,
-                                job_deadline, permission_end
+                                job_deadline, permission_end, work_history
                             )
-                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
                                     %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                             ON CONFLICT (user_id) DO UPDATE SET
                                 status = EXCLUDED.status,
@@ -13718,7 +13745,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 eligibility_routes = EXCLUDED.eligibility_routes,
                                 onboarding_completed = EXCLUDED.onboarding_completed,
                                 job_deadline = COALESCE(EXCLUDED.job_deadline, user_preferences.job_deadline),
-                                permission_end = COALESCE(EXCLUDED.permission_end, user_preferences.permission_end);
+                                permission_end = COALESCE(EXCLUDED.permission_end, user_preferences.permission_end),
+                                work_history = COALESCE(EXCLUDED.work_history, user_preferences.work_history);
                             """,
                             (user_id, status_val, college, branch, cgpa, exp[0] if len(exp)>0 else 0, exp[1] if len(exp)>1 else 3,
                              skills, fields, cities, modes, kinds, pay[0] if len(pay)>0 else 0, pay[1] if len(pay)>1 else 1000,
@@ -13730,7 +13758,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              psycopg2.extras.Json(work_auth),
                              location_countries, employment_types, leadership_track,
                              eligibility_routes, onboarding_completed,
-                             job_deadline, permission_end)
+                             job_deadline, permission_end,
+                             # Absent (a page from before this existed) keeps what is stored; [] empties it.
+                             psycopg2.extras.Json(work_history.clean(body["work_history"])) if "work_history" in body else None)
                         )
                         record_preference_write(cur, user_id, "onboarding",
                                                 self.get_client_ip(),

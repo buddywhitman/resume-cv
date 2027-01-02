@@ -2116,6 +2116,11 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
   .casc-ph{display:none}
 }
 /* Month/year graduation picker */
+.wh-row{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:0 0 14px;padding:12px;border:var(--bd)}
+.wh-f{min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+#obBody .wh-f .field{width:100%;min-width:0;height:48px;box-sizing:border-box;padding:8px 12px;font-weight:600;border:var(--bd);background:var(--surface);color:var(--text);font-family:inherit;font-size:var(--fs-16)}
+.wh-row .skip{justify-self:start;grid-column:1/-1}
+@media (max-width:520px){.wh-row{grid-template-columns:1fr}}
 .gradrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .gradrow select{border:var(--bd);background:var(--surface);color:var(--text);
                 padding:12px;font-weight:700;font-size:var(--fs-14);min-width:130px}
@@ -5020,6 +5025,7 @@ var state = {
     routes: [],
     leadership_track: "",
     job_deadline: "",        // BL-17: this_month | 3_months | this_year | just_looking
+    work_history: [],        // [{title, employer, start, end}], newest first; orders the feed (work_history.py)
     permission_end: "",      // "YYYY-MM", only for a US status with an end date
     skills: [], fields: [], cities: [], modes: [], kinds: [],
     pay: [0, PAYMAX], cgpa: 7.5, other: {},
@@ -8590,6 +8596,20 @@ function fmt(str, vals){
 // A phrase with no row (or a language with no entry) simply stays English.
 var UI_LANGS = ["fr","de","es","pt","it","nl","ja","zh","ko","ru","ar","id","vi","tr","pl"];
 var UI_PHRASES = {"We keep a copy of the text with your name and contact details removed, to read résumés better.":["Nous conservons une copie du texte, sans votre nom ni vos coordonnées, pour mieux lire les CV.","Wir speichern eine Kopie des Textes ohne deinen Namen und deine Kontaktdaten, um Lebensläufe besser zu lesen.","Guardamos una copia del texto sin tu nombre ni tus datos de contacto para leer mejor los currículums.","Guardamos uma cópia do texto sem o teu nome nem os teus contactos, para ler melhor os currículos.","Conserviamo una copia del testo senza il tuo nome e i tuoi contatti, per leggere meglio i CV.","We bewaren een kopie van de tekst zonder je naam en contactgegevens, om cv's beter te lezen.","履歴書の読み取りを改善するため、氏名と連絡先を除いた本文の写しを保存します。","为了更好地读取简历，我们会保存一份去除姓名和联系方式的文字副本。","이력서를 더 잘 읽기 위해 이름과 연락처를 지운 본문 사본을 보관합니다.","Мы сохраняем копию текста без вашего имени и контактов, чтобы лучше читать резюме.","نحتفظ بنسخة من النص بعد حذف اسمك وبيانات الاتصال بك، لتحسين قراءة السير الذاتية.","Kami menyimpan salinan teks tanpa nama dan kontak Anda, agar dapat membaca CV lebih baik.","Chúng tôi lưu một bản sao văn bản đã bỏ tên và thông tin liên hệ của bạn để đọc CV tốt hơn.","Özgeçmişleri daha iyi okumak için metnin, adınız ve iletişim bilgileriniz çıkarılmış bir kopyasını saklarız.","Aby lepiej odczytywać CV, przechowujemy kopię tekstu bez Twojego imienia i danych kontaktowych."],
+  "Work history":["Parcours professionnel","Berufserfahrung","Historial laboral","Histórico profissional","Esperienze lavorative","Werkervaring","職歴","工作经历","경력","Опыт работы","الخبرات السابقة","Riwayat kerja","Quá trình làm việc","İş geçmişi","Historia zatrudnienia"],
+  "Which jobs have you had?":["Quels emplois avez-vous occupés ?","Welche Stellen hattest du bisher?","¿Qué trabajos has tenido?","Que empregos já tiveste?","Quali lavori hai fatto?","Welke banen heb je gehad?","これまでの仕事を教えてください","你做过哪些工作？","어떤 일을 해 보셨나요?","Кем вы работали раньше?","ما الوظائف التي عملت بها؟","Pekerjaan apa saja yang pernah Anda jalani?","Bạn đã từng làm những công việc nào?","Hangi işlerde çalıştınız?","Gdzie dotychczas pracowałeś(-aś)?"],
+  "Roles like the ones you have done move up your feed. Nothing is hidden, and employers never see this.":["Les offres proches de vos anciens postes remontent dans votre fil. Rien n'est masqué, et les employeurs ne voient pas cette liste.","Stellen, die deinen bisherigen ähneln, rücken in deinem Feed nach oben. Nichts wird ausgeblendet, und Arbeitgeber sehen das nicht.","Los puestos parecidos a los que has tenido suben en tu lista. No se oculta nada y las empresas no ven esto.","As vagas parecidas com as que já tiveste sobem no teu feed. Nada é escondido e os empregadores não veem isto.","Le offerte simili ai lavori che hai fatto salgono nel tuo feed. Nulla viene nascosto e i datori di lavoro non vedono questo elenco.","Banen die lijken op wat je deed, komen hoger in je feed. Er wordt niets verborgen en werkgevers zien dit niet.","経験した仕事に近い求人がフィードの上に来ます。非表示になる求人はなく、企業には見えません。","与你做过的工作相似的职位会排得更靠前。不会隐藏任何职位，雇主也看不到这些内容。","해 본 일과 비슷한 공고가 피드 위쪽에 표시됩니다. 숨겨지는 공고는 없으며 기업은 이 내용을 볼 수 없습니다.","Вакансии, похожие на вашу прежнюю работу, поднимаются в ленте. Ничего не скрывается, работодатели этого не видят.","ترتفع الوظائف المشابهة لما عملت به في قائمتك. لا يُخفى شيء، ولا يرى أصحاب العمل هذه المعلومات.","Lowongan yang mirip dengan pekerjaan Anda naik di feed. Tidak ada yang disembunyikan, dan perusahaan tidak melihat ini.","Các công việc giống việc bạn từng làm sẽ lên cao hơn trong danh sách. Không có gì bị ẩn và nhà tuyển dụng không thấy thông tin này.","Yaptığınız işlere benzeyen ilanlar akışınızda yükselir. Hiçbir şey gizlenmez ve işverenler bunu görmez.","Oferty podobne do Twojej dotychczasowej pracy są wyżej na liście. Nic nie jest ukrywane, a pracodawcy tego nie widzą."],
+  "Job title":["Intitulé du poste","Berufsbezeichnung","Puesto","Cargo","Ruolo","Functietitel","職種名","职位名称","직책","Должность","المسمى الوظيفي","Jabatan","Chức danh","Unvan","Stanowisko"],
+  "Employer":["Employeur","Arbeitgeber","Empresa","Empregador","Datore di lavoro","Werkgever","勤務先","雇主","회사","Работодатель","جهة العمل","Perusahaan","Nơi làm việc","İşveren","Pracodawca"],
+  "Started":["Début","Beginn","Inicio","Início","Inizio","Begonnen","開始","开始","시작","Начало","البداية","Mulai","Bắt đầu","Başlangıç","Początek"],
+  "Ended (blank if you are still there)":["Fin (vide si vous y êtes encore)","Ende (leer, falls du noch dort bist)","Fin (en blanco si sigues ahí)","Fim (vazio se ainda lá estás)","Fine (vuoto se ci lavori ancora)","Einde (leeg als je er nog werkt)","終了（在職中なら空欄）","结束（仍在职请留空）","종료 (재직 중이면 비워 두세요)","Окончание (пусто, если работаете сейчас)","النهاية (اتركه فارغًا إن كنت ما زلت تعمل هناك)","Selesai (kosongkan jika masih bekerja)","Kết thúc (để trống nếu vẫn đang làm)","Bitiş (hâlâ çalışıyorsanız boş bırakın)","Koniec (puste, jeśli nadal tam pracujesz)"],
+  "Add a job":["Ajouter un emploi","Stelle hinzufügen","Añadir un trabajo","Adicionar um emprego","Aggiungi un lavoro","Baan toevoegen","仕事を追加","添加工作","경력 추가","Добавить работу","أضف وظيفة","Tambah pekerjaan","Thêm công việc","İş ekle","Dodaj pracę"],
+  "Remove this job":["Retirer cet emploi","Diese Stelle entfernen","Quitar este trabajo","Remover este emprego","Rimuovi questo lavoro","Deze baan verwijderen","この仕事を削除","删除这份工作","이 경력 삭제","Удалить эту работу","احذف هذه الوظيفة","Hapus pekerjaan ini","Xóa công việc này","Bu işi kaldır","Usuń tę pracę"],
+  "Give each job a title, or remove it.":["Donnez un intitulé à chaque emploi, ou retirez-le.","Gib jeder Stelle eine Bezeichnung oder entferne sie.","Pon un título a cada trabajo o quítalo.","Dá um título a cada emprego ou remove-o.","Dai un titolo a ogni lavoro o rimuovilo.","Geef elke baan een titel of verwijder hem.","各仕事に職種名を入れるか、削除してください。","请为每份工作填写职位名称，或将其删除。","각 경력에 직책을 입력하거나 삭제하세요.","Укажите должность для каждой работы или удалите её.","أدخل مسمى لكل وظيفة أو احذفها.","Isi jabatan untuk setiap pekerjaan, atau hapus.","Hãy điền chức danh cho từng công việc hoặc xóa nó.","Her iş için bir unvan girin ya da kaldırın.","Podaj stanowisko dla każdej pracy albo ją usuń."],
+  "Write the month as 2024-06.":["Écrivez le mois ainsi : 2024-06.","Schreibe den Monat so: 2024-06.","Escribe el mes así: 2024-06.","Escreve o mês assim: 2024-06.","Scrivi il mese così: 2024-06.","Schrijf de maand als 2024-06.","月は 2024-06 の形で入力してください。","月份请写成 2024-06。","월은 2024-06 형식으로 입력하세요.","Укажите месяц так: 2024-06.","اكتب الشهر هكذا: 2024-06.","Tulis bulan seperti 2024-06.","Viết tháng theo dạng 2024-06.","Ayı 2024-06 biçiminde yazın.","Wpisz miesiąc w formacie 2024-06."],
+  "Add the jobs you have had":["Ajouter vos emplois passés","Deine bisherigen Stellen hinzufügen","Añade los trabajos que has tenido","Adiciona os empregos que já tiveste","Aggiungi i lavori che hai fatto","Voeg je eerdere banen toe","これまでの仕事を追加","添加你做过的工作","지금까지의 경력 추가","Добавить прежние места работы","أضف وظائفك السابقة","Tambahkan pekerjaan Anda sebelumnya","Thêm những công việc bạn từng làm","Önceki işlerinizi ekleyin","Dodaj swoje dotychczasowe prace"],
+  "You have worked at {x}":["Vous avez travaillé chez {x}","Du hast bei {x} gearbeitet","Has trabajado en {x}","Já trabalhaste na {x}","Hai lavorato in {x}","Je hebt bij {x} gewerkt","{x} での勤務経験があります","你曾在 {x} 工作","{x}에서 일한 적이 있습니다","Вы работали в {x}","سبق أن عملت لدى {x}","Anda pernah bekerja di {x}","Bạn từng làm tại {x}","{x} bünyesinde çalıştınız","Pracowałeś(-aś) w {x}"],
+  "You have worked as {x}":["Vous avez travaillé comme {x}","Du hast als {x} gearbeitet","Has trabajado como {x}","Já trabalhaste como {x}","Hai lavorato come {x}","Je hebt als {x} gewerkt","{x} としての経験があります","你曾担任 {x}","{x}(으)로 일한 적이 있습니다","Вы работали: {x}","سبق أن عملت بوظيفة {x}","Anda pernah bekerja sebagai {x}","Bạn từng làm {x}","{x} olarak çalıştınız","Pracowałeś(-aś) jako {x}"],
   "Your résumé copy":["Votre copie de CV","Deine Lebenslauf-Kopie","Tu copia del currículum","A tua cópia do currículo","La tua copia del CV","Je cv-kopie","保存された履歴書の写し","你的简历副本","내 이력서 사본","Ваша копия резюме","نسخة سيرتك الذاتية","Salinan CV Anda","Bản sao CV của bạn","Özgeçmiş kopyanız","Twoja kopia CV"],
   "Delete copy":["Supprimer la copie","Kopie löschen","Eliminar copia","Apagar cópia","Elimina copia","Kopie verwijderen","写しを削除","删除副本","사본 삭제","Удалить копию","حذف النسخة","Hapus salinan","Xóa bản sao","Kopyayı sil","Usuń kopię"],
   "Your name and contact details are taken out. We use it to improve how we read résumés.":["Votre nom et vos coordonnées sont retirés. Elle sert à mieux lire les CV.","Name und Kontaktdaten sind entfernt. Wir nutzen sie, um Lebensläufe besser zu lesen.","Se quitan tu nombre y tus datos de contacto. La usamos para leer mejor los currículums.","O teu nome e contactos são retirados. Usamo-la para ler melhor os currículos.","Nome e contatti vengono rimossi. La usiamo per leggere meglio i CV.","Je naam en contactgegevens zijn verwijderd. We gebruiken de kopie om cv's beter te lezen.","氏名と連絡先は削除されています。履歴書の読み取り改善に使います。","姓名和联系方式已去除。我们用它改进简历读取。","이름과 연락처는 삭제됩니다. 이력서 읽기를 개선하는 데 사용합니다.","Имя и контакты удалены. Мы используем копию, чтобы лучше читать резюме.","يُحذف اسمك وبيانات الاتصال بك. نستخدمها لتحسين قراءة السير الذاتية.","Nama dan kontak Anda sudah dihapus. Kami memakainya untuk membaca CV lebih baik.","Tên và thông tin liên hệ của bạn đã được bỏ. Chúng tôi dùng nó để đọc CV tốt hơn.","Adınız ve iletişim bilgileriniz çıkarılır. Özgeçmişleri daha iyi okumak için kullanırız.","Imię i dane kontaktowe są usunięte. Używamy jej, aby lepiej odczytywać CV."],
@@ -10602,6 +10622,9 @@ function matchBadge(j){
     var rows = (a.hit || []).map(function(l){ return ["ok", l, tl("Yes")]; })
       .concat((a.missed || []).map(function(l){ return ["no", l, tl("No")]; }))
       .concat((a.silent || []).map(function(l){ return ["na", l, tl("Posting does not say")]; }));
+    // Not an ask: why this one is higher than its neighbours.
+    var w = j.worked;
+    if (w) rows.push(["ok", w.at ? fmt(tl("You have worked at {x}"), { x: w.at }) : fmt(tl("You have worked as {x}"), { x: w.as }), tl("Yes")]);
     var pid = "asks-" + j.id;
     var label = a.of > 0 ? fmt(t("b_asks"), { n: a.met, m: a.of }) : tl("Your asks");
     return '<span class="asks-wrap"><button type="button" class="b match asks-i" data-asks="' + j.id +
@@ -12528,6 +12551,7 @@ window.editProfileStep = function(stepKey) {
   // set, so an index measured before this line is one too high for the list renderOnboard
   // will build, and every Edit button opened the question *after* the one it named.
   state.ob.editOnly = stepKey;      // one question, then straight back to the profile
+  state.ob.history = null;
   var S = steps();
   var i = -1;
   for (var n = 0; n < S.length; n++) if (S[n].k === stepKey) { i = n; break; }
@@ -13568,6 +13592,7 @@ function renderProfile(){
         return hit ? hit[1] : t;
       }).concat(p.modes || []).join(", ") || tl("Not set")],
     ["skills", "Skills", p.skills.length ? p.skills.join(", ") : tl("Not set")],
+    ["history", "Work history", historyLabel() || tl("Not set")],
     // Every onboarding screen has a card here. The résumé is the one that is not a single
     // answer: reading a new CV refreshes several of the ones above, so it has its own
     // button, and the referral screen has none (it is only asked on a first onboarding).
@@ -13586,10 +13611,10 @@ function renderProfile(){
     location: "Add where you want to work", grad: "Add when you graduate",
     leadership: "Add whether you want to build or lead", skills: "Add your skills",
     employment: "Add full-time, internship or contract", education: "Add your education",
-    routes: "Add how you would work abroad"
+    routes: "Add how you would work abroad", history: tl("Add the jobs you have had")
   };
   var PF_IMPACT = ["categories", "workauth", "location", "stage", "grad", "exp", "leadership",
-                   "skills", "employment", "education", "routes", "resume"];
+                   "skills", "history", "employment", "education", "routes", "resume"];
   rows = rows.filter(function(r){ return r[0] || r[1] === "Working abroad"; });
   rows.sort(function(a, b){
     var ia = PF_IMPACT.indexOf(a[0]), ib = PF_IMPACT.indexOf(b[0]);
@@ -14753,6 +14778,50 @@ function resumeShortcutActive(){
 // What the CV told us, in the person's own terms, for the confirm screen. Reuses the
 // same label helpers (titleCase, placeLabel) the profile page uses, so the two screens
 // can never describe the same answer two different ways.
+// "Data Analyst at Acme, Intern": the newest first, as the profile and the CV summary show it.
+function historyLabel(max){
+  var rows = state.profile.work_history || [];
+  var out = rows.slice(0, max || rows.length).map(function(r){ return r.title + (r.employer ? " · " + r.employer : ""); });
+  return out.join(", ") + (max && rows.length > max ? " +" + (rows.length - max) : "");
+}
+// What is typed in the editor right now, blank rows included.
+function readHistory(){
+  return [].map.call(document.querySelectorAll("#obBody .wh-row"), function(row){
+    var v = function(n){ var el = row.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ""; };
+    return { title: v("title"), employer: v("employer"), start: v("start"), end: v("end") };
+  });
+}
+function historyEditorHTML(){
+  var rows = state.ob.history;
+  return rows.map(function(r, n){
+    var f = function(name, label, type, extra){
+      // A month field cannot show a year on its own, which is all some CVs give.
+      if (type === "month" && /^\d{4}$/.test(r[name] || "")) type = "text";
+      return '<label class="wh-f"><span class="k">' + esc(tl(label)) + '</span><input class="field" name="' + name + '" type="' + type +
+        '" value="' + esc(r[name] || "") + '" ' + (extra || 'maxlength="120"') + ' autocomplete="off"></label>';
+    };
+    return '<fieldset class="wh-row"><legend class="sr-only">' + esc(tl("Work history")) + " " + (n + 1) + '</legend>' +
+      f("title", "Job title", "text") + f("employer", "Employer", "text") +
+      // Firefox and Safari on a desktop draw a month field as plain text, so it says what to type.
+      f("start", "Started", "month", 'placeholder="2024-06" min="1950-01"') +
+      f("end", "Ended (blank if you are still there)", "month", 'placeholder="2024-06" min="1950-01"') +
+      '<button type="button" class="skip" data-whrm="' + n + '">' + esc(tl("Remove this job")) + '</button></fieldset>';
+  }).join("") + (rows.length < 20 ? '<button type="button" class="btn sm" data-whadd="1">' + esc(tl("Add a job")) + '</button>' : "");
+}
+// Keeps the rows when every one is usable; says what to fix and returns false otherwise.
+function keepHistory(){
+  var rows = readHistory().filter(function(r){ return r.title || r.employer || r.start || r.end; });
+  if (rows.some(function(r){ return !r.title; })) { toast(tl("Give each job a title, or remove it.")); return false; }
+  var ym = /^(19|20)\d{2}(-(0[1-9]|1[0-2]))?$/;
+  if (rows.some(function(r){ return (r.start && !ym.test(r.start)) || (r.end && !ym.test(r.end)); })) {
+    toast(tl("Write the month as 2024-06."));
+    return false;
+  }
+  rows.sort(function(a, b){ return (b.end || "9999").localeCompare(a.end || "9999") || b.start.localeCompare(a.start); });
+  state.profile.work_history = rows;
+  state.ob.history = null;
+  return true;
+}
 function resumeSummaryRows(){
   var p = state.profile, ri = p._resumeImport || {}, inf = ri.inferred || [], out = [];
   var inCollege = p.stage === "in_college";
@@ -14788,6 +14857,7 @@ function resumeSummaryRows(){
     "categories", isBlank("categories"), false]);
   out.push(["Skills", (p.skills || []).slice(0, 8).join(", ") +
     ((p.skills || []).length > 8 ? " +" + (p.skills.length - 8) + " more" : ""), "skills", isBlank("skills"), false]);
+  if ((p.work_history || []).length) out.push([tl("Work history"), historyLabel(2), "history", false, false]);
   var places = (p.location_countries || []).map(placeLabel).concat((p.cities || []).map(titleCase));
   out.push(["Places", places.slice(0, 5).join(", "), "location", isBlank("location"), false]);
   out.push(["Work authorisation", authSummary().join(" · "), "workauth", isBlank("workauth"), !!ri.authGuess]);
@@ -14884,6 +14954,8 @@ function steps(){
   var st = [];
   // Fixing one row of the CV summary: a one-screen detour, then back to the summary.
   if (state.ob.detour) return [{ k: state.ob.detour }];
+  // Never a question of the wizard: read from the CV, or filled in from the profile.
+  if (state.ob.editOnly === "history") return [{ k: "history" }];
   // Only on a fresh wizard run, never when reopened to edit one answer (editProfileStep
   // sets editOnly and jumps straight to that question - showing a re-upload prompt in
   // front of it would make "edit my experience" require re-answering resume import
@@ -15758,6 +15830,15 @@ function renderOnboard(){
         return '<button class="opt" data-multi="modes" data-val="' + esc(w[1]) + '" aria-pressed="' + on + '">' + esc(w[1]) + '</button>';
       }).join("") + '</div></div>';
   }
+  if (k === "history") {
+    if (!state.ob.history) {
+      state.ob.history = (p.work_history || []).map(function(r){ return Object.assign({}, r); });
+      if (!state.ob.history.length) state.ob.history.push({});
+    }
+    body = head(esc(tl("Which jobs have you had?")),
+                esc(tl("Roles like the ones you have done move up your feed. Nothing is hidden, and employers never see this."))) +
+      '<div class="block" id="obHistory">' + historyEditorHTML() + '</div>';
+  }
   if (k === "skills") {
     // Skills are a two-level cascade - Area, then Skill - the same drill-down component
     // as categories/work-authorisation/location, rather than a wall of chip rows. That
@@ -16415,6 +16496,7 @@ function obNext(){
     if (!p.grad_year) { toast(tl("Pick your graduation year - it decides which roles are open to you.")); return; }
   }
   if (k === "college") state.profile.college = ($("obCollege").value || "").trim();
+  if (k === "history" && !keepHistory()) return;
   if (k === "location") settleWorkAuthFromPlaces();
   if (state.ob.detour) { finishDetour(k); return; }
   if (state.ob.editOnly) {
@@ -16537,6 +16619,7 @@ function buildOnboardingPayload(){
     routes: p.routes || [],
     job_deadline: p.job_deadline || "",
     permission_end: hasUsClock() ? (p.permission_end || "") : "",
+    work_history: p.work_history || [],
     referred_by_code: p.referred_by_code
   };
 }
@@ -16875,8 +16958,10 @@ var _fetchSeq = 0;
 // The one place the feed request is spelled, so page N asks for exactly the feed page 0 did.
 function feedUrl(page, size){
   var q = (state.q || "").trim();
+  // The jobs they have had stay out of the address (addresses are logged); the server reads them from the saved profile.
+  var prefs = JSON.stringify(Object.assign({}, state.profile, { work_history: undefined }));
   return "/api/jobs?clerk_id=" + (state.user ? state.user.id : "dev_admin") +
-    "&user_prefs=" + encodeURIComponent(JSON.stringify(state.profile)) +
+    "&user_prefs=" + encodeURIComponent(prefs) +
     (q ? "&search=" + encodeURIComponent(q) : "") + filterQuery() +
     "&sort_by=" + encodeURIComponent(state.f.sort || "match") +
     (state.lucky ? "&lucky=1" : "") + (page ? "&page=" + page : "") +
@@ -25053,10 +25138,19 @@ document.addEventListener("click", function(e){
   // redundant top row was a markup change only, not a second copy of this logic.
   // A resume-review row's Edit button: straight to that one screen, and after it
   // (obNext) on to work authorisation. Same step-list switch as "Let me fix something".
+  if (b.dataset.whadd || b.dataset.whrm) {
+    state.ob.history = readHistory();
+    if (b.dataset.whadd) state.ob.history.push({}); else state.ob.history.splice(+b.dataset.whrm, 1);
+    $("obHistory").innerHTML = historyEditorHTML();
+    var whAt = $("obHistory").querySelectorAll(b.dataset.whadd ? '[name="title"]' : "[data-whadd]");
+    if (whAt.length) whAt[whAt.length - 1].focus();
+    return;
+  }
   if (b.dataset.obedit) {
     // One screen, then back to the summary: the list of what is still owed is untouched.
     obTrackLeave("confirm", "edit_row");
     state.ob.detour = b.dataset.obedit;
+    state.ob.history = null;
     state.ob.i = 0;
     renderOnboard();
     return;

@@ -1329,6 +1329,27 @@ Merge dates are GitHub's. Commit dates are set by the author's machine, so the t
 One refresh makes at most 60 requests (`MAX_REQUESTS`). When GitHub fails, the last result stays with its date.
 Stored in `work_evidence`, shown only to the person, removed with the account.
 
+## Work history (`work_history.py`, #49 and #77, 2027-01-02)
+
+The jobs a person has had: `{title, employer, start, end, category}`, at most 20 (a date is `YYYY-MM`, or `YYYY`
+when no month was given), in `user_preferences.work_history` (one JSON
+column, so account deletion and the data export cover it without a second list). Three ways in: a résumé or LinkedIn export
+(`parse`, a dated line with no job title is dropped), the editor behind "Work history" on the profile and on the résumé summary,
+and `update_my_profile` / `POST /v1/me/profile`. It is not an onboarding question. `clean` runs on every save and works the
+category out from the title; a client's own category is ignored. A save without the key keeps what is stored, `[]` empties it.
+
+It only orders. `feed_index` adds up to 6 points for a role in a field they worked in (3 under a year or with no dates; a
+top-level category such as `engineering` earns nothing) and 2 for a former employer, and only where the role is already in the
+fields they asked for. Together that is no more than one matched skill. The card's asks list says why: "You have worked as ..."
+or "You have worked at ...", in the person's own words.
+
+The browser leaves the history out of `/api/jobs` (`feedUrl`), because addresses are logged; `with_work_history` reads it from
+the saved profile. `WORK_HISTORY_SCORING=false` turns the ordering off and keeps the data.
+
+Measured before it was switched on, eight profiles, with and without history: the same set of roles every time. On 4,151 real
+roles from 40 boards, six top tens were unchanged, a backend engineer's top ten was reordered by one role, and an account executive's went from
+accounting and facilities roles (all filed under business) to ten account executive roles. On 810,000 roles the time per feed did not change.
+
 ## Hub pages built ahead of crawlers (2026-12-24)
 
 A `/jobs` page with no saved copy is built on request, `HUB_COLD_RENDERS` at a time, and the rest answer 503.

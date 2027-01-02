@@ -49,6 +49,7 @@ import feed_relax
 import feed_search
 import inference
 import taxonomy
+import work_history
 from suitability_scorer import wanted_role_types, is_fresher
 
 log = logging.getLogger("job_scraper.feed_index")
@@ -350,6 +351,13 @@ _FAST_DTYPE = {"company": np.int32, "title": np.int32, "loc": np.int32, "rt": np
 
 
 CLEARED = 8      # bit of `grade`: the posting asks for a security clearance
+
+
+def _by_norm(values) -> dict:
+    out: dict = {}
+    for code, v in enumerate(values):
+        out.setdefault(_norm_company(v or ""), []).append(code)
+    return out
 
 
 class FeedIndex:
@@ -754,6 +762,15 @@ class FeedIndex:
                         break
             return t
         return self._cached(("cat", paths, prefix), build)
+
+    def company_named(self, names) -> np.ndarray:
+        """Over company codes: the employers whose normalised name is in `names`."""
+        values = self.v_company.values
+        codes = self._cached(("company_norm", len(values)), lambda: _by_norm(values))
+        t = np.zeros(len(values) + 1, dtype=bool)
+        for n in names:
+            t[codes.get(n, [])] = True
+        return t
 
     def cat_depth_table(self, paths) -> np.ndarray:
         """Over category codes: depth (1..3) of the deepest of `paths` the category falls under."""
@@ -1936,6 +1953,18 @@ class Engine:
         # Rank inside a group (higher first).
         rank = (field_pts + place_pts + level_pts + mode_pts + org_pts
                 + np.minimum(skill_hits, 3) * 8).astype(np.int32)
+        # The jobs they have had (work_history.py) lift roles in the same work, or at the same employer, among
+        # those in the field they asked for. At most 8 points: no more than one
+        # matched skill, and less than one step of field depth.
+        history = p.get("work_history")
+        if history:
+            lift = np.zeros(len(sub), dtype=np.int32)
+            for path, pts in work_history.field_points(history).items():
+                lift = np.maximum(lift, np.where(ix.cat_table([path])[cat], pts, 0))
+            past = work_history.employers(history)
+            if past:
+                lift += np.where(ix.company_named(past)[ix.company[sub]], work_history.EMPLOYER_POINTS, 0)
+            rank += np.where(field_ok, lift, 0).astype(np.int32)
         exp = p.get("exp") or []
         if isinstance(exp, list) and len(exp) > 1 and all(isinstance(x, (int, float)) for x in exp[:2]):
             ys = ix.yoe[sub]

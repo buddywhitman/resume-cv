@@ -21,6 +21,7 @@ from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 import taxonomy
+import work_history
 from suitability_scorer import extract_resume_skills
 
 
@@ -159,7 +160,7 @@ def extract_text_from_linkedin_zip(data: bytes) -> str:
     with _safe_zip(data) as z:
         for name in z.namelist():
             base = name.rsplit("/", 1)[-1].lower()
-            if base not in ("positions.csv", "education.csv", "skills.csv", "profile.csv"):
+            if base not in ("positions.csv", "education.csv", "skills.csv", "profile.csv", "certifications.csv"):
                 continue
             # Capped read BEFORE csv parsing touches a single byte - csv.reader over a
             # live TextIOWrapper on the decompressor (the previous shape here) reads to
@@ -180,6 +181,13 @@ def extract_text_from_linkedin_zip(data: bytes) -> str:
                 # them with the separator the rest of the parser expects; this is the one
                 # format where the dates are structured enough to be certain about.
                 started, finished = cells.pop("Started On", ""), cells.pop("Finished On", "")
+                if base == "positions.csv" and cells.get("Title"):
+                    # Title and employer on the dated line, apart from the rest, so work_history reads them back whole.
+                    head = " | ".join(v for v in (cells.pop("Title"), cells.pop("Company Name", "")) if v)
+                    parts.append(head + (f" | {started} - {finished or 'Present'}" if started else ""))
+                    parts.extend(v for v in cells.values() if v)
+                    parts.append("")
+                    continue
                 line = " ".join(v for v in cells.values() if v)
                 if started:
                     line += f" {started} - {finished or 'Present'}"
@@ -795,6 +803,12 @@ def _month_of(name, num, default: int) -> int:
 def _dated_spans(text: str, internships: bool = True) -> tuple[list[tuple[int, int, bool]], bool]:
     """([(start_month_index, end_month_index, is_open_ended)], has_present) for every dated
     range that is not a degree's own date line. A month index is year*12 + month-1."""
+    hits, has_present = dated_span_hits(text, internships)
+    return [h[1:] for h in hits], has_present
+
+
+def dated_span_hits(text: str, internships: bool = True) -> tuple[list[tuple[int, int, int, bool]], bool]:
+    """_dated_spans with each range's position in the text first."""
     degree_lines = set()
     for pattern, _level in _DEGREE_RE:
         for m in pattern.finditer(text):
@@ -822,7 +836,7 @@ def _dated_spans(text: str, internships: bool = True) -> tuple[list[tuple[int, i
         else:
             end = int(end_raw) * 12 + _month_of(m.group("em"), m.group("en"), 6) - 1
         if 0 <= end - start <= 40 * 12:
-            spans.append((start, end, open_ended))
+            spans.append((m.start(), start, end, open_ended))
     return spans, has_present
 
 
@@ -1029,6 +1043,9 @@ def parse_profile_fields(text: str) -> dict:
 
     # cities + the countries they imply. A resume says where someone HAS been, not where
     # they want to work, so these only pre-fill the location step.
+    history = work_history.parse(text)
+    if history:
+        out["work_history"] = history
     if cities:
         out["cities"] = cities
     if countries:

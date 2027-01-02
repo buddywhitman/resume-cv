@@ -44,7 +44,7 @@ REPO = Path(__file__).parent.parent.parent
 # in the parser would look like a working import and pre-fill nothing.
 ONBOARDING_KEYS = {
     "skills", "categories", "education", "education_status", "field_of_study",
-    "grad_year", "grad_month", "stage", "exp", "cities", "location_countries",
+    "grad_year", "grad_month", "stage", "exp", "work_history", "cities", "location_countries",
     # Read by the wizard, not copied onto the profile: a guess to confirm, and the list of
     # answers that were inferred rather than stated.
     "leadership_track", "work_auth_guess", "inferred",
