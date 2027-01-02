@@ -310,3 +310,12 @@ Nineteen boards were also read twice under two entries; one of those filed Intui
   the employer (`company_entity_versions`). On a day that has both names the counts add up, because a role is stored under one
   board only. A second run changes nothing.
 - `tests/test_one_role_one_row.py` (`Names`) fails when a corrected name or a merged board comes back.
+
+## Pay ranges lost their upper figure (2 January 2027)
+
+Greenhouse writes its pay block as `$204,000—$280,500 USD`, with a long dash `compensation.py` did not know. Measured on
+4,139 stored descriptions: of 1,949 that state pay, 1,273 kept only the lowest figure and 126 more were given the wrong
+currency (the `CAD` comes after the second figure). `R$347.900` was read as 347 US dollars an hour. Now read: every
+dash, a period or currency code between the figures, unspaced thousands, `R$`, and amounts written with a code or in
+lakhs (`INR 30,000`, `6-8 LPA`). A figure with no stated currency is still not pay. Stored rows correct themselves the
+next time their board is read, because the scrape re-derives pay from the description.

@@ -25,6 +25,7 @@ import gzip
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 import httpx
@@ -54,6 +55,7 @@ FIELDS = ["location", "role_type", "industry_domain", "yoe_min", "grad_year", "t
 # A fetch that was throttled or got no answer is retried later, at the back of the queue, up
 # to MAX_TRIES; a readable page, or a definitive answer such as 404, is final.
 MAX_TRIES = 5
+BATCH_PER_WORKER = 8      # pages read between two saves, for each page read at once
 RETRY_SQL = """
 CREATE TABLE IF NOT EXISTS refresh_retry (job_id BIGINT PRIMARY KEY, tries INT NOT NULL DEFAULT 0);
 ALTER TABLE refresh_retry ADD COLUMN IF NOT EXISTS next_try_at TIMESTAMPTZ;
@@ -284,14 +286,14 @@ def _adapt(field, value):
     return psycopg2.extras.Json(value or []) if field == "certifications" else value
 
 
-async def run_chunk(rows, targets_by_id, concurrency):
+async def run_chunk(rows, targets_by_id, concurrency, paused=None):
     from urllib.parse import urlparse
     gate = asyncio.Semaphore(concurrency)
     results = {}
-    # A host that throttled us once in this chunk gets no further requests until the chunk
-    # ends: the rest of its rows wait for the same retry, instead of hammering a limiter
-    # that has already said stop.
-    paused = {}
+    # A host that throttled us once gets no further requests in this run (`paused` is handed
+    # from one batch to the next): the rest of its rows wait for the same retry, instead of
+    # hammering a limiter that has already said stop.
+    paused = {} if paused is None else paused
     async with httpx.AsyncClient(follow_redirects=True, timeout=30,
                                  headers={"User-Agent": UA}) as client:
         async def one(row):
@@ -320,6 +322,66 @@ class _Stub:
     """fetch_posting reads `.url`; apply_locations reads `.location`."""
     def __init__(self, url, location):
         self.url, self.location, self.fetch_status, self.retry_after = url, location, None, None
+
+
+def write_results(conn, rows, results, apply: bool, stats: dict) -> None:
+    """Save what one batch of pages said, in its own commit."""
+    retry = []
+    log = []
+    desc_rows = []
+    with conn.cursor() as cur:
+        for row in rows:
+            new = results.get(row["id"])
+            if new is None:
+                stats["unreadable"] += 1
+                if row.get("_status") in RETRYABLE:
+                    stats["retry"] += 1
+                    retry.append((row["id"], row.get("_retry_after")))
+                continue
+            stats["read"] += 1
+            text = new.pop("_description", None)
+            evidence = new.pop("_evidence", None)
+            if text and row.get("fingerprint"):
+                desc_rows.append((row["fingerprint"], text, "refresh", evidence))
+            # The title's own field, or the speciality it names inside the stored one.
+            row["_title_field"] = taxonomy.classify_category(row["title"] or "") \
+                or taxonomy.refine_category(row.get("category_path") or "", row["title"] or "")
+            diff = changes(row, new)
+            if not diff:
+                continue
+            stats["changed"] += 1
+            stats["places"] += "location_scopes" in diff
+            stats["pay"] += "pay_kind" in diff
+            stats["field"] += "category_path" in diff
+            stats["level"] += "role_type" in diff
+            log.append({"id": row["id"], "changes": diff})
+            if apply:
+                cur.execute("UPDATE jobs SET " + ", ".join(f"{k} = %s" for k in diff) + " WHERE id = %s",
+                            [_adapt(k, v[1]) for k, v in diff.items()] + [row["id"]])
+        if apply:
+            # Throttled or unanswered: tried again later, until MAX_TRIES. Everything else
+            # attempted is answered, readable or not, and never re-queued.
+            given_up = []
+            for jid, retry_after in retry:
+                cur.execute("INSERT INTO refresh_retry (job_id, tries) VALUES (%s, 1) ON CONFLICT (job_id)"
+                            " DO UPDATE SET tries = refresh_retry.tries + 1 RETURNING tries", (jid,))
+                tries = cur.fetchone()[0]
+                if tries >= MAX_TRIES:
+                    given_up.append(jid)
+                else:
+                    cur.execute("UPDATE refresh_retry SET next_try_at = NOW() + make_interval(secs => %s)"
+                                " WHERE job_id = %s", (retry_delay(tries, retry_after), jid))
+            waiting = {jid for jid, _ in retry}
+            done = [r["id"] for r in rows if r["id"] not in waiting] + given_up
+            cur.execute("UPDATE jobs SET refreshed_at = NOW() WHERE id = ANY(%s)", (done,))
+            # Phase 0 of EvidenceRank: keep the text we just read (description_store).
+            try:
+                stats["stored"] = stats.get("stored", 0) + description_store.store(cur, desc_rows)
+            except Exception as e:
+                print(f"  description store failed: {e}")
+    if apply:
+        _write_undo(log)
+        conn.commit()
 
 
 def relay_fetch(args) -> None:
@@ -355,7 +417,7 @@ def main():
     ap.add_argument("--bare-remote", action="store_true", help='only roles whose place is just "Remote"')
     ap.add_argument("--stored-markup", action="store_true",
                     help="re-read postings whose stored text is still HTML, from that text (no requests)")
-    ap.add_argument("--minutes", type=float, default=0, help="with --stored-markup: stop after this long")
+    ap.add_argument("--minutes", type=float, default=0, help="stop after this long; what was read is already saved")
     ap.add_argument("--restore", default="")
     ap.add_argument("--dsn", default=DB_DSN)
     # Relay mode (docs/deployment/actions-offload.md): the network-heavy middle runs on
@@ -423,71 +485,25 @@ def main():
         conn.close()
         return
 
+    stats = {"read": 0, "unreadable": 0, "retry": 0, "changed": 0, "places": 0, "pay": 0, "field": 0, "level": 0}
     if fetched is not None:
         results = {}
         for row in rows:
             rec = fetched.get(row["id"]) or {}
             row["_status"], row["_retry_after"] = rec.get("_status"), rec.get("_retry_after")
             results[row["id"]] = rec.get("new")
+        write_results(conn, rows, results, args.apply, stats)
     else:
-        results = asyncio.run(run_chunk(rows, by_id, args.concurrency))
-    stats = {"read": 0, "unreadable": 0, "retry": 0, "changed": 0, "places": 0, "pay": 0, "field": 0, "level": 0}
-    retry = []
-    log = []
-    desc_rows = []
-    with conn.cursor() as cur:
-        for row in rows:
-            new = results.get(row["id"])
-            if new is None:
-                stats["unreadable"] += 1
-                if row.get("_status") in RETRYABLE:
-                    stats["retry"] += 1
-                    retry.append((row["id"], row.get("_retry_after")))
-                continue
-            stats["read"] += 1
-            text = new.pop("_description", None)
-            evidence = new.pop("_evidence", None)
-            if text and row.get("fingerprint"):
-                desc_rows.append((row["fingerprint"], text, "refresh", evidence))
-            # The title's own field, or the speciality it names inside the stored one.
-            row["_title_field"] = taxonomy.classify_category(row["title"] or "") \
-                or taxonomy.refine_category(row.get("category_path") or "", row["title"] or "")
-            diff = changes(row, new)
-            if not diff:
-                continue
-            stats["changed"] += 1
-            stats["places"] += "location_scopes" in diff
-            stats["pay"] += "pay_kind" in diff
-            stats["field"] += "category_path" in diff
-            stats["level"] += "role_type" in diff
-            log.append({"id": row["id"], "changes": diff})
-            if args.apply:
-                cur.execute("UPDATE jobs SET " + ", ".join(f"{k} = %s" for k in diff) + " WHERE id = %s",
-                            [_adapt(k, v[1]) for k, v in diff.items()] + [row["id"]])
-        if args.apply:
-            # Throttled or unanswered: tried again later, until MAX_TRIES. Everything else
-            # attempted is answered, readable or not, and never re-queued.
-            given_up = []
-            for jid, retry_after in retry:
-                cur.execute("INSERT INTO refresh_retry (job_id, tries) VALUES (%s, 1) ON CONFLICT (job_id)"
-                            " DO UPDATE SET tries = refresh_retry.tries + 1 RETURNING tries", (jid,))
-                tries = cur.fetchone()[0]
-                if tries >= MAX_TRIES:
-                    given_up.append(jid)
-                else:
-                    cur.execute("UPDATE refresh_retry SET next_try_at = NOW() + make_interval(secs => %s)"
-                                " WHERE job_id = %s", (retry_delay(tries, retry_after), jid))
-            waiting = {jid for jid, _ in retry}
-            done = [r["id"] for r in rows if r["id"] not in waiting] + given_up
-            cur.execute("UPDATE jobs SET refreshed_at = NOW() WHERE id = ANY(%s)", (done,))
-            # Phase 0 of EvidenceRank: keep the text we just read (description_store).
-            try:
-                stats["stored"] = description_store.store(cur, desc_rows)
-            except Exception as e:
-                print(f"  description store failed: {e}")
-    if args.apply:
-        _write_undo(log)
-        conn.commit()
+        # A batch at a time, each saved before the next: one that ran out of time used to lose every page it had
+        # read and start on the same ones the day after.
+        began, paused, size = time.monotonic(), {}, max(1, args.concurrency) * BATCH_PER_WORKER
+        for start in range(0, len(rows), size):
+            if args.minutes and time.monotonic() - began > args.minutes * 60:
+                print(f"time is up: {start} of {len(rows)} read, the rest left for the next run")
+                break
+            batch = rows[start:start + size]
+            read = asyncio.run(run_chunk(batch, by_id, args.concurrency, paused))
+            write_results(conn, batch, read, args.apply, stats)
     conn.close()
     print("re-read: {read}  unreadable (left as it was): {unreadable}  of which retry later: {retry}  changed: {changed}  "
           "places: {places}  pay wording: {pay}  field: {field}  level: {level}".format(**stats)

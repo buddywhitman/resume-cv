@@ -58,7 +58,7 @@ class Render(unittest.TestCase):
     def test_daily_cap_defers_email_and_sends_paid_first(self):
         cur = mock.MagicMock()
         cur.__enter__.return_value = cur
-        cur.fetchone.return_value = (None,)
+        cur.fetchone.return_value = (None, None)
         conn = mock.MagicMock()
         conn.cursor.return_value = cur
         accts = [{"clerk_id": f"u{i}", "plan_tier": "ultimate" if i == 3 else "free", "email": f"u{i}@x.test",
@@ -113,7 +113,7 @@ class RunDue(unittest.TestCase):
         def fetchone():
             sql = cur.execute.call_args[0][0]
             if "digest_sends" in sql and "MAX" in sql:
-                return (last_sent,)
+                return (last_sent, last_sent)
             if "email_unsubscribes" in sql:
                 return (1,) if unsubscribed else None
             if "notification_prefs" in sql and "SELECT enabled" in sql:
