@@ -109,6 +109,13 @@ def to_markdown(report: dict) -> str:
              "| metric | mean | worst cell | target |", "|---|---:|---:|---:|"]
     for k, t in M.TARGETS.items():
         lines.append(f"| {k} | {report['summary'][k]['mean']:.4f} | {report['summary'][k]['worst']:.4f} | {t} |")
+    if report.get("summary_edges"):
+        lines += ["", "## Edge personas (grid.EDGES; not in the means above)", "",
+                  "| persona | leak@50 | recall | nDCG@20 | inversions | feed |", "|---|---:|---:|---:|---:|---:|"]
+        for pid, m in sorted(report["results"].items()):
+            if pid.startswith("edge:") and "error" not in m:
+                lines.append(f"| {pid[5:]} | {m['leak@50']:.3f} | {m['recall']:.3f} | {m['ndcg@20']:.3f} | "
+                             f"{m['inversions']:.1f} | {m['feed_total']} |")
     lines += ["", "## Worst cells", "", "| persona | leak@50 | recall | nDCG@20 | inversions | feed |",
               "|---|---:|---:|---:|---:|---:|"]
     worst = sorted(report["results"].items(),
@@ -168,6 +175,7 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--only", default="", help="substring filter on persona ids")
     ap.add_argument("--no-variants", action="store_true")
+    ap.add_argument("--no-edges", action="store_true", help="leave out grid.EDGES (reported in their own table)")
     ap.add_argument("--baseline", default="")
     ap.add_argument("--grade", default=O.GRADE_VERSION, choices=("g1", "g2"),
                     help="proxy interest grade where no gold label exists (oracle.grade)")
@@ -187,6 +195,8 @@ def main(argv=None):
     companies = d.feed_search.CompanyIndex(ix.v_company.values)
     eng = fi.Engine(d._CITY_VARIANTS, lambda: companies, field_domains=d._field_domains)
     personas = G.with_handwritten(G.build(include_variants=not args.no_variants))
+    if not args.no_edges:
+        personas = G.with_edges(personas)
     if args.only:
         personas = {k: v for k, v in personas.items() if args.only in k}
     gold = L.load()
@@ -218,7 +228,8 @@ def main(argv=None):
         results[pid] = m
         reasons.update(lk["why"] for lk in m["leaks"])
 
-    ok = [m for m in results.values() if "error" not in m]
+    ok = [m for pid, m in results.items() if "error" not in m and not pid.startswith("edge:")]
+    edge_ok = [m for pid, m in results.items() if "error" not in m and pid.startswith("edge:")]
     by_cell = defaultdict(list)
     for pid, m in results.items():
         if "error" not in m:
@@ -229,11 +240,14 @@ def main(argv=None):
         worse_is_high = k in ("leak@50", "inversions")
         summary[k] = {"mean": sum(vals) / len(vals) if vals else 0.0,
                       "worst": (max(vals) if worse_is_high else min(vals)) if vals else 0.0}
+    summary_edges = {k: {"mean": sum(m[k] for m in edge_ok) / len(edge_ok),
+                         "worst": (max if k in ("leak@50", "inversions") else min)(m[k] for m in edge_ok)}
+                     for k in M.TARGETS} if edge_ok else {}
     report = {
         "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "seconds": round(time.time() - t0, 1),
         "index_rows": int(ix.n), "personas": len(personas), "sample": len(sample), "gold_labels": len(gold),
         "grade_version": args.grade,
-        "summary": summary, "cells_passing": sum(all(all(m["pass"].values()) for m in ms) for ms in by_cell.values()),
+        "summary": summary, "summary_edges": summary_edges, "cells_passing": sum(all(all(m["pass"].values()) for m in ms) for ms in by_cell.values()),
         "cells": len(by_cell), "leak_reasons": reasons.most_common(30), "results": results,
     }
     os.makedirs(args.out, exist_ok=True)

@@ -131,6 +131,17 @@ miss is the level or hours.
 
 Row ids are production ids, so a leak in a report can be opened on the live site.
 
+## Edge personas (2027-01-02)
+
+`grid.EDGES`: ten profiles the grid never produces (a career switcher, remote only, sponsorship
+needed everywhere, a part-time student, a freelancer, a leadership track, two authorised
+countries, a cleared citizen, a school-leaver apprentice, a returner working part time). They run
+by default and are reported in their own table, outside the grid's means; `--no-edges` leaves them
+out. The first run (research/results/personabench-offline-edges-2027-01-02.md) found the oracle
+skipping the place test for someone with no authorised country; fixed, that persona's recall is
+0.80 and Leak@50 0.40 (sponsored roles in countries they did not name). The returner (part time,
+nDCG 0.48) and the leadership track (nDCG 0.57) rank worst.
+
 ## Gold labels
 
 `python -m personabench.sample --out packets.jsonl` writes, per persona, the top 25 of its feed,

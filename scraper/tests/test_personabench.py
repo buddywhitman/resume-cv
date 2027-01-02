@@ -150,6 +150,16 @@ class TestRecallCountsCopies(unittest.TestCase):
         self.assertAlmostEqual(m["recall"], 2 / 3)
         self.assertEqual([x["job_id"] for x in m["missed"]], [3])
 
+
+class TestNoAuthorisedHome(unittest.TestCase):
+    def test_sponsorship_everywhere_is_still_judged(self):
+        p = dict(MID, work_auth={"us": ["need_sponsorship"]})
+        r = row(title="Data Analyst", role_type="mid", yoe_min=5, category_path="data_ai/data", location_scopes=["us"],
+                location_scope="us", location="Austin, US")
+        self.assertEqual(O.judge(dict(r, visa_likelihood=0.2), p)[0], "ineligible")
+        self.assertEqual(O.judge(dict(r, visa_likelihood=0.8), p)[0], "eligible")
+        self.assertEqual(O.judge(dict(r, visa_supported=True), p)[0], "eligible")
+
 if __name__ == "__main__":
     unittest.main()
 
