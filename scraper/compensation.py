@@ -70,10 +70,11 @@ _DISQUALIFY_RE = re.compile(
 
 _CUR = {"$": "USD", "US$": "USD", "usd": "USD", "₹": "INR", "inr": "INR", "rs": "INR",
         "£": "GBP", "gbp": "GBP", "€": "EUR", "eur": "EUR", "c$": "CAD", "cad": "CAD",
-        "a$": "AUD", "aud": "AUD", "s$": "SGD", "sgd": "SGD"}
+        "a$": "AUD", "aud": "AUD", "s$": "SGD", "sgd": "SGD", "us$": "USD", "ca$": "CAD", "au$": "AUD",
+        "sg$": "SGD", "hk$": "HKD", "nz$": "NZD", "nt$": "TWD", "mx$": "MXN", "r$": "BRL"}
 
 # 120,000 | 120,000.00 | 120k | 1.2 | 12.5
-_NUM = r"\d{1,3}(?:,\d{2,3})*(?:\.\d+)?|\d+(?:\.\d+)?"
+_NUM = r"\d{1,3}(?:\.\d{3})+(?:,\d{2})?(?!\d)|\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?"
 
 # A range, or a single figure, carrying a currency mark on at least the first number.
 #
@@ -84,13 +85,18 @@ _NUM = r"\d{1,3}(?:,\d{2,3})*(?:\.\d+)?|\d+(?:\.\d+)?"
 # SALARY_PATTERN had (it returned the literal '$163,000.00 - $224,000.00 L'), reproduced
 # in the replacement while trying to fix it.
 _SUF = r"(?:(?P<%s>k|m|l|lakhs?|cr)\b)?"
+# "$" on its own, or with the letters that say whose: R$347.900 is Brazilian and was shown as 347 US dollars an hour.
+_SYM = r"(?:\b(?:US|CA|C|AU|A|SG|S|HK|NZ|NT|MX|R))?\$|[₹£]"
+# What may stand between the two figures: "$144,000 CAD — ", "$136,552/yr - ", "$20.00 per hour to USD $25.00".
+_BETWEEN = (r"(?:\s*(?:USD|CAD|AUD|SGD|MXN|BRL|GBP|INR)\b)?"
+            r"(?:\s*(?:/|per\b|an?\b)?\s*(?:yr|year|annum|hr|hour|month|mo|week|wk|day)\b\.?)?"
+            r"\s*(?:-|–|—|−|to|up to)\s*(?:(?:USD|CAD|AUD|SGD|MXN|BRL|GBP|INR)\s*)?")
 _RANGE_RE = re.compile(
-    r"(?P<cur>US\$|C\$|A\$|S\$|[$₹£])\s*(?P<lo>" + _NUM + r")\s*" + (_SUF % "lok") +
-    r"\s*(?:-|–|-|to|up to)\s*"
-    r"(?:US\$|C\$|A\$|S\$|[$₹£])?\s*(?P<hi>" + _NUM + r")\s*" + (_SUF % "hik"),
+    r"(?P<cur>" + _SYM + r")\s*(?P<lo>" + _NUM + r")\s*" + (_SUF % "lok") + _BETWEEN +
+    r"(?:" + _SYM + r")?\s*(?P<hi>" + _NUM + r")\s*" + (_SUF % "hik"),
     re.I)
 _SINGLE_RE = re.compile(
-    r"(?P<cur>US\$|C\$|A\$|S\$|[$₹£])\s*(?P<lo>" + _NUM + r")\s*" + (_SUF % "lok"),
+    r"(?P<cur>" + _SYM + r")\s*(?P<lo>" + _NUM + r")\s*" + (_SUF % "lok"),
     re.I)
 
 # An ISO code sitting right after the amount. "$" is shared by at least a dozen
@@ -140,6 +146,13 @@ _BOUNDS = {
     "day":   (20, 50_000),
     "hour":  (5, 5_000),
 }
+
+
+def _figure(num: str, currency: str) -> float:
+    """"120,000.00" everywhere, except that Brazil writes "3.500,00"."""
+    if currency == "BRL" and re.fullmatch(r"\d{1,3}(?:\.\d{3})+(?:,\d{2})?", num):
+        num = num.replace(".", "").replace(",", ".")
+    return float(num.replace(",", ""))
 
 
 def _scale(n: float, suffix: Optional[str], currency: str) -> float:
@@ -222,7 +235,7 @@ def parse_compensation(text: str) -> Optional[dict]:
 
     Euro and zloty amounts follow their own conventions and are read by compensation_eu.
     """
-    return _parse_symbol_first(text) or parse_european_compensation(text)
+    return _parse_symbol_first(text) or parse_european_compensation(text) or _parse_code_amounts(text)
 
 
 def _parse_symbol_first(text: str) -> Optional[dict]:
@@ -262,14 +275,14 @@ def _parse_symbol_first(text: str) -> Optional[dict]:
         # which is ~2,500 USD and entirely normal for the role and country. "$" is not a
         # currency; it is a family of them.
         after = text[seg_start + m.end():seg_start + m.end() + 12]
-        iso = _ISO_AFTER_RE.match(after)
+        iso = _ISO_AFTER_RE.match(after) or re.search(r"\b(USD|CAD|AUD|SGD|MXN|BRL)\b", m.group(0), re.I)
         if iso:
             currency = iso.group(1).upper()
 
         try:
-            lo = _scale(float(m.group("lo").replace(",", "")), m.group("lok"), currency)
+            lo = _scale(_figure(m.group("lo"), currency), m.group("lok"), currency)
             hi = lo if single else _scale(
-                float(m.group("hi").replace(",", "")),
+                _figure(m.group("hi"), currency),
                 m.group("hik") or m.group("lok"), currency)
         except (ValueError, TypeError):
             continue
@@ -298,6 +311,97 @@ def _parse_symbol_first(text: str) -> Optional[dict]:
 
     if best:
         best.pop("_single", None)
+    return best
+
+
+# ── Amounts written with a currency code or an Indian unit ───────────────────
+#
+# "INR 30,000 per month", "15,000 - 20,000 INR", "Rs. 10,000 pm", "USD 90,000 - 110,000", "CTC: 6-8 LPA". There is no
+# symbol to anchor on and a bare code sits next to deal sizes and card limits too, so the bar is higher than above: the
+# figure must be introduced by a pay word in its own clause, or be followed directly by the period it is paid for AND
+# have a pay word in the sentence. "LPA" (lakh per annum) is only ever used of pay.
+_CODE = (r"(?:\b(?:USD|CAD|AUD|SGD|HKD|NZD|INR|GBP|CHF|AED|SAR|QAR|MYR|PHP|ZAR|MXN|BRL|SEK|NOK|DKK|JPY|KRW|THB|Rs)\b\.?|₹)")
+_CODE_NUM = r"(?<![\d.,])(?:\d{1,3}(?:,\d{2,3})+|\d{1,9})(?:\.\d{1,2})?(?![\d,]*\d)"
+_UNIT = r"(?:\s?(?:k|l|lacs?|lakhs?|lpa|cr|crores?)\b(?:\s?p\.?\s?a\b)?)?"
+_DASH = r"\s*(?:/-)?\s*(?:-|–|—|\bto\b|\bup to\b)\s*"
+_CODE_RE = re.compile(
+    rf"(?P<pre>{_CODE})?\s?(?P<lo>{_CODE_NUM})(?P<lou>{_UNIT})"
+    rf"(?:{_DASH}(?:{_CODE}\s?)?(?P<hi>{_CODE_NUM})(?P<hiu>{_UNIT}))?\s?(?:/-)?\s?(?P<post>{_CODE})?", re.I)
+# The code or the unit with its figure beside it: what makes the rest of the reading worth doing at all.
+_CODE_HINT_RE = re.compile(rf"{_CODE}\s?\d|\d\s?(?:k\s?)?(?:/-)?\s?(?:{_CODE}|(?:lpa|lakhs?|lacs?)\b)", re.I)
+_PAY_WORD_RE = re.compile(
+    r"\b(?:salary|salaries|compensation|remuneration|ctc|stipend|wages?|pay|package|earnings|base|ote)\b", re.I)
+_CODE_PERIODS = [(p, re.compile(r"[\s,(]*(?:gross|base|fixed)?\s*(?:" + r + ")", re.I)) for p, r in (
+    ("hour", r"(?:per|an|/)\s*(?:hour|hr)\b|hourly\b|p\.?h\b"),
+    ("month", r"(?:per|a|/)\s*month\b|/\s*mo\b|monthly\b|p\.?\s?m\b"),
+    ("week", r"(?:per|a|/)\s*week\b|weekly\b"),
+    ("day", r"(?:per|a|/)\s*day\b|daily\b"),
+    ("year", r"(?:per|a|/)\s*(?:year|yr)\b|per annum\b|annually\b|annual\b|yearly\b|p\.?\s?a\b"))]
+# Money that goes with a job without being its pay.
+_NOT_BASE_RE = re.compile(
+    r"\b(?:bonus|allowance|reimburse\w*|insurance|cover(?:age)?|referral|refer|budget|revenue|turnover|sales|deal|deals|"
+    r"grants?|funding|raised|fees?|deposit|award|voucher|gift|credits?|relocation|joining|sign[- ]on|signing|benefits?|"
+    r"contributions?|up to|worth|ticket|quota|targets?|invest\w*|loans?|premium|accounts?|projects?|assets|clients?)\b", re.I)
+
+
+def _parse_code_amounts(text: str) -> Optional[dict]:
+    """Pay written with a code ("INR 30,000", "90,000 USD") or in lakhs ("6-8 LPA"). See above for the bar."""
+    best, upto = None, 0
+    for hint in _CODE_HINT_RE.finditer(text or ""):
+        if hint.start() < upto:
+            continue
+        # From the start of the range the hint may close ("6 LPA to 8 LPA", "15,000 - 20,000 INR").
+        m = next((x for x in _CODE_RE.finditer(text, max(upto, hint.start() - 30), hint.end() + 60)
+                  if x.end() >= hint.end() - 1), None)
+        if not m:
+            continue
+        upto = m.end()
+        lou, hiu = (re.sub(r"[\s.]", "", m.group(g) or "").lower() for g in ("lou", "hiu"))
+        code = m.group("pre") or m.group("post")
+        unit = hiu or lou
+        lakh = unit.startswith(("l", "cr"))
+        before = re.split(r"[\n;•|]|(?<=[a-z)])[.!?]\s", text[max(0, m.start() - 90):m.start()])[-1]
+        if re.search(r"[$₹£€–—−-]\s*$", before):
+            continue                                    # the tail of an amount the readers above understand or refused
+        words = list(_PAY_WORD_RE.finditer(before))
+        introduced = bool(words) and len(before) - words[-1].end() <= 45
+        if not code and not (lakh and (unit.startswith("lpa") or introduced)) and not introduced:
+            continue
+        after = text[m.end():m.end() + 40]
+        period = next((p for p, rx in _CODE_PERIODS if rx.match(after)), None)
+        if unit.startswith("lpa") or unit.endswith("pa") or re.search(r"\bctc\b", before, re.I):
+            period = period or "year"
+        if not (unit.startswith("lpa") or introduced):
+            sentence = text[max(0, m.start() - 160):m.end() + 60]
+            if not (period and _PAY_WORD_RE.search(sentence)):
+                continue
+        # What the figure is for: the words between the pay word and it, or the few before it when none introduces it.
+        if _NOT_BASE_RE.search(before[words[-1].end():] if introduced else before[-60:]) \
+                or re.match(r"\s*(?:\w+\s){0,2}(?:bonus|allowance|budget|revenue|insurance|cover)\b", after, re.I):
+            continue
+        cur = re.sub(r"[\s.]", "", code or "").upper()
+        cur = {"RS": "INR", "₹": "INR", "": "INR"}.get(cur, cur)
+        if not code and not lakh:
+            # "stipend of 25k per month", "Stipend: 15,000 - 20,000 per month": no currency is stated, so none is claimed.
+            continue
+
+        def amount(num: str, u: str) -> float:
+            v = float(num.replace(",", ""))
+            return v * (1e7 if u.startswith("cr") else 1e5 if u.startswith("l") else 1e3 if u.startswith("k") else 1)
+        lo = amount(m.group("lo"), lou or hiu)
+        hi = amount(m.group("hi"), hiu or lou) if m.group("hi") else lo
+        if period is None:
+            if cur == "INR":
+                period = "year" if lo >= 100_000 else None
+            else:
+                period = "year" if lo >= 15_000 and cur in ("USD", "CAD", "AUD", "SGD", "GBP", "CHF", "NZD") else None
+        if period is None or not _plausible(lo, hi, period, cur):
+            continue
+        cand = {"min": round(lo, 2), "max": round(hi, 2), "currency": cur, "period": period,
+                "snippet": re.sub(r"\s+", " ", m.group(0)).strip()[:60]}
+        if m.group("hi"):
+            return cand
+        best = best or cand
     return best
 
 

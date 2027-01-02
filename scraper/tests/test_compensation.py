@@ -119,6 +119,59 @@ class TestItReadsTheRangeAndThePeriod(unittest.TestCase):
         self.assertEqual(c["period"], "hour")
 
 
+class TestBothEndsOfARangeAreRead(unittest.TestCase):
+    """2 January 2027: Greenhouse writes its pay block with a long dash, and three in four stated ranges were shown as
+    their lowest figure alone, Canadian ones in US dollars."""
+
+    def read(self, text):
+        c = parse_compensation(text)
+        return c and (c["min"], c["max"], c["currency"], c["period"])
+
+    def test_every_dash_and_a_period_or_currency_between_the_figures(self):
+        for text, want in (
+            ("Annual Salary:\n$204,000—$280,500 USD", (204000, 280500, "USD", "year")),
+            ("Pay range: $144,000 — $200,000 CAD", (144000, 200000, "CAD", "year")),
+            ("Base salary $144,000 CAD – $200,000 CAD", (144000, 200000, "CAD", "year")),
+            ("Our cash compensation is $136,552/yr - $165,692/yr in Denver", (136552, 165692, "USD", "year")),
+            ("Compensation Range: $30.00/hour - $48.00/hour", (30, 48, "USD", "hour")),
+            ("Salary Range: USD $20.00 - USD $25.00 /Hr.", (20, 25, "USD", "hour")),
+            ("the compensation range is $7000 - $12000 USD per month", (7000, 12000, "USD", "month")),
+            ("Salary: $85000 per year", (85000, 85000, "USD", "year")),
+            ("Salary: C$90,000 - C$110,000 per year", (90000, 110000, "CAD", "year")),
+        ):
+            self.assertEqual(self.read(text), want, text)
+
+    def test_brazilian_real_is_not_a_dollar(self):
+        self.assertEqual(self.read("Annual base salary range: R$347.900 — R$391.400 BRL"), (347900, 391400, "BRL", "year"))
+        self.assertEqual(self.read("Salary: R$ 3.500,00 per month"), (3500, 3500, "BRL", "month"))
+
+
+class TestAmountsWrittenWithACodeOrInLakhs(unittest.TestCase):
+    read = TestBothEndsOfARangeAreRead.read
+
+    def test_indian_and_code_first_pay(self):
+        for text, want in (
+            ("Stipend: INR 30,000 per month", (30000, 30000, "INR", "month")),
+            ("Salary: 15,000 - 20,000 INR per month", (15000, 20000, "INR", "month")),
+            ("Stipend Rs. 10,000 pm", (10000, 10000, "INR", "month")),
+            ("Rs 25000/- per month stipend", (25000, 25000, "INR", "month")),
+            ("CTC: 6-8 LPA", (600000, 800000, "INR", "year")),
+            ("Package 6 LPA to 8 LPA", (600000, 800000, "INR", "year")),
+            ("Salary: 3.5 to 4.5 Lacs p.a.", (350000, 450000, "INR", "year")),
+            ("Salary range USD 90,000 - 110,000", (90000, 110000, "USD", "year")),
+            ("Salary AED 8,000 - 10,000 per month", (8000, 10000, "AED", "month")),
+        ):
+            self.assertEqual(self.read(text), want, text)
+
+    def test_other_money_is_not_pay(self):
+        for text in ("We manage USD 90,000,000 in assets", "Joining bonus of INR 50,000", "Insurance cover of INR 5 lakhs",
+                     "A network of 40 lakh+ retailers", "loan offerings from INR 50,000 to INR 5 lakh, competitive salary",
+                     "managed a monthly budget upwards of INR 50 lakhs", "sellers saved over Rs 2 Billion",
+                     "maintain the forward book (~32 tranches, ~USD 160 Mn)",
+                     "A stipend of 25k per month"):        # no currency stated, so none is claimed
+            self.assertIsNone(parse_compensation(text), text)
+
+
 class TestFormattingNeverInventsAnything(unittest.TestCase):
     def test_none_renders_as_empty(self):
         self.assertEqual(format_compensation(None), "")
