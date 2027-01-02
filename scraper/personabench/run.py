@@ -59,7 +59,7 @@ def sample_ids(conn, n: int, seed: int) -> list:
 
 
 def evaluate(persona_id: str, profile: dict, order_ids: list, rows: dict, sample: list, gold: dict,
-             grade_version: str = "") -> dict:
+             grade_version: str = "", copies: dict = None) -> dict:
     def verdict(jid):
         lab = gold.get((persona_id, jid))
         if lab is not None:
@@ -78,13 +78,17 @@ def evaluate(persona_id: str, profile: dict, order_ids: list, rows: dict, sample
     judged = {jid: verdict(jid) for jid in top}
     inel = {jid for jid, (v, _) in judged.items() if v == "ineligible"}
     shown = set(order_ids)
+    # The feed keeps one row per identical posting (same employer, title and place:
+    # feed_index._drop_copies). A copy of a row it shows was not missed.
+    copies = copies or {}
+    shown_groups = {copies[j] for j in order_ids if j in copies}
     pool = [jid for jid in sample if verdict(jid)[0] == "eligible"]
-    missed = [jid for jid in pool if jid not in shown]
+    missed = [jid for jid in pool if jid not in shown and copies.get(jid, -1) not in shown_groups]
     grades = {jid: grade_of(jid) for jid in set(top) | set(pool)}
     m = {
         "feed_total": len(order_ids),
         "leak@50": M.leak_at_k(top, inel, 50),
-        "recall": M.eligible_recall(order_ids, set(pool)),
+        "recall": M.eligible_recall(order_ids + [j for j in pool if copies.get(j, -1) in shown_groups], set(pool)),
         "ndcg@20": M.ndcg_at_k(top, grades, 20, pool=list(set(top) | set(pool))),
         "inversions": M.inversions_per_100(top, grades, TOP),
         "leaks": [{"job_id": jid, "why": judged[jid][1], "title": (rows.get(jid) or {}).get("title")}
@@ -170,6 +174,7 @@ def main(argv=None):
     ap.add_argument("--fail-on-regression", action="store_true")
     args = ap.parse_args(argv)
 
+    import numpy as np
     import psycopg2
     import dashboard as d
     import feed_index as fi
@@ -185,6 +190,8 @@ def main(argv=None):
     if args.only:
         personas = {k: v for k, v in personas.items() if args.only in k}
     gold = L.load()
+    groups = ix.copy_groups()
+    copies = {int(ix.id[i]): int(groups[i]) for i in np.flatnonzero(groups >= 0)}
     sample = sample_ids(conn, args.sample, args.seed)
     random.Random(args.seed).shuffle(sample)
 
@@ -207,7 +214,7 @@ def main(argv=None):
         if isinstance(o, Exception):
             results[pid] = {"error": f"{type(o).__name__}: {o}"}
             continue
-        m = evaluate(pid, spec["profile"], o, rows, sample, gold, args.grade)
+        m = evaluate(pid, spec["profile"], o, rows, sample, gold, args.grade, copies)
         results[pid] = m
         reasons.update(lk["why"] for lk in m["leaks"])
 
