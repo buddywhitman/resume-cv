@@ -1196,6 +1196,60 @@ def years_pass(conn, apply_changes):
     print("done")
 
 
+def facts_pass(conn, apply_changes):
+    """Two stated facts that were misread until 3 January 2027, on stored rows: "hires anywhere" read from a "globally
+    distributed database" (the sponsorship estimate leans on it, so it is made again), and part-time work stored as
+    full-time ("Schedule: Part time (20 hours)", a title ending in PRN)."""
+    from hierarchical_tagger import detect_hires_globally
+    from taxonomy import classify_employment_type
+    todo, undo, moves = [], [], Counter()
+    cols = ("j.id, j.title, j.location, j.company, j.category_path, j.role_type, j.org_type, j.employment_type, j.location_scope, j.work_arrangement,"
+            " j.education_req, j.visa_supported, j.hires_globally, j.visa_likelihood, j.visa_basis, j.inferred_signals, j.tech_stack, d.description")
+    with conn.cursor(name="facts_retag", cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.itersize = 1000
+        cur.execute(f"SELECT {cols} FROM jobs j LEFT JOIN job_descriptions d ON d.fingerprint = j.fingerprint WHERE j.is_active AND (j.hires_globally"
+                    " OR j.employment_type = 'full_time' AND (j.title ~* '\\mprn\\M' OR d.description ~* '(schedule|shift details|shifts? available)\\s*:'))")
+        for r in cur:
+            text = r["description"] or ""
+            text = description_store.plain_text(text) if description_store.is_markup(text) else text
+            said = f"{r['title'] or ''}\n{text}".lower()
+            old = (r["hires_globally"], r["employment_type"], _f(r["visa_likelihood"]), r["visa_basis"])
+            new = list(old)
+            if r["hires_globally"] and text and not detect_hires_globally(said):
+                new[0] = None
+            if r["employment_type"] == "full_time":
+                got = classify_employment_type(said, title=r["title"] or "", entry_level=False)
+                new[1] = got if got == "part_time" else new[1]
+            if new == list(old):
+                continue
+            if new[0] != old[0]:
+                moves["hires anywhere -> not stated"] += 1
+            if new[1] != old[1]:
+                moves[f"{old[1]} -> {new[1]}"] += 1
+            if r["visa_supported"] is None:
+                new[2:] = infer_row({**r, "hires_globally": new[0], "employment_type": new[1]})[2:4]
+            todo.append(tuple(new) + (r["id"],))
+            undo.append({"id": r["id"], "hires_globally": old[0], "employment_type": old[1], "visa_likelihood": old[2], "visa_basis": old[3]})
+    conn.commit()
+    print(f"{len(todo)} active rows carry a misread fact")
+    for k, n in moves.most_common():
+        print(f"    {k:40} {n}")
+    if not todo or not apply_changes:
+        print("(dry run - pass --apply to write)" if todo else "nothing to do")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / "undo" / f"facts_undo_{stamp}.json"
+    undo_path.parent.mkdir(exist_ok=True)
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, "UPDATE jobs SET hires_globally = %s, employment_type = %s, visa_likelihood = %s, visa_basis = %s"
+                                               " WHERE id = %s", todo[i:i + 2000])
+            conn.commit()
+    print("done")
+
+
 def degrees_pass(conn, apply_changes):
     """Re-read the degree on stored rows that ask for a master's or a doctorate: until 3 January 2027 "LLM" (a language model)
     was read as the law degree, so every AI role that stated no degree asked for a master's. Without a text the row changes
@@ -1404,6 +1458,8 @@ def main():
                     help="read clearance and citizenship requirements from stored texts; such a role cannot sponsor")
     ap.add_argument("--employer-skills", action="store_true",
                     help="take off skills that only the employer's own repeated sentences name (see employer_skills)")
+    ap.add_argument("--facts", action="store_true",
+                    help="re-read 'hires anywhere' and part-time work on stored rows (see facts_pass)")
     ap.add_argument("--degrees", action="store_true",
                     help="re-read the degree of rows asking for a master's or a doctorate: 'LLM' is not one")
     ap.add_argument("--years", action="store_true",
@@ -1425,6 +1481,9 @@ def main():
         return
     if args.employer_skills:
         employer_skills(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.facts:
+        facts_pass(psycopg2.connect(args.dsn), args.apply)
         return
     if args.degrees:
         degrees_pass(psycopg2.connect(args.dsn), args.apply)

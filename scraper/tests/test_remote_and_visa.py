@@ -260,7 +260,6 @@ class TestHiresGloballyIsStatedNeverInferred(unittest.TestCase):
     def test_a_global_statement_is_read(self):
         from hierarchical_tagger import detect_hires_globally as d
         for text in ("We hire from anywhere in the world.",
-                     "Globally distributed team.",
                      "We employ through Deel.",
                      "Employer of record for international staff."):
             with self.subTest(t=text):
@@ -280,7 +279,8 @@ class TestHiresGloballyIsStatedNeverInferred(unittest.TestCase):
         """Same tri-state discipline as visa_supported: a posting that does not say it
         hires globally has not said that it does not."""
         from hierarchical_tagger import detect_hires_globally as d
-        for text in ("", "Fully remote contract position.", "Onsite in Bengaluru."):
+        # A team spread over offices is not an offer to hire anywhere: on real postings "globally distributed" was wrong every time.
+        for text in ("", "Globally distributed team.", "Fully remote contract position.", "Onsite in Bengaluru."):
             with self.subTest(t=text):
                 self.assertIsNone(d(text))
 
