@@ -896,8 +896,7 @@ class TestEmployerBrowser(unittest.TestCase):
     def test_private_evidence_onboarding(self):
         page = self.new_page({"width": 390, "height": 844})
         page.add_init_script("localStorage.setItem('fixture.user', 'analyst')")
-        page.add_locator_handler(page.locator("#guaq-consent"),
-                                 lambda: page.locator('#guaq-consent [data-c="denied"]').click())
+        page.add_init_script("localStorage.setItem('guaq.consent', 'denied')")
         reads = []
         page.on("request", lambda req: reads.append(req.url) if "/api/evidence/" in req.url else None)
         page.goto(self.base + "/")
