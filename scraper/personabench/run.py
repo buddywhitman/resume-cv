@@ -32,11 +32,20 @@ from personabench import grid as G, labels as L, metrics as M, oracle as O  # no
 ROW_COLS = ("id", "title", "company", "location", "role_type", "yoe_min", "education_req",
             "inferred_signals", "category_path", "location_scope", "location_scopes",
             "visa_supported", "visa_likelihood", "hires_globally", "work_arrangement", "tech_stack", "org_type",
-            "posted_at")
+            "posted_at", "requires_local_residence")
 TOP = 100
 
 
-def fetch_rows(conn, ids) -> dict:
+def employer_scopes(conn) -> dict:
+    """{company: [countries of its live roles]}, for the oracle's rule on remote roles that
+    refuse sponsorship."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT company, array_agg(DISTINCT LOWER(location_scope)) FROM jobs WHERE is_active"
+                    " AND location_scope IS NOT NULL GROUP BY company")
+        return {c: list(s or []) for c, s in cur.fetchall()}
+
+
+def fetch_rows(conn, ids, companies: dict = None) -> dict:
     ids = sorted({int(i) for i in ids})
     out = {}
     with conn.cursor() as cur:
@@ -45,6 +54,8 @@ def fetch_rows(conn, ids) -> dict:
             for r in cur.fetchall():
                 row = dict(zip(ROW_COLS, r))
                 row["visa_likelihood"] = float(row["visa_likelihood"]) if row["visa_likelihood"] is not None else None
+                if companies is not None:
+                    row["employer_scopes"] = companies.get(row["company"], [])
                 out[row["id"]] = row
     return out
 
@@ -253,7 +264,7 @@ def main(argv=None):
     for o in orders.values():
         if isinstance(o, list):
             need.update(o[:TOP])
-    rows = fetch_rows(conn, need)
+    rows = fetch_rows(conn, need, employer_scopes(conn))
 
     results, reasons = {}, Counter()
     for pid, spec in personas.items():

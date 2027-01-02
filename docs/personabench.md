@@ -112,9 +112,12 @@ will not sponsor is excluded for every profile with a stated work authorisation
 That hides it from the people who can take it too: a US citizen saw 3 of the fixture's 71 such
 roles (ePromos, BlackSky in Virginia, a Bethesda tutoring firm, Toptal "Anywhere"). On production
 that is 2,831 remote and 6,662 unspecified roles (count_jobs, visa=refused, 2027-01-02), about
-1.2% of the index. Admitting them where the employer's other postings are in one of the person's
-countries (`FeedIndex.company_scope_table`) is one option; it is an eligibility change for both
-the index and the SQL feed, so it is left for the owner.
+1.2% of the index. Branch `elig/remote-refusal-employer-home` admits them where the employer's
+other live roles are in one of the person's countries (`FeedIndex.company_scope_table` in the
+index, a subquery in `eligibility_route_sql`), and gives the oracle the same rule through
+`employer_scopes`. On the fixture, with that oracle, recall goes 0.991 -> 0.995 and Leak@50
+0.0101 -> 0.0102; most fixture employers have a single row, so production gains more. It is an
+eligibility change, so it waits for the owner.
 
 What the leaks are (top 50, all personas): 129 of 149 are "not authorised" and almost all come
 from the sponsored route. The engine's sponsored route admits a role in any country the person is

@@ -4564,12 +4564,19 @@ def eligibility_route_sql(routes, auth_scopes, city_patterns, needs_sponsorship:
             # evidence that it is abroad. It is admitted here unless it states a refusal.
             # A role offered in several countries ("Bengaluru; Singapore", "Remote - APAC")
             # is one they may take when ANY of its countries is one they may work in.
+            # A remote or unplaced role that refuses sponsorship (or asks you to live there
+            # already) names no country to match, so it used to be hidden from everyone. Its
+            # employer's other live roles say where it hires: it is open to someone authorised
+            # in one of those countries (feed_index.route_mask, the same rule).
             arm = ("(LOWER(COALESCE(location_scope,'unspecified')) = ANY(%s)"
                    " OR location_scopes && %s::text[]"
                    " OR (LOWER(COALESCE(location_scope,'')) IN ('remote','unspecified')"
                    "     AND visa_supported IS NOT FALSE"
-                   "     AND requires_local_residence IS NOT TRUE))")
-            arm_params = [auth_scopes, list(auth_scopes)]
+                   "     AND requires_local_residence IS NOT TRUE)"
+                   " OR (LOWER(COALESCE(location_scope,'')) IN ('remote','unspecified')"
+                   "     AND company IN (SELECT home.company FROM jobs home WHERE home.is_active"
+                   "                     AND LOWER(home.location_scope) = ANY(%s))))")
+            arm_params = [auth_scopes, list(auth_scopes), list(auth_scopes)]
             if city_patterns:
                 # A globally-remote role has no city to match, so requiring one would
                 # discard exactly the roles a "Remote" city preference is asking for.

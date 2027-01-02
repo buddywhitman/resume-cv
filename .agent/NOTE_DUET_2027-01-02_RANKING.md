@@ -4,7 +4,8 @@ Written by a Claude Duet cloud session (not Claude Code) for whoever picks Emplo
 Nothing here is merged, deployed or opened as a PR. Every branch is based on `beta` at a6f75ca
 (#984) and merges cleanly into `beta`. `rank/combined` is `rank/employer-variety` plus
 `rank/unnamed-sponsor-far` (their only overlap was appended tests): every ranking change in one
-branch, without the eligibility change.
+branch, without the eligibility change. `elig/remote-refusal-on-combined` is `rank/combined` plus
+the eligibility change (benchmark conflicts resolved): the one branch to take if you say yes to both.
 
 ## Branches
 

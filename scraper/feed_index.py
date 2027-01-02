@@ -1671,6 +1671,15 @@ class Engine:
             # remote job) is not open to someone authorised elsewhere: same refusal test as
             # the sponsored route. Keep in step with dashboard.eligibility_route_sql.
             out |= in_auth_u | overlap | (remote_or_unspec & visa_not_false & rloc_not_true)
+            # A remote or unplaced role that refuses sponsorship, or asks you to live there
+            # already, names no country, so the test above hid it from everyone, the people who
+            # could take it included (about 9,500 roles on 2 Jan 2027). Its employer's other
+            # live roles say where it hires: it is open to someone authorised in one of those
+            # countries. Keep in step with dashboard.eligibility_route_sql.
+            if auth:
+                refuses = (ix.visa == 0) | (ix.rloc == 1)
+                home_co = ix.company_scope_table(auth)[ix.company]
+                out |= remote_or_unspec & refuses & home_co
         if "sponsored" in routes:
             # A NULL scope reads as '' here, neither remote nor unspecified, so it passes the
             # scope tests exactly as in SQL.
