@@ -1346,6 +1346,13 @@ or "You have worked at ...", in the person's own words.
 The browser leaves the history out of `/api/jobs` (`feedUrl`), because addresses are logged; `with_work_history` reads it from
 the saved profile. `WORK_HISTORY_SCORING=false` turns the ordering off and keeps the data.
 
+A JSON Resume file (`.json`, jsonresume.org) is a fourth way in: `extract_text_from_json_resume` lays it out as the lines the
+parser already reads and leaves out the email, phone, address and links.
+
+Skills come from `listed_skills`: a phrase, or a name with its own capitals, anywhere; an ordinary word ("Statistics", "R") only
+as an item of a list. Before 2 January 2027 a comma after a skill hid it, and 1,313 of the 1,819 skills we offer were not read
+from a comma-separated line; 7 are missed now (one- and two-letter names with no second skill beside them).
+
 Measured before it was switched on, eight profiles, with and without history: the same set of roles every time. On 4,151 real
 roles from 40 boards, six top tens were unchanged, a backend engineer's top ten was reordered by one role, and an account executive's went from
 accounting and facilities roles (all filed under business) to ten account executive roles. On 810,000 roles the time per feed did not change.
