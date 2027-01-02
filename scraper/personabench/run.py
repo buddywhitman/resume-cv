@@ -31,7 +31,8 @@ from personabench import grid as G, labels as L, metrics as M, oracle as O  # no
 
 ROW_COLS = ("id", "title", "company", "location", "role_type", "yoe_min", "education_req",
             "inferred_signals", "category_path", "location_scope", "location_scopes",
-            "visa_supported", "visa_likelihood", "hires_globally", "work_arrangement", "tech_stack", "org_type")
+            "visa_supported", "visa_likelihood", "hires_globally", "work_arrangement", "tech_stack", "org_type",
+            "posted_at")
 TOP = 100
 
 
@@ -97,8 +98,38 @@ def evaluate(persona_id: str, profile: dict, order_ids: list, rows: dict, sample
                     "category": (rows.get(jid) or {}).get("category_path")} for jid in missed[:10]],
         "pool_sampled": len(pool),
     }
+    m.update(diagnostics(profile, top[:20], rows))
     m["pass"] = M.passes(m)
     return m
+
+
+def diagnostics(profile: dict, top20: list, rows: dict) -> dict:
+    """Descriptive, not targets: what the first screen looks like. The proxy grade says nothing
+    about recency, skills or variety, so a ranking change that moves these is reported, not scored.
+
+    age_days_median   median age of the top 20 by the employer's date
+    skill_share@20    share of the top 20 naming one of the persona's skills (tags or title)
+    max_employer@20   most rows one employer holds in the top 20
+    """
+    import datetime
+    import statistics
+    today = datetime.date.today()
+    ages, skilled, per = [], 0, {}
+    skills = [str(s).lower() for s in (profile.get("skills") or []) if str(s).strip()]
+    for jid in top20:
+        row = rows.get(jid) or {}
+        pa = row.get("posted_at")       # TEXT in db_schema.py (the employer's own date string)
+        try:
+            d = pa.date() if hasattr(pa, "date") else datetime.date.fromisoformat(str(pa)[:10])
+            ages.append(max(0, (today - d).days))
+        except (TypeError, ValueError):
+            pass
+        text = ((row.get("title") or "") + " " + " ".join(row.get("tech_stack") or [])).lower()
+        skilled += any(s in text for s in skills)
+        per[row.get("company")] = per.get(row.get("company"), 0) + 1
+    return {"age_days_median": statistics.median(ages) if ages else None,
+            "skill_share@20": (skilled / len(top20)) if (top20 and skills) else None,
+            "max_employer@20": max(per.values()) if per else 0}
 
 
 def to_markdown(report: dict) -> str:
@@ -116,6 +147,12 @@ def to_markdown(report: dict) -> str:
             if pid.startswith("edge:") and "error" not in m:
                 lines.append(f"| {pid[5:]} | {m['leak@50']:.3f} | {m['recall']:.3f} | {m['ndcg@20']:.3f} | "
                              f"{m['inversions']:.1f} | {m['feed_total']} |")
+    if report.get("diagnostics"):
+        d = report["diagnostics"]
+        lines += ["", "## First screen (descriptive, not targets)", "", "| measure | mean | highest |", "|---|---:|---:|"]
+        for k, v in d.items():
+            if v["mean"] is not None:
+                lines.append(f"| {k} | {v['mean']:.2f} | {v['worst']:.2f} |")
     lines += ["", "## Worst cells", "", "| persona | leak@50 | recall | nDCG@20 | inversions | feed |",
               "|---|---:|---:|---:|---:|---:|"]
     worst = sorted(report["results"].items(),
@@ -243,11 +280,15 @@ def main(argv=None):
     summary_edges = {k: {"mean": sum(m[k] for m in edge_ok) / len(edge_ok),
                          "worst": (max if k in ("leak@50", "inversions") else min)(m[k] for m in edge_ok)}
                      for k in M.TARGETS} if edge_ok else {}
+    diag = {}
+    for k in ("age_days_median", "skill_share@20", "max_employer@20"):
+        vals = [m[k] for m in ok if m.get(k) is not None]
+        diag[k] = {"mean": sum(vals) / len(vals) if vals else None, "worst": max(vals) if vals else None}
     report = {
         "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "seconds": round(time.time() - t0, 1),
         "index_rows": int(ix.n), "personas": len(personas), "sample": len(sample), "gold_labels": len(gold),
         "grade_version": args.grade,
-        "summary": summary, "summary_edges": summary_edges, "cells_passing": sum(all(all(m["pass"].values()) for m in ms) for ms in by_cell.values()),
+        "summary": summary, "summary_edges": summary_edges, "diagnostics": diag, "cells_passing": sum(all(all(m["pass"].values()) for m in ms) for ms in by_cell.values()),
         "cells": len(by_cell), "leak_reasons": reasons.most_common(30), "results": results,
     }
     os.makedirs(args.out, exist_ok=True)

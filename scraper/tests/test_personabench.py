@@ -160,6 +160,19 @@ class TestNoAuthorisedHome(unittest.TestCase):
         self.assertEqual(O.judge(dict(r, visa_likelihood=0.8), p)[0], "eligible")
         self.assertEqual(O.judge(dict(r, visa_supported=True), p)[0], "eligible")
 
+
+class TestDiagnostics(unittest.TestCase):
+    def test_first_screen(self):
+        from personabench import run as R
+        import datetime
+        d = (datetime.date.today() - datetime.timedelta(days=4)).isoformat()
+        rows = {1: row(id=1, company="A", posted_at=d, tech_stack=["python"]), 2: row(id=2, company="A", posted_at=d),
+                3: row(id=3, company="B", posted_at=None)}
+        m = R.diagnostics(dict(STUDENT, skills=["python"]), [1, 2, 3], rows)
+        self.assertEqual(m["age_days_median"], 4)
+        self.assertAlmostEqual(m["skill_share@20"], 1 / 3)
+        self.assertEqual(m["max_employer@20"], 2)
+
 if __name__ == "__main__":
     unittest.main()
 

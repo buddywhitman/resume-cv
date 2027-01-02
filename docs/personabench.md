@@ -142,6 +142,14 @@ skipping the place test for someone with no authorised country; fixed, that pers
 0.80 and Leak@50 0.40 (sponsored roles in countries they did not name). The returner (part time,
 nDCG 0.48) and the leadership track (nDCG 0.57) rank worst.
 
+## First-screen diagnostics (2027-01-02)
+
+Reported beside the metrics, never scored: the median age of the top 20 (the employer's date),
+the share of the top 20 naming one of the persona's skills, and the most rows one employer holds
+in the top 20. The proxy grade knows nothing of recency, skills or variety, so a change that moves
+these is read from this table rather than tuned against nDCG. Baseline: median age 11 days,
+skill share 0.14, and one employer holds 4.8 of the top 20 on average (19 in the worst feed).
+
 ## Gold labels
 
 `python -m personabench.sample --out packets.jsonl` writes, per persona, the top 25 of its feed,
