@@ -132,6 +132,7 @@ $Files = @(
     "blobs.py",
     "build_index.py",
     "role_identity.py",
+    "work_history.py",
     "dedupe_roles.py",
     "free_reveals.py",
     "user_notify.py",

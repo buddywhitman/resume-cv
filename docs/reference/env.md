@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (218; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (219; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -225,3 +225,4 @@ Every variable the code reads (218; 73 explained nowhere else yet). Defaults are
 | `WORKDAY_MIN_INTERVAL` | "0.25" | scraper.py | docs/ingestion.md |
 | `WORKDAY_PAGE_CONCURRENCY` | "8" | scraper.py | - |
 | `WORKDAY_PAGE_DELAY` | "0.4" | scraper.py | docs/adr/012-new-grad-tier-and-classification-accuracy.md, docs/ingestion.md |
+| `WORK_HISTORY_SCORING` | "true" | work_history.py | docs/dashboard.md |

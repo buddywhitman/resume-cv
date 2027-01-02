@@ -255,6 +255,12 @@ TOOLS = [
                 "grad_year": {"type": "integer", "minimum": 2000, "maximum": 2100},
                 "exp": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2,
                         "description": "[min, max] years of experience wanted, e.g. [0, 2]."},
+                "work_history": {"type": "array", "maxItems": 20, "items": {
+                                     "type": "object", "additionalProperties": False, "required": ["title"],
+                                     "properties": {"title": {"type": "string"}, "employer": {"type": "string"},
+                                                    "start": {"type": "string", "description": "YYYY-MM or YYYY"},
+                                                    "end": {"type": "string", "description": "YYYY-MM; empty while they still work there"}}},
+                                 "description": "Jobs they have had. Sent whole: it replaces the saved list. Roles like these rank a little higher."},
                 "categories": {"type": "array", "items": {"type": "string"},
                                "description": "Category paths from profile_options, or a path plus one of its specialities, e.g. healthcare/nursing/icu."},
                 "skills": {"type": "array", "items": {"type": "string"}},

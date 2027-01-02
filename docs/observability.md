@@ -67,6 +67,14 @@ Edge facts that shaped the frontend:
 - Boot skips the schema DDL when its fingerprint (`schema_meta`) is unchanged. Before this, every
   deploy queued ACCESS EXCLUSIVE behind the scrape for ~90s of 502s. `FORCE_SCHEMA_INIT=1` forces it.
 
+## Which system is turning us away (ops console, Ingestion)
+
+"Refused or out of time" counts, per system, the boards attempted in the last 48 hours whose read was refused (403, 429)
+or ran out of time, with the median read. It reads what each read already wrote (`freshness.pressure`), so a vendor that
+starts throttling shows the next day without searching logs. In the three days to 1 January 2027 Workday drew nearly all
+of the 429s and Workable three, which is why there is no circuit breaker: `AdaptivePacer` already slows every board on a
+vendor together.
+
 ## Live ops view (ops console `#live`)
 
 `/admin#live` shows a running scrape as a progress bar with ETA, outcome mix, in-flight and slowest targets, per-method averages, backfill coverage, running retag/backfill processes in the worker, and container CPU/memory. It polls `GET /api/admin/ops/live` every 4s while the view is open (and not at all otherwise).

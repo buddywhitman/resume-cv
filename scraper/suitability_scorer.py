@@ -8,6 +8,7 @@ from types import MappingProxyType
 from typing import List, Dict, Set, Tuple
 
 import taxonomy
+import work_history
 
 # Comprehensive Tech & Multi-Domain Skill Dictionary for Matching
 SKILL_DICTIONARY: Dict[str, List[str]] = {
@@ -480,6 +481,10 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
         # -10 rather than a hard exclusion: the tree cannot be complete, and a
         # misclassified posting should sink, not vanish.
         final_score += (affinity * 22.0) if affinity else -10.0
+
+    # Work they have already done (work_history.py): a small lift inside what they asked for, never outside it.
+    if not (wanted_cats and job_cat and not affinity):
+        final_score += work_history.points(user_prefs.get('work_history'), job_cat, job_meta.get('company') or '')
 
     # Graduation cohort. A posting that names the user's own batch is aimed at them
     # specifically, which outranks any generic early-career listing - that is the whole

@@ -48,6 +48,7 @@ INTEGRATION_MODULES = [
     "test_hub_alerts_db",
     "test_phase0_storage_e2e",
     "test_source_windows",
+    "test_source_pressure",
     "test_remote_unreachable",
     "test_resume_import_e2e",
     "test_resume_import_formats_e2e",

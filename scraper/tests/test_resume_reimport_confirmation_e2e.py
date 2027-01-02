@@ -19,6 +19,7 @@ Clerk sign-in isn't automatable without seeded test credentials. Not a unittest 
 (same reasoning as tests/test_ui_filters_e2e.py: this drives a real browser end to end
 and reads best as one linear script)."""
 import asyncio
+import json
 import os
 import subprocess
 import sys
@@ -87,6 +88,52 @@ def wait_until_serving(timeout=60.0):
     raise RuntimeError("dashboard did not start")
 
 
+async def saved_history(page, post=None):
+    """The work history the server holds, after an optional save of the profile `post`."""
+    return await page.evaluate("""async (post) => {
+        if (post) await fetch("/api/user/onboarding", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(post) });
+        const r = await fetch("/api/user/profile?clerk_id=dev_admin", { cache: "no-store" });
+        return (await r.json()).preferences.work_history;
+    }""", post)
+
+
+async def edit_work_history(page):
+    """work_history.py: read from the CV, corrected from the confirm screen, kept by the server."""
+    row = page.locator("#obBody .kvrow", has_text="Work history")
+    assert "Data Scientist · Acme Analytics" in await row.inner_text()
+    await row.locator("[data-obedit]").click()
+    await page.wait_for_selector(".wh-row")
+    assert await page.locator('.wh-row [name="start"]').first.input_value() == "2021"   # no month in the CV
+    await page.locator('.wh-row [name="employer"]').first.fill("Acme Insights")
+    await page.locator("[data-whadd]").click()
+    added = page.locator(".wh-row").nth(1)
+    await added.locator('[name="employer"]').fill("Beta Labs")
+    await page.locator("#obNext").click()                       # a job needs a title: still here
+    assert await page.locator(".wh-row").count() == 2
+    await added.locator('[name="title"]').fill("Data Analyst Intern")
+    await added.locator('[name="start"]').fill("2020-06")
+    await added.locator('[name="end"]').fill("2020-08")
+    if os.getenv("SHOT_DIR"):
+        for width in (1280, 390):
+            await page.set_viewport_size({"width": width, "height": 900})
+            await page.screenshot(path=os.path.join(os.environ["SHOT_DIR"], f"work-history-{width}.png"))
+        await page.set_viewport_size({"width": 1280, "height": 900})
+    async with page.expect_response(lambda r: "/api/user/onboarding" in r.url and r.request.method == "POST") as saved:
+        await page.locator("#obNext").click()
+    await page.wait_for_selector("#obBody h2:has-text(\"Here's what we read\")", timeout=10000)
+    assert "Acme Insights, Data Analyst Intern · Beta Labs" in await row.inner_text()
+    kept = await saved_history(page)
+    assert [(r["title"], r["employer"], r["start"], r["end"]) for r in kept] == [
+        ("Data Scientist", "Acme Insights", "2021", ""), ("Data Analyst Intern", "Beta Labs", "2020-06", "2020-08")], kept
+    assert all("/" in r["category"] for r in kept), kept
+    # A page from before this existed does not send the key and must not erase it; an empty list does.
+    sent = json.loads((await saved.value).request.post_data)
+    assert await saved_history(page, {k: v for k, v in sent.items() if k != "work_history"}) == kept
+    assert await saved_history(page, dict(sent, work_history=[])) == []
+    print("  [OK] The work history is read, corrected, kept, and erased only when asked.")
+
+
 async def test_resume_reimport_shows_its_own_confirmation():
     print("=" * 70)
     print("RUNNING E2E: RESUME RE-IMPORT CONFIRMATION")
@@ -125,6 +172,8 @@ async def test_resume_reimport_shows_its_own_confirmation():
                 # --- Import #1 ---
                 await upload_resume(page, RESUME_1, tmpdir, "resume1.txt")
                 print("  [OK] Import #1 landed on its own confirm screen.")
+
+                await edit_work_history(page)
 
                 # --- "Let me fix something" -> state.ob.expand latches true ---
                 await page.locator('[data-obact="expand"]').click()
