@@ -200,7 +200,7 @@ def main(argv=None) -> None:
     ap.add_argument("--postings", type=int, default=100_000)
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--rate", type=float, default=0.02)
-    ap.add_argument("--dsn", default=os.getenv("BENCH_DSN", "host=127.0.0.1 user=admin dbname=bench"))
+    ap.add_argument("--dsn", default="host=127.0.0.1 user=admin dbname=bench")
     a = ap.parse_args(argv)
     mb = lambda b: round(b / 1e6, 1)  # noqa: E731
     report: dict = {"postings": a.postings, "days": a.days, "edit_rate_per_day": a.rate}
