@@ -18641,6 +18641,20 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       return Array.from(fieldset.querySelectorAll("input:checked"), function(input){ return input.value; });
     }
 
+    // A control the operator changed since the page drew it; clearControl puts it back.
+    function touched(c){
+      if (c.type === "checkbox") return c.checked !== c.defaultChecked;
+      return c.value !== (c.options ? untouchedOption(c) : c.defaultValue);
+    }
+    function untouchedOption(select){
+      var drawn = Array.from(select.options).find(function(o){ return o.defaultSelected; }) || select.options[0];
+      return drawn ? drawn.value : "";
+    }
+    function clearControl(c){
+      if (c.type === "checkbox") c.checked = c.defaultChecked;
+      else c.value = c.options ? untouchedOption(c) : c.defaultValue;
+    }
+
     function renderOrgs(data){
       var options = data.workspaces || {};
       var create = document.getElementById("orgWorkspaces");
@@ -18664,6 +18678,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       var box = document.getElementById("orgBox");
       if (!orgs.length) { box.className = "empty"; box.textContent = "No organisations yet."; return; }
       box.className = "";
+      // A redraw follows every change. The rows being worked in stay open, with what was typed in them.
+      var open = Array.from(box.querySelectorAll("details.orgrow[open] .orgbody"));
       box.innerHTML = orgs.map(function(o){
         return '<details class="orgrow"><summary><b>' + esc(o.name) + '</b> ' +
           '<span class="hint">' + (o.audience ? '<b>' + esc(audLabel[o.audience] || o.audience) + '</b>'
@@ -18711,6 +18727,16 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 
       box.querySelectorAll("details.orgrow").forEach(function(d){
         d.addEventListener("toggle", function(){ if (d.open) loadSeats(d.querySelector(".orgbody")); });
+      });
+      open.forEach(function(old){
+        var body = box.querySelector('.orgbody[data-org="' + old.dataset.org + '"]');
+        if (!body) return;
+        var now = body.querySelectorAll("input,select");
+        old.querySelectorAll("input,select").forEach(function(c, i){
+          if (!now[i] || now[i].className !== c.className || !touched(c)) return;
+          if (c.type === "checkbox") now[i].checked = c.checked; else now[i].value = c.value;
+        });
+        body.closest("details").open = true;
       });
     }
 
@@ -18814,7 +18840,11 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           email: body.querySelector(".seatEmail").value.trim(),
           role: body.querySelector(".seatRole").value,
           workspaces: body.querySelector(".seatWorkspaceEdit input") ? workspaceValues(body.querySelector(".seatWorkspaceEdit")) : null
-        }, function(){ loadSeats(body); loadOrgs(); });
+        }, function(){
+          body.querySelectorAll(".seatEmail, .seatRole, .seatWorkspaceEdit input").forEach(clearControl);
+          loadSeats(body);
+          loadOrgs();
+        });
       }
       if (t.classList && t.classList.contains("seatEdit")) {
         var edit = t.closest(".orgbody");

@@ -215,11 +215,8 @@ class TestEmployerBrowser(unittest.TestCase):
     def org_panel(self, ops, name, key):
         summary = ops.locator(".orgrow > summary").filter(has_text=name)
         body = ops.locator(f'.orgbody[data-org="{key}"]')
-        for _ in range(6):                # the list redraws after a change, which can close the row again
-            if body.is_visible():
-                break
+        if not body.is_visible():         # a row once opened stays open when the list redraws
             summary.click()
-            ops.wait_for_timeout(400)
         expect(body).to_be_visible()
         return body
 
@@ -343,7 +340,17 @@ class TestEmployerBrowser(unittest.TestCase):
         org = self.create_org(ops, "Fixture Labs", {"employers", "quant", "gov", "vc"})
         self.grant(ops, "Fixture Labs", org, "recruiter", "org_admin", {"employers", "quant", "gov", "vc"})
         self.grant(ops, "Fixture Labs", org, "analyst", "analyst", {"employers"})
+        # What is being typed survives a redraw, and a seat just added leaves the form empty.
+        panel = self.org_panel(ops, "Fixture Labs", org)
+        expect(panel.locator(".seatEmail")).to_have_value("")
+        panel.locator(".seatEmail").fill("half-typed@example.com")
+        panel.locator(".seatRole").select_option("org_admin")
         university = self.create_org(ops, "Fixture University", {"edu"})
+        expect(ops.locator(".orgrow > summary").filter(has_text="Fixture University")).to_be_visible()
+        expect(panel).to_be_visible()
+        expect(panel.locator(".seatEmail")).to_have_value("half-typed@example.com")
+        expect(panel.locator(".seatRole")).to_have_value("org_admin")
+        panel.locator(".seatEmail").fill("")
         self.grant(ops, "Fixture University", university, "recruiter", "analyst", {"edu"})
         self.enterContext(patch.dict(os.environ, {"EMPLOYER_ASHBY_KEYS": json.dumps({org: "ashby-fixture"})}))
 
