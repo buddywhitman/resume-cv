@@ -40,6 +40,43 @@ python -m personabench.run --baseline prev/report.json --fail-on-regression
 Weekly and on demand: `.github/workflows/personabench.yml` (edge node, read-only, report in the
 job summary and as an artifact for 90 days). Use it before shipping any tagging or ranking change.
 
+## Offline fixture (2027-01-02)
+
+The production database is out of reach from a laptop or a cloud session, and beta holds one
+employer in ten. `scraper/personabench/fixture.py` loads a frozen sample of live rows into a
+scratch Postgres, so the benchmark runs anywhere and a ranking change can be measured before it
+reaches beta:
+
+```bash
+# scratch database with the real schema (dashboard.py creates it on import)
+DATABASE_URL=postgresql://postgres@127.0.0.1:55432/job_alerts_ci python -c "import dashboard"
+python -m personabench.fixture load --fixture personabench/fixtures/live-sample-2027-01-02.jsonl.gz \
+    --dsn postgresql://postgres@127.0.0.1:55432/job_alerts_ci --reset
+python -m personabench.run --dsn postgresql://postgres@127.0.0.1:55432/job_alerts_ci --out bench_out --sample 5000
+# rebuild a fixture from new search-API pulls
+python -m personabench.fixture build --rows 'rows_*.jsonl' --out personabench/fixtures/<name>.jsonl.gz
+```
+
+How it was sampled: the public search API (`search_jobs`), 25 live rows for each of 16 field roots
+x 10 places (india, us, uk, de, sg, ae, ca, au, nl, remote), plus internship and new-grad strata
+for each root in india, us and uk. Each row records the strata it was drawn under (`_q`).
+
+What it is not:
+
+* **Search-API fields only.** Category, level, years, work arrangement, country, visa, skills and
+  employment type are production's (it read the description). Everything else (education, the
+  country list, leadership, grad years, org type, remote-hiring flags, clearance) is this branch's
+  `enrich()` on title, employer and location. Each row lists its fields in `_prod` and `_derived`.
+* **No descriptions.** No posting text is stored (research/ethics.md).
+* **Inferred flags are a heuristic.** Production's `inferred_signals` are not returned; the
+  title-only guess is kept except where production states years, or its level or work arrangement
+  differs from the guess.
+* **A few thousand rows, not 800k.** Recall is measured inside the sample; the relaxed floor
+  (`build_feed_relaxed`) fills thin feeds sooner than it would in production, so Leak@50 on thin
+  cells overstates production. Compare runs against each other, not against the targets.
+
+Row ids are production ids, so a leak in a report can be opened on the live site.
+
 ## Gold labels
 
 `python -m personabench.sample --out packets.jsonl` writes, per persona, the top 25 of its feed,
