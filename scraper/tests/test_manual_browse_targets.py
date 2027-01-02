@@ -27,6 +27,8 @@ SHAPES = {
     "brassring_api": r"partnerid=\d+&siteid=\d+",
     "jobsyn_api": r"^https://[a-z0-9-]+\.jobs/$",
     "niche_ats": r"^https://",
+    "smartrecruiters_api": r"^https://api\.smartrecruiters\.com/v1/companies/[^/]+/postings$",
+    "recruitee_api": r"^https://[a-z0-9-]+\.recruitee\.com/api/offers/$",
     "darwinbox_api": r"^https://[a-z0-9-]+\.darwinbox\.in/$",
     "workable_api": r"^https://apply\.workable\.com/api/v3/accounts/[^/]+/jobs$",
 }
@@ -34,7 +36,7 @@ SHAPES = {
 
 class ManualBrowseTargets(unittest.TestCase):
     def test_batch_present(self):
-        self.assertGreaterEqual(len(ADDED), 150)
+        self.assertGreaterEqual(len(ADDED), 190)
 
     def test_every_entry_has_proof_and_a_readable_shape(self):
         for t in ADDED:
@@ -57,7 +59,7 @@ class ManualBrowseTargets(unittest.TestCase):
                     self.assertTrue(z["base"].startswith("https://" + z["domain"] + "/"))
                     self.assertRegex(z["company_id"], r"^[A-Za-z0-9+/]+=*$")
                 if m == "niche_ats":
-                    self.assertIn(t["board"]["vendor"], {"gem", "personio", "bamboohr", "rippling", "pinpoint"})
+                    self.assertIn(t["board"]["vendor"], {"gem", "personio", "bamboohr", "rippling", "pinpoint", "breezy"})
                     self.assertIn(t["board"]["slug"].split(":")[0], t["scrape_url"])
 
     def test_no_board_read_twice(self):

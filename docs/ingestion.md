@@ -523,16 +523,17 @@ Persefoni (no open roles), Corteva (the reader finds none).
 
 ## Boards found by hand in a browser (2027-01-02)
 
-154 boards from two passes over about 320 employers, checked one by one in a cloud browser: the employer's
+200 boards from three passes over about 430 employers, checked one by one in a cloud browser: the employer's
 own careers page, then its job listings, then the ATS behind them, with the live count read on the board
-itself (`discovered_roles`, about 75,800 roles on the day). 105 are new employers and 49 replace a
-`playwright_html` entry that pointed at a marketing page (`repaired_from` records it). Readers: Ashby 43,
-Greenhouse 17, Workday 14, SuccessFactors 13, niche_ats 11, Oracle 8, Phenom 8, TalentBrew 6, Lever 6,
-Zwayam 5, Darwinbox 5, Workable 5, RippleHire 4, and Kula, Keka, Eightfold, BrassRing, Jobsyn. Markets: US 47,
-India 37, global 36, Europe and UK 19, Asia-Pacific 7, LatAm 3, Africa 3, Middle East 2. Examples: Kotak,
-Adani, IDFC First, Maruti, Mahindra, Persistent, Coforge, Info Edge; HSBC, Standard Chartered, UBS,
-Deutsche Bank, GSK, UnitedHealth, Walgreens, Nike, Ford; Cohere, Cognition, Thinking Machines, Lambda,
-Baseten, Crusoe, Saronic, Hadrian; Toss, PayPay, Octopus Energy, Nubank, Checkout.com.
+itself (`discovered_roles`, about 98,800 roles on the day). 141 are new employers and 59 replace a
+`playwright_html` entry that pointed at a marketing page (`repaired_from` records it). Readers: Ashby 46,
+Workday 26, SuccessFactors 22, Greenhouse 20, niche_ats 15, Oracle 11, TalentBrew 11, Phenom 10, Lever 7,
+Zwayam 6, Darwinbox 5, Workable 5, RippleHire 4, Eightfold 3, and Kula, Keka, BrassRing, Jobsyn,
+SmartRecruiters, Recruitee. Markets: US 57, global 49, India 39, Europe and UK 23, Asia-Pacific 15, LatAm 9,
+Canada 3, Africa 3, Middle East 2. Examples: Kotak, Adani, IDFC First, Maruti, Mahindra, Persistent, Fortis,
+Manipal Hospitals; HSBC, Standard Chartered, UBS, Deutsche Bank, GSK, UnitedHealth, Allianz, OCBC, Walgreens,
+Nike, Mayo Clinic, Kaiser Permanente; Cohere, Cognition, Thinking Machines, Lambda, Baseten, Crusoe, MatX,
+Saronic; Toss, PayPay, Mercado Libre, Nubank, Octopus Energy, Checkout.com.
 `targets_edit.apply_items` wrote them; the network this was done from could not reach the vendor APIs, so
 the browser count stood in for `verify()`. Run `scraper.py --dry-run --target <id>` on each before relying on it.
 What was skipped, and boards that need a reader we don't have (Talentio, Comeet, TurboHire, Sense, Avature, Teamtailor,
