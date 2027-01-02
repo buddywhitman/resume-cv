@@ -123,8 +123,12 @@ class TestGradeG2(unittest.TestCase):
         self.assertEqual(O.grade(row(category_path="healthcare/nursing"), STUDENT), 0)    # unrelated field
         self.assertEqual(O.grade(row(role_type="senior"), STUDENT), 0)                   # far level
 
-    def test_guessed_level_is_not_evidence(self):
-        self.assertEqual(O.grade(row(role_type="mid", inferred_signals=["seniority"]), STUDENT), 2)
+    def test_guessed_level_reads_the_title(self):
+        guess = dict(role_type="mid", inferred_signals=["seniority"], title="Product Analyst")
+        self.assertEqual(O.grade(row(**guess), STUDENT), 1)                        # no entry word
+        self.assertEqual(O.grade(row(**dict(guess, title="Graduate Product Analyst")), STUDENT), 2)
+        mid = row(category_path="data_ai/data", location_scopes=["us"], location_scope="us", **guess)
+        self.assertEqual(O.grade(mid, MID), 2)                                     # any title suits 4-8 years
 
     def test_g1_kept_for_old_reports(self):
         self.assertEqual(O.grade(row(role_type="senior"), STUDENT, "g1"), 2)

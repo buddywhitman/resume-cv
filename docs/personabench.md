@@ -101,8 +101,8 @@ Leak@50 and recall only.
 |---|---:|---:|---:|---:|
 | Leak@50 | 0.0101 | 0.0101 | 0.42 | 0.002 |
 | Eligible recall | 0.819 | 0.819 | 0.685 | 0.98 |
-| nDCG@20 | 0.862 | 0.803 | 0.163 | 0.85 |
-| Inversions / 100 pairs | 12.3 | 19.5 | 88.9 | 3 |
+| nDCG@20 | 0.862 | 0.807 | 0.235 | 0.85 |
+| Inversions / 100 pairs | 12.3 | 17.9 | 88.9 | 3 |
 
 What the leaks are (top 50, all personas): 129 of 149 are "not authorised" and almost all come
 from the sponsored route. The engine's sponsored route admits a role in any country the person is

@@ -29,6 +29,7 @@ SENIOR_TITLE_RE = re.compile(
     r"\b(?:vp|vice president|chief|head of|managing director|director|principal(?!'s)|distinguished"
     r"|senior(?!\s+(?:living|care|citizens?|center|centre|housing))|sr\.?|staff\s+(?:software|data|ml|machine|"
     r"research|security|platform|backend|frontend|engineer|scientist)|engineering manager|general manager)\b", re.I)
+_GRAD_WORD_RE = re.compile(r"\b(?:graduate|apprentice(?:ship)?|working student|werkstudent|praktik|stagiaire|internship)", re.I)
 ENTRY_WORD_RE = re.compile(r"\b(?:junior|jr|entry[\s-]?level|trainee|fresher|new\s+grad|graduate\s+program|intern)\b", re.I)
 
 # The gate TABLES are product data shared with the engine (feed_index); the LOGIC below is
@@ -212,13 +213,20 @@ def _wanted_levels(p: dict) -> set:
 
 def level_distance(row: dict, p: dict) -> int:
     """0 at the persona's level, 1 one rung off, 2 further. A level the classifier only guessed
-    is not evidence either way, so it counts as at their level (the title alone decides, and a
-    title with no level word suits any stage)."""
+    says nothing, so the title decides: for someone studying or with at most a year, a title
+    with no entry word ("Product Analyst") is one rung off, and "Intern" or "Graduate" in it is
+    theirs; for anyone further in, a title with no level word is at their level."""
     rt = row.get("role_type") or ""
     if rt == "founding_engineer":
         rt = "senior"
-    if rt not in _RUNG or "seniority" in _inferred(row):
+    if rt not in _RUNG:
         return 0
+    if "seniority" in _inferred(row):
+        hi = (list(p.get("exp") or [0, 99]) + [99])[1]
+        early = _studying(p) or hi <= 1
+        if not early or ENTRY_WORD_RE.search(row.get("title") or "") or _GRAD_WORD_RE.search(row.get("title") or ""):
+            return 0
+        return 1
     wanted = _wanted_levels(p)
     if rt in wanted:
         return 0
