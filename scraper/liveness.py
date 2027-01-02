@@ -66,7 +66,7 @@ CLOSED_TEXT_RE = re.compile(
     r"(?:this|the)\s+(?:job|position|posting|role|vacancy|opening|requisition)\s+(?:you\s+(?:are|were)\s+looking\s+for\s+)?"
     r"(?:is\s+no\s+longer\s+(?:available|open|active|accepting\s+applications)|has\s+(?:been\s+)?(?:filled|closed|expired|removed)"
     r"|(?:was|has\s+been)\s+(?:removed|taken\s+down|closed)|is\s+(?:closed|expired|not\s+available))"
-    r"|no\s+longer\s+accepting\s+applications"
+    r"|no\s+longer\s+accepting\s+(?:applications|responses)"
     r"|(?:job|position|posting)\s+(?:has\s+)?expired"
     r"|sorry,?\s+(?:but\s+)?(?:this|the)\s+(?:job|position)\s+(?:is|has)"
     r"|the\s+job\s+you\s+(?:requested|are\s+trying\s+to\s+(?:view|apply))\s+(?:was\s+not\s+found|is\s+no\s+longer)"
@@ -139,6 +139,8 @@ def classify_page(url: str, status: int, final_url: str, body: str, today: dt.da
                 return SUSPECT, "valid_through_past"
         except ValueError:
             pass
+    if re.match(r"https?://docs\.google\.com/forms/.*/closedform", final_url or ""):
+        return CLOSED, "form_closed"            # where Google sends everyone once a form stops taking answers
     if CLOSED_TEXT_RE.search(body or ""):
         return SUSPECT, "closed_wording"
     if _redirected_to_listing(url, final_url):

@@ -32,6 +32,12 @@ UNIQUE `(name_norm, clerk_id)`. Created by the schema init and included in the s
 `coverage_requests` also carries (2026-12): `domain`, `stage` (queued|searching|found_board|reading|live|no_board),
 `stage_detail`, `target_id`, `roles`, `attempts`, `checked_at`, all `ADD COLUMN IF NOT EXISTS`.
 
+## manual_ingest_audit, manual_roles (2027-01)
+
+What an operator added by hand (`manual_ingest.SCHEMA_SQL`): one `manual_ingest_audit` row per batch (who, when, counts,
+`reverted_at`) and one `manual_roles` row per role (`job_id`, `batch_id`, `source`, `admin_id`). Side tables on purpose:
+four columns on `jobs` would be empty in every scraped row.
+
 ## Applying a schema change to a busy server
 
 `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` takes an exclusive lock before it looks whether the column exists. Behind one long read of

@@ -976,3 +976,25 @@ shown to everyone. Now:
   row is read once: step 3 of `migrate.py` records the date from which pages are read this way.
 * `title_country_scope` also takes a country at the end of a title ("Drug Screening Specialist - Philippines"),
   and `clearance_country_scope` one named by a clearance (TS/SCI and SkillBridge are the US, SC and DV the UK).
+
+## Added by hand from the ops console (2027-01-02, #99)
+
+`/admin` > Ingestion & coverage > "Add by hand" (`manual_ingest.py`, `GET`/`POST /api/admin/ingest`):
+
+* **Employer boards.** Up to 500 links, typed, pasted from a sheet or from a CSV, ten checked at a time. A board on a
+  vendor we read must answer now with at least one role; it is then written to `targets.json`
+  (`discovered_from: ops_console_manual_import`) and read by the next scrape. An employer's own careers page joins the
+  coverage queue instead, and job sites and social pages are refused.
+* **Job description.** One pasted message, email or description. Title, employer, place, link and work mode are read with
+  rules, shown for correction, and the tags it would get are shown first, with those nobody stated marked. Phone
+  numbers and email addresses are removed before anything is stored.
+* **Google Form.** `forms.gle` links are followed to Google's own form page and read from `FB_PUBLIC_LOAD_DATA_`. A form
+  that takes no more answers is refused.
+* **History.** Every batch with who added it and a one-click undo: boards leave `targets.json`, roles close.
+
+A role added by hand goes through `JobPosting`, the same title and link checks, and the same one-role-one-row rule as a
+scraped one, with `target_id = 'manual'`. Its page is asked first; one that says it has closed is refused. After that
+the daily check closes it like any other (docs/liveness.md).
+
+The work runs in a child process (`python manual_ingest.py <op>`, JSON in and out): importing `scraper` in the web
+process would set up its logging and error reporting a second time.

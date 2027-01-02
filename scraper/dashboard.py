@@ -90,6 +90,7 @@ import links
 import ops_crm
 import surveys
 import coverage_requests
+import manual_ingest
 import liveness
 import market_brief
 import company_alerts
@@ -276,10 +277,12 @@ _ADMIN_SIGNING_KEY = hashlib.sha256(
 ).digest()
 
 
-def issue_admin_session(now: Optional[float] = None) -> str:
-    """A signed `<expiry>.<hmac>` bearer string. No server-side session table: there is
-    exactly one admin identity, so there is nothing per-session to store."""
-    exp = int((now if now is not None else time.time()) + ADMIN_SESSION_TTL)
+def issue_admin_session(now: Optional[float] = None, actor: str = "") -> str:
+    """A signed `<expiry>.<hmac>` bearer string. No server-side session table. An admin who came in with
+    their Employed account is named in it (`<expiry>-<clerk id>.<hmac>`), so the audit log can say who."""
+    exp = str(int((now if now is not None else time.time()) + ADMIN_SESSION_TTL))
+    if actor and re.fullmatch(r"\w+", actor):
+        exp += "-" + actor
     mac = hmac.new(_ADMIN_SIGNING_KEY, str(exp).encode("ascii"), hashlib.sha256).hexdigest()
     return f"{exp}.{mac}"
 
@@ -296,9 +299,14 @@ def verify_admin_session(token: str, now: Optional[float] = None) -> bool:
         # signature take the same path and neither is distinguishable by timing.
         if not hmac.compare_digest(expected, mac):
             return False
-        return int(exp_str) > (now if now is not None else time.time())
+        return int(exp_str.partition("-")[0]) > (now if now is not None else time.time())
     except (ValueError, TypeError):
         return False
+
+
+def admin_session_actor(token: str) -> str:
+    """Who a VERIFIED admin session belongs to: a clerk id, or "admin" for the password door."""
+    return (token or "").partition(".")[0].partition("-")[2] or "admin"
 
 target_tracks = {}
 target_ats = {}
@@ -2361,7 +2369,7 @@ def _schema_fingerprint() -> str:
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
              company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, campus_seats.SCHEMA_SQL, edu_employers.SCHEMA_SQL, market_brief.LISTS_SCHEMA_SQL, edu_shared.SCHEMA_SQL, briefs.SCHEMA_SQL, memos.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
-             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL, ops_crm.SCHEMA_SQL,
+             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL, ops_crm.SCHEMA_SQL, manual_ingest.SCHEMA_SQL,
              gmail_tracker.SCHEMA_SQL, work_evidence.SCHEMA_SQL, resume_corpus.SCHEMA_SQL,
              demo_links.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
@@ -2442,6 +2450,7 @@ def init_db_schema():
                 cur.execute(apply_tracking.SCHEMA_SQL)
                 cur.execute(position_swap.SCHEMA_SQL)
                 cur.execute(coverage_requests.SCHEMA_SQL)
+                cur.execute(manual_ingest.SCHEMA_SQL)
                 cur.execute(campus.SCHEMA_SQL)
                 cur.execute(campus_seats.SCHEMA_SQL)
                 cur.execute(edu_employers.SCHEMA_SQL)
@@ -11024,6 +11033,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
             return
 
+        elif path == "/api/admin/ingest":
+            # What operators added by hand, newest first (manual_ingest.py).
+            if not self.require_admin_auth():
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                self.send_json(manual_ingest.batches(conn))
+            except Exception as e:
+                log.warning("manual ingest history failed: %s", e)
+                self.send_json({"error": "could not read the history"}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         elif path == "/api/admin/coverage-requests":
             # Employers analysts asked us to cover, most-requested first (coverage_requests.py).
             if not self.require_admin_auth():
@@ -12815,7 +12840,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             body_bytes = b'{"ok": true}'
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
-            self.send_header("Set-Cookie", self.admin_cookie_header(issue_admin_session()))
+            self.send_header("Set-Cookie", self.admin_cookie_header(issue_admin_session(actor=clerk_id)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(body_bytes)))
             self.end_headers()
@@ -13300,6 +13325,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json(payload, status=status)
             finally:
                 db_pool.putconn(conn)
+            return
+        if path == "/api/admin/ingest":
+            if not self.require_admin_auth():
+                return
+            session = self.cookies().get("adm_session", "")
+            actor = admin_session_actor(session) if verify_admin_session(session) else self.headers.get("X-Clerk-User-Id") or "admin"
+            op = str(body.get("op") or "")
+            try:
+                self.send_json(manual_ingest.run(op, {**body, "admin_id": actor}))
+                log.info("manual ingest %s by %s", op, actor)
+            except manual_ingest.Refused as e:
+                self.send_json({"error": str(e)}, 400)
+            except Exception as e:
+                log.warning("manual ingest %s failed: %s", op, e)
+                self.send_json({"error": "Something went wrong. Nothing was added."}, 500)
             return
         if path == "/api/admin/coverage-requests":
             if not self.require_admin_auth():
@@ -18177,6 +18217,35 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
   </nav>
 
   <div class="kpis" id="kpis"></div>
+  <details class="panel" id="byhand" data-view="ingestion" hidden>
+    <summary>Add by hand <span class="hint">employer boards, one role from a message, or a Google Form</span></summary>
+    <div class="body">
+      <div class="crm-bar" role="group" aria-label="What to add">
+        <button class="abtn" data-add="boards" aria-pressed="true">Employer boards</button>
+        <button class="abtn" data-add="text" aria-pressed="false">Job description</button>
+        <button class="abtn" data-add="form" aria-pressed="false">Google Form</button>
+        <button class="abtn" data-add="history" aria-pressed="false">History</button>
+      </div>
+      <div data-pane="boards">
+        <div class="field"><label for="addLinks">Links, one per line, or a pasted sheet</label>
+          <textarea id="addLinks" placeholder="https://job-boards.greenhouse.io/acme"></textarea></div>
+        <div class="orgform"><button class="btn primary" id="addCheck">Check links</button>
+          <div class="field"><label for="addFile">or a CSV or text file</label><input type="file" id="addFile" accept=".csv,.txt,.tsv"></div></div>
+        <div id="addBoards"></div>
+      </div>
+      <div data-pane="text" hidden>
+        <div class="field"><label for="addText">Job description, email or message</label><textarea id="addText" style="min-height:200px"></textarea></div>
+        <div class="orgform"><button class="btn primary" id="addReadText">Read it</button></div>
+      </div>
+      <div data-pane="form" hidden>
+        <div class="orgform"><div class="field" style="flex:1"><label for="addForm">Google Form link</label>
+          <input id="addForm" type="url" placeholder="https://forms.gle/..."></div><button class="btn primary" id="addReadForm">Read it</button></div>
+      </div>
+      <p class="note" id="addSay" role="status" aria-live="polite"></p>
+      <div id="addReview"></div>
+      <div data-pane="history" hidden><div id="addHistory"></div></div>
+    </div>
+  </details>
   <div id="panels"></div>
   <div id="livePane" hidden></div>
   <div id="crmPane" hidden></div>
@@ -19652,6 +19721,125 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     });
     loadRisk();
   }
+
+  // ---- Add by hand (manual_ingest.py). Outside #panels, so a refresh never wipes what is being typed. ----
+  (function(){
+    var $ = function(id){ return document.getElementById(id); }, say = function(t, bad){ $("addSay").textContent = t || ""; $("addSay").style.color = bad ? "var(--bad)" : ""; };
+    var tab = "boards", rows = [], read = null;
+    async function call(op, body){
+      var r = await fetch("/api/admin/ingest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ op: op }, body)) });
+      var d = await r.json().catch(function(){ return {}; });
+      if (!r.ok) throw new Error(d.error || "Something went wrong");
+      return d;
+    }
+    // One job at a time; the button says so, and any refusal is shown as the server worded it.
+    async function busy(btn, label, work){
+      var was = btn.textContent; btn.disabled = true; btn.textContent = label; say("");
+      try { await work(); } catch(e){ say(e.message, true); } finally { btn.disabled = false; btn.textContent = was; }
+    }
+    document.querySelectorAll("[data-add]").forEach(function(b){ b.onclick = function(){
+      tab = b.dataset.add; say("");
+      document.querySelectorAll("[data-add]").forEach(function(x){ x.setAttribute("aria-pressed", x === b); });
+      document.querySelectorAll("[data-pane]").forEach(function(p){ p.hidden = p.dataset.pane !== tab; });
+      $("addReview").innerHTML = ""; read = null;
+      if (tab === "history") history();
+    }; });
+
+    // Boards: ten links a request, so a long list shows its progress and never outlasts one request.
+    async function slices(list, label, fn){
+      for (var i = 0; i < list.length; i += 10){
+        $("addProgress").innerHTML = bigBar(i, list.length) + '<p class="note">' + esc(label + " " + Math.min(i + 10, list.length) + " of " + list.length) + '</p>';
+        await fn(list.slice(i, i + 10));
+      }
+      $("addProgress").innerHTML = "";
+    }
+    var TONE = { ok: "ok", queue: "info", held: "ok", added: "ok", empty: "warn", error: "bad", invalid: "bad", form: "warn" };
+    var WORD = { ok: "ready", queue: "to look up", held: "already read", added: "added", empty: "no roles", error: "failed", invalid: "not usable", form: "form" };
+    function drawBoards(){
+      var can = function(r){ return r.status === "ok" || r.status === "queue"; }, n = rows.filter(function(r){ return can(r) && r.on; }).length;
+      $("addBoards").innerHTML = '<div id="addProgress"></div>' + (rows.length ? table(["", "Employer", "Link", "Roles", "State"], rows, function(r){
+        var i = rows.indexOf(r);
+        return ['<td>' + (can(r) ? '<input type="checkbox" data-on="' + i + '" aria-label="Add ' + esc(r.name) + '"' + (r.on ? " checked" : "") + '>' : "") + '</td>',
+          '<td>' + (can(r) ? '<input data-name="' + i + '" aria-label="Employer name" value="' + esc(r.name) + '">' : esc(r.name || "")) + '</td>',
+          '<td class="mono" style="white-space:normal;word-break:break-all">' + esc(r.url) + '</td>',
+          '<td class="num tnum">' + (r.roles == null ? "" : num(r.roles)) + '</td>',
+          '<td style="white-space:normal"><span class="pill ' + (TONE[r.status] || "warn") + '">' + esc(WORD[r.status] || r.status) + '</span> ' + esc(r.why || "") + '</td>'];
+      }) + '<div class="orgform"><button class="btn primary" id="addGo"' + (n ? "" : " disabled") + '>' + (n === 1 ? "Add 1 board" : n ? "Add " + n + " boards" : "Add boards") + '</button>' +
+        '<span class="note">The next scrape reads a new board.</span></div>' : "");
+      $("addBoards").querySelectorAll("[data-on]").forEach(function(x){ x.onchange = function(){ rows[+x.dataset.on].on = x.checked; drawBoards(); }; });
+      $("addBoards").querySelectorAll("[data-name]").forEach(function(x){ x.oninput = function(){ rows[+x.dataset.name].name = x.value; }; });
+      if ($("addGo")) $("addGo").onclick = function(){ busy($("addGo"), "Adding", async function(){
+        var todo = rows.filter(function(r){ return can(r) && r.on; }), batch = null, boards = 0;
+        await slices(todo, "Adding", async function(part){
+          var d = await call("add_boards", { batch_id: batch, summary: rows.length + " links", items: part.map(function(r){ return { url: r.url, name: r.name }; }) });
+          batch = d.batch_id;
+          d.rows.forEach(function(x, i){ Object.assign(part[i], { status: x.status === "queue" ? "held" : x.status, why: x.status === "queue" ? "In the lookup queue" : x.why || "", on: false });
+            if (x.status === "added"){ boards++; part[i].roles = x.roles; } });
+        });
+        drawBoards(); say(num(boards) + " board(s) added.");
+      }); };
+    }
+    $("addFile").onchange = async function(){ if (this.files[0]) $("addLinks").value = await this.files[0].text(); this.value = ""; };
+    $("addCheck").onclick = function(){ busy(this, "Checking", async function(){
+      var urls = Array.from(new Set(($("addLinks").value.match(/https?:\\/\\/[^\\s"'<>,;|)\\]]+/gi) || [])));
+      if (!urls.length) throw new Error("There is no link in that text.");
+      rows = []; drawBoards();
+      await slices(urls, "Checking", async function(part){
+        var d = await call("check_links", { urls: part });
+        d.rows.forEach(function(r){ r.on = r.status === "ok"; rows.push(r); });
+      });
+      drawBoards();
+    }); };
+
+    // One role: what was read, each field open for correction, and what still stops it.
+    var NAMES = { title: "Job title", company: "Employer", location: "Place", url: "Link to apply" };
+    function drawRole(){
+      var f = read.fields, t = read.tags, bad = read.problems;
+      var held = read.held, stop = held && (held.live || !held.by_hand);
+      $("addReview").innerHTML = '<div class="crm-form">' + Object.keys(NAMES).map(function(k){
+        return '<label>' + NAMES[k] + '<input data-f="' + k + '" value="' + esc(f[k]) + '"' + (bad[k] ? ' aria-invalid="true" aria-describedby="bad-' + k + '"' : "") + '>' +
+          (bad[k] ? '<span id="bad-' + k + '" style="color:var(--warn)">' + esc(bad[k]) + '</span>' : "") + '</label>'; }).join("") +
+        '<label>Work mode<select data-f="work_arrangement">' + [["", "Not stated"], ["remote", "Remote"], ["hybrid", "Hybrid"], ["on_site", "On site"]].map(function(o){
+          return '<option value="' + o[0] + '"' + (f.work_arrangement === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select></label></div>' +
+        '<div class="sect">How it will be tagged</div>' + table(["Tag", "Value"],
+          [["Level", t.level], ["Field", t.field], ["Countries", t.countries.join(", ")], ["Skills", t.skills.join(", ")], ["Experience", t.experience], ["Education", t.education], ["Pay", t.pay], ["Visa sponsorship", t.sponsorship]],
+          function(r){ return ['<td>' + r[0] + '</td>', '<td style="white-space:normal">' + (r[1] ? esc(r[1]) + (read.assumed.indexOf(r[0].toLowerCase()) >= 0 ? ' <span class="pill">assumed from the field</span>' : "") : '<span class="pill warn">not stated</span>') + '</td>']; }) +
+        (read.questions.length ? '<p class="note">The form asks: ' + esc(read.questions.slice(0, 12).join("; ")) + '</p>' : "") +
+        (held ? '<p class="note" style="color:var(--warn)">' + esc(held.live ? "Already listed: " + held.title + " at " + held.company : held.by_hand ? "Added before and since closed. Adding it opens it again." : "The employer's board took this role down.") + '</p>' : "") +
+        '<div class="orgform"><button class="btn" id="addAgain">Read again</button><button class="btn primary" id="addRole"' + (stop ? " disabled" : "") + '>Add this role</button></div>';
+      var take = function(){ $("addReview").querySelectorAll("[data-f]").forEach(function(x){ read.fields[x.dataset.f] = x.value.trim(); }); return read.fields; };
+      var again = async function(){ var src = read.source, q = read.questions, g = take(); read = await call("read_role", { text: g.text, fields: g }); read.source = src; read.questions = q; drawRole(); };
+      $("addAgain").onclick = function(){ busy(this, "Reading", again); };
+      $("addRole").onclick = function(){ busy(this, "Adding", async function(){
+        var d = await call("add_role", { source: read.source, fields: take() });
+        $("addReview").innerHTML = '<p class="note">Added: <a href="/job/' + d.job_id + '" target="_blank" rel="noopener">' + esc(d.title + " at " + d.company) + '</a>. ' +
+          (d.checked === "open" ? "Its page opens." : "Its page could not be checked now; the daily check tries again.") + '</p>';
+        read = null; $("addText").value = ""; $("addForm").value = "";
+      }); };
+      var first = $("addReview").querySelector('[aria-invalid="true"]'); if (first) first.focus();
+    }
+    $("addReadText").onclick = function(){ busy(this, "Reading", async function(){ read = await call("read_role", { text: $("addText").value }); drawRole(); }); };
+    $("addReadForm").onclick = function(){ busy(this, "Reading", async function(){ read = await call("read_role", { form_url: $("addForm").value.trim() }); drawRole(); }); };
+
+    var KIND = { boards: "Boards", manual_paste: "Job description", google_form: "Google Form" };
+    async function history(){
+      $("addHistory").innerHTML = '<div class="empty">Loading</div>';
+      try {
+        var r = await fetch("/api/admin/ingest"), d = await r.json();
+        if (!r.ok) throw new Error(d.error);
+        $("addHistory").innerHTML = table(["When", "What", "From", "Roles", "Boards", "By", ""], d.batches, function(b){
+          return ['<td>' + esc(String(b.created_at).slice(0, 16).replace("T", " ")) + '</td>', '<td style="white-space:normal">' + (b.job_id ? '<a href="/job/' + b.job_id + '" target="_blank" rel="noopener">' + esc(b.input_summary) + '</a>' : esc(b.input_summary)) + '</td>',
+            '<td>' + esc(KIND[b.source_type] || b.source_type) + '</td>', '<td class="num tnum">' + num(b.roles_indexed) + '</td>', '<td class="num tnum">' + num(b.targets_added) + '</td>',
+            '<td class="mono">' + esc(b.admin_id) + '</td>', '<td>' + (b.reverted_at ? '<span class="pill warn">undone</span>' : b.roles_indexed || b.targets_added ? '<button class="abtn" data-undo="' + esc(b.batch_id) + '">Undo</button>' : "") + '</td>'];
+        });
+        $("addHistory").querySelectorAll("[data-undo]").forEach(function(b){ b.onclick = function(){
+          if (b.dataset.sure){ busy(b, "Undoing", async function(){ var x = await call("revert", { batch_id: b.dataset.undo }); await history();
+            say(num(x.roles_closed) + " role(s) closed" + (x.boards_removed.length ? ", " + x.boards_removed.length + " board(s) removed." : ".")); }); return; }
+          b.dataset.sure = "1"; b.textContent = "Undo: sure?"; setTimeout(function(){ if (b.isConnected && !b.disabled){ delete b.dataset.sure; b.textContent = "Undo"; } }, 4000);
+        }; });
+      } catch(e){ $("addHistory").innerHTML = ""; say(e.message || "Could not read the history", true); }
+    }
+  })();
 
   // ---- Pipelines: sales, marketing, fundraising, grants, partnerships (ops_crm.py) ----
   var CRM = {pipeline: "sales", data: null, edit: null};

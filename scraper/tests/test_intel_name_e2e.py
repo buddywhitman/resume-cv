@@ -63,7 +63,7 @@ async def ready(page, sel, timeout=30000):
         await page.wait_for_selector(sel, timeout=timeout)
     except PlaywrightTimeout:
         shown = await page.evaluate("[...document.querySelectorAll('section[data-itab]:not([hidden])')].map(s => s.dataset.itab + ': ' + s.innerText.slice(0, 1200)).join('\\n---\\n')")
-        raise AssertionError(f"{sel} never came at {page.url}\nLast answers: {page.answers[-12:]}\nOn the page: {shown or '(no open section)'}") from None
+        raise AssertionError(f"{sel} never came at {page.url}\nPage errors: {page.errors}\nLast answers: {page.answers[-12:]}\nOn the page: {shown or '(no open section)'}") from None
 
 
 async def no_sideways(page, label):
@@ -82,8 +82,8 @@ async def one(pw, width, theme):
     ctx = await br.new_context(viewport={"width": width, "height": 900}, color_scheme=theme)
     await ctx.add_init_script("try{localStorage.setItem('theme','%s');localStorage.setItem('guaq.consent','no');['edu','gov','vc','quant'].forEach(function(p){localStorage.setItem('guaq.ia.tour.'+p,'1')})}catch(e){}" % theme)
     page = await ctx.new_page()
-    errors = []
-    page.on("pageerror", lambda e: errors.append(str(e)))
+    errors = page.errors = []
+    page.on("pageerror", lambda e: errors.append((getattr(e, "stack", None) or str(e))[:600]))
     page.answers = []       # for ready()'s message when a wait runs out
     page.on("response", lambda r: page.answers.append((r.status, r.url[len(BASE):][:110])) if "/api/intel/" in r.url else None)
     await go(page, "#intel/name?t.n=T%3ADEMO03")

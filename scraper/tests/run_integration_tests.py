@@ -47,6 +47,7 @@ INTEGRATION_MODULES = [
     "test_lifecycle_mail_db",
     "test_hub_alerts_db",
     "test_phase0_storage_e2e",
+    "test_manual_ingest",
     "test_source_windows",
     "test_source_pressure",
     "test_remote_unreachable",

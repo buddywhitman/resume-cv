@@ -40,6 +40,7 @@ flowchart LR
 | page 404/410 | closed at once |
 | Workday CXS 404 (tenant is inferred from the host) | suspect |
 | page 200 with closed wording ("no longer accepting applications", "position has been filled", ...) | suspect, unless the page also has an apply control |
+| Google Form that takes no more answers (redirect to `/closedform`) | closed at once |
 | posting URL with a job id redirected to a URL without one | suspect |
 | JSON-LD `validThrough` in the past | suspect |
 | 403, 429, 5xx, timeout, DNS, TLS, robots refusal | **unknown: never evidence** |
