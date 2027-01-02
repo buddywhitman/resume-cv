@@ -318,16 +318,19 @@
   },
   {
     "id": "adani-enterprises",
-    "name": "Adani Enterprises",
+    "name": "Adani Group",
     "tier": 1,
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.adanienterprises.com/careers",
-    "scrape_url": "https://www.adanienterprises.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "oracle",
+    "careers_url": "https://eibd.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs",
+    "scrape_url": "https://eibd.fa.em2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 1337
   },
   {
     "id": "adarsh-ind",
@@ -1281,11 +1284,14 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.americanexpress.com/careers",
-    "scrape_url": "https://www.americanexpress.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "ats": "oracle",
+    "careers_url": "https://careers.americanexpress.com/en/sites/CX_1/jobs",
+    "scrape_url": "https://egug.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "market": "global",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 241
   },
   {
     "id": "ametek",
@@ -2808,11 +2814,14 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.bajajauto.com/careers",
-    "scrape_url": "https://www.bajajauto.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "successfactors",
+    "careers_url": "https://careers.bajajauto.com/search/",
+    "scrape_url": "https://careers.bajajauto.com/search/",
+    "scrape_method": "successfactors_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 436
   },
   {
     "id": "bajaj-finance",
@@ -5330,11 +5339,15 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "ashby",
     "careers_url": "https://www.checkout.com/careers",
-    "scrape_url": "https://www.checkout.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/checkout.com",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 136,
+    "market": "global"
   },
   {
     "id": "checkr",
@@ -5497,11 +5510,14 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.cipla.com/careers",
-    "scrape_url": "https://www.cipla.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "successfactors",
+    "careers_url": "https://careers.cipla.com/search/",
+    "scrape_url": "https://careers.cipla.com/search/",
+    "scrape_method": "successfactors_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 64
   },
   {
     "id": "circle",
@@ -6785,11 +6801,16 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.cummins.com/careers",
-    "scrape_url": "https://www.cummins.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_industrial_energy_logistics"
+    "ats": "jobsyn",
+    "careers_url": "https://cummins.jobs/jobs/",
+    "scrape_url": "https://cummins.jobs/",
+    "scrape_method": "jobsyn_api",
+    "region": "us_industrial_energy_logistics",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 1255,
+    "market": "global",
+    "timeout_seconds": 900
   },
   {
     "id": "cummins-india",
@@ -7421,11 +7442,15 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.deutsche-bank.com/careers",
-    "scrape_url": "https://www.deutsche-bank.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
+    "ats": "workday",
+    "careers_url": "https://careers.db.com/",
+    "scrape_url": "https://db.wd3.myworkdayjobs.com/wday/cxs/db/DBWebsite/jobs",
+    "scrape_method": "workday_api",
+    "region": "germany_austria",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 1058,
+    "market": "global"
   },
   {
     "id": "deutsche-telekom",
@@ -8456,11 +8481,14 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.eli-lilly.com/careers",
-    "scrape_url": "https://www.eli-lilly.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "ats": "workday",
+    "careers_url": "https://careers.lilly.com/",
+    "scrape_url": "https://lilly.wd115.myworkdayjobs.com/wday/cxs/lilly/LLY/jobs",
+    "scrape_method": "workday_api",
+    "market": "global",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 758
   },
   {
     "id": "elililly",
@@ -8536,16 +8564,20 @@
   },
   {
     "id": "emerson-electric",
-    "name": "Emerson Electric",
+    "name": "Emerson",
     "tier": 1,
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.emerson-electric.com/careers",
-    "scrape_url": "https://www.emerson-electric.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_industrial_energy_logistics"
+    "ats": "oracle",
+    "careers_url": "https://hdjq.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs",
+    "scrape_url": "https://hdjq.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "region": "us_industrial_energy_logistics",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 1258,
+    "market": "global"
   },
   {
     "id": "endava",
@@ -9647,12 +9679,16 @@
     "track": [
       "infra"
     ],
-    "ats": "custom",
-    "careers_url": "https://fly.io/jobs",
-    "scrape_url": "https://fly.io/jobs",
-    "scrape_method": "playwright_html",
+    "ats": "lever",
+    "careers_url": "https://fly.io/jobs/",
+    "scrape_url": "https://api.lever.co/v0/postings/fly?mode=json",
+    "scrape_method": "lever_api",
     "india_offices": [],
-    "notes": "Distributed infra, containers, edge. Small team. Custom page. Detect text changes."
+    "notes": "Distributed infra, containers, edge. Small team. Custom page. Detect text changes.",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 1,
+    "market": "us"
   },
   {
     "id": "forge-global",
@@ -10732,12 +10768,20 @@
       "systems",
       "compiler"
     ],
-    "ats": "custom",
-    "careers_url": "https://groq.com/careers-at-groq",
-    "scrape_url": "https://groq.com/careers-at-groq",
-    "scrape_method": "playwright_html",
+    "ats": "gem",
+    "careers_url": "https://jobs.gem.com/groq",
+    "scrape_url": "https://api.gem.com/job_board/v0/groq/job_posts/",
+    "scrape_method": "niche_ats",
     "india_offices": [],
-    "notes": "LPU hardware, HAL, distributed systems. US-based. Check for remote intern slots."
+    "notes": "LPU hardware, HAL, distributed systems. US-based. Check for remote intern slots.",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 34,
+    "market": "us",
+    "board": {
+      "vendor": "gem",
+      "slug": "groq"
+    }
   },
   {
     "id": "groupon",
@@ -10779,15 +10823,19 @@
   },
   {
     "id": "gsk",
-    "name": "GlaxoSmithKline (GSK)",
+    "name": "GSK",
     "tier": 1,
     "track": [
       "life_sciences"
     ],
-    "ats": "custom",
-    "scrape_method": "playwright_html",
-    "careers_url": "https://www.gsk.com/careers",
-    "scrape_url": "https://www.gsk.com/careers"
+    "ats": "workday",
+    "scrape_method": "workday_api",
+    "careers_url": "https://jobs.gsk.com/",
+    "scrape_url": "https://gsk.wd5.myworkdayjobs.com/wday/cxs/gsk/GSKCareers/jobs",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 776,
+    "market": "global"
   },
   {
     "id": "gsk-uk",
@@ -11796,15 +11844,21 @@
   },
   {
     "id": "hsbc",
-    "name": "Hsbc",
+    "name": "HSBC",
     "tier": 2,
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://hsbc.com",
-    "scrape_url": "https://hsbc.com",
-    "scrape_method": "playwright_html"
+    "ats": "eightfold",
+    "careers_url": "https://portal.careers.hsbc.com/careers",
+    "scrape_url": "https://portal.careers.hsbc.com/api/pcsx/search",
+    "scrape_method": "eightfold_api",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 989,
+    "market": "global",
+    "eightfold_domain": "hsbc.com",
+    "timeout_seconds": 900
   },
   {
     "id": "huawei",
@@ -13836,15 +13890,19 @@
   },
   {
     "id": "kotak",
-    "name": "Kotak",
+    "name": "Kotak Mahindra Bank",
     "tier": 2,
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://kotak.com/careers",
-    "scrape_url": "https://kotak.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "oracle",
+    "careers_url": "https://hcbt.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/jobs",
+    "scrape_url": "https://hcbt.fa.em2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 13637,
+    "market": "india"
   },
   {
     "id": "kpit-technologies",
@@ -13994,11 +14052,16 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.lamresearch.com/careers",
-    "scrape_url": "https://www.lamresearch.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "ats": "eightfold",
+    "careers_url": "https://careers.lamresearch.com/careers",
+    "scrape_url": "https://careers.lamresearch.com/api/pcsx/search",
+    "scrape_method": "eightfold_api",
+    "market": "global",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 1342,
+    "eightfold_domain": "lamresearch.com",
+    "timeout_seconds": 900
   },
   {
     "id": "lamborghini",
@@ -14769,11 +14832,17 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.lowes.com/careers",
-    "scrape_url": "https://www.lowes.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_fmcG_retail_consumer"
+    "ats": "phenom",
+    "careers_url": "https://talent.lowes.com/us/en/search-results",
+    "scrape_url": "https://talent.lowes.com/widgets",
+    "scrape_method": "phenom_api",
+    "region": "us_fmcG_retail_consumer",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 3364,
+    "market": "us",
+    "ref_num": "LOWEUS",
+    "timeout_seconds": 900
   },
   {
     "id": "ltimindtree",
@@ -15024,10 +15093,14 @@
     "track": [
       "operations"
     ],
-    "ats": "custom",
+    "ats": "workday",
     "careers_url": "https://www.maersk.com/careers",
-    "scrape_url": "https://www.maersk.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://maersk.wd3.myworkdayjobs.com/wday/cxs/maersk/Maersk_Careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 1102,
+    "market": "global"
   },
   {
     "id": "magic-ai",
@@ -15057,15 +15130,19 @@
   },
   {
     "id": "mahindra",
-    "name": "Mahindra",
+    "name": "Mahindra & Mahindra",
     "tier": 2,
     "track": [
       "embedded"
     ],
-    "ats": "custom",
-    "careers_url": "https://mahindra.com/careers",
-    "scrape_url": "https://mahindra.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "successfactors",
+    "careers_url": "https://jobs.mahindracareers.com/search/",
+    "scrape_url": "https://jobs.mahindracareers.com/search/",
+    "scrape_method": "successfactors_api",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 368,
+    "market": "india"
   },
   {
     "id": "mahindra-mahindra",
@@ -15297,11 +15374,16 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.maruti-suzuki.com/careers",
-    "scrape_url": "https://www.maruti-suzuki.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "phenom",
+    "careers_url": "https://careers.marutisuzuki.com/in/en/search-results",
+    "scrape_url": "https://careers.marutisuzuki.com/widgets",
+    "scrape_method": "phenom_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 322,
+    "ref_num": "MSIMSIIN",
+    "timeout_seconds": 900
   },
   {
     "id": "maruti-techlabs",
@@ -15709,15 +15791,21 @@
   },
   {
     "id": "merck",
-    "name": "Merck & Co.",
+    "name": "Merck & Co. (MSD)",
     "tier": 1,
     "track": [
       "life_sciences"
     ],
-    "ats": "custom",
-    "scrape_method": "playwright_html",
-    "careers_url": "https://www.merck.com/careers",
-    "scrape_url": "https://www.merck.com/careers"
+    "ats": "phenom",
+    "scrape_method": "phenom_api",
+    "careers_url": "https://jobs.merck.com/us/en/search-results",
+    "scrape_url": "https://jobs.merck.com/widgets",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 249,
+    "market": "us",
+    "ref_num": "MERCUS",
+    "timeout_seconds": 900
   },
   {
     "id": "merck-kgaa",
@@ -17055,10 +17143,14 @@
     "track": [
       "business"
     ],
-    "ats": "custom",
-    "scrape_method": "playwright_html",
-    "careers_url": "https://www.nestle.com/careers",
-    "scrape_url": "https://www.nestle.com/careers"
+    "ats": "successfactors",
+    "scrape_method": "successfactors_api",
+    "careers_url": "https://www.nestle.com/jobs",
+    "scrape_url": "https://jobdetails.nestle.com/search/",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 2093,
+    "market": "global"
   },
   {
     "id": "netapp",
@@ -17436,10 +17528,14 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://nokia.com/careers",
-    "scrape_url": "https://nokia.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "oracle",
+    "careers_url": "https://jobs.nokia.com/en/sites/CX_1/jobs",
+    "scrape_url": "https://fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 648,
+    "market": "global"
   },
   {
     "id": "nomura",
@@ -18820,11 +18916,19 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.persistentsystems.com/careers",
-    "scrape_url": "https://www.persistentsystems.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "zwayam",
+    "careers_url": "https://careers.persistent.com/jobslist",
+    "scrape_url": "https://careers.persistent.com/jobslist",
+    "scrape_method": "zwayam_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 528,
+    "zwayam": {
+      "domain": "careers.persistent.com",
+      "company_id": "MTYzNDQ=",
+      "base": "https://careers.persistent.com/"
+    }
   },
   {
     "id": "personio",
@@ -18833,11 +18937,19 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.personio.com/careers",
-    "scrape_url": "https://www.personio.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
+    "ats": "personio",
+    "careers_url": "https://personio.jobs.personio.de/",
+    "scrape_url": "https://personio.jobs.personio.de/xml",
+    "scrape_method": "niche_ats",
+    "region": "germany_austria",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 67,
+    "market": "eu",
+    "board": {
+      "vendor": "personio",
+      "slug": "personio"
+    }
   },
   {
     "id": "pesto",
@@ -21558,10 +21670,14 @@
     "track": [
       "ai"
     ],
-    "ats": "custom",
-    "careers_url": "https://sanofi.com/careers",
-    "scrape_url": "https://sanofi.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "talentbrew",
+    "careers_url": "https://jobs.sanofi.com/search-jobs",
+    "scrape_url": "https://jobs.sanofi.com/search-jobs/results?SearchResultsModuleName=Search+Results",
+    "scrape_method": "talentbrew_api",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 698,
+    "market": "global"
   },
   {
     "id": "santander",
@@ -23100,11 +23216,14 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.standard-chartered.com/careers",
-    "scrape_url": "https://www.standard-chartered.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "uk"
+    "ats": "successfactors",
+    "careers_url": "https://jobs.standardchartered.com/search/",
+    "scrape_url": "https://jobs.standardchartered.com/search/",
+    "scrape_method": "successfactors_api",
+    "market": "global",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 743
   },
   {
     "id": "stanford",
@@ -23617,16 +23736,20 @@
   },
   {
     "id": "synchrony-financial",
-    "name": "Synchrony Financial",
+    "name": "Synchrony",
     "tier": 1,
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.synchrony-financial.com/careers",
-    "scrape_url": "https://www.synchrony-financial.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_finance_pe_banking"
+    "ats": "talentbrew",
+    "careers_url": "https://www.synchronycareers.com/search-jobs",
+    "scrape_url": "https://www.synchronycareers.com/search-jobs/results?SearchResultsModuleName=Search+Results",
+    "scrape_method": "talentbrew_api",
+    "region": "us_finance_pe_banking",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 12,
+    "market": "global"
   },
   {
     "id": "synnex-tdsynnexcareers",
@@ -23657,10 +23780,14 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://synopsys.com/careers",
-    "scrape_url": "https://synopsys.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "talentbrew",
+    "careers_url": "https://careers.synopsys.com/search-jobs",
+    "scrape_url": "https://careers.synopsys.com/search-jobs/results?SearchResultsModuleName=Search+Results",
+    "scrape_method": "talentbrew_api",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 715,
+    "market": "global"
   },
   {
     "id": "synthesia",
@@ -23896,11 +24023,14 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.tata-steel.com/careers",
-    "scrape_url": "https://www.tata-steel.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "ripplehire",
+    "careers_url": "https://www.tatasteel.com/careers/",
+    "scrape_url": "https://tatasteel.ripplehire.com/candidate/?token=ULnMc1JcYcTNw7liaj2l&source=CAREERSITE",
+    "scrape_method": "ripplehire_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 51
   },
   {
     "id": "tata_advanced",
@@ -25422,15 +25552,20 @@
   },
   {
     "id": "ubs",
-    "name": "Ubs",
+    "name": "UBS",
     "tier": 2,
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://ubs.ai/careers",
-    "scrape_url": "https://ubs.ai/careers",
-    "scrape_method": "playwright_html"
+    "ats": "brassring",
+    "careers_url": "https://jobs.ubs.com/TGnewUI/Search/home/HomeWithPreLoad?partnerid=25008&siteid=5012&PageType=search",
+    "scrape_url": "https://sjobs.brassring.com/TGnewUI/Search/Home/Home?partnerid=25008&siteid=5012",
+    "scrape_method": "brassring_api",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 550,
+    "market": "global",
+    "timeout_seconds": 900
   },
   {
     "id": "ucb",
@@ -25694,16 +25829,20 @@
   },
   {
     "id": "unitedhealth-group",
-    "name": "UnitedHealth Group",
+    "name": "UnitedHealth Group (Optum)",
     "tier": 1,
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.unitedhealth-group.com/careers",
-    "scrape_url": "https://www.unitedhealth-group.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_pharma_healthcare"
+    "ats": "talentbrew",
+    "careers_url": "https://careers.unitedhealthgroup.com/search-jobs",
+    "scrape_url": "https://careers.unitedhealthgroup.com/search-jobs/results?SearchResultsModuleName=Search+Results",
+    "scrape_method": "talentbrew_api",
+    "region": "us_pharma_healthcare",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 6465,
+    "market": "global"
   },
   {
     "id": "unity",
@@ -27632,11 +27771,15 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.zalando.com/careers",
-    "scrape_url": "https://www.zalando.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
+    "ats": "workday",
+    "careers_url": "https://jobs.zalando.com/",
+    "scrape_url": "https://zalando.wd3.myworkdayjobs.com/wday/cxs/zalando/ZalandoSiteWD/jobs",
+    "scrape_method": "workday_api",
+    "region": "germany_austria",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 151,
+    "market": "eu"
   },
   {
     "id": "zapier",
@@ -203000,5 +203143,618 @@
     "careers_url": "https://searchsentences.com",
     "scrape_url": "https://searchsentences.com",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "havells",
+    "name": "Havells India",
+    "ats": "oracle",
+    "scrape_method": "oracle_api",
+    "scrape_url": "https://iabgcp.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "careers_url": "https://iabgcp.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 704,
+    "market": "india",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "royal-enfield",
+    "name": "Royal Enfield",
+    "ats": "phenom",
+    "scrape_method": "phenom_api",
+    "scrape_url": "https://careers.royalenfield.com/widgets",
+    "careers_url": "https://careers.royalenfield.com/us/en/search-results",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 84,
+    "market": "india",
+    "ref_num": "ROENUS",
+    "timeout_seconds": 900,
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "ltts-successfactors",
+    "name": "L&T Technology Services (Europe, Israel, RoW)",
+    "ats": "successfactors",
+    "scrape_method": "successfactors_api",
+    "scrape_url": "https://jobs.ltts.com/search/",
+    "careers_url": "https://jobs.ltts.com/search/",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 24,
+    "market": "global",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "mphasis",
+    "name": "Mphasis",
+    "ats": "ripplehire",
+    "scrape_method": "ripplehire_api",
+    "scrape_url": "https://mphasis.ripplehire.com/candidate/?token=ty4DfyWddnOrtpclQeia&source=CAREERSITE",
+    "careers_url": "https://careers.mphasis.com/",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 277,
+    "market": "india",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "tata-technologies",
+    "name": "Tata Technologies",
+    "ats": "ripplehire",
+    "scrape_method": "ripplehire_api",
+    "scrape_url": "https://tatatechnologies.ripplehire.com/candidate/?token=jjZIWXgr7fPCCF6T5yk4&source=CAREERSITE",
+    "careers_url": "https://www.tatatechnologies.com/en/careers/",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 368,
+    "market": "india",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "coforge",
+    "name": "Coforge",
+    "ats": "zwayam",
+    "scrape_method": "zwayam_api",
+    "scrape_url": "https://careers.coforge.com/coforge/jobslist",
+    "careers_url": "https://careers.coforge.com/coforge/jobslist",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 139,
+    "market": "india",
+    "zwayam": {
+      "domain": "careers.coforge.com",
+      "company_id": "MTUxNzM=",
+      "base": "https://careers.coforge.com/coforge/"
+    },
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "cyient",
+    "name": "Cyient",
+    "ats": "zwayam",
+    "scrape_method": "zwayam_api",
+    "scrape_url": "https://careers.cyient.com/cyient/jobslist",
+    "careers_url": "https://careers.cyient.com/cyient/jobslist",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 173,
+    "market": "india",
+    "zwayam": {
+      "domain": "careers.cyient.com",
+      "company_id": "MTU0ODY=",
+      "base": "https://careers.cyient.com/cyient/"
+    },
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "happiest-minds",
+    "name": "Happiest Minds Technologies",
+    "ats": "zwayam",
+    "scrape_method": "zwayam_api",
+    "scrape_url": "https://jobs.happiestminds.com/happiestminds/jobslist",
+    "careers_url": "https://jobs.happiestminds.com/happiestminds/jobslist",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 502,
+    "market": "india",
+    "zwayam": {
+      "domain": "jobs.happiestminds.com",
+      "company_id": "MTU5NzQ=",
+      "base": "https://jobs.happiestminds.com/happiestminds/"
+    },
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "info-edge",
+    "name": "Info Edge (Naukri, 99acres, Jeevansathi, Shiksha)",
+    "ats": "zwayam",
+    "scrape_method": "zwayam_api",
+    "scrape_url": "https://careers.infoedge.com/infoedge/jobslist",
+    "careers_url": "https://careers.infoedge.com/infoedge/jobslist",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 285,
+    "market": "india",
+    "zwayam": {
+      "domain": "careers.infoedge.com",
+      "company_id": "MTU1Nzg=",
+      "base": "https://careers.infoedge.com/infoedge/"
+    },
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "rocketlane",
+    "name": "Rocketlane",
+    "ats": "kula",
+    "scrape_method": "kula_api",
+    "scrape_url": "https://careers.kula.ai/rocketlane",
+    "careers_url": "https://careers.kula.ai/rocketlane",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 35,
+    "market": "india",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "zluri",
+    "name": "Zluri",
+    "ats": "keka",
+    "scrape_method": "keka_api",
+    "scrape_url": "https://zluri.keka.com/careers/api/embedjobs/default/active/ed2b6b25-be74-43f1-9a38-c3bf27b9146c",
+    "careers_url": "https://zluri.keka.com/careers/",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 15,
+    "market": "india",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "ameriprise",
+    "name": "Ameriprise Financial",
+    "ats": "workday",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://ameriprise.wd5.myworkdayjobs.com/wday/cxs/ameriprise/Ameriprise/jobs",
+    "careers_url": "https://ameriprise.wd5.myworkdayjobs.com/Ameriprise",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 175,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "spacexglobal",
+    "name": "SpaceX and xAI (global board)",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/spacexglobal/jobs?content=true",
+    "careers_url": "https://x.ai/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 177,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "fireworks-ai",
+    "name": "Fireworks AI",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/fireworks",
+    "careers_url": "https://fireworks.ai/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 101,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "sambanova",
+    "name": "SambaNova Systems",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/sambanovasystems/jobs?content=true",
+    "careers_url": "https://sambanova.ai/company/job-openings",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 98,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "crusoe",
+    "name": "Crusoe",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/Crusoe",
+    "careers_url": "https://www.crusoe.ai/about/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 150,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "pinecone",
+    "name": "Pinecone",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/pinecone",
+    "careers_url": "https://www.pinecone.io/careers/",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 10,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "qdrant",
+    "name": "Qdrant",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/qdrant.tech",
+    "careers_url": "https://qdrant.tech/about-us/",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 10,
+    "market": "eu",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "elevenlabs",
+    "name": "ElevenLabs",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/elevenlabs",
+    "careers_url": "https://elevenlabs.io/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 63,
+    "market": "global",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "deepl",
+    "name": "DeepL",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/DeepL",
+    "careers_url": "https://www.deepl.com/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 5,
+    "market": "eu",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "skild-ai",
+    "name": "Skild AI",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/skildai-careers/jobs?content=true",
+    "careers_url": "https://www.skild.ai/career",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 56,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "cognition",
+    "name": "Cognition",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/cognition",
+    "careers_url": "https://cognition.ai/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 189,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "physical-intelligence",
+    "name": "Physical Intelligence",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/physicalintelligence",
+    "careers_url": "https://www.physicalintelligence.company/",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 40,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "d-matrix",
+    "name": "d-Matrix",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/d-Matrix",
+    "careers_url": "https://www.d-matrix.ai/careers/",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 39,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "1x-technologies",
+    "name": "1X Technologies",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/1x",
+    "careers_url": "https://www.1x.tech/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 140,
+    "market": "global",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "decagon",
+    "name": "Decagon",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/decagon",
+    "careers_url": "https://decagon.ai/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 86,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "cohere",
+    "name": "Cohere",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/cohere",
+    "careers_url": "https://cohere.com/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 139,
+    "market": "global",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "lambda-ai",
+    "name": "Lambda (GPU cloud)",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/lambda",
+    "careers_url": "https://lambda.ai/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 116,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "baseten",
+    "name": "Baseten",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/baseten",
+    "careers_url": "https://www.baseten.co/resources/careers/",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 116,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "vast-ai",
+    "name": "Vast.ai",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/vastai",
+    "careers_url": "https://vast.ai/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 10,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "wolt",
+    "name": "Wolt",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/wolt/jobs?content=true",
+    "careers_url": "https://careers.wolt.com/en/jobs",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 192,
+    "market": "eu",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "nubank",
+    "name": "Nubank",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/nubank",
+    "careers_url": "https://www.nu.com/en/careers/",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 93,
+    "market": "latam",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "contentsquare",
+    "name": "Contentsquare",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/contentsquare?mode=json",
+    "careers_url": "https://contentsquare.com/careers/",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 22,
+    "market": "eu",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "pleo",
+    "name": "Pleo",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/pleo",
+    "careers_url": "https://www.pleo.io/en/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 20,
+    "market": "eu",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "mirakl",
+    "name": "Mirakl",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/mirakl/jobs?content=true",
+    "careers_url": "https://www.mirakl.com/company/careers/jobs",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 19,
+    "market": "eu",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "mirakl-amer-apac",
+    "name": "Mirakl (Americas and APAC)",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/miraklamer/jobs?content=true",
+    "careers_url": "https://www.mirakl.com/company/careers/jobs",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 4,
+    "market": "us",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "rappi",
+    "name": "Rappi",
+    "ats": "workday",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://rappi.wd12.myworkdayjobs.com/wday/cxs/rappi/Rappi_jobs/jobs",
+    "careers_url": "https://rappi.wd12.myworkdayjobs.com/Rappi_jobs",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 34,
+    "market": "latam",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "flutterwave",
+    "name": "Flutterwave",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "scrape_url": "https://flutterwavego.bamboohr.com/careers/list",
+    "careers_url": "https://flutterwavego.bamboohr.com/careers",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 8,
+    "market": "africa",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "flutterwavego"
+    },
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "just-eat-takeaway",
+    "name": "Just Eat Takeaway.com",
+    "ats": "phenom",
+    "scrape_method": "phenom_api",
+    "scrape_url": "https://careers.justeattakeaway.com/widgets",
+    "careers_url": "https://careers.justeattakeaway.com/global/en/search-results",
+    "discovered_from": "manual_browse_2027_01_02",
+    "discovered_roles": 135,
+    "market": "eu",
+    "ref_num": "TAKEGLOBAL",
+    "timeout_seconds": 900,
+    "tier": 2,
+    "track": [
+      "software"
+    ]
   }
 ]

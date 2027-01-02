@@ -521,6 +521,24 @@ its working SuccessFactors feed. The 163 employers looked at, with what was foun
 and Davey Tree (robots.txt disallows the listing endpoint), SWCA, PRG and Severn Trent (unreachable),
 Persefoni (no open roles), Corteva (the reader finds none).
 
+## Boards found by hand in a browser (2027-01-02)
+
+71 boards, checked one by one in a cloud browser: the employer's own careers page, then its job listings,
+then the ATS behind them, with the live count read on the board itself (`discovered_roles`, about 46,000 roles
+on the day). 39 are new employers and 32 replace a `playwright_html` entry that pointed at a marketing page
+(`repaired_from` records it). Readers used: Ashby 18, Workday 7, Greenhouse 6, Oracle 6, SuccessFactors 6,
+Zwayam 5, Phenom 5, TalentBrew 4, RippleHire 3, niche_ats 3, Eightfold 2, Lever 2, and one each of Kula,
+Keka, BrassRing and Jobsyn. Indian employers 19 (Kotak, Adani, Maruti, Mahindra, Bajaj Auto, Persistent,
+Coforge, Mphasis, Info Edge ...), global employers with Indian capability centres 17 (HSBC, Standard
+Chartered, UBS, Deutsche Bank, GSK, Lilly, UnitedHealth, Lowe's ...), AI, chip and infrastructure companies
+plus four large global employers 24 (Cohere, Cognition, Crusoe, Lambda, Baseten, Fireworks, SambaNova,
+d-Matrix, Lam Research, Nestle, Maersk ...), and Europe, LatAm and Africa 11.
+`targets_edit.apply_items` wrote them; the network this was done from could not reach the vendor APIs, so
+the browser count stood in for `verify()`. Run `scraper.py --dry-run --target <id>` on each before relying on it.
+What was skipped, and boards that need a reader we don't have (Talentio, Comeet, TurboHire, Sense, Avature,
+EU Greenhouse), are in `scraper/scripts/coverage/manual_browse_2027_01_02.json`. Shape checks:
+`tests/test_manual_browse_targets.py`.
+
 ## Niche startups and more ATS vendors (2026-12-08)
 
 - **New readers** (`scraper/niche_ats.py`, `scrape_method: niche_ats`, target `board: {vendor, slug}`):
