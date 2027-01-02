@@ -1421,6 +1421,11 @@ def _stable_argsort(key: np.ndarray) -> np.ndarray:
     return order
 
 
+def _lru_key(cache_key) -> str:
+    """What the result cache keeps for a caller's key: its SHA-256, never the key itself."""
+    return hashlib.sha256(str(cache_key).encode("utf-8", "surrogatepass")).hexdigest()
+
+
 class Result:
     __slots__ = ("total", "exact_total", "order", "exact", "band", "why", "rank", "tier",
                  "skill_hits", "relaxed", "facets", "option_totals", "sections", "ms", "gated")
@@ -1741,7 +1746,10 @@ class Engine:
         t0 = time.perf_counter()
         key = None
         if req.get("cache_key"):
-            key = (req["cache_key"], ix.loaded_at, id(ix.alive))
+            # Only a digest is kept. The caller's key names the whole feed, profile included,
+            # and used to carry a person's résumé text in full: up to 256 of them sat in this
+            # cache for as long as the process ran, tens of KB each. Equal keys still meet.
+            key = (_lru_key(req["cache_key"]), ix.loaded_at, id(ix.alive))
             with self._lru_lock:
                 hit = self._lru.get(key)
                 if hit is not None:

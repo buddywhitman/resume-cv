@@ -340,7 +340,8 @@
   this. `/api/pricing/ppp` still has no real GeoIP lookup wired up (accepts `country`/`timezone`/`language`
   query params from the client, defaults to India) - that's the next real gap there, not a route to add.
 - `/api/jobs`'s expensive step (`build_scored_jobs()` - TF-IDF scoring every active job against the caller's
-  résumé/prefs) is cached in `RESPONSE_CACHE` for 20s, keyed on `(clerk_id, resume_text, user_prefs)`, and
+  résumé/prefs) is cached in `RESPONSE_CACHE` for 20s, keyed on `(clerk_id, SHA-256 of resume_text, user_prefs)` (a digest, so the cache and the
+  feed engine's LRU never hold the résumé itself), and
   skipped entirely for text-search requests (search narrows the underlying SQL row set, so it isn't safe to
   serve from a cache keyed only on user/résumé/prefs). Domain/role-type/location filtering and sorting still
   run fresh on every request against the cached-or-fresh scored list - those are cheap, no need to cache them.

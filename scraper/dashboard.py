@@ -8788,14 +8788,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
         self.end_headers()
 
-    def _keep_resume_copy(self, clerk_id, text, fields, filename) -> bool:
+    def _keep_resume_copy(self, clerk_id, text, fields, filename, notice) -> bool:
         """Store the nameless copy the privacy policy describes. Never fails the import."""
         conn = db_pool.getconn() if db_pool else None
         if not conn:
             return False
         try:
             with conn.cursor() as cur:
-                kept = resume_corpus.keep(cur, clerk_id, text, fields, filename)
+                kept = resume_corpus.keep(cur, clerk_id, text, fields, filename, notice=notice)
             conn.commit()
             analytics.capture("resume_copy", clerk_id, kept=kept)
             return kept
@@ -10301,7 +10301,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # Everything that changes the SQL or the order is part of the key.
                         # The feed's identity (everything that changes which rows and in what
                         # rank) and, for the cached page, its sort and page on top.
-                        _feed_id = f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}:{tracked}:{query.get('exact')}:{query.get('engine')}:{posted_within_hours}:{' '.join(search_query.split())}"
+                        # The résumé goes in as a digest: the id is held in the feed engine's
+                        # cache and in any crash report, and a whole CV belongs in neither.
+                        _resume_id = hashlib.sha256(resume_text.encode("utf-8", "surrogatepass")).hexdigest() if resume_text else ""
+                        _feed_id = f"{user_clerk_id}:{_resume_id}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}:{tracked}:{query.get('exact')}:{query.get('engine')}:{posted_within_hours}:{' '.join(search_query.split())}"
                         cache_key = "jobs_scored:" + hashlib.sha1(
                             f"{_feed_id}:{sort_by}:{page_no}:{page_size}".encode("utf-8")).hexdigest()
                         anonymous = (user_clerk_id in ("", "dev_admin")
@@ -12829,7 +12832,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # notice, so an old cached page or a script stores nothing.
                 if body.get("notice") == PRIVACY_NOTICE_VERSION:
                     out["copy_kept"] = self._keep_resume_copy(
-                        clerk_id, text, fields, "" if _link else filename)
+                        clerk_id, text, fields, "" if _link else filename, body.get("notice"))
                 self.send_json(out)
             except ValueError as e:
                 # Logged by category, never the link or the file name: these 400s were
@@ -13824,8 +13827,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             email = str(body.get("email", "") or "")[:254]
             name = str(body.get("name", "User") or "User")[:200]
             # Scored against on every feed request - bounded so one account can't make
-            # its own feed (and the shared worker) do unbounded tokenising.
-            resume_text = str(body.get("resume_text", "") or "")[:50000]
+            # its own feed (and the shared worker) do unbounded tokenising. None (field absent
+            # or blank) keeps the stored résumé; '' here used to wipe it on every sync.
+            resume_text = resume_corpus.profile_resume_text(body)
             try:
                 if db_pool:
                     conn = db_pool.getconn()
@@ -13842,7 +13846,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             ON CONFLICT (clerk_id) DO UPDATE SET 
                                 email = EXCLUDED.email, 
                                 name = EXCLUDED.name,
-                                resume_text = COALESCE(EXCLUDED.resume_text, users.resume_text)
+                                resume_text = COALESCE(NULLIF(EXCLUDED.resume_text, ''), users.resume_text)
                             RETURNING id, is_pro, referral_code;
                             """,
                             (clerk_id, email, name, ENABLE_DEV_BYPASS, ref_code, resume_text)

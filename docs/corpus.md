@@ -26,8 +26,13 @@ From privacy notice `privacy-2026-12-25`, adding a résumé also stores its text
 contact details, address, date of birth, family and referee names, ID numbers and links removed.
 The file is never kept. No separate tick box: the upload screen says it in one line, the privacy
 policy and terms say it in full, and the server stores a copy only when the request carries the
-current notice version. Profile shows the exact stored text with a delete button; account
-deletion and data export include it.
+current notice version. `keep()` itself refuses any other version (its `CONSENT_VERSION` must equal
+`dashboard.PRIVACY_NOTICE_VERSION`) and records it on the row. Profile shows the exact stored text
+with a delete button, kept out of session replays; account deletion and data export include it,
+for every identity merged into the account (`account_deletion.linked_identities`).
+- `users.resume_text` (the whole résumé the feed scores against) is only written by
+  `POST /api/user/profile`; an absent or blank field keeps the stored one
+  (`resume_corpus.profile_resume_text`). The feed's cache keys carry its SHA-256, never the text.
 
 - `scrub()` uses fixed rules. It stores nothing when it cannot identify the person's name or a
   second pass still sees an address, phone or link. That costs samples (LaTeX files with the name

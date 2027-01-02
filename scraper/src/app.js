@@ -10153,7 +10153,9 @@ function renderResumeCopy(){
   var box = $("resumeCopyBox");
   if (!box || !RESUME_COPY) return;
   box.innerHTML = !RESUME_COPY.kept ? "" :
-    '<section class="gm" aria-labelledby="rcH"><div class="gm-h"><h2 id="rcH">' + esc(tl("Your résumé copy")) + '</h2>' +
+    // Never in a session replay (PostHog ph-no-capture, Clarity mask): replays record text
+    // unmasked (mask_all_text is off), and this is the person's résumé.
+    '<section class="gm ph-no-capture" aria-labelledby="rcH" data-clarity-mask="true"><div class="gm-h"><h2 id="rcH">' + esc(tl("Your résumé copy")) + '</h2>' +
     '<button type="button" class="linkbtn" id="rcDrop">' + esc(tl("Delete copy")) + '</button></div>' +
     '<p>' + esc(tl("Your name and contact details are taken out. We use it to improve how we read résumés.")) +
     ' <span class="gm-note">' + esc(RESUME_COPY.since || "") + '</span></p>' +
@@ -11803,7 +11805,8 @@ function resumeFileNote(check){
       ? tl("Part of a line runs off the page, so people will not see it.") + esc(where) + tl("line") + " " + note.line + ', “' + esc(note.text) + '”.'
       : tl("Some text in this file cannot be seen on the page.") + esc(where) + '“' + esc(note.text) + '”.';
   } else text = tl("No hidden instructions found by our checks.");
-  return '<p class="hint u-mt8" id="obFileCheck" role="status">' + text + '</p>';
+  // Quotes lines of the résumé: kept out of session replays like the copy below.
+  return '<p class="hint u-mt8 ph-no-capture" id="obFileCheck" role="status" data-clarity-mask="true">' + text + '</p>';
 }
 function submitResumeImport(payload, displayName){
   var statusEl = $("obResumeStatus");

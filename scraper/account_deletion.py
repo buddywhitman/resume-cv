@@ -38,9 +38,37 @@ BY_CLERK_ID = ["tracked_companies", "company_alert_notifications", "user_notices
 REPORTS = ["reported_roles", "reported_feedback"]   # reporter_clerk_id / reporter_email
 
 
+def linked_identities(cur, user_id: int, clerk_id: str) -> tuple[list, list]:
+    """(user ids, Clerk ids) that are this one person: the canonical row, every row merged into
+    it (dashboard.merge_accounts_by_email folds identities with the same verified email into one),
+    and the identity that asked.
+
+    Deletion and export went by the asking identity's Clerk id alone. Someone who signed up by
+    email and later with Google has two: the résumé copy (resume_corpus, keyed by the identity
+    that uploaded) and the other row's users.resume_text outlived "delete my account", and the
+    export left them out."""
+    ids = {user_id}
+    clerks = {clerk_id} if clerk_id else set()
+    cur.execute("SELECT clerk_id FROM users WHERE id = %s;", (user_id,))
+    row = cur.fetchone()
+    if row and row[0]:
+        clerks.add(row[0])
+    frontier = [user_id]
+    for _ in range(4):           # merges point at a canonical row; bounded like canonical_user
+        cur.execute("SELECT id, clerk_id FROM users WHERE merged_into = ANY(%s);", (frontier,))
+        found = [(r[0], r[1]) for r in cur.fetchall() if r[0] not in ids]
+        if not found:
+            break
+        ids |= {i for i, _ in found}
+        clerks |= {c for _, c in found if c}
+        frontier = [i for i, _ in found]
+    return sorted(ids), sorted(clerks)
+
+
 def delete_data(cur, user_id: int, clerk_id: str) -> dict:
     """Remove the user's personal data. Runs inside the caller's transaction."""
     counts = {}
+    user_ids, clerk_ids = linked_identities(cur, user_id, clerk_id)
     cur.execute("SELECT to_regclass('gmail_links') IS NOT NULL;")
     there = cur.fetchone()
     if there and there[0]:
@@ -66,7 +94,7 @@ def delete_data(cur, user_id: int, clerk_id: str) -> dict:
     for table in BY_CLERK_ID:
         if table not in have:
             continue
-        cur.execute(f"DELETE FROM {table} WHERE clerk_id = %s;", (clerk_id,))
+        cur.execute(f"DELETE FROM {table} WHERE clerk_id = ANY(%s);", (clerk_ids,))
         counts[table] = cur.rowcount
     if email and "organization_members" in have:  # an invited seat that was never accepted has no clerk_id yet, only the email
         cur.execute("DELETE FROM organization_members WHERE lower(email) = lower(%s);", (email,))
@@ -80,7 +108,7 @@ def delete_data(cur, user_id: int, clerk_id: str) -> dict:
     if "edu_programme_versions" in have:      # an organisation's programmes stay; the person's name comes off
         import edu_shared
         counts["edu_programme_versions"] = edu_shared.forget(cur, clerk_id)
-    cur.execute("UPDATE users SET resume_text = NULL WHERE id = %s;", (user_id,))
+    cur.execute("UPDATE users SET resume_text = NULL WHERE id = ANY(%s);", (user_ids,))
     if {"support_tickets", "support_ticket_replies"} <= have:
         cur.execute("UPDATE support_ticket_replies SET message = '[deleted]' "
                     "WHERE ticket_id IN (SELECT id FROM support_tickets WHERE clerk_id = %s);", (clerk_id,))
