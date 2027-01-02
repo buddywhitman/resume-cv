@@ -156,7 +156,9 @@ def judge(row: dict, p: dict) -> tuple[str, str]:
     # Where they may work. A row naming no place cannot be judged and stays eligible.
     scopes = _row_scopes(row) - {"unspecified", "multiple", ""}
     auth = _authorised(p)
-    if scopes and auth and not (scopes & auth) and "remote" not in scopes:
+    # Someone with no authorised country at all (they need sponsorship wherever they named)
+    # is judged the same way, with an empty home: the feed runs their routes with one too.
+    if scopes and (auth or _wants_sponsor(p)) and not (scopes & auth) and "remote" not in scopes:
         sponsor_ok = bool(scopes & _wants_sponsor(p)) and (
             row.get("visa_supported") is True or (row.get("visa_supported") is None
                                                   and (row.get("visa_likelihood") or 0) >= SPONSOR_MIN))
