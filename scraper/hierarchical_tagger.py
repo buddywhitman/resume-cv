@@ -167,7 +167,8 @@ _ONE_TO_FOUR = rf"(?:\s*\(?(?:for\s+|up\s+to\s+|at\s+least\s+|a\s+minimum\s+of\s
 
 _WORK_DESC = {
     "hybrid": re.compile(
-        rf"{_WORK_LABEL}hybrid\b|#li-hybrid\b|"
+        rf"{_WORK_LABEL}hybrid\b|#li\s?-\s?hybrid\b|"
+        r"\b(?:role|position|job|opportunity)\s+is\s+(?:(?:currently|fully|a|100%)\s+){0,2}hybrid\b(?=\s*(?:[.,;:(\n]|$|and\s+(?:you|requires)|with\s|in\s|at\s|from\s))|"
         r"\bhybrid[\s-]+(?:role|position|work\w*|schedule|model|arrangement|opportunity|basis|setup|set-up|policy|pattern|remote)\b|"
         rf"{_DAYS}(?:{_A_WEEK})?\s+{_OUR_OFFICE}|{_DAYS}{_A_WEEK}\s+(?:of\s+)?(?:working\s+|work\s+)?(?:{_ONSITE}|{_HOME})|"
         rf"{_DAYS}\s+(?:of\s+|working\s+|de\s+)*{_HOME}(?:\s+work(?:ing)?)?\b|"
@@ -180,7 +181,7 @@ _WORK_DESC = {
     # "work from anywhere for 4 weeks" are perks at offices: of 131 hybrid and on-site roles read as remote against the
     # employers' own field (1 January 2027), almost all were one of those.
     "remote": re.compile(
-        rf"#li-remote\b|{_WORK_LABEL}remote\b(?!\s*(?:/|or)\s*(?:on|in|hybrid))|"
+        rf"#li\s?-\s?remote\b|{_WORK_LABEL}remote\b(?!\s*(?:/|or)\s*(?:on|in|hybrid))|"
         r"\b(?:fully|100\s*%|completely|entirely)[\s-]+(?:remote|distributed)\b(?!\s+(?:exercise|interview|process|onboarding|assessment))|"
         r"\bremote[\s-]+(?:role|position|job|opportunity|first|based|employee|contract)\b|"
         r"\b(?:role|position|job|opportunity)\s+is\s+(?:\w+\s+){0,2}?remote\b(?!\s*(?:/|or)\s*(?:on|in|hybrid))|"
@@ -196,7 +197,7 @@ _WORK_DESC = {
     # Bare "onsite" in a description is too often a perk ("onsite gym", "onsite parking"),
     # so the description has to say the JOB is on site, or that the person must be.
     "on_site": re.compile(
-        rf"#li-on-?site\b|{_WORK_LABEL}(?:on[\s-]?site|in[\s-]person|in[\s-]office|office[\s-]based|sur\s+site|vor\s+ort)\b|"
+        rf"#li\s?-\s?on-?site\b|{_WORK_LABEL}(?:on[\s-]?site|in[\s-]person|in[\s-]office|office[\s-]based|sur\s+site|vor\s+ort)\b|"
         r"\b(?:fully|100\s*%|entirely)\s+(?:on[\s-]?site|in[\s-]office|office[\s-]based|in[\s-]person)\b|"
         r"\b(?:on[\s-]?site|in[\s-]person|in[\s-]office|office[\s-]based)\s+(?:role|position|job|basis|only|presence|culture)\b|"
         r"\b(?:on[\s-]?site|in[\s-]office|office[\s-]based)\s+work\w*\b|"
