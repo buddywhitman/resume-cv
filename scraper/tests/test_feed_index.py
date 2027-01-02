@@ -628,5 +628,22 @@ class HoursOnlyProfilesStillHaveALevel(unittest.TestCase):
         p = {"employment_types": ["part_time"], "stage": "professional", "categories": ["healthcare/nursing"]}
         self.assertIsNone(fi.section_values(p, {}, None)["_src"]["level"])
 
+
+class OneEmployerDoesNotFillTheScreen(unittest.TestCase):
+    def test_spread_inside_a_block_only(self):
+        order = np.arange(8)
+        company = np.array([1, 1, 1, 1, 1, 2, 3, 1])
+        block = np.array([0, 0, 0, 0, 0, 0, 0, 5])          # the last row is a looser block
+        out = fi._spread_employers(order, company, block, 2).tolist()
+        self.assertEqual(out, [0, 1, 5, 6, 2, 3, 4, 7])
+        self.assertEqual(out[-1], 7, "a looser row never climbs into a closer block")
+
+    def test_blocks_keep_their_order_whatever_their_keys(self):
+        out = fi._spread_employers(np.arange(4), np.array([1, 1, 2, 2]), np.array([9, 9, 3, 3]), 1).tolist()
+        self.assertEqual(out, [0, 1, 2, 3])
+
+    def test_off(self):
+        self.assertEqual(fi._spread_employers(np.arange(3), np.array([1, 1, 1]), np.zeros(3), 0).tolist(), [0, 1, 2])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

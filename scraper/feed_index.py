@@ -1452,6 +1452,34 @@ def prewarm_search(ix: "FeedIndex", n: int = 200):
             ix.text_table("v_title", w)
 
 
+def _spread_employers(order: np.ndarray, company: np.ndarray, block: np.ndarray, run: int) -> np.ndarray:
+    """`order` with each employer's rows spread out inside its block (a run of rows with the same
+    `block` value in `order`: tier, band and closeness), `run` at a time:
+    every employer's first `run` rows keep their order, then every employer's next `run`, and so on.
+
+    One employer with many openings filled whole first screens (PersonaBench: 19 of a feed's top 20
+    from one hospital group; 4.8 of 20 on average). Rows never leave their block, so no looser match
+    climbs above a closer one, and each employer's own rows keep their order. `run` <= 0 turns it off.
+    """
+    if run <= 0 or len(order) < 2:
+        return order
+    c = company[order].astype(np.int64)
+    key = block[order].astype(np.int64)
+    # A block is a run of equal keys in the order as given, numbered in that order, so blocks
+    # keep their sequence whatever their key values.
+    b = np.concatenate(([0], np.cumsum(key[1:] != key[:-1]))).astype(np.int64)
+    pos = np.arange(len(order), dtype=np.int64)
+    # k-th row of its employer within its block, counted in order
+    g = np.lexsort((pos, c, b))
+    gb, gc = b[g], c[g]
+    start = np.ones(len(g), dtype=bool)
+    start[1:] = (gb[1:] != gb[:-1]) | (gc[1:] != gc[:-1])
+    first = np.maximum.accumulate(np.where(start, np.arange(len(g)), 0))
+    k = np.empty(len(g), dtype=np.int64)
+    k[g] = np.arange(len(g)) - first
+    return order[np.lexsort((pos, k // run, b))]
+
+
 def _drop_copies(order: np.ndarray, groups: np.ndarray) -> np.ndarray:
     """`order` without the rows whose group (FeedIndex.copy_groups, by position) came earlier."""
     g = groups[order]
@@ -2125,6 +2153,10 @@ class Engine:
         # (JazzHR: five "Appointment Setter" ads, same title and place, five apply links) filled
         # a feed with copies, which read as a broken, random list. Keep the best-ranked copy.
         order = _drop_copies(order, ix.copy_groups()[sub])
+        if sort not in ("fresh", "lucky"):
+            # Blocks are tier, band and closeness: only equally close rows trade places.
+            blk = (((tier.astype(np.int64) << 2) | band) << 10) | np.where(exact, 0, np.minimum(closeness, 1023))
+            order = _spread_employers(order, ix.company[sub], blk, int(os.environ.get("FEED_EMPLOYER_RUN", "3")))
         # Compact dtypes: a result is cached per feed, and the widest feeds run to 500k rows.
         r.order = sub[order].astype(np.int32)
         r.exact = exact[order]
