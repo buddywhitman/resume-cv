@@ -164,6 +164,15 @@ class Versions(unittest.TestCase):
             self.assertEqual(self.ds.text_of(cur, bytes.fromhex(self.ds.digest(V1))), V1)
         self.conn.commit()
 
+    def test_a_dict_cursor_works_too(self):
+        import psycopg2.extras          # refresh_postings.py writes through a RealDictCursor
+        self.put("a", V1)
+        with self.conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            self.ds.store(cur, [("a", V2, "refresh", None)])
+            self.ds.rewrite(cur, "a", V2 + "\nMore.")
+            self.assertEqual(self.ds.history(cur, "a")[0]["text"], V1)
+        self.conn.commit()
+
     def test_switched_off_it_is_the_old_behaviour(self):
         self.ds.HISTORY = False
         try:

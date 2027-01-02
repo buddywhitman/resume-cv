@@ -195,12 +195,21 @@ def _execute_values(*a, **k):
     return psycopg2.extras.execute_values(*a, **k)
 
 
+def _tuples(cur):
+    """A cursor on the same connection (so the same transaction) that returns plain tuples. refresh_postings.py passes
+    a RealDictCursor, and every read here indexes rows by position."""
+    if type(cur).__name__ == "cursor" or not hasattr(cur, "connection"):
+        return cur
+    return cur.connection.cursor()
+
+
 def _sha(hexdigest: str) -> bytes:
     return bytes.fromhex(hexdigest)
 
 
 def _record(cur, changed: list, source_of: dict) -> None:
     """Move the texts being replaced to jd_texts and log the edits. `changed` is [(fingerprint, new_text, new_sha), ...]."""
+    cur = _tuples(cur)
     fps = [c[0] for c in changed]
     cur.execute("SELECT fingerprint, description, desc_sha1, changed_at FROM job_descriptions"
                 " WHERE fingerprint = ANY(%s) FOR UPDATE", (fps,))
@@ -241,6 +250,7 @@ def _record(cur, changed: list, source_of: dict) -> None:
 def materialize(cur, current: list) -> int:
     """Store whole every old text written against one of these (fingerprint, desc_sha1) current texts, before that
     text is replaced or deleted. Returns how many were rewritten."""
+    cur = _tuples(cur)
     if not current:
         return 0
     cur.execute("""SELECT t.sha, t.body, d.description FROM jd_texts t
@@ -255,6 +265,7 @@ def materialize(cur, current: list) -> int:
 
 def store(cur, rows) -> int:
     """Upsert descriptions, logging edits of known ones. Returns the number of rows sent."""
+    cur = _tuples(cur)
     values, seen, sources = [], set(), {}
     for fp, text, source, evidence in rows:
         text = normalise(text)
@@ -279,6 +290,7 @@ def store(cur, rows) -> int:
 def rewrite(cur, fingerprint: str, text: str, evidence=None) -> None:
     """Replace a stored text with a more readable copy of itself. `changed_at` stays: the employer edited nothing, so no
     version is logged, but an old text written against the one being replaced is first stored whole."""
+    cur = _tuples(cur)
     text = normalise(text)
     if HISTORY:
         cur.execute("SELECT desc_sha1, description, changed_at FROM job_descriptions WHERE fingerprint = %s", (fingerprint,))
@@ -300,6 +312,7 @@ def rewrite(cur, fingerprint: str, text: str, evidence=None) -> None:
 def text_of(cur, sha: bytes, _seen: frozenset = frozenset()) -> str | None:
     """An old text by its sha, put back together from its newer text when it was stored as a difference. None when
     it is not held (deleted with its role) or its chain is broken."""
+    cur = _tuples(cur)
     sha = bytes(sha)
     if sha in _seen or len(_seen) > 400:
         return None
@@ -323,6 +336,7 @@ def text_of(cur, sha: bytes, _seen: frozenset = frozenset()) -> str | None:
 
 def history(cur, fingerprint: str, with_text: bool = True) -> list:
     """A posting's texts, oldest first: seen_at, kind, lines added and removed, what moved, and the text."""
+    cur = _tuples(cur)
     cur.execute("""SELECT seen_at, sha, kind, lines_added, lines_removed, chars_delta, changes, source
                    FROM jd_versions WHERE fingerprint = %s ORDER BY seen_at, kind <> 'first'""", (fingerprint,))
     out = [{"seen_at": r[0], "sha": bytes(r[1]).hex(), "kind": r[2], "lines_added": r[3], "lines_removed": r[4],
@@ -353,6 +367,7 @@ LIMIT %(limit)s
 
 def changes(cur, since, company: str | None = None, substantive: bool = True, limit: int = 500) -> list:
     """Edits employers made to their postings since a time, newest first (for an employer when `company` is given)."""
+    cur = _tuples(cur)
     cur.execute(CHANGES_SQL, {"since": since, "company": company, "substantive": substantive, "limit": limit})
     cols = ["seen_at", "kind", "lines_added", "lines_removed", "chars_delta", "changes", "job_id", "company", "title", "location"]
     return [dict(zip(cols, r)) for r in cur.fetchall()]
