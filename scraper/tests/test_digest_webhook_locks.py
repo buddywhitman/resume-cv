@@ -8,6 +8,7 @@ import threading
 import time
 import unittest
 import uuid
+from datetime import datetime, timedelta, timezone
 
 import psycopg2
 
@@ -74,6 +75,23 @@ class DigestAndWebhooks(unittest.TestCase):
         finally:
             go_on.set()
             t.join(20)
+
+    def test_one_inbox_gets_one_digest_whichever_account_it_belongs_to(self):
+        sent, now = [], datetime.now(timezone.utc)
+        accts = [{"clerk_id": f"{self.run}-{n}", "plan_tier": plan, "email": mail}
+                 for n, plan, mail in (("a", "ultimate", "Same@example.com"), ("b", "ultimate", "same@example.com"),
+                                       ("c", "free", "same@example.com"), ("d", "ultimate", "other@example.com"))]
+
+        def run(at):
+            sent.clear()
+            return digest.run_due(self.a, accts, lambda c, n: [], now=at, send_email=lambda to, *a: sent.append(to.lower()))
+        rep = run(now)
+        self.assertEqual(sorted(sent), ["other@example.com", "same@example.com"])
+        self.assertEqual((rep["sent"], rep["skipped"]), (2, 2))
+        run(now + timedelta(days=1))
+        self.assertEqual(sent, [], "the second account does not take its turn the day after")
+        run(now + timedelta(days=8))
+        self.assertEqual(sorted(sent), ["other@example.com", "same@example.com"])
 
     def test_a_webhook_gives_up_on_a_locked_row_and_its_retry_is_processed(self):
         eid, evt = self.run + "-x", self.run + "-evt2"

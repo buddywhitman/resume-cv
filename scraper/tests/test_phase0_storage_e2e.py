@@ -101,6 +101,44 @@ class TestPhase0Storage(unittest.TestCase):
         self.assertNotIn("&lt;", text)
         self.assertEqual(at, changed)                                   # the employer changed nothing
 
+    def test_pages_read_before_the_time_ran_out_are_kept(self):
+        """refresh_postings saves each batch; a host that throttled one batch is left alone in the next."""
+        import contextlib
+        import io
+        import sys
+        from unittest import mock
+
+        import refresh_postings as R
+        posts = [self.posting(20 + i, f"Analyst role {i}. You will analyse payments data with SQL.") for i in range(3)]
+        self.db.insert_many(posts)
+        prints = [p.fingerprint for p in posts]
+        with self.conn.cursor() as cur:
+            cur.execute("UPDATE jobs SET refreshed_at = NOW() WHERE refreshed_at IS NULL AND NOT fingerprint = ANY(%s)"
+                        " RETURNING id", (prints,))
+            others = [r[0] for r in cur.fetchall()]
+        seen = []
+
+        async def chunk(rows, targets, concurrency, paused):
+            seen.append((len(rows), dict(paused)))
+            paused["slow.example"] = "60"
+            clock[0] += 400
+            return {}
+        clock = [0.0]
+        try:
+            with mock.patch.object(R, "run_chunk", chunk), mock.patch.object(R.time, "monotonic", lambda: clock[0]), \
+                    mock.patch.object(R, "BATCH_PER_WORKER", 1), contextlib.redirect_stdout(io.StringIO()) as out, \
+                    mock.patch.object(sys, "argv", ["x", "--apply", "--limit", "3", "--concurrency", "1", "--minutes", "10",
+                                                    "--dsn", DSN]):
+                R.main()
+            with self.conn.cursor() as cur:
+                cur.execute("SELECT COUNT(*) FROM jobs WHERE refreshed_at IS NOT NULL AND fingerprint = ANY(%s)", (prints,))
+                self.assertEqual(cur.fetchone()[0], 2)
+        finally:
+            with self.conn.cursor() as cur:
+                cur.execute("UPDATE jobs SET refreshed_at = NULL WHERE id = ANY(%s)", (others,))
+        self.assertEqual(seen, [(1, {}), (1, {"slow.example": "60"})])
+        self.assertIn("time is up: 2 of 3 read", out.getvalue())
+
     def test_liveness_close_then_board_revives(self):
         p = self.posting(2, "Analyst role. You will analyse payments data with SQL and Python every day.")
         self.db.insert_many([p])

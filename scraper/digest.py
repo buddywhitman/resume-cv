@@ -281,9 +281,15 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
         if not dry_run:
             conn.commit()
         seen = []
+        inbox: dict = {}            # address -> its last digest email, whichever of its accounts it was for
         for acct in accounts:
-            cur.execute("SELECT MAX(sent_at) FROM digest_sends WHERE clerk_id = %s;", (acct["clerk_id"],))
-            seen.append((acct, cur.fetchone()[0]))
+            cur.execute("SELECT MAX(sent_at), MAX(sent_at) FILTER (WHERE channel = 'email') FROM digest_sends "
+                        "WHERE clerk_id = %s;", (acct["clerk_id"],))
+            last, mailed = cur.fetchone()
+            seen.append((acct, last))
+            address = (acct.get("email") or "").lower()
+            if address and mailed and (address not in inbox or mailed > inbox[address]):
+                inbox[address] = mailed
         # paid first, then never sent, then longest waiting
         seen.sort(key=lambda x: (cadence_for(x[0].get("plan_tier")) == "free", x[1] is not None,
                                  x[1].timestamp() if x[1] else 0))
@@ -292,12 +298,21 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
             if not is_due(plan, last, now):
                 report["skipped"] += 1
                 continue
+            address = (acct.get("email") or "").lower()
+            if address and not is_due(plan, inbox.get(address), now):
+                # Two accounts, one inbox (2 Jan 2027: the same weekly digest twice in a minute).
+                acct = {**acct, "email": None}
+                if not acct.get("telegram_chat"):
+                    report["skipped"] += 1
+                    continue
             report["due"] += 1
             if acct.get("email") and emailed >= DAILY_EMAIL_CAP and not acct.get("telegram_chat"):
                 report["deferred"] += 1
                 continue
             if dry_run:
                 emailed += bool(acct.get("email"))
+                if address:
+                    inbox[address] = now
                 continue
             roles = feed(acct["clerk_id"], rows_for(plan))[:rows_for(plan)]
             email = acct.get("email")
@@ -330,6 +345,8 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
                                          telegram_text=render_telegram(roles, plan, acct["clerk_id"]))
             if result["email"] == "sent" or result["telegram"] == "sent":
                 report["sent"] += 1
+                if result["email"] == "sent":
+                    inbox[address] = now
                 for channel in ("email", "telegram"):
                     if result[channel] == "sent":
                         cur.execute("INSERT INTO digest_sends (clerk_id, sent_at, channel, roles) "
