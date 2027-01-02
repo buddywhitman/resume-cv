@@ -1543,6 +1543,15 @@ _TITLE_ONLY = tuple((re.compile(rf"\b(?:{words})\b", re.I), path) for words, pat
     (r"recruiting|internal mobility", "people/recruiting"),
     (r"(?:gtm|sales|revenue|field)\s+enablement|gtm\s+(?:support|operations|ops|systems)", "business/sales/sales_ops"),
     (r"partnerships?|partner\s+(?:community|manager|lead|success)", "business/sales/channel"),
+    (r"(?:mid[\s-]?market|key\s+accounts?|accounts?\s+development|federal\s+accounts?|regional\s+(?:alliances|accounts?))", "business/sales"),
+    (r"channels?\s+development", "business/sales/channel"),
+    (r"solutions\s+architecture", "engineering/software/solutions"),
+    (r"product\s+support", "business/customer/support"),
+    (r"aml|(?:anti[\s-]?)?money\s+laundering", "legal/compliance/aml"),
+    (r"branding", "business/marketing/brand_mktg"),
+    (r"people\s+(?:manager|director|lead)", "people"),
+    (r"store\s?person|sales\s+floor", "hospitality/retail_ops/store_associates"),
+    (r"fuel\s+(?:island\s+)?attendant", "trades/auto_trade"),
     (r"(?:client|customer)\s+(?:manager|lead|partner|director|executive|specialist|relations)", "business/customer"),
 ))
 # A title that names a subject we do not know ("Leak Division Manager") used to take its field
@@ -1649,6 +1658,11 @@ SKILL_ROOTS = {
     "csharp": _TECH | {"finance"},
     "swift": _TECH,
     "react": _TECH,
+    # A privacy notice, a list of benefits, "acting as the bridge".
+    "arbitration": {"legal", "public"},
+    "telemedicine": {"healthcare", "product"},
+    "childcare": {"education", "healthcare", "hospitality", "public"},
+    "acting": {"media", "education"},
 }
 
 
@@ -1663,11 +1677,18 @@ def filter_skills(skills, category_path: str, title: str = ""):
             if s not in SKILL_ROOTS or root in SKILL_ROOTS[s] or s.replace("&", "and") in t or s in t]
 
 
+# "Integration Engineers (Java)", "Account Executives": the phrases are written in the singular. Only the noun that ends the
+# title's first part: in "Influencer Lead, Accountants" the plural is the audience.
+_PLURAL_ROLE_RE = re.compile(r"^([^,(|:\u2013-]*\b(?:" + "|".join(sorted(w for w in _ROLE_NOUNS if not w.endswith("s"))) + r"))s\b(?=\s*(?:$|[,(|:\u2013-]))", re.I)
+
+
 def classify_category(title: str, description: str = "") -> str:
     title = _HIRING_EVENT_RE.sub(" ", title or "")
     title = _FRENCH_HEAD_RE.sub("responsable ", _GENDER_RE.sub("", _CHEF_FE_RE.sub("chef", title)))
     if _TEST_ROLE_RE.search(title or ""):
         return "engineering/software/qa"
+    if _PLURAL_ROLE_RE.search(title) and not _classify_category(title):
+        title = _PLURAL_ROLE_RE.sub(r"\1", title)
     path = _classify_category(title, description)
     if not path.startswith("people/") and _RECRUITER_RE.search(title) and not _NOT_A_RECRUITER_RE.search(title):
         path = "people/recruiting"

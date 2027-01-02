@@ -51,7 +51,8 @@ The trace (`atoms`, policies, `changes`) is stored in `job_descriptions.evidence
   would become a preference (`education` / `experience` + `seniority` markers; the stored
   values never change). **Shadow by default:** the trace gets
   `boilerplate: {share, would: [...]}` and nothing else changes, because an employer-wide rule
-  can be real ("all roles require a degree"). `EVIDENCE_BOILERPLATE=on` applies it
+  can be real ("all roles require a degree"). Skills are different: one named only there is taken off (`own_skills`).
+  `EVIDENCE_BOILERPLATE=on` applies the rest
   (`applied: [...]`), `off` skips the pass. Turn it on only after PersonaBench shows Leak@50
   holds with the would-be changes applied; `job_descriptions.evidence->'boilerplate'` is
   the set to measure.

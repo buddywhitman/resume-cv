@@ -73,7 +73,7 @@ SUBFIELDS = {
         ("imaging", "Radiography & Imaging",
          r"radiograph\w*|radiolog\w*|x ?ray|mri|mr|ct|sonograph\w*|ultrasound|imaging|mammograph\w*|nuclear medicine|rad tech|radiation therap\w*|dosimetr\w*|electroradiolog\w*|mtra|mtr|radiotherap\w*"),
         ("cardio_resp", "Cardiac, Respiratory, Sleep & Dialysis",
-         r"cardi\w*|ekg|ecg|echo\w*|cath lab|respiratory|perfusion\w*|dialysis|sleep|polysomn\w*|eeg|neuro ?physiolog\w*|clinical physiolog\w*|neurodiagnostic"),
+         r"cardi\w*|ekg|ecg|echo\w*|vascular|cath lab|respiratory|perfusion\w*|dialysis|sleep|polysomn\w*|eeg|neuro ?physiolog\w*|clinical physiolog\w*|neurodiagnostic"),
         ("pharmacy_tech", "Pharmacy Technicians & Assistants", r"pharmac\w*|apothek\w*"),
         ("lab", "Medical Laboratory & Pathology",
          r"lab|laborator\w*|laborant\w*|phlebotom\w*|histo\w*|cyto\w*|biomedical scientist|clinical scientist|health ?care scientist|medical technolog\w*|mlt|mls|dmlt|bmlt|"
@@ -145,7 +145,7 @@ SUBFIELDS = {
         ("patient_access", "Patient Access, Reception & Scheduling",
          r"patient (?:access|service|services|coordinator|care coordinator|registration|relations)|reception\w*|schedul\w*|front (?:desk|office)|booking|ward clerk|unit (?:secretary|clerk)|medical secretary|intake|appointment"),
         ("hospital_mgmt", "Hospital & Practice Management",
-         r"practice (?:manager|administrator)|hospital (?:administrat\w*|director|manager)|unit head|facility director|clinic (?:manager|director|administrator)|health ?care administrat\w*|administrator|nursing home administrator"),
+         r"practice (?:manager|administrator)|hospital (?:administrat\w*|director|manager)|(?:medical|nursing|hospital) superintendent|unit head|facility director|clinic (?:manager|director|administrator)|health ?care administrat\w*|administrator|nursing home administrator"),
     ],
     "healthcare/veterinary": [
         ("pet_care", "Grooming, Boarding & Pet Care",
@@ -178,7 +178,7 @@ SUBFIELDS = {
          r"dish\w*|porter|steward\w*|plongeur\w*|kitchen (?:hand|assistant|helper|porter|team member|steward|cleaner)|kuchenhilfe\w*|spuler\w*|utility|lavaplatos|friegaplatos|warewash\w*"),
         ("cooks", "Cooks & Line Cooks", r"cook|cooks|cuisin\w*|koch|kochin|cociner\w*|cuoco|cuoca|kok|kucharz|prep|grill|fry|pizza\w*|pizzaiolo|sushi|kitchen|culinary"),
         ("servers", "Waiting Staff, Hosts & Runners",
-         r"server|servers|wait\w*|host|hosts|hostess\w*|buss\w*|runner|serveu\w*|kellner\w*|camarer\w*|meser\w*|cameriere|cameriera|garcom|kelner\w*|chef de rang|commis (?:de )?(?:salle|rang|waiter)|dining|f&b service|front of house"),
+         r"server|servers|greeter|bus person|busperson|wait\w*|host|hosts|hostess\w*|buss\w*|runner|serveu\w*|kellner\w*|camarer\w*|meser\w*|cameriere|cameriera|garcom|kelner\w*|chef de rang|commis (?:de )?(?:salle|rang|waiter)|dining|f&b service|front of house"),
     ],
     "hospitality/hotel_ops": [
         ("leisure", "Pools, Lifeguards & Recreation", r"lifeguard\w*|pool|recreation|leisure|activities|aquatic\w*|kids club|animat\w*|bademeister\w*|socorrista"),
@@ -849,7 +849,7 @@ hse qa manager|hse manager|industrial hygiene manager|industrial hygiene""",
         medication aide|medication technician|med tech|med aide|medication tech|acma|nurse practitioners|nurse midwife|school nurse|hospice nurse|hospice aide|wellness nurse|
         assisted living caregiver|residential support worker|sterile nurse|mds coordinator|private duty|house parent|relief care worker|respite worker|respite care|respite provider|habilitation|
         pielegniarka|enfermera|enfermero|enfermeiro|enfermeira|infirmiere|infirmier|krankenschwester|krankenpfleger|verpleegkundige|infermiere|infermiera|sjukskoterska|sykepleier|care manager|care managers|care associate|resident care|resident care aides|memory care|medtech|care tech|health services director|director of health and wellness|respite|doula|residential dsp|support dsp|dsp customized|professional dsp|dsp job coach|dsp overnight|dsp group home|dsp caregiver|dsp residential|dsp weekend|dsp part time|dsp full time""",
-    "healthcare/allied_health": """physical therapist assistant|physical therapy assistant|pta|ptas|cota|cotas|slp|slps|slpa|speech language pathology|speech language pathologists|speech pathologist|speech therapist|
+    "healthcare/allied_health": """echo technician|echo vascular technician|vascular technician|vascular technologist|cath lab technologist|cath lab technician|cath lab tech|ekg technician|ecg technician|physical therapist assistant|physical therapy assistant|pta|ptas|cota|cotas|slp|slps|slpa|speech language pathology|speech language pathologists|speech pathologist|speech therapist|
         bcba|bcbas|bcaba|rbt|rbts|registered behavior technician|behavior analyst|board certified behavior analyst|behavior technician|behaviour technician|behavioral technician|behaviour analyst|behavior interventionist|aba therapist|aba|autism|
         licensed clinical social worker|lcsw|lmsw|lcswa|social workers|clinical social worker|optician|opticians|ophthalmic technician|ophthalmic assistant|optometric technician|optometrist|optometry|
         nuclear medicine technologist|ct technologist|mri technologist|mammography technologist|mammographer|x ray tech|xray tech|x ray technologist|rad tech|radiologic technologist|radiation therapist|ultrasound tech|ultrasound technologist|echo tech|cath lab tech|ekg technician|
@@ -860,13 +860,13 @@ hse qa manager|hse manager|industrial hygiene manager|industrial hygiene""",
     "healthcare/physician/psych": """licensed professional counselor|lpc|lmft|lmhc|lcmhc|lcmhca|marriage and family therapist|residential counselor|behavioral health|behavioural health|mental health therapist|mental health counselor|psychotherapist|outpatient therapist|
         clinical therapist|family therapist|school psychologist|neuropsychologist|substance abuse counselor|addiction counselor|cadc|psychiatric technician|psychological associate|therapist|therapists|primary therapist|dbt therapist|act therapist|telepsychiatrist|treatment specialist|residential treatment|psychologue|psycholog|psychologe|psychologin|psicologo|psicologa|spravato""",
     "healthcare/pharma/medical_affairs": """thought leader liaison|field medical|medical affairs director""",
-    "healthcare/health_admin": """unit clerk|unit secretary|patient care coordinator|patient care representative|medical biller|medical front desk|medical office|medical office manager|medical office receptionist|medical scheduler|patient scheduler|scheduling specialist|
+    "healthcare/health_admin": """medical superintendent|nursing superintendent|hospital superintendent|unit clerk|unit secretary|patient care coordinator|patient care representative|medical biller|medical front desk|medical office|medical office manager|medical office receptionist|medical scheduler|patient scheduler|scheduling specialist|
         surgery scheduler|authorization specialist|insurance verification|ehr|emr|referral coordinator|intake coordinator|intake specialist|clinic manager|clinic coordinator|clinic administrator|nursing home administrator|
         assisted living director|executive director senior living|assisted living administrator|care center administrator|program nurse administrator|front office medical|patient navigator|patient advocate|certified coder|outpatient coding|inpatient coding|coding appeals|rcm|treatment coordinator|treatment co ordinator|administrative care coordinator|home health liaison|health services manager|patient billing|patient billing specialist""",
     "healthcare/veterinary": """dog walker|dog walkers|dog groomer|pet groomer|groomer|pet sitter|pet sitters|pet care|dog trainer|dog bather|bather|kennel|kennel technician|kennel assistant|doggy daycare|dog daycare|animal caretaker|animal care|animal shelter|
         veterinary receptionist|veterinary|veterinarians|dvm|zookeeper|zoo keeper|horse trainer|groom|cat sitter|tiermedizinische fachangestellte|tierarzt|veterinaire|veterinario|pet|dog handler|groomers|grooming manager|pet stylist|vet|vets|farm vet|equine""",
     "healthcare/emergency": """emts|paramedics|ambulance driver|rettungssanitater|notfallsanitater|ambulancier|emergency room technician|er technician|er tech""",
-    "hospitality/fnb": """servers|servers and bartenders|restaurant server|server assistant|food server|cocktail server|banquet server|dining server|dining room server|dining room|dining room attendant|dining services|food runner|food runners|runner|runners|host hostess|hostess|hosts|restaurant host|
+    "hospitality/fnb": """bus person|busperson|greeter|servers|servers and bartenders|restaurant server|server assistant|food server|cocktail server|banquet server|dining server|dining room server|dining room|dining room attendant|dining services|food runner|food runners|runner|runners|host hostess|hostess|hosts|restaurant host|
         bussers|busser|busboy|barback|bar back|bar manager|bar lead|baristas|bartenders|mixologist|sommelier|brewer|brewmaster|cellarman|cooks|line cooks|prep cooks|pizza maker|pizza cook|pizzaiolo|sushi chef|grill|deli clerk|deli|meat cutter|butcher|cake decorator|pastry cook|bakers|bakery|
         dishwashers|dish washer|dishwasher|front of house|back of house|foh|boh|expeditor|expo|restaurant team member|restaurant shift leader|restaurant shift manager|restaurant general manager|restaurant assistant manager|restaurant supervisor|restaurant crew|kitchen|kitchen staff|kitchen crew|
         breakfast attendant|breakfast cook|cafe|coffee shop|coffee|catering assistant|caterer|concession|concessions|concession stand|food service|foodservice|cafeteria|school cafeteria|food prep|food preparation|sandwich artist|sandwich maker|crew member|crew leader restaurant|cheesemonger|

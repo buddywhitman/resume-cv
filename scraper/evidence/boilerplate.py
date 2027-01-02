@@ -58,3 +58,44 @@ def strip(text: str, hashes: set[str]) -> str:
             out.append(piece + m.group(0))
         pos = m.end()
     return "".join(out).strip()
+
+
+# A skill is the employer's and not the job's when the sentence naming it is on at least this share of the board's job
+# titles, across this many fields of work. "BLS required" on a board of nurses repeats too, in one field: it stays.
+SKILL_SHARE = 0.40
+SKILL_FIELDS = 3
+
+
+def employer_sentences(postings) -> list[str]:
+    """The sentences an employer puts in its postings whatever the job. `postings`: (title, category_path, text)."""
+    by_title = {}
+    for title, path, text in postings:
+        if (text or "").strip():
+            by_title.setdefault(_NORM_RE.sub(" ", (title or "").lower()).strip(), ((path or "").split("/")[0], text))
+    if len(by_title) < MIN_POSTINGS:
+        return []
+    count, fields, said = Counter(), {}, {}
+    for root, text in by_title.values():
+        for h, s in {sentence_hash(s): s for s in sentences(text)}.items():
+            count[h] += 1
+            said[h] = s
+            if root:
+                fields.setdefault(h, set()).add(root)
+    floor = max(3, SKILL_SHARE * len(by_title))
+    return [said[h] for h, n in count.items() if n >= floor and len(fields.get(h, ())) >= SKILL_FIELDS]
+
+
+def own_skills(postings, skills) -> list[list[str]]:
+    """Each posting's `skills` without those only the employer's own sentences name ("where everyone can excel", "trade
+    crypto, equities, derivatives" in every opening of one exchange). Same order as `postings`."""
+    from hierarchical_tagger import extract_skills, names_skill
+    theirs = employer_sentences(postings)
+    blurb = set(extract_skills("\n".join(theirs).lower())) if theirs else set()
+    if not blurb:
+        return [list(s or []) for s in skills]
+    hashes, out = {sentence_hash(s) for s in theirs}, []
+    for (title, _path, text), have in zip(postings, skills):
+        doubt = blurb.intersection(have or ()) if (text or "").strip() else ()
+        own = f"{title or ''}\n{strip(text, hashes)}".lower() if doubt else ""
+        out.append([s for s in have or [] if s not in doubt or names_skill(s, own)])
+    return out

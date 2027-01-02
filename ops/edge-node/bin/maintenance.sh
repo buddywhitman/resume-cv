@@ -187,10 +187,13 @@ case "$PROFILE" in
     run retag_domains       20 retag_jobs.py --domains --apply
     run retag_clearance     40 retag_jobs.py --clearance --apply
     run retag_shortage      15 retag_jobs.py --shortage --apply
+    run retag_levels        20 retag_jobs.py --levels --apply
+    run retag_degrees       20 retag_jobs.py --degrees --apply
     run retag_years         30 retag_jobs.py --years --apply
     run retag_shifts        30 retag_jobs.py --shifts --apply
     run retag_places        20 retag_jobs.py --locations --misread-only --apply
-    run false_skills        20 retag_jobs.py --false-skills --apply
+    run false_skills        30 retag_jobs.py --false-skills --apply
+    run employer_skills     30 retag_jobs.py --employer-skills --apply
     # Vacancy figures from statistical offices, shown beside ours. The offices publish monthly or quarterly.
     run official_stats      10 official_stats.py --apply
     ;;

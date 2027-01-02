@@ -56,7 +56,7 @@ EXP_LEVELS = {
         # and interns, French/Spanish/Portuguese/Italian/Polish interns.
         r"|\b(werkstudent(in)?|praktikant(in)?|praktikum|stagiaire|pasante|becari[oa]|estagi[aá]ri[oa]|"
         r"est[aá]gio|stagista|tirocinante|tirocinio|sta[zż]ysta|praktykant(ka)?)\b"
-        r"|\bindustrial\s+placement\b|\bplacement\s+(student|year)\b"
+        r"|\b(?:nurs(?:e|ing)|student|pharmacy|medical)\s+externs?\b|\bexternships?\b|\bindustrial\s+placement\b|\bplacement\s+(student|year)\b"
         # German/French/Spanish/Japanese apprenticeships and dual-study places.
         r"|\b(ausbildung|azubi|auszubildende[rn]?|duales?\s+studium|dual\s+student|alternance|"
         r"alternante?|apprenti(e)?s?|contrat\s+d.apprentissage|contrat\s+de\s+professionnalisation|"
@@ -105,11 +105,20 @@ _ENTRY_FAMILY_RE = re.compile(
     r"sales\s+associate|helper|aide|attendant|picker|packer|sorter|stocker|barista|"
     r"busser|dishwasher|caregiver|care\s+worker|courier|delivery\s+(driver|associate)|"
     r"call\s+center|customer\s+service\s+representative|postbote|zusteller|aushilfe|minijob|"
-    r"sortierer|vendedor(a)?|cajer[oa]|repartidor(a)?)\b", re.I)
+    r"sortierer|vendedor(a)?|cajer[oa]|repartidor(a)?|"
+    r"warehouse\s+(worker|person|operative|operator|labou?rer|team\s+member|material\s+handler)|material\s+handler|store\s?person|cycle\s+counter|"
+    r"(food|cocktail|banquet|restaurant|wine|beverage)\s+server|greeter|hostess|(restaurant|f&b|food\s+and\s+beverage)\s+host|bus\s+person|"
+    r"(food|butler|bar)\s+runner|(line|prep|kitchen|hospital|pantry|fry|grill)\s+cook|kitchen\s+(porter|steward|hand)|room\s+attendant|housekeeper|"
+    r"cleaner|janitor|custodian|environmental\s+services\s+(technician|tech|worker)|(general|farm)\s+labou?rer)\b"
+    # "Server" and "Cook" alone: "SQL Server Administrator" is neither.
+    r"|^\s*(servers?|cook|host)\s*(?=$|[-–|/,(:])", re.I)
 # "Assistant" titles that are senior posts in their own right.
 _NOT_ENTRY_FAMILY_RE = re.compile(
-    r"\b(executive\s+assistant|assistant\s+(professor|principal|vice|general|director|chief|"
+    r"\b(executive\s+(?:assistant|housekeeper)|(?:head|lead|senior)\s+(?:housekeeper|custodian|cook|server|greeter)|assistant\s+(professor|principal|vice|general|director|chief|"
     r"superintendent|controller|treasurer|editor|conductor|attorney|counsel|dean|curator))\b", re.I)
+
+# The posting's own word for it: "What you'll need: entry level experience", "This is an entry-level role".
+_ENTRY_STATED_RE = re.compile(r"\bentry[\s-]level\s+experience\b|\bthis\s+is\s+an?\s+entry[\s-]level\b", re.I)
 
 # Roles *about* campus/graduate hiring are not themselves campus/graduate roles. Without
 # this guard "Campus Recruiter" and "Early Career Talent Development Programs Specialist"
@@ -399,6 +408,9 @@ _SKILL_EXTRAS = {
                                   r"|support|department|provision|tutors?|lead|coordinator|experience|needs|children)\b"
                                   r"|\bsend\s+(?:teach\w+|schools?|pupils|provision|department|coordinator|tutors?)\b",
                                   ("special", "sen", "send")),
+    # The Scaled Agile Framework, not "a safe environment".
+    "safe": (r"\bscaled\s+agile\b|\bsafe\s+(?:agil\w+|scrum|framework|methodolog\w+|certifi\w+|practitioner|practice\s+consultant|po\s*/?\s*pm|rte|[456]\.\d)\b"
+             r"|\b(?:agile|scrum|kanban|waterfall)\b[^.\n]{0,40}[,/(]\s*safe\b(?=\s*(?:[,/).;]|or\b|$))|\bsafe\s*[,/]\s*(?:agile|scrum|kanban|less)\b", ("safe", "scaled")),
     # The test library, not the Polish for "is".
     "jest": (r"\bjest\b[\s\S]{0,60}\b(?:javascript|typescript|react|redux|angular|vue|svelte|node|cypress|mocha|jasmine|enzyme|vitest|playwright|selenium|storybook|webpack|testing\s+library|unit[\s-]+test\w*|rtl)\b"
              r"|\b(?:javascript|typescript|react|redux|angular|vue|svelte|node|cypress|mocha|jasmine|enzyme|vitest|playwright|selenium|storybook|webpack|testing\s+library|unit[\s-]+test\w*|rtl)\b[\s\S]{0,60}\bjest\b", ("jest",)),
@@ -453,7 +465,10 @@ _SKILL_EXTRAS = {
                               ("preventive", "preventative", "machine", "equipment")),
     "lesson planning": (r"\blesson\s+plan\w*\b", ("lesson",)),
     "curriculum design": (r"\bcurriculum\s+(?:design|development)\b", ("curriculum",)),
-    "advanced excel": (r"\badvanced\s+excel\b|\b(?:ms|microsoft)\s+excel\b|\bexcel\b(?!\s+(?:in|at|as)\b)"
+    "advanced excel": (r"\badvanced\s+excel\b|\b(?:ms|microsoft)\s+excel\b|\bexcel\s+(?:spreadsheets?|sheets?|files?|macros?|skills|formulas?)\b"
+                       # Not the verb: "where everyone can excel" was in every Databricks opening.
+                       r"|(?<!\bto )(?<!\bcan )(?<!\bwill )(?<!\bwho )(?<!\byou )(?<!\bwe )(?<!'ll )(?<!’ll )(?<!\bthey )(?<!\bmust )(?<!\bshould )"
+                       r"(?<!\bcould )(?<!\bmay )(?<!\beveryone )(?<!\bpeople )(?<!\bthem )(?<!\bteams )(?<!\bteam )\bexcel\b(?!\s+(?:in|at|as|within|under|by)\b)"
                        r"|\bvlookup\b|\bpivot\s+tables?\b", ("advanced", "ms", "microsoft", "excel", "vlookup", "pivot")),
     "ms office": (r"\b(?:ms|microsoft)\s+office\b|\bmicrosoft\s+365\b", ("ms", "microsoft")),
     "financial modelling": (r"\bfinancial\s+model(?:l)?ing\b", ("financial",)),
@@ -527,6 +542,12 @@ def extract_skills(text_lower: str) -> list:
     found += [k for k, (pat, hints) in SKILL_PATTERNS.items()
               if any(words.issuperset(h) for h in hints) and pat.search(text_lower)]
     return found
+
+
+def names_skill(skill: str, text_lower: str) -> bool:
+    """Whether the text names this one skill (extract_skills for a single skill)."""
+    pat = TECH_KEYWORDS.get(skill) or (SKILL_PATTERNS.get(skill) or (None,))[0]
+    return bool(pat and pat.search(text_lower))
 
 
 # Sponsorship is stated in the job *description*, essentially never in the title - so
@@ -1297,16 +1318,20 @@ def _domain_text(description: str) -> str:
 # "master of your craft" and preferences.)
 # "Bachelor's degree in Accounting (CPA preferred)" asks for the degree; "degree (preferred)" does not.
 _EDU_SOFT_AFTER = re.compile(
-    r"^[^.,;(\n]{0,34}?(?:\(\s*)?\b(?:preferred(?!\s*(?:requirements?|qualifications?|skills?|experience|criteria|education|attributes)\b)|preferably|desirable|desired|an?\s+(?:plus|asset|advantage|bonus)|"
+    r"^[^.,;(\n]{0,34}?(?:\(\s*)?\b(?:preferred(?!\s*(?:requirements?|qualifications?|skills?|experience|criteria|education|attributes)\b)|preferably|desirable|desired|optional|an?\s+(?:plus|asset|advantage|bonus)|"
     r"nice[\s-]to[\s-]have|would\s+be\s+(?:an?\s+)?(?:advantage|asset|plus|beneficial))\b", re.I)
+# "a PhD, is desirable"; "You don't need a PhD".
+_EDU_SOFT_IS = re.compile(r"^\s*,?\s*(?:is|are|would\s+be)\s+(?:\w+\s+)?(?:desirable|desired|preferred|optional|advantageous|beneficial)\b", re.I)
+_EDU_DENIED_BEFORE = re.compile(r"\b(?:don['’]?t|do\s+not|no|not|without)\s+(?:(?:need|require|have|necessarily|formal|to)\s+){1,3}(?:an?\s+)?$", re.I)
 _EDU_SOFT_BEFORE = re.compile(
-    r"\b(?:preferably|ideally|desirable|desired|nice[\s-]to[\s-]have|bonus)\b[^.;\n]{0,40}$", re.I)
+    r"\b(?:preferably|ideally|desirable|desired|optional(?:ly)?|nice[\s-]to[\s-]have|bonus)\b[^.;\n]{0,40}$", re.I)
 
 
 def _edu_stated(pattern, text: str) -> bool:
     """True when `pattern` matches somewhere as a stated requirement (not a preference)."""
     for m in pattern.finditer(text):
-        if _EDU_SOFT_AFTER.match(text[m.end():m.end() + 70]):
+        after, before = text[m.end():m.end() + 70], text[max(0, m.start() - 40):m.start()]
+        if _EDU_SOFT_AFTER.match(after) or _EDU_SOFT_IS.match(after) or _EDU_DENIED_BEFORE.search(before):
             continue
         if _EDU_SOFT_BEFORE.search(text[max(0, m.start() - 60):m.start()]):
             continue
@@ -1489,6 +1514,8 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         yoe_says = ("new_grad" if yoe_min == 0 else
                     "junior" if yoe_min <= 2 else
                     "mid" if yoe_min <= 5 else "senior")
+    elif "entry" in text_all and _ENTRY_STATED_RE.search(text_all):
+        yoe_says, yoe_min = "junior", 0
 
     # An explicit level in the *title* is stronger evidence than a years-of-experience
     # phrase, which is usually lifted from a description and often describes a nice-to-have
@@ -1661,10 +1688,14 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                               r"architecture|research|studies|accountancy|finance|information|health|nursing|"
                               r"data|library|music|urban|commerce|economics|mathematics|statistics|"
                               r"international|professional)\b"
-                              r"|\bmasters?\s+in\s+(?!charge\b|the\b|your\b|a\b|an\b|chief\b)\w+"
-                              r"|\bm\.?sc\b|\bmba\b|\bm\.?\s?tech\b|\bll\.?m\b|\bmca\b|\bm\.com\b|\bpgdm\b"
+                              r"|\bmasters?\s+in\s+(?!charge\b|the\b|your\b|a\b|an\b|chief\b|sales\b)\w+"
+                              # MSC is also a shipping line.
+                              r"|\bm\.sc\b|\bmsc\b(?=\s*(?:in\b|degree|or\b|/|from\b|level|required|preferred|students?\b|graduates?\b|[);.]))"
+                              r"|(?:/\s*|\bor\s+|\bbsc\s*,\s*|\band\s+)msc\b|\bmba\b|\bm\.?\s?tech\b|\bmca\b|\bm\.com\b|\bpgdm\b"
                               r"|\bm\.?\s?s\.?\s+(?:degree|in)\b|\bm\.?s\.?\s*(?:,|/|or)\s*ph\.?d\b|\bm\.?e\.?\s*/\s*m\.?\s?tech\b"
                               r"|\bpost[\s-]?graduate\s+(?:degree|diploma)\b"
+                              # The law degree. A bare "LLM" is a language model: it made a master's out of every AI role.
+                              r"|\bll\.\s?m\b|\bllm\s+(?:degree|in\s+(?:\w+\s+){0,3}law)\b|\b(?:ll\.?b|j\.?d)\.?\s*(?:,|/|&|or|and)\s*(?:an?\s+)?llm\b|\bllm\s*/\s*(?:ll\.?b|j\.?d)\b"
                               # es/pt/fr/de/it and CJK equivalents
                               r"|\bmaestr[íi]a\b|\bmestrado\b|\bma[îi]trise\b"
                               r"|\bmagister\b|\blaurea\s+magistrale\b|\bdiplom\b|\bbac\s*\+\s*5\b"
@@ -1672,7 +1703,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         "bachelors": re.compile(r"\bbachelor'?s?\b|\bb\.?sc\b|\bb\.?\s?tech\b|\bll\.?b\b"
                                 r"|\bundergraduate\s+degree\b|\bb\.?e\.?\s+degree\b|\bbaccalaureate\s+degree\b"
                                 r"|\bb\.?\s?[sa]\.?\s+(?:degree|in)\b"
-                                r"|\bb\.?[sa]\.?\s*(?:,|/|or)\s*(?:b\.?[sa]|m\.?[sa]|ph\.?d)\b"
+                                r"|\bb\.?[sa]\.?\s*(?:,|/|or)\s*(?:b\.?[sa]|m\.?[sa]|ph\.?d|masters?)\b"
                                 r"|\bb\.?e\.?\s*/\s*b\.?\s?tech\b|\bb\.com\b|\bbcom\b|\bbba\b|\bbca\b|\bmbbs\b"
                                 r"|\b(?:4|four)[\s-]year\s+(?:college\s+|university\s+)?degree\b"
                                 r"|\b(?:college|university|undergraduate|academic)\s+degree\b"
