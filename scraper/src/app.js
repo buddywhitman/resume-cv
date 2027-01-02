@@ -15486,7 +15486,7 @@ function iaLoad(el, fetcher, render, tries){
       var ig = [];
       (Array.isArray(d) ? d : [d]).forEach(function(x){ if (x && x.ignored) Object.keys(x.ignored).forEach(function(k){ var t = k + ": " + [].concat(x.ignored[k]).join(", "); if (ig.indexOf(t) < 0) ig.push(t); }); });
       if (ig.length) el.insertAdjacentHTML("beforeend", "<p class='sub ia-small ia-ign'>Ignored, not in the vocabulary: " + esc(ig.join("; ")) + ".</p>");
-    } catch (e) { if (window.console) console.warn("render", e); iaErr(el, new Error("Could not draw this view."), again); }
+    } catch (e) { iaErr(el, new Error("Could not draw this view."), again); setTimeout(function(){ throw e; }, 0); }   // thrown again once the message is up, so error tracking and the browser tests get the stack
   }).catch(function(e){
     if (el._tok !== tok) return;
     if (e && e.status === 503 && tries < 8) { setTimeout(function(){ if (el._tok === tok) iaLoad(el, fetcher, render, tries + 1); }, 4000); el.innerHTML = "<div class='intel-note' role='status'>The index is warming up; retrying…</div>" + iaSkel(2); return; }
