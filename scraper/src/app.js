@@ -13951,12 +13951,23 @@ function iaWatchlist(){
   var wls = iaS("watchlists") || [];
   return wls.filter(function(w){ return w.id === IA.wl; })[0] || wls[0] || { id: "default", name: "My watchlist", entities: [] };
 }
+// One edit at a time, each made on the settings the last one saved. Three names added quickly were three
+// saves of the list as it stood before any of them, and only the last name was kept.
+function iaEditSettings(change){
+  return IA.editing = (IA.editing || Promise.resolve()).catch(function(){}).then(function(){
+    var s = JSON.parse(JSON.stringify(IA.settings));
+    return change(s) === false ? null : iaSaveSettings(s, true);
+  });
+}
 function iaAddToWatchlist(key){
-  var s = JSON.parse(JSON.stringify(IA.settings)), w = s.watchlists.filter(function(x){ return x.id === iaWatchlist().id; })[0];
-  if (!w) { w = { id: "default", name: "My watchlist", entities: [] }; s.watchlists.push(w); }
-  if (w.entities.indexOf(key) >= 0) { toast("Already in " + w.name); return; }
-  w.entities.push(key);
-  iaSaveSettings(s, true).then(function(){ toast("Added to " + w.name); if (IA.tab === "watchlist") iaRenderWatchlist(); });
+  var name;
+  iaEditSettings(function(s){
+    var w = s.watchlists.filter(function(x){ return x.id === iaWatchlist().id; })[0];
+    if (!w) { w = { id: "default", name: "My watchlist", entities: [] }; s.watchlists.push(w); }
+    name = w.name;
+    if (w.entities.indexOf(key) >= 0) return false;
+    w.entities.push(key);
+  }).then(function(saved){ toast((saved ? "Added to " : "Already in ") + name); if (saved && IA.tab === "watchlist") iaRenderWatchlist(); }).catch(function(){});
 }
 
 // Saved views: a name, a tab and that tab's parameters. Applied by re-opening the tab
@@ -14275,9 +14286,11 @@ function iaRenderWatchlist(){
     body.querySelectorAll(".ia-rm").forEach(function(b){
       b.onclick = function(ev){
         ev.stopPropagation();
-        var s = JSON.parse(JSON.stringify(IA.settings)), wl = s.watchlists.filter(function(x){ return x.id === w.id; })[0];
-        wl.entities = wl.entities.filter(function(k){ return k !== b.getAttribute("data-k"); });
-        iaSaveSettings(s, true).then(function(){ toast(tl("Removed")); iaRenderWatchlist(); });
+        iaEditSettings(function(s){
+          var wl = s.watchlists.filter(function(x){ return x.id === w.id; })[0];
+          if (!wl) return false;
+          wl.entities = wl.entities.filter(function(k){ return k !== b.getAttribute("data-k"); });
+        }).then(function(){ toast(tl("Removed")); iaRenderWatchlist(); }).catch(function(){});
       };
     });
   });
