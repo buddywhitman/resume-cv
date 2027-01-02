@@ -28,12 +28,12 @@ DAY = 86400
 
 def _row(i, title, cat, loc, scope, rt="mid", emp="full_time", arr="", org="", yoe=0,
          inferred=(), visa=None, vlik=None, scopes=None, skills=(), posted_days=3, unpaid=False,
-         company=None, agg=False, url=None, edu="unspecified", hglob=None, rloc=None, pay=False, cleared=False):
+         company=None, agg=False, url=None, edu="unspecified", hglob=None, rloc=None, pay=False, cleared=False, shifts=None):
     posted = datetime.datetime.fromtimestamp(NOW - posted_days * DAY, datetime.timezone.utc).isoformat()
     return (i, company or f"Co{i}", title.lower(), loc.lower(), (url or f"https://boards.greenhouse.io/c{i}/{i}").lower(),
             agg, int(NOW - DAY), int(NOW - posted_days * DAY), posted, rt, emp, edu, yoe, list(inferred),
             scope, scopes if scopes is not None else ([scope] if scope else None), arr, visa, vlik, rloc,
-            hglob, cat, org, unpaid, list(skills), "tech", pay, fi.CLEARED if cleared else 0)
+            hglob, cat, org, unpaid, list(skills), "tech", pay, fi.CLEARED if cleared else 0, shifts)
 
 
 class _Cur:
@@ -227,6 +227,23 @@ class ChipsNarrowTheirOwnSection(EngineCase):
         _, _, exact, why = self.run_feed(prof, work_modes=["remote"])
         self.assertIn(6, exact)
         self.assertIn(7, exact, "a remote role open everywhere is a place match too")
+
+    def test_shift_chip_keeps_roles_that_state_one_of_the_shifts(self):
+        rows = [_row(900 + i, "Staff Nurse", "healthcare/nursing", "Pune, India", "india", shifts=s)
+                for i, s in enumerate((["night"], ["day", "evening"], ["weekend"], [], None))]
+        ix = fi.FeedIndex.load(_Conn(rows), _parse)
+        eng = fi.Engine({}, lambda: _Companies(), min_rows=1)
+        prof = {"categories": ["healthcare/nursing"], "work_auth": {"in": ["citizen"]}}
+
+        def exact(**req):
+            r = eng.run(ix, prof, req)
+            return sorted(int(ix.id[i]) for i, e in zip(r.order, r.exact) if e), r
+        self.assertEqual(exact()[0], [900, 901, 902, 903, 904])
+        self.assertEqual(exact(shifts=["night"])[0], [900])
+        ids, r = exact(shifts=["evening", "weekend"])
+        self.assertEqual(ids, [901, 902])
+        self.assertEqual(len(r.order), 5, "the others follow as similar roles, nothing is hidden")
+        self.assertEqual(r.facets["shifts"], {"day": 1, "evening": 1, "night": 1, "rotating": 0, "weekend": 1, "as_needed": 0})
 
     def test_section_sources_are_reported(self):
         r, _, _, _ = self.run_feed(STUDENT, role_types=["internship"])

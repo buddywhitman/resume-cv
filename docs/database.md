@@ -15,7 +15,7 @@
   needs a new column. Columns: `id`, `fingerprint`, `target_id`, `company`, `title`, `url`, `location`,
   `job_id`, `posted_at`, `scraped_at`, `reviewed`, `applied`, `notes`, `role_type`, `is_active`, `last_seen_at`,
   `industry_domain`, `yoe_min`, `grad_year`, `tech_stack`, `education_req`, `clearance_req`, `citizenship_req`, `employment_type`,
-  `certifications`. No `suitability_score` column (see above).
+  `certifications`, `shifts` (NULL: not read, `{}`: read and not stated). No `suitability_score` column (see above).
 - Also `users`, `user_preferences`, `active_sessions`, `subscriptions`, `referrals`, `admin_users`,
   `feedback_ideas`, `api_keys`, `api_usage`, `tracked_companies` (with `fields TEXT[]`), `organizations`, `org_memberships`.
 - Local dev: `postgresql://admin:admin@localhost/job_alerts`. Edge-node: Tailscale `100.109.10.43`

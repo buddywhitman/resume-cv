@@ -569,6 +569,7 @@ function blankFilters(routes, sort){
     places: [],             // region/country cards, shown when looking abroad
     kinds: [],              // internship / full time / part time / new grad
     mode: [],               // in office / remote / hybrid
+    shift: [],              // day / evening / night / rotating / weekend / as needed, as the posting states it
     org: [],                // startup / mnc
     pay: [],                // ["paid"] to drop roles the posting says are unpaid
     cats: [],               // limited to what the user picked at onboarding
@@ -5701,6 +5702,14 @@ function renderFilters(){
       '<div class="hint">Most postings never say; picking one keeps only roles that state it as exact matches.</div>');
   }
 
+  // Shift: only when roles in this feed state one, which office work seldom does.
+  state._offered.shift = SHIFT_OPTS.map(function(o){ return o[0]; }).filter(function(k){ return optionTotal("shifts", k) > 0; });
+  if (state._offered.shift.length || f.shift.length) {
+    html += group("shift", "Shift", f.shift.length,
+      chipsCounted("shift", SHIFT_OPTS, f.shift, "shifts", true, 1) +
+      '<div class="hint">Keeps roles whose posting says when the work is done. Most office roles do not say.</div>');
+  }
+
   var orgOpts = (TAX.org_types || [["startup", "Startup / early stage"], ["mnc", "Large company / MNC"]]);
   state._offered.org = orgOpts.map(function(o){ return o[0]; });
   html += gatedGroup("org", "Company", f.org.length,
@@ -6016,6 +6025,19 @@ function modeOpts(){
   return TAX.work_arrangements && TAX.work_arrangements.length === 2
     ? TAX.work_arrangements : [["remote", "Remote"], ["office", "In office or hybrid"]];
 }
+// shift_tags.SHIFTS, with the words people use for them.
+var SHIFT_OPTS = [["day", "Day"], ["evening", "Evening"], ["night", "Night"], ["rotating", "Rotating"],
+                  ["weekend", "Weekend"], ["as_needed", "As needed (PRN)"]];
+function shiftNames(j){
+  return SHIFT_OPTS.filter(function(o){ return (j.shifts || []).indexOf(o[0]) > -1; }).map(function(o){ return o[1]; });
+}
+// On a card only what could rule a role out: "Night shift", "Evening or night shift". Day work goes without saying.
+function shiftLine(j){
+  var s = (j.shifts || []), at = ["day", "evening", "night"].filter(function(k){ return s.indexOf(k) > -1; });
+  if (at.length > 2) return "Several shifts";
+  if (at.length && at.join() !== "day") return at.join(" or ").replace(/^./, function(c){ return c.toUpperCase(); }) + " shift";
+  return s.indexOf("rotating") > -1 ? "Rotating shifts" : s.indexOf("weekend") > -1 ? "Includes weekends" : "";
+}
 function normModes(list){
   var out = [];
   (list || []).forEach(function(m){
@@ -6193,7 +6215,7 @@ function kindLabel(k){
 // "Remote" rendered "Remote · Remote".
 function coLine(j){
   var seen = {};
-  return [j.co, j.city, j.mode].filter(Boolean).filter(function(p){
+  return [j.co, j.city, j.mode, shiftLine(j)].filter(Boolean).filter(function(p){
     var k = String(p).trim().toLowerCase();
     return seen[k] ? false : (seen[k] = true);
   }).map(esc).join(" · ");
@@ -7920,6 +7942,7 @@ function detailFacts(j){
   // full_time" on every full-time role. Normalised once, labelled from the taxonomy.
   if (j.employment && normEmp(j.employment) !== "full_time")
     rows.push(factRow("Employment type", vocabLabel(TAX.employment_types, normEmp(j.employment)), false));
+  if (shiftNames(j).length) rows.push(factRow("Shift", shiftNames(j).join(", "), false));
   if (j.clearance && j.clearance !== "none")
     rows.push(factRow("Clearance", j.clearance, false));
   if (j.citizenship === "citizen" || j.citizenship === "resident")
@@ -12471,6 +12494,7 @@ function filterQuery(){
   if (f.cities.length)   p.push("cities=" + encodeURIComponent(f.cities.join(",")));
   if (f.places.length)   p.push("location_scopes=" + encodeURIComponent(f.places.join(",")));
   if (f.mode.length)     p.push("work_modes=" + encodeURIComponent(f.mode.join(",")));
+  if (f.shift.length)    p.push("shifts=" + encodeURIComponent(f.shift.join(",")));
   if (f.org.length)      p.push("org_types=" + encodeURIComponent(f.org.join(",")));
   if (f.sourcesExcl.length) p.push("sources_excluded=" + encodeURIComponent(f.sourcesExcl.join(",")));
   if (f.fresh !== undefined && f.fresh < FRESHMAX) {
@@ -12531,7 +12555,7 @@ function kindRoleTypes(kinds){
 // Every one of these is applied in SQL ahead of the row LIMIT, so a change to any of
 // them needs a refetch - narrowing the already-fetched page client-side is ADR 010's
 // starvation bug. `routes` is here because eligibility is decided entirely server-side.
-var SERVER_FILTER_KEYS = ["cats", "cities", "places", "mode", "org", "kinds", "routes", "pay", "sourcesExcl", "fresh"];
+var SERVER_FILTER_KEYS = ["cats", "cities", "places", "mode", "shift", "org", "kinds", "routes", "pay", "sourcesExcl", "fresh"];
 var _filterTimer = null;
 // Says what the filter panel is doing, in the panel. Without this the refetch is silent
 // and a chip click looks like it did nothing until the numbers happen to change, which is
@@ -12592,7 +12616,7 @@ function feedCacheClear(){
 function isDefaultFeed(){
   var f = state.f;
   return !state.q && !state.lucky && !f.cats.length && !f.cities.length && !f.places.length &&
-    !f.kinds.length && !f.mode.length && !f.org.length && !f.routes.length && !f.sourcesExcl.length &&
+    !f.kinds.length && !f.mode.length && !f.shift.length && !f.org.length && !f.routes.length && !f.sourcesExcl.length &&
     f.fresh >= FRESHMAX && (f.sort || "match") === "match";
 }
 var _feedCtl = null, _feedUrlInFlight = "";

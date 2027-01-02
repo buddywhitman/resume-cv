@@ -56,6 +56,7 @@ _spec.loader.exec_module(_scraper)
 JobPosting = _scraper.JobPosting
 
 import description_store  # noqa: E402
+from shift_tags import ANY_WORD, classify_shifts  # noqa: E402
 from hierarchical_tagger import extract_title_yoe, tag_job_hierarchical  # noqa: E402
 from taxonomy import names_people_management, title_rank_numeral  # noqa: E402
 
@@ -1144,6 +1145,37 @@ def years_pass(conn, apply_changes):
     print("done")
 
 
+def shifts_pass(conn, apply_changes):
+    """Fill `shifts` on stored rows nobody has read for it, from the title and the text we keep. New and re-read rows get
+    it at ingest. Only ever fills an empty value, so it needs no undo file. A row that says nothing stays empty: writing
+    "nothing" on hundreds of thousands of wide rows would cost the disk far more than reading them again each week."""
+    todo, found, scanned = [], Counter(), 0
+    with conn.cursor(name="shifts_retag") as cur:
+        cur.itersize = 2000
+        cur.execute("SELECT j.id, j.title, d.description FROM jobs j LEFT JOIN job_descriptions d ON d.fingerprint = j.fingerprint"
+                    " WHERE j.is_active AND j.shifts IS NULL AND (j.title ~* %s OR d.description ~* %s)", (ANY_WORD, ANY_WORD))
+        for jid, title, text in cur:
+            scanned += 1
+            got = classify_shifts(title, description_store.plain_text(text) if text and description_store.is_markup(text) else text)
+            if got:
+                todo.append((got, jid))
+                found.update(got)
+    conn.commit()
+    print(f"scanned {scanned} active rows that may name a shift; {len(todo)} do")
+    for k, n in found.most_common():
+        print(f"    {k:14} {n}")
+    if not todo or not apply_changes:
+        print("(dry run - pass --apply to write)" if todo else "nothing to do")
+        return
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_values(
+                cur, "UPDATE jobs j SET shifts = string_to_array(v.s, ',') FROM (VALUES %s) v(s, id)"
+                     " WHERE j.id = v.id AND j.shifts IS NULL", [(",".join(g), jid) for g, jid in todo[i:i + 2000]])
+            conn.commit()
+    print("done")
+
+
 async def _fetch_texts(rows, concurrency=6):
     """{id: description} read from the employer's page, for rows with none stored."""
     import httpx
@@ -1279,6 +1311,8 @@ def main():
                     help="read clearance and citizenship requirements from stored texts; such a role cannot sponsor")
     ap.add_argument("--years", action="store_true",
                     help="re-read the years of rows asking for ten or more: an age or the employer's history is not experience")
+    ap.add_argument("--shifts", action="store_true",
+                    help="fill when the work is done (shift_tags) on rows not read for it yet")
     ap.add_argument("--shortage", action="store_true",
                     help="put the official shortage lists on the sponsorship estimate of stored rows")
     ap.add_argument("--restore-visa", metavar="UNDO_JSON", default="",
@@ -1294,6 +1328,9 @@ def main():
         return
     if args.years:
         years_pass(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.shifts:
+        shifts_pass(psycopg2.connect(args.dsn), args.apply)
         return
     if args.shortage:
         shortage_pass(psycopg2.connect(args.dsn), args.apply)

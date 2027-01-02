@@ -61,6 +61,7 @@ except Exception:  # rapidfuzz missing, scorer import broken - never fail a scra
     def watch_custom_skills(_conn): return []
 import taxonomy
 import inference
+import shift_tags
 from evidence import VERSION as EVIDENCE_VERSION, reconcile as evidence_reconcile
 from evidence import variants as evidence_variants
 from evidence import boilerplate as evidence_boilerplate
@@ -1782,6 +1783,7 @@ class JobPosting:
     education_req: str = "high_school"
     clearance_req: str = "none"
     citizenship_req: str = "none"      # citizen | resident | none
+    shifts: Optional[list] = None      # shift_tags.SHIFTS; None when there was no text to read
     employment_type: str = "full-time"
     certifications: list[str] = field(default_factory=list)
     location_scope: str = "unspecified"
@@ -1946,6 +1948,7 @@ class JobPosting:
                 setattr(self, fld, tags[fld])
         if tags.get("certifications"):
             self.certifications = tags["certifications"]
+        self.shifts = shift_tags.classify_shifts(self.title, self.description) or ([] if (self.description or "").strip() else None)
         # Persisted so /api/jobs can filter location in SQL instead of in Python after the
         # row LIMIT - see db_schema.py. Derived from the same classifier the dashboard used
         # to call at read time, so the value is identical, just computed once.
@@ -2377,7 +2380,7 @@ class DB:
             with self.conn.cursor() as cur:
                 query = """
                     INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, citizenship_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, hires_globally, requires_local_residence, is_aggregator, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, location_scopes)
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, citizenship_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, hires_globally, requires_local_residence, is_aggregator, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, location_scopes, shifts)
                     VALUES %s
                     ON CONFLICT (fingerprint) DO UPDATE SET
                         last_seen_at = NOW(), is_active = TRUE, closed_at = NULL, closed_reason = NULL,
@@ -2390,6 +2393,8 @@ class DB:
                         -- text beside real countries because location was never updated).
                         location = {LOCATION}, location_scope = {SCOPE}, location_scopes = {SCOPES},
                         work_arrangement = EXCLUDED.work_arrangement,
+                        -- A list-only read has no text and must not clear what a full read found.
+                        shifts = COALESCE(EXCLUDED.shifts, jobs.shifts),
                         visa_supported = EXCLUDED.visa_supported,
                         hires_globally = EXCLUDED.hires_globally,
                         requires_local_residence = EXCLUDED.requires_local_residence,
@@ -2430,11 +2435,11 @@ class DB:
                     WHERE NOT jobs.is_active OR jobs.last_seen_at IS NULL OR jobs.last_seen_at < NOW() - INTERVAL '10 hours'
                        OR ({LOCATION}, {SCOPE}, {SCOPES}, EXCLUDED.work_arrangement, EXCLUDED.visa_supported, EXCLUDED.hires_globally, EXCLUDED.requires_local_residence, EXCLUDED.is_aggregator, EXCLUDED.relocation_supported,
                            EXCLUDED.category_path, EXCLUDED.seniority_label, EXCLUDED.leadership, EXCLUDED.org_type, EXCLUDED.is_campus, EXCLUDED.grad_years, EXCLUDED.visa_likelihood,
-                           EXCLUDED.visa_basis, {SIGNALS}, EXCLUDED.posted_at, EXCLUDED.salary_min, EXCLUDED.salary_max, EXCLUDED.salary_currency, EXCLUDED.salary_period, EXCLUDED.pay_kind)
+                           EXCLUDED.visa_basis, {SIGNALS}, EXCLUDED.posted_at, EXCLUDED.salary_min, EXCLUDED.salary_max, EXCLUDED.salary_currency, EXCLUDED.salary_period, EXCLUDED.pay_kind, COALESCE(EXCLUDED.shifts, jobs.shifts, '{}'))
                           IS DISTINCT FROM
                           (jobs.location, jobs.location_scope, jobs.location_scopes, jobs.work_arrangement, jobs.visa_supported, jobs.hires_globally, jobs.requires_local_residence, jobs.is_aggregator, jobs.relocation_supported,
                            jobs.category_path, jobs.seniority_label, jobs.leadership, jobs.org_type, jobs.is_campus, jobs.grad_years, jobs.visa_likelihood,
-                           jobs.visa_basis, jobs.inferred_signals, jobs.posted_at, jobs.salary_min, jobs.salary_max, jobs.salary_currency, jobs.salary_period, jobs.pay_kind)
+                           jobs.visa_basis, jobs.inferred_signals, jobs.posted_at, jobs.salary_min, jobs.salary_max, jobs.salary_currency, jobs.salary_period, jobs.pay_kind, COALESCE(jobs.shifts, '{}'))
                 """
                 for name, sql in PLACE_SQL.items():
                     query = query.replace("{" + name + "}", sql)
@@ -2495,6 +2500,7 @@ class DB:
                         j.salary_currency or None, j.salary_period or None,
                         j.pay_kind or None,
                         list(j.location_scopes or []),
+                        j.shifts,
                     ) for j in jobs
                 ]
                 

@@ -69,6 +69,7 @@ INTEGRATION_MODULES = [
     "test_schema_locks",
     "test_board_seen",
     "test_one_role_one_row",
+    "test_shift_db",
     "test_migrate",
     "test_index_built_once",
     "test_retention_closed_roles",

@@ -84,6 +84,7 @@ EMPLOYMENT_TYPES = ["internship", "apprenticeship", "trainee", "new_grad_program
 ROLE_TYPES = ["internship", "new_grad", "junior", "mid", "senior", "lead_exec",
               "founding_engineer"]
 WORK_MODES = ["remote", "hybrid", "on_site", "unspecified"]
+SHIFTS = ["day", "evening", "night", "rotating", "weekend", "as_needed"]
 VISA = ["stated", "likely", "refused"]
 
 _FILTERS = {
@@ -99,6 +100,8 @@ _FILTERS = {
                       "'uk' (not 'gb'). There is no 'eu' bucket.",
     "city": "City name. Matched as a substring with synonyms, so 'bangalore' also finds 'Bengaluru'.",
     "work_mode": "Work arrangement.",
+    "shift": "When the work is done, as the posting states it. as_needed is PRN, per diem or casual work. "
+             "Most office roles state none.",
     "skills": "A skill the posting names, in any field: python, kubernetes, autocad, financial modeling. "
               "Comma-separated for several; a role naming any of them matches.",
     "visa": "stated (the posting says it sponsors), likely (stated or inferred), or refused.",
@@ -111,7 +114,7 @@ _FILTERS = {
     "posted_before": "ISO date. Only roles posted before this date (the employer's date, else first seen).",
 }
 _ENUMS = {"domain": DOMAINS, "employment_type": EMPLOYMENT_TYPES, "role_type": ROLE_TYPES,
-          "work_mode": WORK_MODES, "visa": VISA}
+          "work_mode": WORK_MODES, "shift": SHIFTS, "visa": VISA}
 
 _FILTER_SCHEMA = {k: dict({"type": "string", "description": v},
                           **({"enum": _ENUMS[k]} if k in _ENUMS else {}))

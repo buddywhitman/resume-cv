@@ -145,6 +145,7 @@ $Files = @(
     "description_store.py",
     "research_ledger.py",
     "liveness.py",
+    "shift_tags.py",
     "evidence/__init__.py",
     "evidence/atoms.py",
     "evidence/boilerplate.py",

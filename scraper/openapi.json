@@ -80,6 +80,12 @@
             "schema": { "type": "string" }
           },
           {
+            "name": "shift",
+            "in": "query",
+            "description": "When the work is done, as the posting states it: day, evening, night, rotating, weekend, as_needed (PRN, per diem, casual). Comma-separated; a role stating any of them matches.",
+            "schema": { "type": "string" }
+          },
+          {
             "name": "city",
             "in": "query",
             "description": "Substring match against free-text location (e.g. bangalore, london, new york).",
@@ -889,6 +895,7 @@
           "education_req": { "type": "string", "description": "Degree requirement" },
           "clearance_req": { "type": "string", "description": "Security clearance requirement" },
           "citizenship_req": { "type": ["string", "null"], "enum": ["none", "citizen", "resident", null], "description": "Who the posting says may hold the job: citizen (nationals only), resident (citizens and permanent residents, a U.S. person) or none" },
+          "shifts": { "type": ["array", "null"], "items": { "type": "string", "enum": ["day", "evening", "night", "rotating", "weekend", "as_needed"] }, "description": "When the work is done, as the posting states it. Empty when it does not say, null when its text has not been read" },
           "work_arrangement": { "type": ["string", "null"], "description": "on_site, hybrid, or remote" },
           "location_scope": { "type": ["string", "null"], "description": "Market geography bucket" },
           "visa_supported": { "type": ["boolean", "null"], "description": "Explicit sponsorship statement" },
