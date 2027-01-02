@@ -2096,8 +2096,8 @@ class Engine:
         # Rank inside a group (higher first).
         rank = (field_pts + place_pts + level_pts + mode_pts + org_pts
                 + np.minimum(skill_hits, 3) * 8).astype(np.int32)
-        # The jobs they have had (work_history.py) lift roles in the same work, or at the same employer, among
-        # those in the field they asked for. At most 8 points: no more than one
+        # The jobs they have had (work_history.py) lift roles in the same work (half as much for work
+        # next to it, a little more at an employer they know) among those in the field they asked for. At most 8 points: no more than one
         # matched skill, and less than one step of field depth.
         history = p.get("work_history")
         if history:
@@ -2106,7 +2106,7 @@ class Engine:
                 lift = np.maximum(lift, np.where(ix.cat_table([path])[cat], pts, 0))
             past = work_history.employers(history)
             if past:
-                lift += np.where(ix.company_named(past)[ix.company[sub]], work_history.EMPLOYER_POINTS, 0)
+                lift += np.where((lift > 0) & ix.company_named(past)[ix.company[sub]], work_history.EMPLOYER_POINTS, 0)
             rank += np.where(field_ok, lift, 0).astype(np.int32)
         exp = p.get("exp") or []
         if isinstance(exp, list) and len(exp) > 1 and all(isinstance(x, (int, float)) for x in exp[:2]):
