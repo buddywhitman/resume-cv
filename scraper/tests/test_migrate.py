@@ -94,5 +94,56 @@ class Split(unittest.TestCase):
         self.assertFalse(self.one("SELECT relkind = 'p' FROM pg_class WHERE relname = 'company_daily'"))
 
 
+@unittest.skipUnless(DSN, "needs Postgres")
+class PhenomLinks(unittest.TestCase):
+    WRONG = "https://careers.cisco.com/global/en/job/"
+
+    def setUp(self):
+        import psycopg2
+        self.conn, self.schema = psycopg2.connect(DSN), "mig_" + uuid.uuid4().hex[:10]
+        with self.conn.cursor() as cur:
+            cur.execute(f"CREATE SCHEMA {self.schema}; SET search_path TO {self.schema}; "
+                        "CREATE TABLE jobs (id INT PRIMARY KEY, target_id TEXT, url TEXT, fingerprint TEXT UNIQUE);"
+                        "CREATE TABLE job_descriptions (fingerprint TEXT PRIMARY KEY, description TEXT)")
+            for i, (target, job) in enumerate([("quest-global", "P-1"), ("ucb", "94763"), ("cisco", "77"), ("quest-global", "P-2")]):
+                cur.execute("INSERT INTO jobs VALUES (%s, %s, %s, %s)", (i, target, self.WRONG + job, f"old{i}"))
+                cur.execute("INSERT INTO job_descriptions VALUES (%s, %s)", (f"old{i}", job))
+            right = "https://careers.quest-global.com/global/en/job/P-2"            # a scrape got here first
+            cur.execute("INSERT INTO jobs VALUES (9, 'quest-global', %s, %s)", (right, self.sha(right)))
+        self.conn.commit()
+
+    @staticmethod
+    def sha(u):
+        return __import__("hashlib").sha1(u.encode()).hexdigest()
+
+    def tearDown(self):
+        self.conn.rollback()
+        with self.conn.cursor() as cur:
+            cur.execute(f"DROP SCHEMA {self.schema} CASCADE")
+        self.conn.commit()
+        self.conn.close()
+
+    def test_places_lose_their_markup(self):
+        with self.conn.cursor() as cur:
+            cur.execute("ALTER TABLE jobs ADD COLUMN location TEXT; UPDATE jobs SET location = CASE id WHEN 0 THEN 'Western MA &amp; CT' "
+                        "WHEN 1 THEN 'Val d&#39;Oise' ELSE 'R&D Park; Pune' END")
+        self.conn.commit()
+        migrate.plain_places(self.conn)
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT location FROM jobs ORDER BY id LIMIT 3")
+            self.assertEqual([r[0] for r in cur.fetchall()], ["Western MA & CT", "Val d'Oise", "R&D Park; Pune"])
+
+    def test_each_role_gets_its_own_employers_page_and_keeps_its_row_and_text(self):
+        for _ in range(2):
+            migrate.phenom_links(self.conn)
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT j.id, j.url, j.fingerprint, d.description FROM jobs j LEFT JOIN job_descriptions d USING (fingerprint) ORDER BY 1")
+            got = {r[0]: r[1:] for r in cur.fetchall()}
+        quest, ucb = "https://careers.quest-global.com/global/en/job/P-1", "https://careers.ucb.com/global/en/job/94763"
+        self.assertEqual(got[0], (quest, self.sha(quest), "P-1"))
+        self.assertEqual(got[1], (ucb, self.sha(ucb), "94763"))
+        self.assertEqual(got[2], (self.WRONG + "77", "old2", "77"))                  # Cisco's own
+        self.assertEqual(got[3], (self.WRONG + "P-2", "old3", "P-2"))                # the right row exists; this one goes at the next scrape
+
 if __name__ == "__main__":
     unittest.main()

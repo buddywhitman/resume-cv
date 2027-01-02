@@ -190,5 +190,23 @@ class TheScheduleFitsTheMachine(unittest.TestCase):
         self.assertRegex(text, r'docker exec "\$RUN_C" timeout -k 30 "\$\{mins\}m" nice')
 
 
+class LinksLeadToTheEmployer(unittest.TestCase):
+    def test_a_phenom_board_without_apply_links_gets_its_own_site(self):
+        for careers, want in (("https://careers.quest-global.com/global/en/search-results", "https://careers.quest-global.com/global/en/job/P-1"),
+                              ("https://careers.conduent.com/us/en/search-results", "https://careers.conduent.com/us/en/job/P-1"),
+                              ("https://careers.titan.in/in/en/search-results", "https://careers.titan.in/in/en/job/P-1"),
+                              ("https://careers.ucb.com/search-results", "https://careers.ucb.com/global/en/job/P-1"),
+                              ("https://careers.merckgroup.com/global/en", "https://careers.merckgroup.com/global/en/job/P-1"), ("", "")):
+            self.assertEqual(S.phenom_job_url(careers, "P-1"), want)
+        self.assertEqual(S.phenom_job_url("https://careers.ucb.com/search-results", None), "")
+
+        def no_apply(request):
+            body = phenom(request, 3).json()
+            for j in body["refineSearch"]["data"]["jobs"]:
+                j.pop("applyUrl")
+            return httpx.Response(200, json=body)
+        jobs, _ = read("phenom", no_apply)
+        self.assertEqual({j.url for j in jobs}, {f"https://careers.acme.com/global/en/job/{i}" for i in range(3)})
+
 if __name__ == "__main__":
     unittest.main()

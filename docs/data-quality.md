@@ -284,3 +284,14 @@ its roles are read from its pages, which name the employer only in the link. `ro
 follows the title's words (`hr-internship-innovynex-solutions-private-limited-1903223`) and leaves the name alone when the
 link does not start with the title. It runs on every new role and, for stored ones, at the start of `dedupe_roles.py`. We
 do not change our User-Agent to get past the refusal; access is a question for Unstop.
+
+## Links that led to another employer (January 2027)
+
+Five Phenom boards (Quest Global, Merck KGaA, Conduent, UCB, Titan) send no `applyUrl`. The reader then built the link on
+`careers.cisco.com` whoever the employer was, so 3,740 open roles led to a dead Cisco page. `scraper.phenom_job_url` builds it on the
+employer's own site, and migration step 4 moved the stored rows, their fingerprint and their description. A reader shared by
+several employers must never name one employer's host: take it from the target.
+
+Recruiters are filed under recruiting whoever they recruit (`taxonomy._RECRUITER_RE`): "Travel Nurse Recruiter" was in nursing and
+"Recruiting Coordinator" in factory safety. "Recruitment drive", "recruitment day" and "recruitment incentive" are taken out of a
+title before it is read, because they say how or with what the employer hires.
