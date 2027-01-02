@@ -1306,9 +1306,9 @@ look.
 - **Odds proxy** (`oddsProxy`): from posting age and `opened`, the number of people on
   Employed who pressed Apply on the role in the last 14 days (`apply_tracking.OPENS`,
   recounted every ten minutes by the background flush loop, never on the request path;
-  `dev_admin` excluded). Early (3 days or less and 3 opens or fewer), Older or popular
-  (over 21 days or 15 or more opens), otherwise Some interest. Always labelled a proxy:
-  no ATS gives applicant counts.
+  `dev_admin` excluded). Early applicant (3 days or less and 3 opens or fewer), Older or popular
+  (over 21 days or 15 or more opens), otherwise Some interest. The chip shows only that; what it
+  rests on, and that applicant counts are not public, is in its tooltip and under More.
 
 ## Work evidence on the profile (`work_evidence.py`, 2026-12-24)
 
@@ -1330,6 +1330,14 @@ Merge dates are GitHub's. Commit dates are set by the author's machine, so the t
 
 One refresh makes at most 60 requests (`MAX_REQUESTS`). When GitHub fails, the last result stays with its date.
 Stored in `work_evidence`, shown only to the person, removed with the account.
+
+## Shifts they can work (#81, 2027-01-03)
+
+`user_preferences.shifts` holds some of day, evening, night, rotating (`shift_tags.CLOCK`; weekend and PRN are not asked). The question
+sits on the "What kind of role?" screen and is shown only for fields where work comes in shifts (`SHIFT_FIELDS` in `app.js`) or to someone who
+has answered it. Most postings say nothing about shifts, so the saved answer moves only roles that state other hours out of the exact
+matches (`shift_tags.clashes`; `feed_index.sections`, `feed_exact_sql`, and minus 15 in the scorer). The chip in the filter pane is stricter:
+it keeps only roles that state one of the shifts picked, and it wins over the saved answer. All four, or none, mean any.
 
 ## Work history (`work_history.py`, #49 and #77, 2027-01-02)
 

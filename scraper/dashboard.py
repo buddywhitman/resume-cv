@@ -2671,6 +2671,8 @@ def init_db_schema():
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS work_auth JSONB;
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS location_countries TEXT[];
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS employment_types TEXT[];
+                -- shift_tags.CLOCK: the shifts this person can work, asked where work comes in shifts (#81).
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS shifts TEXT[];
                 -- 'ic' | 'manager'. Only asked once there is enough experience for the
                 -- question to mean anything.
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS leadership_track TEXT;
@@ -3511,7 +3513,7 @@ def best_tier(tiers) -> str:
 def load_profile_preferences(cur, user_id: int) -> dict | None:
     """The stored profile for one user, in the shape the client and the feed read. None when the user
     has no preferences row yet. Used by the profile route and by the digest, so both rank the same profile."""
-    cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes, job_deadline, permission_end, work_history FROM user_preferences WHERE user_id = %s;", (user_id,))
+    cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes, job_deadline, permission_end, work_history, shifts FROM user_preferences WHERE user_id = %s;", (user_id,))
     p_row = cur.fetchone()
     if not p_row:
         return None
@@ -3520,7 +3522,7 @@ def load_profile_preferences(cur, user_id: int) -> dict | None:
      edu_level, edu_status, stage, field_of_study, grad_month,
      grad_year, categories, work_auth, location_countries,
      employment_types, leadership_track, eligibility_routes,
-     job_deadline, permission_end, history) = p_row
+     job_deadline, permission_end, history, can_shifts) = p_row
     preferences = {
         "status": status or "Student",
         "college": college or "",
@@ -3543,6 +3545,7 @@ def load_profile_preferences(cur, user_id: int) -> dict | None:
         "work_auth": work_auth or {},
         "location_countries": location_countries or [],
         "employment_types": employment_types or [],
+        "shifts": can_shifts or [],
         "leadership_track": leadership_track or "",
         "routes": eligibility_routes or [],
         "job_deadline": job_deadline or "",
@@ -4150,7 +4153,7 @@ V1_ME_ROUTES = {
 PROFILE_FIELDS = ("stage", "college", "branch", "cgpa", "exp", "skills", "fields", "cities",
                   "modes", "kinds", "pay", "education", "education_status", "field_of_study",
                   "grad_month", "grad_year", "categories", "work_auth", "location_countries",
-                  "employment_types", "leadership_track", "routes", "work_history", "completed")
+                  "employment_types", "shifts", "leadership_track", "routes", "work_history", "completed")
 
 
 def profile_options() -> dict:
@@ -4165,6 +4168,7 @@ def profile_options() -> dict:
                    "sponsored": "Roles that sponsor a visa",
                    "borderless": "Remote roles open across borders"},
         "employment_types": {v: label for v, label, _g in taxonomy.EMPLOYMENT_TYPES},
+        "shifts": {s: shift_tags.LABELS[s] for s in shift_tags.CLOCK},
         "categories": {p: taxonomy.CATEGORY_INDEX[p]["name"] for p in taxonomy.CATEGORY_ORDER if p.count("/") < 2},
         # {category: {id: name}}: 600 full paths would be most of the answer.
         "specialities": {p: kids for p in taxonomy.CATEGORY_ORDER if p.count("/") == 1
@@ -4226,7 +4230,7 @@ def merge_profile_patch(current: dict, onboarded: bool, patch: dict) -> dict:
         return v
 
     for f in ("skills", "fields", "cities", "modes", "kinds", "categories",
-              "location_countries", "employment_types", "routes"):
+              "location_countries", "employment_types", "shifts", "routes"):
         if f in patch:
             patch[f] = as_list(f)
     if "categories" in patch:
@@ -4237,6 +4241,8 @@ def merge_profile_patch(current: dict, onboarded: bool, patch: dict) -> dict:
     if "employment_types" in patch:
         bad("employment_types", patch["employment_types"],
             {v for v, _l, _g in taxonomy.EMPLOYMENT_TYPES})
+    if "shifts" in patch:
+        bad("shifts", patch["shifts"], shift_tags.CLOCK)
     if "routes" in patch:
         bad("routes", patch["routes"], ELIGIBILITY_ROUTES)
     if "modes" in patch:
@@ -5580,6 +5586,10 @@ def feed_exact_sql(prefs: dict, categories=None, cities=None, location_scopes=No
     if shifts:
         parts.append("COALESCE(shifts && %s::text[], FALSE)")
         ps.append(list(shifts))
+    elif shift_tags.wanted(prefs.get("shifts")):
+        # Saved shifts rule out only a role that states others: most postings say nothing (shift_tags.clashes).
+        parts.append("(NOT COALESCE(shifts && %s::text[], FALSE) OR shifts && %s::text[])")
+        ps.extend([list(shift_tags.CLOCK), shift_tags.wanted(prefs.get("shifts"))])
     if not parts:
         return "", []
     return "COALESCE(" + " AND ".join(parts) + ", FALSE)", ps
@@ -6164,6 +6174,7 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
         # that nothing acts on - the exact failure `kinds` had.
         "category_path": category_path or "",
         "leadership": leadership or "",
+        "shifts": list(shifts or []),
         "org_type": org_type or "unspecified",
         "grad_years": list(grad_years or []),
         "is_campus": bool(is_campus),
@@ -9946,7 +9957,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "modes": [], "kinds": [], "pay": [0, 1000],
                         "stage": "", "field_of_study": "", "grad_month": None,
                         "grad_year": None, "categories": [], "work_auth": {},
-                        "location_countries": [], "employment_types": [],
+                        "location_countries": [], "employment_types": [], "shifts": [],
                         "leadership_track": "", "education": "", "routes": [], "work_history": [],
                     }
                 }
@@ -12065,7 +12076,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, "
                         "education_level, stage, field_of_study, grad_month, grad_year, "
                         "categories, work_auth, location_countries, employment_types, "
-                        "leadership_track, eligibility_routes FROM user_preferences WHERE user_id = %s;",
+                        "leadership_track, eligibility_routes, shifts FROM user_preferences WHERE user_id = %s;",
                         (user_id,))
                     p_row = cur.fetchone()
                     if not p_row:
@@ -12081,7 +12092,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                      cities, modes, kinds, pay_min, pay_max, ob_done, edu_level, stage,
                      field_of_study, grad_month, grad_year, categories, work_auth,
                      location_countries, employment_types, leadership_track,
-                     eligibility_routes) = p_row
+                     eligibility_routes, can_shifts) = p_row
                     prefs = {
                         "status": status or "Student", "exp": [exp_min or 0, exp_max or 3],
                         "fields": fields or [], "cities": cities or [], "kinds": kinds or [],
@@ -12090,7 +12101,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "grad_year": grad_year, "categories": categories or [],
                         "work_auth": work_auth or {},
                         "location_countries": location_countries or [],
-                        "employment_types": employment_types or [],
+                        "employment_types": employment_types or [], "shifts": can_shifts or [],
                         "leadership_track": leadership_track or "",
                         "routes": eligibility_routes or [],
                     }
@@ -13706,6 +13717,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             _valid_emp = {v for v, _l, _g in taxonomy.EMPLOYMENT_TYPES}
             employment_types = [e for e in (body.get("employment_types") or [])
                                 if isinstance(e, str) and e in _valid_emp]
+            # None = not sent (a page from before the question existed): keep what is stored.
+            can_shifts = ([s for s in shift_tags.CLOCK if s in (body.get("shifts") or [])] if "shifts" in body else None)
             # Validated against the server's own list, never trusted as sent: this
             # value reaches a SQL filter, and an unknown route would silently widen the
             # feed rather than narrow it.
@@ -13823,9 +13836,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 grad_month, grad_year, categories, work_auth,
                                 location_countries, employment_types, leadership_track,
                                 eligibility_routes, onboarding_completed,
-                                job_deadline, permission_end, work_history
+                                job_deadline, permission_end, work_history, shifts
                             )
-                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
                                     %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                             ON CONFLICT (user_id) DO UPDATE SET
                                 status = EXCLUDED.status,
@@ -13856,7 +13869,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 onboarding_completed = EXCLUDED.onboarding_completed,
                                 job_deadline = COALESCE(EXCLUDED.job_deadline, user_preferences.job_deadline),
                                 permission_end = COALESCE(EXCLUDED.permission_end, user_preferences.permission_end),
-                                work_history = COALESCE(EXCLUDED.work_history, user_preferences.work_history);
+                                work_history = COALESCE(EXCLUDED.work_history, user_preferences.work_history),
+                                shifts = COALESCE(EXCLUDED.shifts, user_preferences.shifts);
                             """,
                             (user_id, status_val, college, branch, cgpa, exp[0] if len(exp)>0 else 0, exp[1] if len(exp)>1 else 3,
                              skills, fields, cities, modes, kinds, pay[0] if len(pay)>0 else 0, pay[1] if len(pay)>1 else 1000,
@@ -13870,7 +13884,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              eligibility_routes, onboarding_completed,
                              job_deadline, permission_end,
                              # Absent (a page from before this existed) keeps what is stored; [] empties it.
-                             psycopg2.extras.Json(work_history.clean(body["work_history"])) if "work_history" in body else None)
+                             psycopg2.extras.Json(work_history.clean(body["work_history"])) if "work_history" in body else None,
+                             can_shifts)
                         )
                         record_preference_write(cur, user_id, "onboarding",
                                                 self.get_client_ip(),

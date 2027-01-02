@@ -76,6 +76,24 @@ class Words(unittest.TestCase):
         self.reads("Afternoon Shift. Reliable and willing to work various shifts", "evening")
 
 
+class WhatAPersonCanWork(unittest.TestCase):
+    def test_only_stated_hours_clash(self):
+        for stated, can, want in ((["night"], ["day"], True), (["night", "weekend"], ["day", "evening"], True), (["day", "night"], ["day"], False),
+                                  (["weekend"], ["day"], False), (["as_needed"], ["day"], False), ([], ["day"], False), (None, ["day"], False),
+                                  (["night"], [], False), (["night"], None, False), (["rotating"], ["day"], True),
+                                  (["night"], ["day", "evening", "night", "rotating"], False)):
+            self.assertEqual(shift_tags.clashes(stated, can), want, (stated, can))
+
+    def test_the_match_score_follows(self):
+        from suitability_scorer import score_job_match
+        meta = {"category_path": "healthcare/nursing", "role_type": "mid", "yoe_min": 2}
+        who = {"stage": "professional", "categories": ["healthcare/nursing"], "exp": [2, 5]}
+        score = lambda stated, can: score_job_match("", "Registered Nurse", "", job_meta=dict(meta, shifts=stated), user_prefs=dict(who, shifts=can))
+        self.assertLess(score(["night"], ["day"]), score([], ["day"]))
+        self.assertGreaterEqual(score(["day"], ["day"]), score([], ["day"]))
+        self.assertEqual(score(["night"], []), score([], []))
+
+
 class Stored(unittest.TestCase):
     def posting(self, title, text):
         return scraper.JobPosting(target_id="t", company="Acme", title=title, url="https://x.example/1", location="", description=text)

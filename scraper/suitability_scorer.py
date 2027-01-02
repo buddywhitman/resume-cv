@@ -7,6 +7,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import List, Dict, Set, Tuple
 
+import shift_tags
 import taxonomy
 import work_history
 
@@ -514,6 +515,12 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     job_lead = job_meta.get('leadership') or ''
     if track and job_lead:
         final_score += 8.0 if track == job_lead else -12.0
+
+    # Shifts they can work, same rule: only a posting that states its hours counts either way.
+    if shift_tags.clashes(job_meta.get('shifts'), user_prefs.get('shifts')):
+        final_score -= 15.0
+    elif shift_tags.mask(job_meta.get('shifts')) & shift_tags.mask(shift_tags.wanted(user_prefs.get('shifts'))):
+        final_score += 6.0
 
     # Employer size, same rule: only when known.
     pref_org = user_prefs.get('org_types') or []

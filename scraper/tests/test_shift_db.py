@@ -79,6 +79,18 @@ class Stored(unittest.TestCase):
         with self.assertRaises(public_api.ApiError):
             ask(shift="lunch")
 
+    def test_the_saved_answer_in_sql_agrees_with_the_index(self):
+        import dashboard
+        self.put(1, "Registered Nurse", NIGHT)
+        self.put(2, "Registered Nurse Educator", "You will teach new nurses on the ward.")
+        self.put(3, "Registered Nurse - Days")
+        for can, want in ((["day"], ["2", "3"]), (["night", "evening"], ["1", "2"]), (["day", "night"], ["1", "2", "3"])):
+            sql, ps = dashboard.feed_exact_sql({"shifts": can})
+            with self.db.conn.cursor() as cur:
+                cur.execute(f"SELECT job_id FROM jobs WHERE target_id = %s AND {sql} ORDER BY job_id", [self.T, *ps])
+                self.assertEqual([r[0] for r in cur.fetchall()], want, can)
+        self.assertEqual(dashboard.feed_exact_sql({"shifts": ["day", "evening", "night", "rotating"]}), ("", []))
+
 
 if __name__ == "__main__":
     unittest.main()
