@@ -60,6 +60,230 @@
   [
    "Walmart",
    "Workday walmart.wd504 WalmartExternal per search; careers.walmart.com refused by the browser, not confirmed"
+  ],
+  [
+   "AU Small Finance Bank",
+   "darwinbox https://autalenthub.darwinbox.in/ms/candidatev2/main/careers/home (None roles) unconfirmed: au.bank.in/careers 'Check openings' and every 'Explore openings' link point to autalenthub.darwinbox.in; cloud browser g"
+  ],
+  [
+   "Zetwerk",
+   "other https://zetwerk.sensehq.com/careers (30 roles) sensehq"
+  ],
+  [
+   "Moglix",
+   "other https://moglix.flexiele.com/careers/moglix/jobs (141 roles) flexiele"
+  ],
+  [
+   "Federal Bank",
+   "other https://federalbankcareers.zappyhire.com/ (3 roles) zappyhire"
+  ],
+  [
+   "Yes Bank",
+   "other https://yesforyou.talentrecruit.com/career-page (None roles) talentrecruit"
+  ],
+  [
+   "Tata AIA Life",
+   "ripplehire https://tataaia.ripplehire.com/candidate/careers (1406 roles)"
+  ],
+  [
+   "Tata Communications",
+   "other https://jobs.tatacommunications.com/viewalljobs (None roles) spire2grow (iexchange Flutter portal)"
+  ],
+  [
+   "Infra.Market",
+   "peoplestrong https://imcareers.peoplestrong.com/job/joblist (None roles) unconfirmed: infra.market/careers 'Explore Opportunities' -> imcareers.peoplestrong.com/home; board refused the cloud browser (Imperv"
+  ],
+  [
+   "Hindalco",
+   "other https://careers.adityabirla.com/nf-metals (1001 roles) Aditya Birla Group custom portal (careers.adityabirla.com; registration/CV on abgcareers.peoplestrong.com)"
+  ],
+  [
+   "Rapido",
+   "darwinbox https://rapido.darwinbox.in/ms/candidate/careers (None roles) unconfirmed: rapido.bike/Careers 'View Jobs' -> rapido.darwinbox.in/ms/candidate/careers; cloud browser got a Cloudflare bot check on"
+  ],
+  [
+   "Licious",
+   "darwinbox https://licious.darwinbox.in/ms/candidate/careers (None roles) unconfirmed: careers.licious.com 'Start Sizzling'/'Join the mix' -> licious.darwinbox.in/ms/candidate/careers; scrape redirected to D"
+  ],
+  [
+   "BigBasket",
+   "darwinbox https://bigbasket.darwinbox.in/ms/candidate/careers (None roles) unconfirmed: careers.bigbasket.com 'Explore Jobs' -> bigbasket.darwinbox.in/ms/candidate/careers; count not read (darwinbox Cloudflar"
+  ],
+  [
+   "Udaan",
+   "darwinbox https://udaan.darwinbox.in/ms/candidate/careers (None roles) unconfirmed: udaan careers site 'Join Us'/'Find your place in our team' -> udaan.darwinbox.in/ms/candidate/careers; count not read (d"
+  ],
+  [
+   "Lenskart",
+   "other https://careers.lenskart.com/openings (51 roles) ainterviews.com job board"
+  ],
+  [
+   "PharmEasy",
+   "darwinbox https://myhr.darwinbox.in/ms/candidate/careers (None roles) unconfirmed: pharmeasy.in/careers 'Start Applying' -> myhr.darwinbox.in/ms/candidate/careers (tenant name 'myhr'); count not read (da"
+  ],
+  [
+   "Tata 1mg",
+   "darwinbox https://1mg.darwinbox.in/jobs (None roles) unconfirmed: 1mg.com/jobs 'Join the team'/'Explore all jobs' -> 1mg.darwinbox.in/jobs; count not read (darwinbox Cloudflare check / l"
+  ],
+  [
+   "Spinny",
+   "darwinbox https://spinzone.darwinbox.in/ms/candidatev2/main/careers/home (None roles) unconfirmed: spinny.com/careers 'Apply Now' links to spinzone.darwinbox.in/ms/candidatev2/...; page also renders its own 'Current Ope"
+  ],
+  [
+   "CarDekho",
+   "darwinbox https://cardekho.darwinbox.in/ms/candidate/606876f7e2c79/careers (None roles) unconfirmed: careers.cardekho.com 'View Openings' -> cardekho.darwinbox.in/ms/candidate/606876f7e2c79/careers; count not read (darwin"
+  ],
+  [
+   "Pine Labs",
+   "other https://pinelabsgroup.turbohire.co/ (2 roles) turbohire"
+  ],
+  [
+   "upGrad",
+   "darwinbox https://upgrad.darwinbox.in/ms/candidate/careers (None roles) unconfirmed: upgrad.com/careers 'Explore open positions' buttons -> upgrad.darwinbox.in/ms/candidate/careers (and /ms/candidate/main/"
+  ],
+  [
+   "ICICI Lombard",
+   "successfactors https://career10.successfactors.com/career?company=icicilomba&rcm_site_locale=en_GB (176 roles)"
+  ],
+  [
+   "IndusInd Bank",
+   "other https://app1100.workline.hr/Cportal/GeneralOpening.aspx (3 roles) workline.hr (Workline HRMS candidate portal)"
+  ],
+  [
+   "Bajaj Allianz (Bajaj General Insurance)",
+   "other https://jobs.bajajgeneral.com/bajajgeneral/jobslist (633 roles) unidentified hosted portal (jobs.bajajgeneral.com/bajajgeneral/, formerly jobs.bjaz.in/bjaz/)"
+  ],
+  [
+   "Muthoot Finance",
+   "other https://muthootcareers.tallite.com/jobs (2224 roles) tallite"
+  ],
+  [
+   "Setu",
+   "other https://pinelabsgroup.turbohire.co/get/bG9zTFJ (1 roles) turbohire"
+  ],
+  [
+   "Icertis",
+   "oracle https://iaaviz.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/Jobs-at-Icertis/jobs (18 roles)"
+  ],
+  [
+   "Exotel",
+   "other https://exotel.com/about-us/careers/ (38 roles) recruiterbox"
+  ],
+  [
+   "Amagi",
+   "other https://www.amagi.com/careers/open-roles (27 roles) mynexthire"
+  ],
+  [
+   "Ather Energy",
+   "other https://careers.atherenergy.com/jobs (65 roles) bespoke Next.js site (careers.atherenergy.com; Darwinbox-style opening_id values, own application form)"
+  ],
+  [
+   "ideaForge",
+   "other https://app.webbtree.com/company/ideaforge/jobs (59 roles) webbtree"
+  ],
+  [
+   "Tata Advanced Systems",
+   "other https://chroma.tcsapps.com/webhcm/tslt/careers (5 roles) tcs-chroma"
+  ],
+  [
+   "Ultrahuman",
+   "zoho_recruit https://ultrahuman.zohorecruit.in/jobs/Careers (0 roles)"
+  ],
+  [
+   "SLB",
+   "eightfold https://apply.slb.com/careers?domain=slb.com (None roles)"
+  ],
+  [
+   "FedEx",
+   "other https://careers.fedex.com/jobs (2663 roles) paradox"
+  ],
+  [
+   "Siemens Energy (now Omterra)",
+   "other https://jobs.omterra.com/en_US/jobs/Jobs/?listFilterMode=1&folderRecordsPerPage=20 (999 roles) avature"
+  ],
+  [
+   "Ola Electric",
+   "other https://olacareers.turbohire.co/dashboardv2?orgId=e0c1eb37-eb7a-4ca4-bcc5-d59ce4ce9212&type=0 (None roles) turbohire"
+  ],
+  [
+   "Deel",
+   "other https://jobs.deel.com/deel (225 roles) deel (own ATS at jobs.deel.com)"
+  ],
+  [
+   "Idealista",
+   "other https://careers.idealista.com/jobs (20 roles) teamtailor"
+  ],
+  [
+   "Raisin",
+   "greenhouse https://job-boards.eu.greenhouse.io/raisin (28 roles)"
+  ],
+  [
+   "Factorial",
+   "other https://careers.factorial.com/ (36 roles) factorial (own ATS, careers.factorial.com/job_posting/<slug>)"
+  ],
+  [
+   "Arm",
+   "talentbrew https://careers.arm.com/en/search-jobs (382 roles) radancy/talentbrew"
+  ],
+  [
+   "IQM",
+   "other https://iqm.teamtailor.com/jobs (27 roles) teamtailor"
+  ],
+  [
+   "Pasqal",
+   "other https://careers.pasqal.com/jobs (26 roles) teamtailor"
+  ],
+  [
+   "Volocopter",
+   "other https://volocopter.careers.hibob.com/ (9 roles) hibob"
+  ],
+  [
+   "Employment Hero",
+   "other https://employmenthero.com/careers/#eh-open-roles (62 roles) employmenthero (own EH Jobs widget)"
+  ],
+  [
+   "Traveloka",
+   "other https://careers.traveloka.com/jobs (100 roles) mokahr"
+  ],
+  [
+   "Multiverse Computing",
+   "other https://multiversecomputing.teamtailor.com/jobs (19 roles) teamtailor"
+  ],
+  [
+   "freee",
+   "other https://hire.wantedly.com/careers/freee/career_page_all_jobs (None roles) wantedly (hire.wantedly.com careers page)"
+  ],
+  [
+   "Sansan",
+   "other https://jp.corp-sansan.com/recruit/midcareer/jobs/ (90 roles) talentio (open.talentio.com/r/1/c/sansan)"
+  ],
+  [
+   "Money Forward",
+   "other https://hrmos.co/pages/moneyforward/jobs (28 roles) hrmos (hrmos.co/pages/moneyforward)"
+  ],
+  [
+   "Tamara",
+   "greenhouse https://job-boards.eu.greenhouse.io/tamara (44 roles)"
+  ],
+  [
+   "Kitopi",
+   "other https://kitopi.myadrenalin.com/CANDMICROSITE/#/ (None roles) adrenalin (myadrenalin.com candidate microsite)"
+  ],
+  [
+   "Anghami",
+   "other https://anghami.zenats.com/ (3 roles) zenats (anghami.zenats.com)"
+  ],
+  [
+   "Property Finder",
+   "other https://propertyfinder.teamtailor.com/jobs (40 roles) teamtailor"
+  ],
+  [
+   "Moniepoint",
+   "greenhouse https://job-boards.eu.greenhouse.io/moniepoint (50 roles)"
+  ],
+  [
+   "EU Greenhouse boards (Raisin, Tamara, Moniepoint, Vinted, Jumia)",
+   "job-boards.eu.greenhouse.io; the EU board API host was not found, so greenhouse_api cannot read them yet"
   ]
  ],
  "skipped": [
@@ -250,6 +474,286 @@
   [
    "Northvolt",
    "company went bankrupt in 2025 (assets sold); northvolt.com/career pages are stale - no live roles expected. Consider removing playwright_html 'northvolt'; not opened in browser"
+  ],
+  [
+   "Tanishq",
+   "already covered: titan-company (Tanishq is a Titan Company brand; hiring runs on careers.titan.in phenom board)"
+  ],
+  [
+   "Mamaearth",
+   "no ATS: honasa.in/pages/careers links only to LinkedIn, no job board"
+  ],
+  [
+   "boAt",
+   "no ATS: boat-lifestyle.com careers page says 'Apply on LinkedIn' only"
+  ],
+  [
+   "Ofbusiness",
+   "bespoke Wix site (ofbcareers.com) with job pages, no ATS behind it"
+  ],
+  [
+   "Bandhan Bank",
+   "no ATS: careers page leads to a 'Join Our Team' CV submission form only, no job listings"
+  ],
+  [
+   "HDFC Life",
+   "bespoke JS site (hdfclife.com/hdfc-careers/find-your-fit.html) with its own application form; no third-party ATS link found"
+  ],
+  [
+   "Godrej Industries",
+   "same Phenom tenant as the godrej-consumer-products line (careers.godrejindustries.com, refNum GGXGGZIN, group-wide board incl. Godrej Industries/Capital/Agrovet/Properties); add once, not twice"
+  ],
+  [
+   "Grasim",
+   "same Aditya Birla Group portal as the hindalco line (careers.adityabirla.com, business facets Cellulosic Fibre & Textiles / Cement / Chemicals / Paints); add once"
+  ],
+  [
+   "Aditya Birla Capital",
+   "adityabirlacapital.com/careers/jobs showed 'no jobs' in its own widget; group portal careers.adityabirla.com (Financial Services facet) is the same board as the hindalco line; CV upload goes to abgcareers.peoplestrong.com"
+  ],
+  [
+   "Urban Company",
+   "bespoke in-house board (careers.urbancompany.com/jobs, jobDetail?id=<uuid>, 11 openings); no third-party ATS seen; keep existing playwright_html entry"
+  ],
+  [
+   "Fi Money",
+   "no open roles: epifi.com/careers 'View open roles' -> jobs.lever.co/epifi, which is now branded 'Workloom' and shows no postings"
+  ],
+  [
+   "BharatPe",
+   "no ATS: bharatpe.com/career job openings 'Apply Now' go to a Google Form"
+  ],
+  [
+   "Blinkit",
+   "bespoke in-house page blinkit.com/careers/jobs showing '0 job positions'; no ATS"
+  ],
+  [
+   "Practo",
+   "vendor not identified: practo.com/jobs hosts its own candidate login/job list (62 openings shown in search index); careers.practo.com/practo (Zwayam-like layout, 39 openings in index) returned 404 to a scrape, so no zwayam company id could be read"
+  ],
+  [
+   "Magic",
+   "ambiguous name; magic.dev (AI lab) now redirects to longrun.com/careers, a bespoke page with job UUID pages and no ATS host seen"
+  ],
+  [
+   "Simplilearn",
+   "no open roles: simplilearn.com/job-openings says 'We currently have no job openings' (bespoke page, no ATS)"
+  ],
+  [
+   "Classplus",
+   "bespoke page classplusapp.com/careers/open-role showing 'No results found'; no ATS"
+  ],
+  [
+   "Shriram Finance",
+   "bespoke in-house listing on shriramfinance.in/careers?job=<n> (about 7 roles over 2 pages); no ATS; keep existing playwright_html entry"
+  ],
+  [
+   "Physics Wallah",
+   "no careers page on pw.live (/careers is 404); a heykoyo.com board ('Open roles at PhysicsWallah', 23 roles) exists but no link to it from PW's own site was found"
+  ],
+  [
+   "L&T",
+   "already covered: larsen-toubro (peoplestrong_api)"
+  ],
+  [
+   "Lentra",
+   "bespoke careers page (lentra.ai/careers) with an empty Opportunities section and only a careers@ mailbox; no ATS link, no open roles"
+  ],
+  [
+   "M2P Fintech",
+   "bespoke careers site careers.m2pfintech.com/view-jobs shows 'No Jobs Found'; no ATS link seen"
+  ],
+  [
+   "Haptik",
+   "haptik.ai/careers only links haptik.freshteam.com/jobs, which no longer exists ('We couldn't find haptik.freshteam.com'); no live ATS found"
+  ],
+  [
+   "Agnikul Cosmos",
+   "agnikul.in/careers lists 4 roles with apply-by-email (humancapital@agnikul.in); no ATS"
+  ],
+  [
+   "Mistral Solutions",
+   "bespoke WordPress job table on mistralsolutions.com/career/careers-job-listings with its own apply links; no ATS"
+  ],
+  [
+   "Tonbo Imaging",
+   "tonboimaging.com/defense/careers is a WordPress accordion of roles with apply-by-email (career@...); no ATS"
+  ],
+  [
+   "Kaynes Technology",
+   "kaynestechnology.co.in/careers returns 404 and the official site only gives a CV email; no ATS found (results on unbend.co / insideoutconsult.com are third-party/agency sites, not linked from the official domain)"
+  ],
+  [
+   "Simple Energy",
+   "simpleenergy.in/careers (linked in its own nav) returns 404; a PyjamaHR page exists (jobs.pyjamahr.com/simple-energy-private-limited) but no link to it was seen on the employer's site"
+  ],
+  [
+   "Bellatrix Aerospace",
+   "bellatrix.aero/careers returns 404; no ATS link found on the official site"
+  ],
+  [
+   "Bharat Electronics",
+   "PSU: bel-india.in/job-notifications posts PDF advertisements with one-off jobapply.in forms; no ATS board"
+  ],
+  [
+   "HAL",
+   "PSU: hal-india.co.in/career publishes recruitment notices (PDF/advertisements); no ATS board"
+  ],
+  [
+   "Schneider Electric",
+   "page unreachable: careers.se.com/jobs did not load in the browser (50 s timeout) and failed via scrape; a search snapshot of careers.se.com/jobs showed apply links to careers-se.icims.com/jobs/<id>, but careers-se.icims.com no longer resolves (DNS). Retry later; likely iCIMS or a migrated ATS"
+  ],
+  [
+   "Hitachi Energy",
+   "likely already covered: hitachi (workday hitachi.wd1/Hitachi). hitachienergy.com/careers/open-jobs is a Workday-fed embed (workdaycdn assets, internal link myworkday.com/hitachi); group listings also on careers.hitachi.com. No separate external board found"
+  ],
+  [
+   "Tesla",
+   "bespoke careers app (tesla.com/careers/search) with bot protection/captcha markers; no third-party ATS link"
+  ],
+  [
+   "Rivian",
+   "careers.rivian.com redirects to events.riviancareers.com interim page: 'Our careers portal is unavailable right now' (interest form only); no live board"
+  ],
+  [
+   "Relativity Space",
+   "already covered: relativity (greenhouse slug 'relativity' is Relativity Space; boards.greenhouse.io/relativity redirects to relativityspace.com/careers, whose /jobs page embeds gh_jid links, 333 open positions). The playwright_html entry relativity-space is a duplicate that could be dropped."
+  ],
+  [
+   "Bolt.new",
+   "same employer as StackBlitz (bolt.new/careers is the StackBlitz board); recorded once under id stackblitz"
+  ],
+  [
+   "Windsurf",
+   "already covered: cognition (windsurf.com/careers redirects to jobs.ashbyhq.com/cognition, 'Open Positions (189)')"
+  ],
+  [
+   "Codeium",
+   "already covered: cognition (Codeium is now Windsurf/Cognition; windsurf.com/careers redirects to jobs.ashbyhq.com/cognition)"
+  ],
+  [
+   "Planet",
+   "already covered: planet-labs (greenhouse)"
+  ],
+  [
+   "Varda",
+   "already covered: varda-space (greenhouse)"
+  ],
+  [
+   "Zed",
+   "no open roles (zed.dev/jobs says 'No job listings open at the moment', browser)"
+  ],
+  [
+   "Augment Code",
+   "no open roles: augmentcode.com/careers loads Greenhouse board 'augmentcomputing' (api.greenhouse.io/v1/boards/augmentcomputing/departments seen in page traffic) but every department has an empty jobs list and the board page lists none. Board is greenhouse slug augmentcomputing if it reopens."
+  ],
+  [
+   "Graphite",
+   "bespoke page with a single 'Open position' section and no ATS link; Graphite is now part of Cursor (site links to cursor.com), and cursor is already covered (ashby)"
+  ],
+  [
+   "Moonvalley",
+   "no live board: moonvalley.com/careers links to jobs.ashbyhq.com/moonvalley-ai, which returns 404 (Page not found); no roles listed on the careers page"
+  ],
+  [
+   "Glovo",
+   "already covered: delivery-hero (careers.glovoapp.com/jobs-at-glovo shows 175 results; job pages apply via jobs.smartrecruiters.com/DeliveryHero/<id>, the parent's SmartRecruiters board)"
+  ],
+  [
+   "Bolt Food",
+   "bespoke site with no third-party ATS: bolt.eu/en/careers/positions/ lists 118 roles at /positions/<uuid> with an in-site '?tab=apply' form; no ATS host in page data"
+  ],
+  [
+   "Joby",
+   "page unreachable: jobyaviation.com/careers says 'Our careers portal is temporarily down' and links to careers-jobyaviation.icims.com/jobs (iCIMS), which did not resolve from the browser or Firecrawl; retry later as icims host careers-jobyaviation.icims.com (would replace playwright entries joby / joby-aviation)"
+  ],
+  [
+   "Safe Superintelligence",
+   "no careers page or ATS: ssi.inc is a single page with no job links"
+  ],
+  [
+   "Scalable Capital",
+   "already covered: scalablegmbh (smartrecruiters). scalable.capital/en/careers links to careers.smartrecruiters.com/ScalableGmbH; the playwright entry scalable-capital is a duplicate that could be dropped"
+  ],
+  [
+   "DeepMind",
+   "no own ATS: deepmind.google/careers sends roles to google.com/about/careers/applications/jobs/results?company=DeepMind (Google's bespoke careers site), already present as playwright entries google / google-deepmind-india"
+  ],
+  [
+   "Trade Republic",
+   "bespoke JS site with no ATS: traderepublic.com/careers redirects to /en-de/about#career, which lists roles as JS buttons (e.g. Android Engineer (Berlin)) with no ATS host or job link in the page data; playwright entry trade-republic stays"
+  ],
+  [
+   "OpenEvidence",
+   "not confirmed on own site: openevidence.com/careers is 404 and the about page has no job link. A web search shows an Ashby board jobs.ashbyhq.com/openevidence ('OpenEvidence - Jobs', Open Positions (7)), but no link to it was seen on openevidence.com, so it is not recorded per the brief"
+  ],
+  [
+   "Ocado Technology",
+   "already covered: ocado-group (greenhouse_api, ocadogroup board covers Ocado Technology)"
+  ],
+  [
+   "Skyscanner",
+   "bot check: skyscanner.net/jobs/current-jobs served a 'person or robot' PerimeterX captcha; not attempted"
+  ],
+  [
+   "Bending Spoons",
+   "bespoke JS site with no ATS: jobs.bendingspoons.com -> opportunities.bendingspoons.com lists roles at /positions/<id> on its own system (about 10 AI & Engineering roles seen); no third-party ATS host"
+  ],
+  [
+   "Carousell",
+   "bot check: Cloudflare 'Performing security verification' on careers.carousell.com job pages (not attempted). Openings list at careers.carousell.com/openings/ has ~77 job-posting/?jid=7440001... links (ID format looks like SmartRecruiters) but the ATS host could not be confirmed"
+  ],
+  [
+   "Lazada",
+   "bespoke site: group.lazada.com/en/careers/job-search/ lists roles at /en/careers/job-description/GP<id> on Lazada/Alibaba's own system; no third-party ATS host seen"
+  ],
+  [
+   "Afterpay",
+   "already covered: block (careers.afterpay.com 'Find a career' links to block.xyz/careers/jobs?businessUnits[]=afterpay; Block is on greenhouse 'block')"
+  ],
+  [
+   "Sea Limited",
+   "bespoke site: sea.com/careers 'Apply now' -> career.sea.com/jobs ('Available positions (94)') with roles at career.sea.com/position/J<id> on Sea's own system; no third-party ATS host seen, existing playwright_html entry sea-limited stays"
+  ],
+  [
+   "Tokopedia",
+   "no own job board: tokopedia.com/careers/jobs only points to GoTo group / Gojek / GoTo Financial careers and LinkedIn; GoTo already covered as gojek (workday goto/GotoCareers)"
+  ],
+  [
+   "Freelancer",
+   "bespoke: freelancer.com/careers lists its 11 open roles inline on its own page (#vacancies, apply by CV form); no third-party ATS host seen"
+  ],
+  [
+   "REA Group",
+   "site refused by this browser's blocked-site list (rea-group.com job detail page). Listing at rea-group.com/careers/jobs/ uses R00xxxxx requisition IDs (Workday-style) but the ATS host could not be confirmed"
+  ],
+  [
+   "Kakao",
+   "bespoke site: careers.kakao.com/jobs is Kakao's own recruiting system; no third-party ATS host seen"
+  ],
+  [
+   "Nexon",
+   "bespoke site: careers.nexon.com/recruit ('120 건의 채용') lists roles at careers.nexon.com/recruit/<id> on Nexon's own system; no third-party ATS host seen"
+  ],
+  [
+   "LINE Yahoo",
+   "LY Corporation: bespoke site: lycorp.co.jp/en/recruit/career/job-categories/ly<nnnnn>/ job pages on LY Corporation's own system, applications via its own privacy-policy/ly<nnnnn> form; no third-party ATS host seen"
+  ],
+  [
+   "Swvl",
+   "no open roles: Swvl's board apply.workable.com/swvl (linked from swvl.com) shows 'Sorry, no job openings at the moment' (0 current openings)"
+  ],
+  [
+   "Andela",
+   "no open roles: andela.com/careers 'See All Jobs' -> andela.wd1.myworkdayjobs.com/en/External (workday tenant andela, wd1, site External) shows '0 JOBS FOUND'; could be added later if roles reappear"
+  ],
+  [
+   "Chipper Cash",
+   "bespoke Webflow listing: chippercash.com/career-current-openings lists ~1 role at chippercash.com/career/<slug>; no third-party ATS host seen"
+  ],
+  [
+   "Lilium",
+   "no open roles / company closed: Lilium stopped operating in Feb 2025 (insolvency); lilium.com/careers uses Greenhouse embed for=lilium which shows 'There are no current openings'"
   ]
  ]
 }
