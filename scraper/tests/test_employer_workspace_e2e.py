@@ -904,7 +904,9 @@ class TestEmployerBrowser(unittest.TestCase):
             page.locator("#obNext").click()
         expect(page.locator("#obEvidence")).to_be_visible()
         expect(page.locator("#obNext")).to_be_visible()
-        page.locator("#obEvidence").click()
+        with page.expect_request(lambda r: r.url.endswith("/api/user/onboarding") and
+                                 r.method == "POST" and r.post_data_json.get("completed") is True):
+            page.locator("#obEvidence").click()
         expect(page.locator("#evAdd")).to_be_visible(timeout=15000)
         self.assertFalse(reads, "Opening evidence should never contact GitHub")
         job = {"id": 8, "role": "Engineer", "co": "Fixture", "kind": "full_time",
