@@ -20,7 +20,7 @@ CLASSIFY = [
     ("San Francisco (Remote)", "us"), ("5 Locations", "unspecified"), ("", "unspecified"),
     # The feed wrote the country, or the country and state, in front.
     ("USA VA Arlington", "us"), ("USA VA Vienna - 801 Follin Ln (VAC136)", "us"), ("USA HI Schofield", "us"),
-    ("USA TX Fort Worth; USA FL Eglin AFB", "us"), ("CHN-Xinjiang-Urumqi", "cn"), ("CAN - Hamilton ON L8H 7P5", "ca"),
+    ("USA TX Fort Worth; USA FL Eglin AFB", "us"), ("CHN-Xinjiang-Urumqi", "cn"), ("CAN - Hamilton ON L8H 7P5", "ca"), ("CAN - London ON N6N 1E4", "ca"), ("London N6A 3K7", "ca"), ("London SW1A 1AA", "uk"), ("GBR - Cambridge", "uk"),
     ("United States Utah Roy", "us"), ("Washington D.C.", "us"), ("Vienna", "at"), ("Can Tho", "vn"), ("US-IN-Muncie", "us"),
     ("Cambridge", "unspecified"), ("Birmingham", "unspecified"), ("Manchester", "unspecified"),
 ]

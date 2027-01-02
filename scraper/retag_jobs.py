@@ -457,8 +457,9 @@ def rank_numerals(conn, apply_changes):
     print("done")
 
 
-# "Dulce, New Mexico" was stored as Mexico and "New England" as the UK until 1 January 2027.
-MISREAD_PLACES = r"\mnew mexico\M|\mnuevo mexico\M|\mnew england\M|\meast jordan\M"
+# "Dulce, New Mexico" was stored as Mexico and "New England" as the UK until 1 January 2027, and "CAN - London ON N6N 1E4" as
+# the UK until the 3rd.
+MISREAD_PLACES = r"\mnew mexico\M|\mnuevo mexico\M|\mnew england\M|\meast jordan\M|^\s*can\s+-\s|\m[abceghj-nprstvxy]\d[a-z] ?\d[a-z]\d\M"
 
 
 def locations(conn, apply_changes, misread_only=False):

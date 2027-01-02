@@ -123,6 +123,20 @@ class DomainFollowsTheField(unittest.TestCase):
             self.assertFalse(classify_category(title, text).startswith("hospitality/fnb"), title)
 
 
+class ClerksOfManyKinds(unittest.TestCase):
+    """A clerk is whatever the word before it says; only an unnamed or office clerk is clerical work."""
+    def test_each_clerk_goes_where_the_work_is(self):
+        for title, path in {"Grocery Night Clerk": "hospitality/retail_ops", "STORE/NIGHT CLERK": "hospitality/retail_ops",
+                            "Retail Clerk": "hospitality/retail_ops", "Front End Clerk": "hospitality/retail_ops",
+                            "Stock Clerk": "hospitality/retail_ops", "Inventory Clerk": "operations/supply_chain",
+                            "Hotel Night Clerk": "hospitality/hotel_ops", "Unit Clerk": "healthcare/health_admin",
+                            "Accounting Clerk": "finance/accounting", "Law Clerk": "legal", "City Clerk": "public",
+                            "Office Clerk": "operations/admin", "File Clerk": "operations/admin", "Clerk": "operations/admin"}.items():
+            got = taxonomy.classify_category(title)
+            self.assertTrue(got == path or got.startswith(path + "/"), (title, got))
+        self.assertTrue(taxonomy.classify_category("Front End Developer").startswith("engineering/software"))
+
+
 class FieldFromTheDescription(unittest.TestCase):
     """At a data or AI company every description says data and AI. The title has to agree."""
     ABOUT = ("Our data platform uses machine learning, data analysis, data science and AI software engineering. "

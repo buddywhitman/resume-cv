@@ -778,6 +778,10 @@ _US_STATE_PREFIX_RE = re.compile(r"^\s*USA?[\s-]+([A-Z]{2})[\s-]+[A-Z]")
 _US_WORDS_RE = re.compile(r"^\s*united\s+states\b(?!\s+(?:minor|virgin))|\bwashington,?\s+d\.?\s?c\b", re.I)
 
 
+_CA_POSTCODE_RE = re.compile(r"\b[ABCEGHJ-NPRSTVXY]\d[A-Z] ?\d[A-Z]\d\b")       # a UK one ends in two letters
+_ISO3_FRONT_RE = re.compile(r"^\s*([A-Z]{3})\s+[-–]\s")
+
+
 def classify_market_location_scope(location_str: str) -> str:
     """Market code for a scraped location string: a country written in front the way feeds do
     ("USA VA Arlington", "CHN-Xinjiang-Urumqi"), else what `_scope_from_text` reads."""
@@ -785,6 +789,14 @@ def classify_market_location_scope(location_str: str) -> str:
     m = _US_STATE_PREFIX_RE.match(location_str or "")
     if m and m.group(1).lower() in US_STATE_CODES:
         return "us"
+    # "CAN - London ON N6N 1E4" read as England: a feed's own country code, or a Canadian postcode, settles which London.
+    if not re.search(r"[;|]", location_str or ""):
+        if _CA_POSTCODE_RE.search(location_str or ""):
+            return "ca"
+        front = _ISO3_FRONT_RE.match(location_str or "")
+        named = front and place_resolver.prefix_scope(f"{front.group(1)}-XX")
+        if named:
+            return named
     got = _scope_from_text(location_str)
     if got != "unspecified":
         return got
