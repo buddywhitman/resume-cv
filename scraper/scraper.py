@@ -5908,9 +5908,10 @@ class CustomSiteScraper:
 
 class NicheAtsScraper:
     r"""Small ATS vendors that publish a public no-auth feed (niche_ats.VENDORS: Personio, Breezy,
-    BambooHR, Rippling, Gem, Pinpoint). Target: "scrape_method": "niche_ats",
+    BambooHR, Rippling, Gem, Pinpoint, Sense, Deel, Gupy, Talentio, HiBob). Target: "scrape_method": "niche_ats",
     "board": {"vendor": "gem", "slug": "acme"}. One GET per board per run through the polite,
-    same-site, robots-checked fetch in custom_site; records become JobPostings as for any ATS."""
+    same-site, robots-checked fetch in custom_site; records become JobPostings as for any ATS.
+    A vendor whose feed needs a request header (HiBob's `companyIdentifier`) gets it from niche_ats.feed_headers."""
 
     def __init__(self, client: httpx.AsyncClient):
         self.client = client
@@ -5919,12 +5920,92 @@ class NicheAtsScraper:
         vendor, slug = target["board"]["vendor"], target["board"]["slug"]
         url = niche_ats.feed_url(vendor, slug)
         try:
-            _, text, _ = await custom_site_reader.polite_get(self.client, url, site={"url": url})
+            _, text, _ = await custom_site_reader.polite_get(self.client, url, site={"url": url},
+                                                             headers=niche_ats.feed_headers(vendor, slug))
         except custom_site_reader.SiteBlocked as e:
             log.warning(f"[{target['id']}] {e}; not retried")
             no_fallback_ctx.set(True)
             return None
         return CustomSiteScraper.to_postings(niche_ats.parse(vendor, text or "", slug), target)
+
+
+class AvatureScraper:
+    r"""Avature career portals on the employer's own domain (careers.tesco.com, careers.tsmc.com,
+    jobs.totalenergies.com, careers.woolworthsgroup.com.au, jobs.omterra.com). Their RSS feed only ever
+    holds the 20 oldest postings, so this pages the server-rendered listing, newest first:
+    `<scrape_url>/?jobRecordsPerPage=N&jobOffset=K`. Folder-style lists (".../Jobs") page with
+    folderRecordsPerPage/folderOffset; put `listFilterMode=1` in scrape_url's query if the portal needs it.
+
+    target: {"scrape_method": "avature_api", "scrape_url": "https://careers.tesco.com/en_GB/careers/SearchJobs",
+             "avature": {"page_size": 10, "offset_param": "jobOffset", "size_param": "jobRecordsPerPage"}}
+
+    The tenant caps the page size (6-20 seen), so the offset steps by the number of results a page actually
+    returned; a page that adds no new job URL, or an offset past the legend's total ("1-10 of 743"), ends the
+    read. One request at a time per host through custom_site.polite_get (robots.txt and Crawl-delay on the
+    shared client, MIN_HOST_GAP, 403/429 stop). A large board can set `timeout_seconds` (Tesco ~75 pages)."""
+    DEFAULT_PAGE = 10
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def page_url(scrape_url: str, size_param: str, offset_param: str, size: int, offset: int) -> str:
+        parts = urllib.parse.urlsplit(scrape_url)
+        path = parts.path if parts.path.endswith("/") else parts.path + "/"
+        keep = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+                if k not in (size_param, offset_param)]
+        query = urllib.parse.urlencode(keep + [(size_param, str(size)), (offset_param, str(offset))])
+        return urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, query, ""))
+
+    async def scrape(self, target: dict) -> Optional[list[JobPosting]]:
+        cfg = target.get("avature") if isinstance(target.get("avature"), dict) else {}
+        size = max(1, min(int(cfg.get("page_size") or self.DEFAULT_PAGE), 100))
+        size_param = cfg.get("size_param") or "jobRecordsPerPage"
+        offset_param = cfg.get("offset_param") or "jobOffset"
+        base = target["scrape_url"]
+        board = f"avature:{target['id']}"
+        site = {"url": base}
+        records, seen, offset, total, page, capped = [], set(), 0, None, 0, False
+        while True:
+            if page and read_time_up(board):
+                break
+            url = self.page_url(base, size_param, offset_param, size, offset)
+            try:
+                _, text, _ = await custom_site_reader.polite_get(
+                    self.client, url, accept="text/html,application/xhtml+xml", site=site)
+            except (custom_site_reader.SiteBlocked, crawl_policy.RobotsDisallowed) as e:
+                if not page:
+                    log.warning(f"[{board}] {e}; not retried")
+                    no_fallback_ctx.set(True)
+                    return None
+                log.warning(f"[{board}] page at offset {offset} stopped: {e}")
+                mark_read_incomplete(f"{board}: page at offset {offset} failed ({e})")
+                break
+            except Exception as e:
+                if not page:
+                    raise
+                log.warning(f"[{board}] page at offset {offset} failed: {e}")
+                mark_read_incomplete(f"{board}: page at offset {offset} failed ({e})")
+                break
+            text = text or ""
+            if not page:
+                total = niche_ats.avature_total(text)
+            recs = niche_ats.parse_avature(text)
+            new = [r for r in recs if r["url"] not in seen]
+            if not new:
+                break
+            seen.update(r["url"] for r in new)
+            records.extend(new)
+            page += 1
+            offset += len(recs)
+            if total is not None and offset >= total:
+                break
+            if len(records) >= MAX_JOBS_PER_TARGET:
+                stopped_at_cap(board, total)
+                capped = True
+                break
+        note_read(reported=total, fetched=len(records), capped=capped)
+        return CustomSiteScraper.to_postings(records, target)
 
 
 class PeopleStrongScraper:
@@ -8904,6 +8985,7 @@ async def scrape_target(
     amazon_scraper: Optional["AmazonScraper"] = None,
     custom_site_scraper: Optional["CustomSiteScraper"] = None,
     niche_ats_scraper: Optional["NicheAtsScraper"] = None,
+    avature_scraper: Optional["AvatureScraper"] = None,
 ) -> list[JobPosting]:
     method = target.get("scrape_method", "playwright_html")
     name = target["name"]
@@ -8974,6 +9056,7 @@ async def scrape_target(
         "amazon_api": amazon_scraper,
         "custom_site": custom_site_scraper,
         "niche_ats": niche_ats_scraper,
+        "avature_api": avature_scraper,
     }
 
     if target.get("id") == "naukri":
@@ -9082,7 +9165,7 @@ CADENCE_METHODS = {
     "ashby_api", "workday_api", "smartrecruiters_api", "successfactors_api", "workable_api",
     "oracle_api", "icims_api", "taleo_api", "brassring_api", "phenom_api", "eightfold_api",
     "recruitee_api", "keka_api", "peoplestrong_api", "ripplehire_api", "zwayam_api", "zappyhire_api", "jobsyn_api",
-    "custom_site", "niche_ats",
+    "custom_site", "niche_ats", "avature_api",
 }
 # A run starts ~8h after the last; allow slack so a 16h interval is not missed by minutes.
 CADENCE_SLACK_HOURS = 1.5
@@ -9494,6 +9577,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             amazon = AmazonScraper(client)
             custom_site = CustomSiteScraper(client)
             niche = NicheAtsScraper(client)
+            avature = AvatureScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
             # Both were named in CLAUDE.md as measured gaps with no reader at all -
@@ -9718,7 +9802,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 zappyhire_scraper=zappyhire, zoho_recruit_scraper=zoho_recruit, jobsyn_scraper=jobsyn,
                                 amazon_scraper=amazon,
                                 custom_site_scraper=custom_site,
-                                niche_ats_scraper=niche
+                                niche_ats_scraper=niche, avature_scraper=avature
                             ),
                             timeout=target_timeout(target)
                         )

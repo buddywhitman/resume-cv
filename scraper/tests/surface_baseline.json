@@ -11,7 +11,6 @@
   "ops_integrations",
   "public_api",
   "send_campaign",
-  "targets_edit",
   "user_notify",
   "webhook_handlers"
  ],

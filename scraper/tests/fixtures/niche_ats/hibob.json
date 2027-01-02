@@ -1,0 +1,498 @@
+{
+ "filterGroups": {
+  "departments": [
+   {
+    "serverId": "263997184",
+    "value": "Aircraft Engineering"
+   },
+   {
+    "serverId": "264182889",
+    "value": "Aircraft Engineering Department"
+   },
+   {
+    "serverId": "Avionics & Flight Control",
+    "value": "Avionics & Flight Control"
+   },
+   {
+    "serverId": "230536881",
+    "value": "Financial Accounting, Tax & Treasury"
+   },
+   {
+    "serverId": "201773157",
+    "value": "Production"
+   },
+   {
+    "serverId": "256649812",
+    "value": "Propulsion"
+   },
+   {
+    "serverId": "269471296",
+    "value": "Structures"
+   }
+  ],
+  "sites": [
+   {
+    "serverId": "1326295",
+    "value": "Volocopter GmbH | Bruchsal"
+   },
+   {
+    "serverId": "2565071",
+    "value": "Volocopter Technologies GmbH"
+   }
+  ],
+  "jobTypes": [
+   {
+    "serverId": "Permanent",
+    "value": "Permanent"
+   },
+   {
+    "serverId": "Working Student",
+    "value": "Working Student"
+   }
+  ],
+  "workspaceTypes": [
+   {
+    "serverId": "on_site",
+    "value": "On site"
+   }
+  ],
+  "cities": [
+   {
+    "serverId": "Bruchsal",
+    "value": "Bruchsal"
+   }
+  ],
+  "regions": [
+   {
+    "serverId": "BW",
+    "value": "BW"
+   }
+  ],
+  "countries": [
+   {
+    "serverId": "Germany",
+    "value": "Germany"
+   }
+  ]
+ },
+ "jobAdDetails": [
+  {
+   "id": "382d66f4-42c2-4363-b319-1b17652e1707",
+   "title": "Prospective application & stay connected (m/f/d)",
+   "departmentId": "263997184",
+   "department": "Aircraft Engineering",
+   "employmentTypeId": "Permanent",
+   "employmentType": "Permanent",
+   "siteId": 1326295,
+   "site": "Volocopter GmbH | Bruchsal",
+   "country": "Germany",
+   "language": "en",
+   "description": "<div style=\" font-weight: 400; text-align: start;\" id=\"isPasted\"><p style=\" font-weight: 600;\">Company Description</p><br><p style=\" font-weight: 400;\">Here at Volocopter, we are the pioneers of electric air taxis (electric vertical takeoff and landing aircraft - eVTOLs). We have pledged to bring sustainable urban air mobility to life by getting electric air taxis off the ground in a way that complements existing transportation options in megacities across the globe. In 2011 we carried out the first-ever crewed flight of a fully electric multicopter and have since conducted more than 2,000 public and private test flights across the world (<a href=\"http://www.volocopter.com/\" style=\" font-weight: 400;\" target=\"_blank\">www.volocopter.com</a>).</p></div><div style=\" font-weight: 400; text-align: start;\"><p style=\" font-weight: 600;\"><br></p><p style=\" font-weight: 600;\">Job Description</p><p style=\" font-weight: 400;\"><br></p><p style=\" font-weight: 400;\">Have you been searching for the perfect mission for your Volocopter flight, but haven't found the right opportunity yet?&nbsp;<strong style=\" font-weight: bolder;\">Don't worry, get in touch with us anyway!</strong><br><br>At Volocopter, we believe that creating something new requires bold people and ideas. We are always searching for thought leaders and talented individuals to help bring our vision of mobility to life. No matter your background, we welcome you and your motivation to join our team.</p><p style=\" font-weight: 400;\">Take the chance to join your Volocopter flight by sending us your documents and letting us know how you can support us in realizing our eVTOL vision. We encourage you to narrow down the business areas in which you want to start your career at Volocopter.</p><p style=\" font-weight: 400;\"><br></p></div>",
+   "requirements": null,
+   "responsibilities": null,
+   "benefits": null,
+   "sectionLabels": null,
+   "publishedAt": "2026-01-07T09:57:37.167959Z",
+   "workspaceTypeId": "on_site",
+   "workspaceType": "On site",
+   "payTransparencyMinSalary": null,
+   "payTransparencyMaxSalary": null,
+   "payTransparencySalaryCurrency": null,
+   "payTransparencySalaryPayPeriod": null,
+   "payTransparencySalaryAdditionalInfo": null,
+   "hideLocationInformation": null,
+   "postingLocations": []
+  },
+  {
+   "id": "501cb9fd-2e4c-4fcc-9712-7c94f8709df8",
+   "title": "Working Student for Embedded Software Engineering - Flight Controls (m/f/d)",
+   "departmentId": "Avionics & Flight Control",
+   "department": "Avionics & Flight Control",
+   "employmentTypeId": "Working Student",
+   "employmentType": "Working Student",
+   "siteId": 2565071,
+   "site": "Volocopter Technologies GmbH",
+   "country": "Germany",
+   "language": "en",
+   "description": "<p><strong>Company\nDescription</strong></p><p>Here at Volocopter,\nwe are the pioneers of electric air taxis (electric vertical takeoff and\nlanding aircraft - eVTOLs). We have pledged to bring sustainable urban air\nmobility to life by getting electric air taxis off the ground in a way that\ncomplements existing transportation options in megacities across the globe. In\n2011 we carried out the first-ever crewed flight of a fully electric\nmulticopter and have since conducted more than 2,000 public and private test\nflights across the world (<a href=\"http://www.volocopter.com/\">www.volocopter.com</a>).</p><p>&nbsp;</p><p><span><strong>Your mission during this\nflight: </strong></span></p><span>You support us in embedded software development, including both implementation and verification, to achieve certified software that enables certification of our Volocopter aircrafts.&nbsp;</span><br><ul><li>You develop software, tools and scripts to achieve DO-178C objectives.</li><li>You are responsible for software verification to test the developed software package.&nbsp;</li></ul><br><br>",
+   "requirements": "<span><strong>Check in your professional skills:</strong></span><ul><li>You are currently enrolled in Computer Science / Electrical &nbsp;Engineering</li><li>You are familiar with C and Python</li><li>You have experience with embedded programming, especially experience on the following microcontrollers would be a plus: TI TMS570LC4357 or NXP MPC5777C</li><li>You are comfortable with debugging software in laboratory environment &nbsp;</li><li>You are proficient in technical writing and effective communication in English</li><li>You show an organized work style</li><li>You are reliable and responsible</li></ul><strong>Preferred skills:</strong><ul><li>Experience in requirements engineering using applicable tools (i.e. Doors, RV&amp;S, …)</li><li>Knowledge of software lifecycle and CM tools (Jira, Git, Svn)</li><li>Software verification experience</li><li>MATLAB /Simulink experience&nbsp;</li></ul><br><br>",
+   "responsibilities": null,
+   "benefits": "<p><strong>Our Volocopter flight includes: &nbsp;</strong></p><ul><li>Fast-growing high-tech company with a superb network of investors and partners  &nbsp;</li><li>Chance to shape the future of aviation &nbsp;</li><li>Help us to create groundbreaking new projects - from scratch!  &nbsp;</li><li>Personal accountability, as well as growth and learning opportunities, based on your personal strengths &nbsp;</li><li>An inspiring workplace with modern workspaces, flexible hours, quick decision-making, a flat hierarchy, positive leadership, great team spirit &nbsp;</li><li>Attractive compensation package</li></ul><p><br></p><p><strong>Diversity at Volocopter:&nbsp;</strong>&nbsp;<br>Our differences are what make us great. Here at Volocopter, we value equal opportunities and trust. As air mobility industry innovators, we believe that changing the world starts on team level. We are committed to fostering an environment where everyone feels valued, respected, and empowered to reach their full potential.</p>",
+   "sectionLabels": {},
+   "publishedAt": "2026-06-11T10:46:12.133761Z",
+   "workspaceTypeId": "on_site",
+   "workspaceType": "On site",
+   "payTransparencyMinSalary": null,
+   "payTransparencyMaxSalary": null,
+   "payTransparencySalaryCurrency": null,
+   "payTransparencySalaryPayPeriod": null,
+   "payTransparencySalaryAdditionalInfo": null,
+   "hideLocationInformation": null,
+   "postingLocations": []
+  },
+  {
+   "id": "cee85871-0075-497c-964c-69e3ed8b39e9",
+   "title": "Accountant / Buchhalter (m/w/d)",
+   "departmentId": "230536881",
+   "department": "Financial Accounting, Tax & Treasury",
+   "employmentTypeId": "Permanent",
+   "employmentType": "Permanent",
+   "siteId": 1326295,
+   "site": "Volocopter GmbH | Bruchsal",
+   "country": "Germany",
+   "language": "de",
+   "description": "<p><strong>Deine Mission während unseres Fluges:  </strong></p><ul><li>Kontierung und Buchung sämtlicher Geschäftsvorfälle,</li><li>Abstimmung und Verwaltung der Bilanzkonten, der Debitoren- &amp; Kreditorenbuchhaltung sowie Banken,</li><li>Abwicklung des Zahlungsverkehrs,</li><li>Meldungen an Ämter und Verwaltungen,</li><li>Erstellung der Umsatzsteuervoranmeldung,</li><li>Vorbereitende Jahresabschlussarbeiten,</li><li>Mitwirkung bei der Erstellung von Monats-, Quartals- und Jahresabschlüssen nach HGB und IFRS,</li><li>Prüfung und Verbuchung von Reisekostenabrechnungen,</li><li>Verbuchung der Lohn- und Gehaltsabrechnung</li></ul>",
+   "requirements": "<strong>Check hier Deine Fachkompetenzen ein: </strong><ul><li><p>Eine abgeschlossene kaufmännische Ausbildung,</p></li><li><p><span>Erste einschlägige Berufserfahrung in der Buchhaltung,</span></p></li><li><p>Gute Praxiskenntnisse der gängigen MS Office Anwendungen,</p></li><li><p>Kenntnisse in nationalen und internationalen Rechnungsvorschriften (IFRS)</p></li><li><p>Verhandlungssichere Deutschkenntnisse in Wort und Schrift, Englischkenntnisse wünschenswert,</p></li><li><p>Eine strukturierte, zuverlässige und sorgfältige Arbeitsweise,</p></li><li><p>Hohes Engagement und ausgeprägte Kommunikationsfähigkeit,</p></li><li><p>Weiterbildung zum Bilanzbuchhalter oder ein wirtschaftswissenschaftliches Studium wären von Vorteil,</p></li><li><p>Fundierte Fachkenntnisse im Umgang mit ERP-Systemen, Kenntnisse in Microsoft Business Central von Vorteil</p></li></ul>",
+   "responsibilities": null,
+   "benefits": null,
+   "sectionLabels": {},
+   "publishedAt": "2026-12-15T14:14:32.946852Z",
+   "workspaceTypeId": "on_site",
+   "workspaceType": "On site",
+   "payTransparencyMinSalary": null,
+   "payTransparencyMaxSalary": null,
+   "payTransparencySalaryCurrency": null,
+   "payTransparencySalaryPayPeriod": null,
+   "payTransparencySalaryAdditionalInfo": null,
+   "hideLocationInformation": null,
+   "postingLocations": [
+    {
+     "sourceType": "site",
+     "locationId": 2565071,
+     "name": "Volocopter Technologies GmbH",
+     "country": "Germany",
+     "region": "BW",
+     "city": "Bruchsal",
+     "displayFormat": "name",
+     "displayValue": "Volocopter Technologies GmbH",
+     "showCity": true,
+     "showRegion": true
+    }
+   ]
+  },
+  {
+   "id": "9d48f4a0-1316-4eef-86c9-ad3b04aa0f1d",
+   "title": "Composite Expert with QA Function (m/f/d)",
+   "departmentId": "201773157",
+   "department": "Production",
+   "employmentTypeId": "Permanent",
+   "employmentType": "Permanent",
+   "siteId": 2565071,
+   "site": "Volocopter Technologies GmbH",
+   "country": "Germany",
+   "language": "en",
+   "description": "<strong>Company Description</strong><br />We at Volocopter are pioneers in the development of electrical air taxis that take off and land vertically (eVTOLs). We bring Urban Air Mobility to life, by establishing air taxis in addition to current transportation options in megacities globally. Our aim is to offer affordable on-demand air taxi services and save people time by flying them safely to their destination. In 2011 we performed the first-ever crewed flight of a purely electrical multicopter and have since showcased numerous public flights with our full-scale Volocopters (www.volocopter.com).<br /><br /><strong>Your Future Volocopter Crew</strong><br />You will join our Production &amp; Quality organization, working closely with composite manufacturing specialists, aerospace quality engineers, inspectors, manufacturing engineers, and assembly technicians.<br />In this role, you will act as a key technical expert for composite manufacturing and quality assurance activities, ensuring that composite structures, components, and assemblies meet the highest aviation safety, quality, and regulatory standards throughout the entire production lifecycle.<br /><br /><strong>Your Mission During This Flight</strong><br /><strong>Composite Manufacturing &amp; Technical Expertise</strong><ul><li>Support and oversee manufacturing activities for composite parts, structures, and assemblies.</li><li>Act as the subject matter expert for composite materials, manufacturing processes, and inspection requirements.</li><li>Provide technical guidance on CFRP, GFRP, prepreg processing, bonding, curing, trimming, and assembly activities.</li><li>Support process optimization and continuous improvement initiatives within composite production.</li><li>Collaborate with Engineering and Production teams to improve manufacturability and product quality.</li></ul><strong>Quality Assurance &amp; Inspection</strong><ul><li>Perform visual, dimensional, and process inspections of composite components and aircraft assemblies.</li><li>Verify compliance with engineering drawings, specifications, manufacturing instructions, and quality requirements.</li><li>Identify, document, and manage non-conformities (NCRs), including material segregation and traceability.</li><li>Develop and maintain inspection plans, quality procedures, and acceptance criteria.</li><li>Conduct or support First Article Inspections (FAI) and production readiness reviews.</li><li>Review manufacturing documentation and prepare Certificates of Conformity (CoC) and release documentation.</li><li>Ensure proper material control regarding shelf life, out-life, traceability, and storage requirements.</li><li>Verify that tooling, fixtures, and measurement equipment are calibrated and fit for use.</li><li>Support root cause investigations, corrective actions, audits, and continuous improvement initiatives.</li><li>Promote compliance with aviation regulations, internal procedures, and industry best practices.</li></ul>",
+   "requirements": "We are looking for an experienced composite manufacturing professional with a strong quality mindset and passion for aerospace production.<br /><strong>Mandatory Qualifications</strong><ul><li>Successfully completed technical vocational training (Ausbildung) or equivalent qualification in:<ul><li>Aerospace Manufacturing</li><li>Composite Technology</li><li>Plastics Processing</li><li>Mechanical Engineering</li><li>Aircraft Maintenance / Manufacturing</li><li>Comparable technical disciplines</li></ul></li><li>Minimum 3 years of hands-on experience in:<ul><li>Composite Manufacturing</li><li>Composite Inspection</li><li>Aerospace Production</li><li>Quality Assurance within manufacturing environments</li></ul></li><li>Ability to read and interpret:<ul><li>Technical Drawings</li><li>Manufacturing Specifications</li><li>Ply Books</li><li>Engineering Documentation</li><li>GD&amp;T Requirements</li></ul></li><li>Experience using inspection and measurement equipment.</li><li>Strong understanding of non-conformance management and quality documentation.</li><li>Very good German language skills.</li><li>Good written and spoken English skills.</li></ul><strong>Preferred Qualifications</strong><ul><li>Experience within aviation, aerospace, eVTOL, helicopter, sailplane, UAV, or aircraft manufacturing environments.</li><li>Practical experience with:<ul><li>CFRP</li><li>GFRP</li><li>Prepreg Processes</li><li>Vacuum Infusion</li><li>Autoclave Manufacturing</li><li>Bonding Technologies</li></ul></li><li>Experience with Non-Destructive Testing (NDT), including tap testing.</li><li>Familiarity with aerospace quality standards and regulated aircraft production environments.</li><li>ERP knowledge (SAP, Microsoft Dynamics, IFS) is an advantage.</li></ul>",
+   "responsibilities": "<ul><li>Strong hands-on mentality.</li><li>High attention to detail and quality.</li><li>Independent and structured way of working.</li><li>Strong communication and collaboration skills.</li><li>Analytical and solution-oriented mindset.</li><li>Ability to prioritize tasks in a dynamic manufacturing environment.</li><li>Commitment to safety, quality, and continuous improvement.</li></ul>",
+   "benefits": null,
+   "sectionLabels": {
+    "requirements": "Check in Your Professional Skills",
+    "responsibilities": "Your Personal Skills"
+   },
+   "publishedAt": "2026-11-20T09:22:54.536433Z",
+   "workspaceTypeId": "on_site",
+   "workspaceType": "On site",
+   "payTransparencyMinSalary": null,
+   "payTransparencyMaxSalary": null,
+   "payTransparencySalaryCurrency": null,
+   "payTransparencySalaryPayPeriod": null,
+   "payTransparencySalaryAdditionalInfo": null,
+   "hideLocationInformation": null,
+   "postingLocations": [
+    {
+     "sourceType": "site",
+     "locationId": 2565071,
+     "name": "Volocopter Technologies GmbH",
+     "country": "Germany",
+     "region": "BW",
+     "city": "Bruchsal",
+     "displayFormat": "name",
+     "displayValue": "Volocopter Technologies GmbH",
+     "showCity": true,
+     "showRegion": true
+    }
+   ]
+  },
+  {
+   "id": "e71bed63-fbb1-42b2-95f5-69c8fec88f7e",
+   "title": "Working Student – Aircraft Software Development & Testing (m/f/d)",
+   "departmentId": "256649812",
+   "department": "Propulsion",
+   "employmentTypeId": "Working Student",
+   "employmentType": "Working Student",
+   "siteId": 2565071,
+   "site": "Volocopter Technologies GmbH",
+   "country": "Germany",
+   "language": "en",
+   "description": "<strong>Company Description</strong><br />We at Volocopter are pioneers in the development of electrical air taxis that take off and land vertically (eVTOLs). We bring Urban Air Mobility to life, by establishing air taxis in addition to current transportation options in megacities globally. Our aim is to offer affordable on-demand air taxi services and save people time by flying them safely to their destination. In 2011 we performed the first-ever crewed flight of a purely electrical multicopter and have since showcased numerous public flights with our full-scale Volocopters (www.volocopter.com).<br /><br /><strong>Your mission during this flight:</strong><br />You will support our Embedded Software and Verification Engineering teams in developing, testing, and verifying software for our next-generation electric aircraft. Working in a safety-critical aerospace environment, you will contribute to software development activities and verification tasks, helping us achieve certification-ready software and supporting the certification of Volocopter aircraft.<br /><ul><li>Support the development of embedded software, engineering tools, and automation scripts for airborne systems.</li><li>Participate in software testing and verification activities, including test execution, documentation, and traceability of requirements.</li><li>Assist in creating, reviewing, and maintaining software lifecycle data and certification-related artifacts.</li><li>Collaborate with Software and Verification Engineers to improve development and testing efficiency using modern engineering and AI-assisted methods.</li><li>Contribute to the continuous improvement of software development and testing processes within the certification framework.</li></ul><br /><strong>Location &amp; Working Model</strong><br />This position is based in Bruchsal, Germany and requires regular onsite presence at our office located at:<br /><strong>Werner-von-Siemens-Str. 2-6 | 76646 Bruchsal | Germany</strong>",
+   "requirements": "<strong>Required</strong><ul><li>Currently enrolled in Computer Science, Software Engineering, Aerospace Engineering, Electrical Engineering, Mechatronics, or a comparable technical discipline.</li><li>Strong analytical and problem-solving skills.</li><li>Structured and detail-oriented working style.</li><li>Ability to understand technical requirements and documentation.</li><li>Good written and spoken English.</li><li>Strong interest in software quality, testing, and safety-critical systems.</li></ul><strong>Nice to Have</strong><ul><li>Experience with C/C&#43;&#43; or Python.</li><li>Knowledge of embedded software development.</li><li>Experience with software testing and verification.</li><li>Familiarity with Git and collaborative development workflows.</li><li>Experience using AI for coding and software testing.</li><li>Understanding of requirements engineering and technical documentation.</li><li>Exposure to aerospace systems, functional safety, ASPICE, ISO 26262, or DO-178C.</li></ul><br />No prior aerospace certification experience is required.",
+   "responsibilities": "<strong>During your time with us, you will gain practical experience in:</strong><br /><ul><li>DO-178C airborne software certification.</li><li>Safety-critical software development and verification.</li><li>Requirements-based testing and traceability management.</li><li>Hardware-in-the-Loop (HIL) testing.</li><li>Aerospace development and certification processes.</li><li>Certification audits and SOI reviews.</li><li>AI-assisted engineering workflows.</li></ul>",
+   "benefits": "<ul><li>Work on cutting-edge electric aircraft technologies.</li><li>Gain hands-on experience with real airborne systems and certification projects.</li><li>Learn directly from experienced aerospace software and certification engineers.</li><li>Develop highly sought-after skills in embedded software development, testing, and aerospace certification.</li><li>Contribute to the future of sustainable urban air mobility.</li></ul>",
+   "sectionLabels": {
+    "benefits": "Why Join Us?",
+    "requirements": "What We Are Looking For",
+    "responsibilities": "What You Will Learn"
+   },
+   "publishedAt": "2026-11-19T09:54:24.864646Z",
+   "workspaceTypeId": "on_site",
+   "workspaceType": "On site",
+   "payTransparencyMinSalary": null,
+   "payTransparencyMaxSalary": null,
+   "payTransparencySalaryCurrency": null,
+   "payTransparencySalaryPayPeriod": null,
+   "payTransparencySalaryAdditionalInfo": null,
+   "hideLocationInformation": null,
+   "postingLocations": [
+    {
+     "sourceType": "site",
+     "locationId": 2565071,
+     "name": "Volocopter Technologies GmbH",
+     "country": "Germany",
+     "region": "BW",
+     "city": "Bruchsal",
+     "displayFormat": "name",
+     "displayValue": "Volocopter Technologies GmbH",
+     "showCity": true,
+     "showRegion": true
+    }
+   ]
+  }
+ ],
+ "jobOpeningMetadata": [
+  {
+   "path": "/jobOpening/title",
+   "dataPath": "title",
+   "dataJsonPath": "/jobOpening/title",
+   "fieldType": {
+    "type": "text",
+    "typeData": {}
+   },
+   "isSortable": false,
+   "name": "Job title",
+   "displayOnCareerPages": true,
+   "isCalculated": false,
+   "isFormula": false,
+   "isHistorical": false,
+   "visibilityToggles": [],
+   "isDynamic": false,
+   "toggles": [],
+   "companyFeaturesOperator": null,
+   "operators": [
+    "text_equals",
+    "text_not_equals",
+    "text_contains",
+    "text_not_contains",
+    "exists",
+    "not_exists"
+   ],
+   "isFilterable": true,
+   "isContinuous": null,
+   "companyFeatures": [],
+   "isRequired": true,
+   "description": null,
+   "isCalculatedOnWrite": false,
+   "placeholder": "e.g., Customer Success Manager",
+   "isDisplayable": true,
+   "nonArchivable": false,
+   "formula": null,
+   "isPropertyEditable": {
+    "isSortable": false,
+    "displayOnCareerPages": false,
+    "isCalculated": false,
+    "isFormula": false,
+    "isDisplayable": true,
+    "isHistorical": true,
+    "visibilityToggles": false,
+    "isDynamic": false,
+    "toggles": false,
+    "companyFeaturesOperator": false,
+    "operators": false,
+    "isFilterable": true,
+    "isContinuous": true,
+    "companyFeatures": false,
+    "isRequired": false,
+    "description": true,
+    "isCalculatedOnWrite": false,
+    "nonArchivable": true,
+    "formula": true
+   }
+  },
+  {
+   "path": "/jobOpening/employmentType",
+   "dataPath": "employmentType",
+   "dataJsonPath": "/jobOpening/employmentType",
+   "fieldType": {
+    "type": "list",
+    "typeData": {
+     "listName": "payrollEmploymentType"
+    },
+    "listName": "payrollEmploymentType"
+   },
+   "isSortable": false,
+   "name": "Employment type",
+   "displayOnCareerPages": true,
+   "isCalculated": false,
+   "isFormula": false,
+   "isHistorical": false,
+   "visibilityToggles": [],
+   "isDynamic": false,
+   "toggles": [],
+   "companyFeaturesOperator": null,
+   "operators": [
+    "text_equals",
+    "text_not_equals",
+    "exists",
+    "not_exists"
+   ],
+   "isFilterable": true,
+   "isContinuous": null,
+   "companyFeatures": [],
+   "isRequired": true,
+   "description": null,
+   "isCalculatedOnWrite": false,
+   "placeholder": "Select",
+   "isDisplayable": true,
+   "nonArchivable": false,
+   "formula": null,
+   "isPropertyEditable": {
+    "isSortable": false,
+    "displayOnCareerPages": true,
+    "isCalculated": false,
+    "isFormula": false,
+    "isDisplayable": true,
+    "isHistorical": true,
+    "visibilityToggles": false,
+    "isDynamic": false,
+    "toggles": false,
+    "companyFeaturesOperator": false,
+    "operators": false,
+    "isFilterable": true,
+    "isContinuous": true,
+    "companyFeatures": false,
+    "isRequired": false,
+    "description": true,
+    "isCalculatedOnWrite": false,
+    "nonArchivable": true,
+    "formula": true
+   }
+  },
+  {
+   "path": "/jobOpening/department",
+   "dataPath": "department",
+   "dataJsonPath": "/jobOpening/department",
+   "fieldType": {
+    "type": "list",
+    "typeData": {
+     "listName": "department"
+    },
+    "listName": "department"
+   },
+   "isSortable": false,
+   "name": "Department",
+   "displayOnCareerPages": true,
+   "isCalculated": false,
+   "isFormula": false,
+   "isHistorical": false,
+   "visibilityToggles": [],
+   "isDynamic": false,
+   "toggles": [],
+   "companyFeaturesOperator": null,
+   "operators": [
+    "text_equals",
+    "text_not_equals",
+    "exists",
+    "not_exists"
+   ],
+   "isFilterable": true,
+   "isContinuous": null,
+   "companyFeatures": [],
+   "isRequired": true,
+   "description": null,
+   "isCalculatedOnWrite": false,
+   "placeholder": "Select",
+   "isDisplayable": true,
+   "nonArchivable": false,
+   "formula": null,
+   "isPropertyEditable": {
+    "isSortable": false,
+    "displayOnCareerPages": true,
+    "isCalculated": false,
+    "isFormula": false,
+    "isDisplayable": true,
+    "isHistorical": true,
+    "visibilityToggles": false,
+    "isDynamic": false,
+    "toggles": false,
+    "companyFeaturesOperator": false,
+    "operators": false,
+    "isFilterable": true,
+    "isContinuous": true,
+    "companyFeatures": false,
+    "isRequired": false,
+    "description": true,
+    "isCalculatedOnWrite": false,
+    "nonArchivable": true,
+    "formula": true
+   }
+  },
+  {
+   "path": "/jobOpening/siteId",
+   "dataPath": "siteId",
+   "dataJsonPath": "/jobOpening/siteId",
+   "fieldType": {
+    "type": "list_id",
+    "typeData": {
+     "listName": "site"
+    },
+    "listName": "site"
+   },
+   "isSortable": false,
+   "name": "Site",
+   "displayOnCareerPages": true,
+   "isCalculated": false,
+   "isFormula": false,
+   "isHistorical": false,
+   "visibilityToggles": [],
+   "isDynamic": false,
+   "toggles": [],
+   "companyFeaturesOperator": null,
+   "operators": [
+    "number_equals",
+    "number_not_equal",
+    "exists",
+    "not_exists"
+   ],
+   "isFilterable": true,
+   "isContinuous": null,
+   "companyFeatures": [],
+   "isRequired": true,
+   "description": null,
+   "isCalculatedOnWrite": false,
+   "placeholder": "Select",
+   "isDisplayable": true,
+   "nonArchivable": false,
+   "formula": null,
+   "isPropertyEditable": {
+    "isSortable": false,
+    "displayOnCareerPages": false,
+    "isCalculated": false,
+    "isFormula": false,
+    "isDisplayable": true,
+    "isHistorical": true,
+    "visibilityToggles": false,
+    "isDynamic": false,
+    "toggles": false,
+    "companyFeaturesOperator": false,
+    "operators": false,
+    "isFilterable": true,
+    "isContinuous": true,
+    "companyFeatures": false,
+    "isRequired": false,
+    "description": true,
+    "isCalculatedOnWrite": false,
+    "nonArchivable": true,
+    "formula": true
+   }
+  }
+ ]
+}

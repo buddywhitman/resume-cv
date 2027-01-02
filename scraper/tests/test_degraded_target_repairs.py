@@ -99,7 +99,8 @@ DNS_REPAIRS = {
     "dollar-general":          ("oracle_api", "ibxwjb.fa.ocs.oraclecloud.com", 5000),
     "fresenius-medical-care":  ("workday_api", "freseniusmedicalcare.wd3.myworkdayjobs.com", 2000),
     "arm-uk":                  ("playwright_html", "careers.arm.com", None),
-    "checkoutcom":             ("playwright_html", "www.checkout.com", None),
+    # checkoutcom moved to its Ashby board (136 roles read in a browser, 2027-01-02); the host stays checkout.com.
+    "checkoutcom":             ("ashby_api", "job-board/checkout.com", 136),
     "siemens-ag":              ("playwright_html", "www.siemens.com", None),
     "ideaforge":               ("playwright_html", "ideaforgetech.com", None),
     "vedantu":                 ("playwright_html", "courses.vedantu.com", None),

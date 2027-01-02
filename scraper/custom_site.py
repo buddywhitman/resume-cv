@@ -151,14 +151,26 @@ async def _get_spaced(client, url, host, headers, timeout, site=None):
     raise SiteBlocked("000 too many redirects")
 
 
+# Headers a caller may not set through polite_get's `headers`: the client's EmployedBot User-Agent stays, and
+# the transport owns the rest.
+_RESERVED_HEADERS = {"user-agent", "host", "accept-encoding", "content-length", "connection", "cookie", "authorization"}
+
+
 async def polite_get(client: httpx.AsyncClient, url: str, validators: Optional[dict] = None,
-                     accept: str = "*/*", timeout: float = 20.0, site: Optional[dict] = None):
+                     accept: str = "*/*", timeout: float = 20.0, site: Optional[dict] = None,
+                     headers: Optional[dict] = None):
     """One conditional GET: serialised per host, MIN_HOST_GAP apart. Returns
     (status, text, validators). 304 -> (304, None, validators). 403/429 raise SiteBlocked
-    (a 429 with a short Retry-After is waited out once). Other 4xx/5xx raise httpx.HTTPStatusError."""
+    (a 429 with a short Retry-After is waited out once). Other 4xx/5xx raise httpx.HTTPStatusError.
+    `headers`: extra request headers a feed needs (e.g. HiBob's `companyIdentifier` tenant selector);
+    an "Accept" there replaces `accept`; User-Agent and the other _RESERVED_HEADERS are ignored."""
     host = urllib.parse.urlsplit(url).netloc.lower()
     lock = _host_locks.setdefault(host, asyncio.Lock())
-    headers = {"Accept": accept}
+    extra = {k: str(v) for k, v in (headers or {}).items() if str(k).lower() not in _RESERVED_HEADERS}
+    if any(k.lower() == "accept" for k in extra):
+        accept = next(v for k, v in extra.items() if k.lower() == "accept")
+        extra = {k: v for k, v in extra.items() if k.lower() != "accept"}
+    headers = {"Accept": accept, **extra}
     if validators:
         if validators.get("etag"):
             headers["If-None-Match"] = validators["etag"]
