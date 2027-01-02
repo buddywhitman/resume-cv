@@ -1,6 +1,7 @@
 """The nightly half of "one role, one row" (role_identity.py; docs/database.md). Ingest stops new copies; this handles the rest.
 
-  0. a role stored under its job board gets its employer's name, so step 2 can find the employer's own posting
+  0. a role stored under its job board gets its employer's name, so step 2 can find the employer's own posting; an employer whose
+     name we corrected, or whose board we read twice (data/employer_names.json), gets one name everywhere, history included
   1. every live posting has its key in job_roles, and a posting whose employer or title was corrected gets its new one
   2. a live copy of a live role is closed (`cleanup:duplicate`, which is never counted as the employer's close) and noted in
      job_sources. A copy somebody saved, applied to or asked about is left alone: their list must not say "closed".
@@ -24,6 +25,99 @@ import role_identity
 BATCH = 5000
 # Tables where a person points at a posting.
 PERSONAL = ("user_job_applications", "apply_events", "reported_roles", "gmail_updates")
+
+
+def corrections() -> dict:
+    """{"names": {as stored: as it should read}, "boards": {id no longer read: id that reads the same board}}"""
+    return json.loads((Path(__file__).parent / "data" / "employer_names.json").read_text(encoding="utf-8"))
+
+
+def _board_names() -> dict:
+    return {t["id"]: t["name"] for t in json.loads((Path(__file__).parent / "targets.json").read_text(encoding="utf-8"))}
+
+
+def join_boards(conn, apply: bool, boards: dict, names: dict) -> int:
+    """Rows of a board entry we dropped go to the entry that reads the same board, under its name. They take along the time their own
+    board was last read, which is kept per board (board_seen)."""
+    n = 0
+    for gone, kept in boards.items():
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM jobs WHERE target_id = %s", (gone,))
+            ids = [r[0] for r in cur.fetchall()]
+        conn.rollback()
+        n += len(ids)
+        for i in range(0, len(ids) if apply else 0, BATCH):
+            with conn.cursor() as cur:
+                cur.execute("UPDATE jobs j SET target_id = %s, company = COALESCE(%s, j.company), last_seen_at = CASE WHEN j.is_active THEN "
+                            "GREATEST(j.last_seen_at, (SELECT seen_at FROM board_seen WHERE target_id = %s)) ELSE j.last_seen_at END "
+                            "WHERE j.id = ANY(%s)", (kept, names.get(kept), gone, ids[i:i + BATCH]))
+            conn.commit()
+    return n
+
+
+def _add(a, b):
+    """Two halves of one employer's day: counts add up, whatever is nested in them too."""
+    if isinstance(a, dict) or isinstance(b, dict):
+        a, b = a or {}, b or {}
+        return {k: _add(a.get(k), b.get(k)) for k in {**a, **b}}
+    return b if a is None else a if b is None else a + b
+
+
+def join_history(conn, old: str, new: str) -> None:
+    """One employer's past under one name. The two names held different rows of `jobs`, so on a day that has both the counts add up;
+    how the day was read comes from the larger half. What a person typed or chose is renamed, never deleted."""
+    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute("SELECT o.* FROM company_daily o JOIN company_daily n USING (snapshot_date) WHERE o.company = %s AND n.company = %s",
+                    (old, new))
+        halves = {r["snapshot_date"]: dict(r) for r in cur.fetchall()}
+        if halves:
+            cur.execute("SELECT * FROM company_daily WHERE company = %s AND snapshot_date = ANY(%s)", (new, list(halves)))
+            for r in cur.fetchall():
+                a, b = dict(r), halves[r["snapshot_date"]]
+                big = a if (a["open_roles"] or 0) >= (b["open_roles"] or 0) else b
+                row = {**big, "company": new}
+                for k in a:
+                    if k.startswith("by_") or k in ("open_roles", "opened", "closed"):
+                        row[k] = _add(a[k], b[k])
+                row["observed"] = bool(a["observed"] or b["observed"])
+                row["reader_changed"] = bool(a["reader_changed"] or b["reader_changed"])
+                cols = [k for k in row if k not in ("company", "snapshot_date")]
+                cur.execute("UPDATE company_daily SET " + ", ".join(f"{k} = %s" for k in cols) + " WHERE company = %s AND snapshot_date = %s",
+                            [psycopg2.extras.Json(row[k]) if k.startswith("by_") and row[k] is not None else row[k] for k in cols]
+                            + [new, row["snapshot_date"]])
+            cur.execute("DELETE FROM company_daily WHERE company = %s AND snapshot_date = ANY(%s)", (old, list(halves)))
+        cur.execute("UPDATE company_daily SET company = %s WHERE company = %s", (new, old))
+        for table, key in (("panel_steps", "snapshot_date"), ("company_events", "type, event_date")):       # written by us, from the above
+            cur.execute(f"DELETE FROM {table} WHERE company = %s AND ({key}) IN (SELECT {key} FROM {table} WHERE company = %s)", (old, new))
+            cur.execute(f"UPDATE {table} SET company = %s WHERE company = %s", (new, old))
+        for table, key in (("tracked_companies", "clerk_id"), ("edu_employers", "scope"), ("company_offices", "label")):
+            cur.execute(f"UPDATE {table} SET company = %s WHERE company = %s AND {key} NOT IN (SELECT {key} FROM {table} WHERE company = %s)",
+                        (new, old, new))
+        # What we believed about the employer before the new name existed stays readable under it.
+        cur.execute("UPDATE company_entity_versions SET raw_company = %s WHERE raw_company = %s AND knowledge_ts < "
+                    "COALESCE((SELECT MIN(knowledge_ts) FROM company_entity_versions WHERE raw_company = %s), 'infinity')", (new, old, new))
+        cur.execute("UPDATE company_entities SET raw_company = %s WHERE raw_company = %s AND NOT EXISTS "
+                    "(SELECT 1 FROM company_entities WHERE raw_company = %s)", (new, old, new))
+        cur.execute("DELETE FROM company_entities WHERE raw_company = %s", (old,))
+
+
+def rename_employers(conn, apply: bool, names: dict) -> int:
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, company FROM jobs WHERE company = ANY(%s)", (list(names),))
+        rows = cur.fetchall()
+        cur.execute("SELECT DISTINCT company FROM company_daily WHERE company = ANY(%s)", (list(names),))
+        past = {r[0] for r in cur.fetchall()}
+    conn.rollback()
+    if apply:
+        for i in range(0, len(rows), BATCH):
+            with conn.cursor() as cur:
+                psycopg2.extras.execute_values(cur, "UPDATE jobs j SET company = v.name FROM (VALUES %s) v(id, name) WHERE j.id = v.id",
+                                               [(jid, names[c]) for jid, c in rows[i:i + BATCH]], page_size=BATCH)
+            conn.commit()
+        for old in sorted(past | {c for _, c in rows}):
+            join_history(conn, old, names[old])
+            conn.commit()
+    return len(rows)
 
 
 def name_employers(conn, apply: bool) -> int:
@@ -88,7 +182,10 @@ def copies(cur) -> list:
 
 
 def run(conn, apply: bool, undo_dir: Path = Path(__file__).parent) -> dict:
-    report = {"named": name_employers(conn, apply), "keys": fill_keys(conn, apply)}
+    fix = corrections()
+    report = {"boards_joined": join_boards(conn, apply, fix["boards"], _board_names()),
+              "renamed": rename_employers(conn, apply, fix["names"]),
+              "named": name_employers(conn, apply), "keys": fill_keys(conn, apply)}
     with conn.cursor() as cur:
         found = copies(cur)
         mine = personal_ids(cur)

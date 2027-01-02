@@ -295,3 +295,18 @@ several employers must never name one employer's host: take it from the target.
 Recruiters are filed under recruiting whoever they recruit (`taxonomy._RECRUITER_RE`): "Travel Nurse Recruiter" was in nursing and
 "Recruiting Coordinator" in factory safety. "Recruitment drive", "recruitment day" and "recruitment incentive" are taken out of a
 title before it is read, because they say how or with what the employer hires.
+
+## One employer, one name (January 2027)
+
+About 70 boards showed a name made from their id ("Ey", "Jll", "Spacex"), and about 25 worldwide boards were named after the one
+office they were added for: "Bosch India (RBEI)" stood on 3,993 roles in 55 countries while "Bosch" found 11, and SAP's 1,661 roles
+were under "SAP IT Business Systeme". Searching or following the real name missed them, and the employer's hiring history was split.
+Nineteen boards were also read twice under two entries; one of those filed Intuit's roles under Credit Karma.
+
+- The name in `targets.json` is the one people see. Write it as the employer does, and never name a worldwide board after a country.
+- To correct a name, change it there **and** add `old: new` to `data/employer_names.json`. To drop a second entry for the same board,
+  remove it from `targets.json` and add `id: id that stays` under `boards`.
+- `dedupe_roles.py` applies both every night to the roles already stored, the daily panel, events, follows and what we believed about
+  the employer (`company_entity_versions`). On a day that has both names the counts add up, because a role is stored under one
+  board only. A second run changes nothing.
+- `tests/test_one_role_one_row.py` (`Names`) fails when a corrected name or a merged board comes back.

@@ -3720,7 +3720,7 @@ class JibeScraper:
 
                 job_url = j.get("meta_data", {}).get("canonical_url") or j.get("apply_url")
                 if not job_url:
-                    job_url = f"https://join.atlassian.com/jobs/{j.get('slug')}"
+                    job_url = urllib.parse.urljoin(scrape_url, f"/jobs/{j.get('slug')}")     # the employer's own site, never another's
 
                 posted_at = j.get("posted_date") or j.get("create_date")
                 posting = JobPosting(

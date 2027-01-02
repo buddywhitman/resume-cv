@@ -63,6 +63,34 @@ class SameRole(unittest.TestCase):
         self.assertEqual(R.match(post(job_id="R1"), [post(id=7, job_id="R1")]), (None, None))        # the same board
 
 
+class Names(unittest.TestCase):
+    """data/employer_names.json: an employer reads the same everywhere, and a board is read once."""
+    def setUp(self):
+        import json
+        import dedupe_roles
+        self.fix = dedupe_roles.corrections()
+        self.targets = {t["id"]: t for t in json.loads((Path(__file__).parent.parent / "targets.json").read_text(encoding="utf-8"))}
+
+    def test_no_board_still_has_a_name_we_corrected(self):
+        self.assertEqual([t["id"] for t in self.targets.values() if t["name"] in self.fix["names"]], [])
+        self.assertEqual(set(self.fix["names"]) & set(self.fix["names"].values()), set())           # one step, never a chain
+
+    def test_a_merged_board_is_gone_and_the_one_that_stays_is_read(self):
+        for gone, kept in self.fix["boards"].items():
+            self.assertNotIn(gone, self.targets)
+            self.assertFalse(self.targets[kept].get("unresolvable"), kept)
+
+    def test_a_worldwide_board_is_not_named_after_one_country(self):
+        """"Bosch India (RBEI)" stood on 3,429 roles outside India, and a search for Bosch found 11."""
+        for tid in ("bosch_india", "intel_india", "micron_india", "infineon", "cohesity-cohesity-careers", "sapitbusinesssysteme"):
+            self.assertNotRegex(self.targets[tid]["name"], r"India|\(|Systeme", tid)
+
+    def test_two_halves_of_a_day_add_up(self):
+        from dedupe_roles import _add
+        self.assertEqual(_add({"us": 2, "in": {"a": 1}}, {"us": 3, "uk": 1, "in": {"a": 4}}), {"us": 5, "uk": 1, "in": {"a": 5}})
+        self.assertEqual((_add(None, 3), _add(3, None), _add(None, None)), (3, 3, None))
+
+
 @unittest.skipUnless(DSN, "needs DATABASE_URL")
 class Stored(unittest.TestCase):
     OWN, AGG = "onerole-own", "onerole-agg"
@@ -159,6 +187,46 @@ class Stored(unittest.TestCase):
         self.assertGreaterEqual(self._nightly()["named"], 1)
         self.assertEqual(self.q("SELECT company FROM jobs WHERE url = %s", link), [("Onerole Labs",)])
         self.assertEqual(self._nightly()["named"], 0)
+
+    def test_a_corrected_employer_gets_one_name_with_its_history(self):
+        import dedupe_roles
+        names = {"Onerole India (Lab)": "Onerole"}
+        def clean():
+            with self.db.conn.cursor() as cur:
+                for t, c in (("company_daily", "company"), ("panel_steps", "company"), ("tracked_companies", "company"),
+                             ("company_entities", "raw_company"), ("company_entity_versions", "raw_company")):
+                    cur.execute(f"DELETE FROM {t} WHERE {c} LIKE 'Onerole%'")
+                cur.execute("DELETE FROM board_seen WHERE target_id LIKE 'onerole-%'")
+        clean(); self.addCleanup(clean)
+        self.db.insert_many([self.job(self.OWN, "https://own.test/1"), self.job(self.AGG, "https://own.test/2", title="Pipe Fitter")])
+        with self.db.conn.cursor() as cur:
+            cur.execute("UPDATE jobs SET company = 'Onerole India (Lab)', last_seen_at = '2026-12-01' WHERE target_id LIKE 'onerole-%'")
+            cur.execute("INSERT INTO board_seen (target_id, seen_at, listed) VALUES (%s, '2026-12-30', 1)", (self.AGG,))
+            cur.execute("""INSERT INTO company_daily (snapshot_date, company, open_roles, opened, by_country, observed, read_state) VALUES
+                           ('2026-12-01', 'Onerole India (Lab)', 30, 3, '{"us": 20, "india": 10}', TRUE, 'read'),
+                           ('2026-12-02', 'Onerole India (Lab)', 31, 1, '{"us": 31}', TRUE, 'read'),
+                           ('2026-12-02', 'Onerole', 4, 1, '{"us": 1, "uk": 3}', FALSE, 'failed')""")
+            cur.execute("INSERT INTO tracked_companies (clerk_id, company) VALUES ('onerole', 'Onerole India (Lab)'), "
+                        "('onerole2', 'Onerole India (Lab)'), ('onerole2', 'Onerole')")
+            cur.execute("""INSERT INTO company_entity_versions (raw_company, knowledge_ts, ticker) VALUES
+                           ('Onerole India (Lab)', '2026-09-01', 'ONE'), ('Onerole', '2026-12-20', 'ONE'), ('Onerole India (Lab)', '2026-12-25', 'X')""")
+        conn = self.db.conn; was, conn.autocommit = conn.autocommit, False
+        try:
+            self.assertEqual(dedupe_roles.join_boards(conn, True, {self.AGG: self.OWN}, {self.OWN: "Onerole"}), 1)
+            self.assertEqual(dedupe_roles.rename_employers(conn, False, names), 1)
+            self.assertEqual(dedupe_roles.rename_employers(conn, True, names), 1)
+            self.assertEqual(dedupe_roles.rename_employers(conn, True, names), 0)
+        finally:
+            conn.rollback(); conn.autocommit = was
+        self.assertEqual(self.q("SELECT DISTINCT company, target_id FROM jobs WHERE target_id LIKE 'onerole-%%'"), [("Onerole", self.OWN)])
+        self.assertEqual(self.q("SELECT last_seen_at::date::text FROM jobs WHERE target_id = %s ORDER BY 1", self.OWN), [("2026-12-01",), ("2026-12-30",)])
+        self.assertEqual(self.q("SELECT snapshot_date::text, company, open_roles, opened, by_country, observed, read_state FROM company_daily "
+                                "WHERE company LIKE 'Onerole%%' ORDER BY 1"),
+                         [("2026-12-01", "Onerole", 30, 3, {"us": 20, "india": 10}, True, "read"),
+                          ("2026-12-02", "Onerole", 35, 2, {"us": 32, "uk": 3}, True, "read")])
+        self.assertEqual(self.q("SELECT clerk_id FROM tracked_companies WHERE company = 'Onerole' ORDER BY 1"), [("onerole",), ("onerole2",)])
+        self.assertEqual(self.q("SELECT knowledge_ts::date::text, ticker FROM company_entity_versions WHERE raw_company = 'Onerole' ORDER BY 1"),
+                         [("2026-09-01", "ONE"), ("2026-12-20", "ONE")])
 
     def test_a_copy_somebody_clicked_is_left_alone(self):
         ids = self._two()

@@ -178,6 +178,7 @@ $Files = @(
     "email_campaigns/v1-0-release.json",
     "data/world_cities.json",
     "data/programmes.json",
+    "data/employer_names.json",
     "data/reader_changes.json",
     "data/city_coords.json",
     "data/town_coords.txt.gz",
