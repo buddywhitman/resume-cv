@@ -8,7 +8,11 @@ second copy. This writes:
 
   jd_text/date=YYYY-MM-DD/part-0.parquet      each distinct text once ever, keyed by desc_sha1
   jd_versions/date=YYYY-MM-DD/part-0.parquet  which posting carried which text from that day
+  jd_edits/date=YYYY-MM-DD/part-0.parquet     the edits logged that day (`jd_versions`): what changed, how much
   resumes/snapshot.parquet                    `resume_corpus`, no account id, rewritten whole
+
+A text replaced within a day never reached `job_descriptions` at a day's end; it is in `jd_texts`
+(description_store.py) and goes into that day's jd_text file with the others.
 
 Rows are sorted by employer, so an employer's repeated paragraphs sit next to each other and zstd
 folds them together. A day is written once it is over (UTC) and never rewritten; the first run
@@ -48,6 +52,20 @@ ORDER BY j.company NULLS LAST, j.title, d.fingerprint
 """
 
 
+EDITS_SQL = """
+SELECT v.fingerprint, encode(v.sha, 'hex') AS desc_sha1, encode(v.prev_sha, 'hex') AS prev_sha1, v.kind, v.seen_at,
+       v.lines_added, v.lines_removed, v.chars_delta, v.changes::text AS changes, v.source, j.company, j.title
+FROM jd_versions v LEFT JOIN jobs j ON j.fingerprint = v.fingerprint
+WHERE v.seen_at >= %(a)s AND v.seen_at < %(b)s
+ORDER BY j.company NULLS LAST, j.title, v.fingerprint, v.seen_at
+"""
+
+
+def _has_history(cur) -> bool:
+    cur.execute("SELECT to_regclass('jd_versions') IS NOT NULL AND to_regclass('jd_texts') IS NOT NULL")
+    return bool(cur.fetchone()[0])
+
+
 def _part(root: Path, name: str, day: _dt.date) -> Path:
     return root / name / f"date={day.isoformat()}" / datasets.PART
 
@@ -65,7 +83,13 @@ def pending_days(conn, root: Path, today: _dt.date) -> list:
     with conn.cursor() as cur:
         cur.execute("SELECT DISTINCT (changed_at AT TIME ZONE 'UTC')::date FROM job_descriptions "
                     "WHERE changed_at < %s ORDER BY 1", (_dt.datetime.combine(today, _dt.time(), _dt.timezone.utc),))
-        days = [r[0] for r in cur.fetchall()]
+        days = {r[0] for r in cur.fetchall()}
+        if _has_history(cur):
+            cur.execute("SELECT DISTINCT (moved_at AT TIME ZONE 'UTC')::date FROM jd_texts WHERE moved_at < %(t)s UNION "
+                        "SELECT DISTINCT (seen_at AT TIME ZONE 'UTC')::date FROM jd_versions WHERE seen_at < %(t)s",
+                        {"t": _dt.datetime.combine(today, _dt.time(), _dt.timezone.utc)})
+            days |= {r[0] for r in cur.fetchall()}
+    days = sorted(days)
     return [d for d in days if not _part(root, "jd_versions", d).exists()]
 
 
@@ -104,11 +128,35 @@ def archive_day(conn, day: _dt.date, known: set, root: Path = ROOT) -> dict:
                 w.write_table(pa.table({"desc_sha1": have, "text": [text[s] for s in have]}, schema=schema))
                 known.update(bytes.fromhex(s) for s in have)
                 written += len(have)
+        # The texts replaced during the day, put back together where they were stored as a difference.
+        import description_store
+        with conn.cursor() as cur:
+            old, history = [], _has_history(cur)
+            if history:
+                cur.execute("SELECT sha FROM jd_texts WHERE moved_at >= %s AND moved_at < %s ORDER BY sha",
+                            (a, a + _dt.timedelta(days=1)))
+                old = [bytes(r[0]) for r in cur.fetchall() if bytes(r[0]) not in known]
+            for i in range(0, len(old), BATCH):
+                have = [(sha.hex(), t) for sha in old[i:i + BATCH] if (t := description_store.text_of(cur, sha)) is not None]
+                if have:
+                    w.write_table(pa.table({"desc_sha1": [h[0] for h in have], "text": [h[1] for h in have]}, schema=schema))
+                    known.update(bytes.fromhex(h[0]) for h in have)
+                    written += len(have)
+            edits_cols, edits = [], []
+            if history:
+                cur.execute(EDITS_SQL, {"a": a, "b": a + _dt.timedelta(days=1)})
+                edits_cols, edits = [c[0] for c in cur.description], cur.fetchall()
     os.replace(tmp, out)
+    extra = 0
+    if edits:
+        edits_path = _part(root, "jd_edits", day)
+        datasets._atomic_write(datasets._table(edits_cols, edits), edits_path)
+        extra = edits_path.stat().st_size
     versions = _part(root, "jd_versions", day)
     datasets._atomic_write(datasets._table(cols, rows), versions)
-    return {"day": day.isoformat(), "postings": len(rows), "new_texts": written,
-            "bytes": out.stat().st_size + versions.stat().st_size, "files": [out, versions]}
+    files = [out, versions] + ([_part(root, "jd_edits", day)] if edits else [])
+    return {"day": day.isoformat(), "postings": len(rows), "new_texts": written, "edits": len(edits),
+            "bytes": out.stat().st_size + versions.stat().st_size + extra, "files": files}
 
 
 def snapshot_resumes(conn, root: Path = ROOT) -> tuple[Path, int]:

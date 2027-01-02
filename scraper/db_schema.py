@@ -596,6 +596,40 @@ DO $$ BEGIN
     ALTER TABLE job_descriptions ALTER COLUMN description SET COMPRESSION lz4;
 EXCEPTION WHEN others THEN NULL;
 END $$;
+""" + """
+-- Every earlier text of a posting (description_store.py, docs/corpus.md "Versions in the database").
+-- job_descriptions keeps the current text; an edit moves the old one here, once per distinct text,
+-- usually as the few lines that differ from the text that replaced it (base_sha, found through base_fp).
+CREATE TABLE IF NOT EXISTS jd_texts (
+    sha         BYTEA PRIMARY KEY,
+    base_sha    BYTEA,
+    base_fp     TEXT,
+    body        TEXT NOT NULL,
+    chars       INTEGER NOT NULL,
+    first_seen  TIMESTAMPTZ NOT NULL,
+    moved_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+DO $$ BEGIN
+    ALTER TABLE jd_texts ALTER COLUMN body SET COMPRESSION lz4;
+EXCEPTION WHEN others THEN NULL;
+END $$;
+CREATE INDEX IF NOT EXISTS idx_jd_texts_base_fp ON jd_texts (base_fp) WHERE base_fp IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_jd_texts_moved ON jd_texts (moved_at);
+-- One row per edit (and, at a posting's first edit, one for the text it had before): what changed and when.
+CREATE TABLE IF NOT EXISTS jd_versions (
+    fingerprint   TEXT NOT NULL,
+    seen_at       TIMESTAMPTZ NOT NULL,
+    sha           BYTEA NOT NULL,
+    prev_sha      BYTEA,
+    kind          TEXT NOT NULL,             -- first | format | edit | rewrite
+    lines_added   INTEGER NOT NULL DEFAULT 0,
+    lines_removed INTEGER NOT NULL DEFAULT 0,
+    chars_delta   INTEGER NOT NULL DEFAULT 0,
+    changes       JSONB,
+    source        TEXT,
+    PRIMARY KEY (fingerprint, seen_at, sha)
+);
+CREATE INDEX IF NOT EXISTS idx_jd_versions_seen ON jd_versions (seen_at);
 """
 
 # Liveness (docs/liveness.md): the employer's careers site is the source of truth, so a

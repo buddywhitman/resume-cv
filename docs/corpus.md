@@ -16,9 +16,34 @@ the text. The archive keeps every version, each distinct text once:
 Join on `desc_sha1`; a posting's text as of a day is its newest version row up to that day.
 Sorted by employer, so repeated company paragraphs compress together (zstd 12).
 
+- `jd_edits/date=D/part-0.parquet` holds the edits logged that day (below), and the day's `jd_text` file also holds the
+  texts replaced that day, put back together, so a text edited twice in one day is no longer lost.
 - A day is written once it is over (UTC) and not rewritten. The first run walks every day since
   the table began. A posting edited twice before its day is archived keeps only the later text.
 - `python corpus_archive.py` runs daily from `ops/edge-node/bin/maintenance.sh`, after `datasets.py`.
+
+## Versions in the database (`description_store.py`)
+
+`job_descriptions` keeps the current text. When a read finds a different text, the old one moves to `jd_texts` and
+`jd_versions` gets a row: when, `kind` (`first` for the text it had before its first edit, `format` for the same words
+laid out differently, `edit` for under a third of the lines, `rewrite` for more), lines added and removed, and `changes`:
+which of pay figures, years of experience, remote/hybrid/on-site and sponsorship wording moved, as the text words them.
+They are read by pattern and are what the employer wrote, never a fact about the role.
+
+- Each distinct old text is held once (copies of a role in several cities share it). Most edits touch a few lines, so it
+  is stored as the lines that differ from the text that replaced it (`base_sha`, found at posting `base_fp`); when that
+  saves less than 40% it is stored whole. `description_store.text_of(cur, sha)` puts one back together and
+  `history(cur, fingerprint)` lists a posting's texts oldest first; `changes(cur, since, company)` lists recent edits.
+- A text other texts were written against is stored whole before it leaves (`materialize`): `rewrite()` (a readable copy
+  of the same posting) and `retention.py --closed-roles` do it. Retention also drops a closed role's log and old texts,
+  once every one of them is in the archive; an old text another role still reads stays.
+- A read that finds the same text writes nothing (the refresh used to rewrite every text it read). New evidence alone
+  updates the row but leaves the stored text where it is.
+- History starts when this ships: postings edited before it have no `jd_versions` rows, and the daily archive above is
+  their only record. A posting whose fingerprint is moved by a migration leaves its history under the old one.
+- `scripts/audits/jd_storage_bench.py` measures the room it takes and how fast it answers, on the synthetic corpus of
+  `scripts/audits/jd_corpus_synth.py` (made-up employers and postings), and checks that every version rebuilds exactly.
+  `description_store.HISTORY = False` switches the log off.
 
 ## Résumés (`resume_corpus.py`)
 
