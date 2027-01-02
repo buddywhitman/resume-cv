@@ -82,6 +82,64 @@ COUNTRY_SPONSOR_PRIOR = {
 }
 DEFAULT_PRIOR = 0.30
 
+# 1.0 is kept for a posting that says it sponsors. A guess never reads "100%".
+MOST_SURE = 0.95
+
+# Jobs a government officially says it is short of, as fields of our tree: (listed, left out of it). Only fields where the
+# whole field is on the list; a job we cannot place exactly keeps the country's prior. Read from the lists on 2 January 2027:
+#   de  the EU Blue Card list (section 18g AufenthG, ISCO 132-134, 21-23, 25): make-it-in-germany.com/pdf-engpassberufe-en
+#   ie  the Critical Skills Occupations List: enterprise.gov.ie, "Critical Skills Occupations List"
+#   au  the Core Skills Occupation List, LIN 24/089 compilation of 28 March 2026: legislation.gov.au/F2024L01620
+#   ca  the Express Entry occupation categories (software development is not among them): canada.ca, "Category-based selection"
+# The Netherlands has no such list: its highly skilled migrant route goes by salary.
+_CARE = ("healthcare/nursing/care_assistant", "healthcare/nursing/practical_nurse")
+_SALES_ENG = ("engineering/software/solutions", "engineering/software/devrel", "engineering/software/blockchain")
+SHORTAGE_OCCUPATIONS = {
+    "de": (("engineering/software", "engineering/infra", "engineering/security", "engineering/hardware", "engineering/core_eng",
+            "data_ai/ai_ml", "data_ai/research", "data_ai/data/data_eng", "data_ai/data/data_sci", "data_ai/data/data_arch",
+            "healthcare/physician", "healthcare/nursing", "healthcare/pharma/pharmacist", "healthcare/veterinary/vet_doctor",
+            "healthcare/allied_health/physio", "healthcare/allied_health/speech", "healthcare/allied_health/optometry",
+            "education/school_teaching", "education/higher_ed/lecturer", "education/higher_ed/professor"),
+           _CARE + _SALES_ENG + ("healthcare/physician/physician_assoc", "education/school_teaching/teaching_assistant")),
+    "ie": (("engineering/software", "engineering/infra", "engineering/security", "engineering/hardware/silicon",
+            "engineering/core_eng/civil", "engineering/core_eng/mechanical", "engineering/core_eng/chemical",
+            "data_ai/ai_ml", "data_ai/data/data_eng", "data_ai/data/data_arch",
+            "healthcare/physician", "healthcare/nursing", "healthcare/pharma/pharmacist", "healthcare/emergency/paramedic",
+            "healthcare/allied_health/physio", "healthcare/allied_health/occupational", "healthcare/allied_health/speech",
+            "healthcare/allied_health/imaging", "healthcare/allied_health/optometry", "healthcare/allied_health/nutrition",
+            "healthcare/allied_health/podiatry_po", "healthcare/allied_health/social_work"),
+           _CARE + _SALES_ENG + ("healthcare/physician/dental", "healthcare/physician/physician_assoc")),
+    "au": (("engineering/software", "engineering/infra", "engineering/security", "engineering/core_eng/civil",
+            "engineering/core_eng/mechanical", "engineering/core_eng/chemical", "engineering/core_eng/industrial",
+            "engineering/core_eng/aerospace", "engineering/core_eng/biomedical_eng", "data_ai/data/data_sci", "data_ai/data/analytics",
+            "healthcare/physician", "healthcare/nursing", "healthcare/pharma/pharmacist", "healthcare/veterinary/vet_doctor",
+            "healthcare/veterinary/vet_nurse", "healthcare/allied_health/physio", "healthcare/allied_health/occupational",
+            "healthcare/allied_health/speech", "healthcare/allied_health/imaging", "healthcare/allied_health/optometry",
+            "healthcare/allied_health/podiatry_po", "healthcare/allied_health/social_work", "healthcare/allied_health/pharmacy_tech",
+            "education/school_teaching", "education/higher_ed/lecturer", "trades/electrical_trade/electricians",
+            "trades/mech_trade/plumbing", "trades/mech_trade/hvac", "trades/mech_trade/welding", "trades/construction/carpentry",
+            "trades/construction/masonry", "trades/construction/painting", "trades/auto_trade/auto_tech"),
+           _CARE + _SALES_ENG + ("healthcare/physician/physician_assoc", "education/school_teaching/teaching_assistant")),
+    "ca": (("engineering/security", "engineering/core_eng/civil", "engineering/core_eng/mechanical", "engineering/core_eng/industrial",
+            "healthcare/physician", "healthcare/nursing", "healthcare/pharma/pharmacist", "healthcare/veterinary/vet_doctor",
+            "healthcare/veterinary/vet_nurse", "healthcare/emergency/paramedic", "healthcare/allied_health/physio",
+            "healthcare/allied_health/occupational", "healthcare/allied_health/speech", "healthcare/allied_health/imaging",
+            "healthcare/allied_health/cardio_resp", "healthcare/allied_health/pharmacy_tech", "healthcare/allied_health/lab",
+            "healthcare/allied_health/optometry", "healthcare/allied_health/nutrition", "healthcare/allied_health/social_work",
+            "education/school_teaching", "trades/electrical_trade/electricians", "trades/mech_trade/plumbing", "trades/mech_trade/hvac",
+            "trades/mech_trade/welding", "trades/mech_trade/machining", "trades/mech_trade/heavy_mech", "trades/mech_trade/industrial_mech",
+            "trades/construction/carpentry", "trades/construction/masonry", "trades/construction/roofing", "trades/construction/painting",
+            "trades/construction/estimating", "trades/auto_trade/auto_tech", "operations/maritime_aviation/aircraft_maint"), ()),
+}
+
+
+def on_shortage_list(scope: str, category: str) -> bool:
+    """Whether the country officially lists this field of work as one it is short of."""
+    listed, left_out = SHORTAGE_OCCUPATIONS.get(scope, ((), ()))
+    within = lambda paths: any(category == p or category.startswith(p + "/") for p in paths)      # noqa: E731
+    return bool(category) and within(listed) and not within(left_out)
+
+
 # Employer shapes that move the prior. A firm running a whole region from one city is
 # hiring across that region whatever the posting says.
 _GLOBAL_HIRER_RE = re.compile(
@@ -150,6 +208,7 @@ BASIS_LABELS = {
     "relocation": "offers relocation or visa support",
     "hub": "in a market where work visas are the norm",
     "scarce_skill": "a specialism employers routinely hire abroad for",
+    "shortage_occupation": "on this country's official list of jobs it is short of",
     "country_prior": "typical for this country",
     "us_default": "US roles rarely sponsor unless the posting says so",
     "mnc_local_hiring": "global employer that staffs this role from its own offices abroad",
@@ -198,7 +257,8 @@ _INFORMAL_TYPES = {"contract", "contractor", "freelance"}
 
 def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
                            org_type="", company="", employment_type="",
-                           work_arrangement="", hires_globally=None, clearance_req="none", citizenship_req="none") -> tuple[float, str]:
+                           work_arrangement="", hires_globally=None, clearance_req="none", citizenship_req="none",
+                           category_path="") -> tuple[float, str]:
     """(probability 0..1, basis key) that a foreign candidate could be sponsored.
 
     `explicit` is the tri-state the extractor produced: True/False when the posting says
@@ -210,7 +270,8 @@ def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
       * clearance / citizenship / right-to-work language: no.
       * the US: no, unless the role is specialised, or an early-stage startup is hiring
         it remotely / on contract (where no visa is needed at all).
-      * a skilled-shortage market (Germany, Canada, Australia, the Gulf...): yes.
+      * a skilled-shortage market (Germany, Canada, Australia, the Gulf...): yes, and more so for a job on that
+        country's official shortage list (SHORTAGE_OCCUPATIONS).
       * a multinational with offices in the candidate's own country: no for a generic
         role anywhere - it staffs those from its own centre there - yes if specialised.
       * startups lean towards yes, more so in easy-visa markets and specialised roles.
@@ -241,6 +302,7 @@ def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
         work_arrangement == "remote"
         and str(employment_type or "").lower().replace("-", "_") in _INFORMAL_TYPES)
     generic = role_type in ("internship", "new_grad", "junior")
+    short_of = on_shortage_list(scope, category_path or "")
 
     # Relocation or visa *support* language is nearly as good as saying yes: an employer
     # does not offer to move someone it cannot hire.
@@ -262,20 +324,24 @@ def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
             # Startups compete for talent they cannot find locally and have no foreign
             # office to fall back on; easiest where the visa itself is easy.
             p += 0.10 if p >= 0.50 else 0.05
+        if short_of:
+            p, basis = max(p, 0.80), "shortage_occupation"
 
     # A GCC multinational fills a generic role from its centre in the candidate's own
-    # country. Hubs are capped higher: their professional workforce is mostly foreign.
+    # country. Hubs are capped higher: their professional workforce is mostly foreign. The country decides which cap,
+    # not the odds so far: a shortage list does not change where such an employer hires.
     if gcc_mnc and not specialised and not relocation:
-        cap = 0.03 if scope in HARD_VISA_SCOPES else (0.50 if p >= 0.80 else 0.30)
+        hub = COUNTRY_SPONSOR_PRIOR.get(scope, DEFAULT_PRIOR) >= 0.80
+        cap = 0.03 if scope in HARD_VISA_SCOPES else (0.50 if hub else 0.30)
         if p > cap:
             p, basis = cap, "mnc_local_hiring"
 
     # Interns, new grads and juniors are sponsored far less often: the cost is the same
     # and the local pool for the role is deep.
     if generic and not relocation:
-        p *= 0.55
+        p *= 0.70 if basis == "shortage_occupation" else 0.55
 
-    return round(max(0.0, min(1.0, p)), 3), basis
+    return round(max(0.0, min(MOST_SURE, p)), 3), basis
 
 
 # The bar for "show this in a feed that asked for roles abroad". Set where a candidate's

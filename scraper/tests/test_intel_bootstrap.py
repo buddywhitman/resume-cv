@@ -85,7 +85,8 @@ class Batch(unittest.TestCase):
         with mock.patch.object(d, "db_pool", mock.MagicMock()), mock.patch.object(d, "INTEL_BATCH_DEADLINE", 0.2), \
              mock.patch.object(d, "_intel_compute", side_effect=lambda c, s, q: gate.wait(5) or {"s": s}):
             t0 = time.time()
-            out = d.intel_batch([("tickers", "tickers", {})])
+            # Its own card: the build of the test before this one may still be writing its second copy of "tickers".
+            out = d.intel_batch([("tickers", "tickers", {"days": ["9"]})])
             self.assertLess(time.time() - t0, 2)
             self.assertEqual(out["tickers"]["status"], 202)
             gate.set()

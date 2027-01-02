@@ -730,9 +730,9 @@ def infer_row(r):
             None, r["location_scope"], blob, role_type=r["role_type"] or "",
             org_type=r["org_type"] or "", company=r["company"] or "",
             employment_type=r["employment_type"] or "",
-            work_arrangement="" if wa_inf else wa, hires_globally=r["hires_globally"])
+            work_arrangement="" if wa_inf else wa, hires_globally=r["hires_globally"], category_path=cat)
         # A specialism read from the description is not visible in the title; keep it.
-        if not (basis == "scarce_skill" and b2 != "scarce_skill"):
+        if not (basis == "scarce_skill" and b2 not in ("scarce_skill", "shortage_occupation")):
             p, basis = p2, b2
 
     keep = [s for s in (r["inferred_signals"] or [])
@@ -782,6 +782,43 @@ def inference_pass(conn, apply_changes):
             psycopg2.extras.execute_batch(cur, INFER_SQL, todo[i:i + 2000])
             conn.commit()
             print(f"  wrote {min(i + 2000, len(todo))}/{len(todo)}")
+    print("done")
+
+
+def shortage_pass(conn, apply_changes):
+    """Put the official shortage lists (inference.SHORTAGE_OCCUPATIONS) on stored rows: only the sponsorship estimate of a
+    role in a listed field of a listed country, and off again when the field or the list changed."""
+    import inference
+    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute("SELECT id, title, location, company, category_path, role_type, org_type, employment_type, location_scope,"
+                    " work_arrangement, education_req, visa_supported, hires_globally, visa_likelihood, visa_basis,"
+                    " inferred_signals, NULL AS tech_stack FROM jobs WHERE is_active AND visa_supported IS NULL"
+                    " AND LOWER(location_scope) = ANY(%s) AND category_path IS NOT NULL",
+                    (list(inference.SHORTAGE_OCCUPATIONS),))
+        rows = cur.fetchall()
+    todo, moves = [], Counter()
+    for r in rows:
+        listed = inference.on_shortage_list(r["location_scope"].lower(), r["category_path"])
+        if listed == (r["visa_basis"] == "shortage_occupation"):
+            continue
+        p, basis = infer_row(r)[2:4]
+        if (p, basis) != (_f(r["visa_likelihood"]), r["visa_basis"]):
+            moves[f"{r['location_scope']}: {r['visa_basis']} -> {basis}"] += 1
+            todo.append((p, basis, r["id"]))
+    print(f"scanned {len(rows)} active rows in listed countries; {len(todo)} change")
+    for k, n in moves.most_common(20):
+        print(f"    {k:50} {n}")
+    if not apply_changes:
+        print("(dry run - pass --apply to write)")
+        return
+    with conn.cursor() as cur:
+        cur.execute("UPDATE jobs SET visa_likelihood = %s WHERE is_active AND visa_supported IS NULL AND visa_likelihood > %s",
+                    (inference.MOST_SURE, inference.MOST_SURE + 0.001))
+        print(f"{cur.rowcount} estimates that read as certain brought down to {inference.MOST_SURE:.0%}")
+        conn.commit()
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, "UPDATE jobs SET visa_likelihood = %s, visa_basis = %s WHERE id = %s", todo[i:i + 2000])
+            conn.commit()
     print("done")
 
 
@@ -977,7 +1014,7 @@ def visa_row(r, text):
         role_type=r["role_type"] or "", org_type=r["org_type"] or "", company=r["company"] or "",
         employment_type=r["employment_type"] or "",
         work_arrangement="" if "work_arrangement" in signals else (r["work_arrangement"] or ""),
-        hires_globally=r["hires_globally"])
+        hires_globally=r["hires_globally"], category_path=r.get("category_path") or "")
     signals = [s for s in signals if s != "visa"]
     if stated is None and basis != "blocked":
         signals.append("visa")
@@ -1003,7 +1040,8 @@ def clearance_row(r, text):
             None, r["location_scope"], blob, role_type=r["role_type"] or "", org_type=r["org_type"] or "",
             company=r["company"] or "", employment_type=r["employment_type"] or "",
             work_arrangement="" if "work_arrangement" in signals else (r["work_arrangement"] or ""),
-            hires_globally=r["hires_globally"], clearance_req=level, citizenship_req=who)
+            hires_globally=r["hires_globally"], clearance_req=level, citizenship_req=who,
+            category_path=r.get("category_path") or "")
         signals = [s for s in signals if s != "visa"] + ([] if basis == "blocked" else ["visa"])
     new = (level, who, r["visa_supported"], _f(p), basis, signals)
     old = (r["clearance_req"], r["citizenship_req"], r["visa_supported"], _f(r["visa_likelihood"]), r["visa_basis"])
@@ -1017,7 +1055,7 @@ def clearance_pass(conn, apply_changes):
     todo, undo, moves, scanned = [], [], Counter(), 0
     with conn.cursor(name="clearance_retag", cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         cur.execute(
-            "SELECT j.id, j.title, j.location, j.company, j.location_scope, j.role_type, j.org_type,"
+            "SELECT j.id, j.title, j.location, j.company, j.location_scope, j.category_path, j.role_type, j.org_type,"
             " j.employment_type, j.work_arrangement, j.hires_globally, COALESCE(j.clearance_req, 'none') AS clearance_req,"
             " COALESCE(j.citizenship_req, 'none') AS citizenship_req, j.visa_supported,"
             " j.visa_likelihood::float AS visa_likelihood, j.visa_basis, j.inferred_signals, d.description"
@@ -1083,7 +1121,7 @@ def visa_pass(conn, apply_changes):
     # Server-side cursor: the descriptions of the whole index do not fit in memory at once.
     with conn.cursor(name="visa_retag", cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         cur.execute(
-            "SELECT j.id, j.title, j.location, j.url, j.target_id, j.company, j.location_scope,"
+            "SELECT j.id, j.title, j.location, j.url, j.target_id, j.company, j.location_scope, j.category_path,"
             " j.role_type, j.org_type, j.employment_type, j.work_arrangement, j.hires_globally,"
             " j.visa_supported, j.visa_likelihood::float AS visa_likelihood, j.visa_basis,"
             " j.inferred_signals, d.description"
@@ -1184,6 +1222,8 @@ def main():
                     help="only re-read stated sponsorship from the posting text (see visa_pass)")
     ap.add_argument("--clearance", action="store_true",
                     help="read clearance and citizenship requirements from stored texts; such a role cannot sponsor")
+    ap.add_argument("--shortage", action="store_true",
+                    help="put the official shortage lists on the sponsorship estimate of stored rows")
     ap.add_argument("--restore-visa", metavar="UNDO_JSON", default="",
                     help="write back the values a --visa --apply run replaced")
     ap.add_argument("--dsn", default=DB_DSN)
@@ -1194,6 +1234,9 @@ def main():
         return
     if args.clearance:
         clearance_pass(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.shortage:
+        shortage_pass(psycopg2.connect(args.dsn), args.apply)
         return
     if args.restore_visa:
         restore_visa(psycopg2.connect(args.dsn), args.restore_visa, args.apply)
