@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:wfw="http://wellformedweb.org/CommentAPI/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/">
+  <channel>
+    <title>careers</title>
+    <description>careers</description>
+    <link>https://jobs.totalenergies.com/en_US/careers</link>
+    <atom:link href="https://jobs.totalenergies.com/en_US/careers/SearchJobs/feed/" rel="self" type="application/rss+xml"/>
+    <item>
+      <title><![CDATA[Pompier (H/F) - CDD]]></title>
+      <description><![CDATA[ - 37146]]></description>
+      <guid isPermaLink="true">https://jobs.totalenergies.com/careers/JobDetail/Pompier-H-F-CDD/37146</guid>
+      <link>https://jobs.totalenergies.com/careers/JobDetail/Pompier-H-F-CDD/37146</link>
+      <pubDate>Thu, 27 Jul 2023 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Maintenance Technician Kimberley]]></title>
+      <description><![CDATA[South Africa - 41527]]></description>
+      <guid isPermaLink="true">https://jobs.totalenergies.com/careers/JobDetail/South-Africa-Maintenance-Technician-Kimberley/41527</guid>
+      <link>https://jobs.totalenergies.com/careers/JobDetail/South-Africa-Maintenance-Technician-Kimberley/41527</link>
+      <pubDate>Wed, 29 Nov 2023 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Maintenance Technician Kimberley]]></title>
+      <description><![CDATA[South Africa - 41527]]></description>
+      <guid isPermaLink="true">https://jobs.totalenergies.com/careers/JobDetail/South-Africa-Maintenance-Technician-Kimberley/41527</guid>
+      <link>https://jobs.totalenergies.com/careers/JobDetail/South-Africa-Maintenance-Technician-Kimberley/41527</link>
+      <pubDate>Wed, 29 Nov 2023 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Internship]]></title>
+      <description><![CDATA[ - 43501]]></description>
+      <guid isPermaLink="true">https://jobs.totalenergies.com/careers/JobDetail/Internship/43501</guid>
+      <link>https://jobs.totalenergies.com/careers/JobDetail/Internship/43501</link>
+      <pubDate>Thu, 04 Jan 2024 00:00:00 +0000</pubDate>
+    </item>
+    <lastBuildDate>Thu, 04 Jan 2024 00:00:00 +0000</lastBuildDate>
+  </channel>
+</rss>

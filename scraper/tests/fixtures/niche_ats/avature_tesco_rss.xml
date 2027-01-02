@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:wfw="http://wellformedweb.org/CommentAPI/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/">
+  <channel>
+    <title>careers</title>
+    <description>careers</description>
+    <link>https://careers.tesco.com/en_GB/careers</link>
+    <atom:link href="https://careers.tesco.com/en_GB/careers/SearchJobs/feed/" rel="self" type="application/rss+xml"/>
+    <item>
+      <title><![CDATA[Duty Pharmacy Manager -  Eston P/T]]></title>
+      <description><![CDATA[ - 926404]]></description>
+      <guid isPermaLink="true">https://careers.tesco.com/careers/JobDetail/Duty-Pharmacy-Manager-Eston-P-T/113088</guid>
+      <link>https://careers.tesco.com/careers/JobDetail/Duty-Pharmacy-Manager-Eston-P-T/113088</link>
+      <pubDate>Thu, 27 Feb 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Pharmacy Manager - St Helens P/T]]></title>
+      <description><![CDATA[ - 926414]]></description>
+      <guid isPermaLink="true">https://careers.tesco.com/careers/JobDetail/Pharmacy-Manager-St-Helens-P-T/113098</guid>
+      <link>https://careers.tesco.com/careers/JobDetail/Pharmacy-Manager-St-Helens-P-T/113098</link>
+      <pubDate>Thu, 27 Feb 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Principal Solution Architect (Enabling Functions - Colleague)]]></title>
+      <description><![CDATA[ - 935138]]></description>
+      <guid isPermaLink="true">https://careers.tesco.com/careers/JobDetail/Principal-Solution-Architect-Enabling-Functions-Colleague/121830</guid>
+      <link>https://careers.tesco.com/careers/JobDetail/Principal-Solution-Architect-Enabling-Functions-Colleague/121830</link>
+      <pubDate>Mon, 28 Apr 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Duty Pharmacy Manager - Sheerness P/T]]></title>
+      <description><![CDATA[ - 943467]]></description>
+      <guid isPermaLink="true">https://careers.tesco.com/careers/JobDetail/Duty-Pharmacy-Manager-Sheerness-P-T/130159</guid>
+      <link>https://careers.tesco.com/careers/JobDetail/Duty-Pharmacy-Manager-Sheerness-P-T/130159</link>
+      <pubDate>Fri, 13 Jun 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Duty Pharmacy Manager - Strood P/T]]></title>
+      <description><![CDATA[ - 943469]]></description>
+      <guid isPermaLink="true">https://careers.tesco.com/careers/JobDetail/Duty-Pharmacy-Manager-Strood-P-T/130161</guid>
+      <link>https://careers.tesco.com/careers/JobDetail/Duty-Pharmacy-Manager-Strood-P-T/130161</link>
+      <pubDate>Fri, 13 Jun 2025 00:00:00 +0000</pubDate>
+    </item>
+    <lastBuildDate>Fri, 13 Jun 2025 00:00:00 +0000</lastBuildDate>
+  </channel>
+</rss>
