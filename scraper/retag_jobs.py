@@ -462,6 +462,9 @@ def rank_numerals(conn, apply_changes):
 # the UK and "CA - Livermore" as Canada until the 3rd.
 MISREAD_PLACES = r"\mnew mexico\M|\mnuevo mexico\M|\mnew england\M|\meast jordan\M|^\s*can\s+-\s|^\s*(ca|de|id|il|in)\s*[-–,:]\s*\w|\m[abceghj-nprstvxy]\d[a-z] ?\d[a-z]\d\M"
 
+# "Stadtlohn, NW, DE, 48703" was stored as the US until 3 January 2027, "Lima, LIM, PE" as Canada. Case matters here: "De" is a word.
+CODE_AT_THE_END = r",\s*[A-Z]{2}\s*(,[^,]*\d[^,]*)?(\+\d+ more.*)?$"
+
 
 def locations(conn, apply_changes, misread_only=False):
     """Re-derive location_scope and location_scopes from the stored location text.
@@ -474,13 +477,19 @@ def locations(conn, apply_changes, misread_only=False):
     misread_only is the weekly pass over the places a rule once read as another country
     (MISREAD_PLACES). Re-reading every row instead would undo what a page or a source told us
     better than the text does: it moved 694 rows from Tbilisi's country to the US state."""
-    from sector_adapters import classify_market_location_scope, is_location_placeholder, location_scopes
+    from sector_adapters import _country_at_the_end, classify_market_location_scope, is_location_placeholder, location_scopes
     with conn.cursor() as cur:
         cur.execute("SELECT id, location, location_scope, location_scopes FROM jobs WHERE is_active"
                     + (" AND location ~* %s" if misread_only else ""), (MISREAD_PLACES,) if misread_only else None)
-        rows = cur.fetchall()
+        rows = [(*r, True) for r in cur.fetchall()]
+        if misread_only:
+            cur.execute("SELECT id, location, location_scope, location_scopes FROM jobs WHERE is_active AND location ~ %s"
+                        " AND NOT location ~* %s", (CODE_AT_THE_END, MISREAD_PLACES))
+            rows += [(*r, False) for r in cur.fetchall()]
     moves, todo, undo = Counter(), [], []
-    for jid, loc, old, old_list in rows:
+    for jid, loc, old, old_list, all_of_it in rows:
+        if not all_of_it and (len(old_list or []) > 1 or _country_at_the_end(loc) in (None, old)):
+            continue
         # "5 Locations" text with real places already stored (from the posting's detail):
         # the text says nothing, so it must not overwrite what the detail said.
         if old_list and is_location_placeholder(loc or ""):

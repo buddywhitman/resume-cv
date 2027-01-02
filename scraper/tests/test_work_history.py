@@ -1,4 +1,6 @@
 """The jobs a person has had (work_history.py): what is read, what is kept, and how little it may move the feed."""
+import csv
+import datetime
 import io
 import json
 import re
@@ -84,6 +86,29 @@ class Reading(unittest.TestCase):
         fields = resume_parser.parse_profile_fields(text)
         self.assertEqual(fields["education"], "bachelors")
         self.assertIn("Salesforce CRM", fields["skills"])
+
+    def test_jobs_come_whole_from_a_file_that_keeps_them_in_fields(self):
+        """Read from flattened text: a nurse at "ICU", a trainee at "Java", two jobs lost and a certificate taken for a job."""
+        jobs = [("Apollo Hospitals, Chennai", "Staff Nurse - ICU", "Audit lead 2019 - 2020", "Jan 2022", "", "2022-01", ""),
+                ("Tata Consultancy Services (TCS)", "Assistant System Engineer, Trainee", "Java", "Aug 2016", "Feb 2018", "2016-08", "2018-02"),
+                ("DPS School", "PGT Physics", "", "2012", "2014", "2012", "2014"), ("Zomato", "SDR", "", "Mar 2011", "Jan 2012", "2011-03", "2012-01")]
+        out, certs, buf = io.StringIO(), io.StringIO(), io.BytesIO()
+        csv.writer(out).writerows([("Company Name", "Title", "Description", "Started On", "Finished On"), *(j[:5] for j in jobs)])
+        csv.writer(certs).writerows([("Name", "Authority", "Started On", "Finished On"), ("Registered Nurse", "Nurses Council", "2001", ""), ("BLS Provider", "AHA", "Mar 2003", "Mar 2005")])
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("Certifications.csv", certs.getvalue())
+            z.writestr("Positions.csv", out.getvalue())
+        data = buf.getvalue()
+        want = [(t, e, a, b) for e, t, _, _, _, a, b in jobs]
+        history = resume_parser.structured_history(data, "Basic_LinkedInDataExport.zip")
+        self.assertEqual([(r["title"], r["employer"], r["start"], r["end"]) for r in history], want)
+        fields = resume_parser.parse_profile_fields(resume_parser.extract_text(data, "x.zip"), history)
+        self.assertEqual(fields["work_history"], history)
+        years = (datetime.datetime.now().year - 2022) + 1.5 + 2 + 0.9          # the certificates of 2001 to 2005 add nothing
+        self.assertAlmostEqual(sum(fields["exp"]) / 2, years, delta=1.5)
+        doc = {"work": [{"name": "Apollo Hospitals, Chennai", "position": "Staff Nurse - ICU", "startDate": "2022-01-04"}, {"position": 5}, "junk"]}
+        self.assertEqual([(r["title"], r["employer"], r["start"], r["end"]) for r in resume_parser.structured_history(json.dumps(doc).encode(), "me.json")], want[:1])
+        self.assertIsNone(resume_parser.structured_history(b"%PDF", "cv.pdf"))
 
     def test_any_other_json_says_what_to_do(self):
         for data in (b"[1, 2]", b'{"a": 1}', b'"x"'):

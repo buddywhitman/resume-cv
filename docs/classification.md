@@ -223,6 +223,11 @@ job asks for. They were read as that until 3 January 2027: 12,539 live openings 
 followed, so guards, drivers and shop staff were "senior" and hidden from the people who could take them. Stored rows are put
 right weekly by `retag_jobs.py --years` (ingest never rewrites `yoe_min` or `role_type` on a row it has).
 
+**A country's code at the end of an address** (January 2027). SuccessFactors boards write "Stadtlohn, NW, DE, 48703", "Toronto, ON, CA", "Lima, LIM, PE".
+DE, CA, IN, IL and others are also US states: of 1,516 real addresses on nine boards 120 read as another country. `_country_at_the_end` takes the last
+code as the country when a region's code stands before it or the gazetteer knows the town there, and leaves "San Jose, CA" alone (none of 32,368
+American addresses in the gazetteer moves). Stored rows: `retag_jobs.py --locations --misread-only`, weekly.
+
 **"Hires anywhere" is a promise, not a product** (January 2027). "Globally distributed" is what a database, a cluster and a
 team are; it made 418 of MongoDB's 426 openings jobs to do from any country. 463 of 478 readings on real postings were wrong.
 `HIRES_GLOBALLY_KEYWORDS` now needs work, hiring or candidates in the same clause as "anywhere in the world", an employer of

@@ -152,49 +152,88 @@ def extract_text_from_tex(data: bytes) -> str:
     return text
 
 
-def extract_text_from_linkedin_zip(data: bytes) -> str:
-    """LinkedIn's own "Get a copy of your data" export - a zip of CSVs the member
-    downloaded themselves. NOT a scrape of anyone's profile page (see
-    docs/resume_import_feasibility.md for why that path is explicitly out of scope:
-    ToS, fragility, no member consent to a byte we didn't have already).
-    """
-    parts = []
+_LINKEDIN_FILES = ("profile.csv", "positions.csv", "education.csv", "skills.csv", "certifications.csv")
+
+
+def _linkedin_tables(data: bytes) -> dict[str, list[dict]]:
+    """{file: rows} of the CSVs we read, in _LINKEDIN_FILES order whatever the zip's own."""
+    got = {}
     with _safe_zip(data) as z:
         for name in z.namelist():
             base = name.rsplit("/", 1)[-1].lower()
-            if base not in ("positions.csv", "education.csv", "skills.csv", "profile.csv", "certifications.csv"):
+            if base not in _LINKEDIN_FILES:
                 continue
             # Capped read BEFORE csv parsing touches a single byte - csv.reader over a
             # live TextIOWrapper on the decompressor (the previous shape here) reads to
             # EOF with no size check at all, which is the exact cap this function name
             # promises and the zip's own declared file_size cannot be trusted to honor.
             raw = _read_entry_capped(z, name)
-            reader = csv.reader(io.StringIO(raw.decode("utf-8-sig", errors="replace")))
-            rows = list(reader)
-            if not rows:
-                continue
-            header = [h.strip() for h in rows[0]]
-            for row in rows[1:]:
-                cells = dict(zip(header, row))
-                # LinkedIn keeps the two ends of an engagement in separate columns, so
-                # flattening the row verbatim yields "Jan 2019 Jan 2024" - two bare years
-                # with nothing between them, which _DATE_RANGE_RE rightly refuses to read
-                # as a range (any two adjacent years in prose would become one). Rejoin
-                # them with the separator the rest of the parser expects; this is the one
-                # format where the dates are structured enough to be certain about.
-                started, finished = cells.pop("Started On", ""), cells.pop("Finished On", "")
-                if base == "positions.csv" and cells.get("Title"):
-                    # Title and employer on the dated line, apart from the rest, so work_history reads them back whole.
-                    head = " | ".join(v for v in (cells.pop("Title"), cells.pop("Company Name", "")) if v)
-                    parts.append(head + (f" | {started} - {finished or 'Present'}" if started else ""))
-                    parts.extend(v for v in cells.values() if v)
-                    parts.append("")
-                    continue
+            rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig", errors="replace"))))
+            if rows:
+                header = [h.strip() for h in rows[0]]
+                got.setdefault(base, []).extend(dict(zip(header, (c.strip() for c in r))) for r in rows[1:])
+    return {k: got[k] for k in _LINKEDIN_FILES if k in got}
+
+
+def extract_text_from_linkedin_zip(data: bytes) -> str:
+    """LinkedIn's own "Get a copy of your data" export - a zip of CSVs the member
+    downloaded themselves. NOT a scrape of anyone's profile page (see
+    docs/resume_import_feasibility.md for why that path is explicitly out of scope:
+    ToS, fragility, no member consent to a byte we didn't have already).
+
+    Under headings, so a certificate's dates are not read as a job. The jobs themselves come whole from structured_history.
+    """
+    heads = {"positions.csv": "EXPERIENCE", "education.csv": "EDUCATION", "skills.csv": "SKILLS", "certifications.csv": "CERTIFICATIONS"}
+    parts = []
+    for base, rows in _linkedin_tables(data).items():
+        if base in heads:
+            parts.append(heads[base])
+        for cells in rows:
+            # LinkedIn keeps the two ends of an engagement in separate columns, so
+            # flattening the row verbatim yields "Jan 2019 Jan 2024" - two bare years
+            # with nothing between them, which _DATE_RANGE_RE rightly refuses to read
+            # as a range (any two adjacent years in prose would become one). Rejoin
+            # them with the separator the rest of the parser expects; this is the one
+            # format where the dates are structured enough to be certain about.
+            started, finished = cells.pop("Started On", ""), cells.pop("Finished On", "")
+            if base == "positions.csv" and cells.get("Title"):
+                head = " | ".join(v for v in (cells.pop("Title"), cells.pop("Company Name", "")) if v)
+                parts.append(head + (f" | {started} - {finished or 'Present'}" if started else ""))
+                parts.extend(v for v in cells.values() if v)
+                parts.append("")
+            elif base == "certifications.csv":          # issued and expired: dates of a paper, not of work
+                parts.append(", ".join(v for v in (cells.get("Name"), cells.get("Authority")) if v))
+            else:
                 line = " ".join(v for v in cells.values() if v)
-                if started:
-                    line += f" {started} - {finished or 'Present'}"
-                parts.append(line)
+                parts.append(line + (f" {started} - {finished or 'Present'}" if started else ""))
     return "\n".join(parts)
+
+
+def _month_year(said: str) -> str:
+    """"Jan 2022", "2022-01-04" or "2022" as YYYY-MM or YYYY; "" when it is no date."""
+    said = (said or "").strip()
+    m = re.match(r"(?:([A-Za-z]{3})[a-z]*\.?,?\s+)?((?:19|20)\d\d)(?:-(0[1-9]|1[0-2]))?(?!\d)", said)
+    if not m:
+        return ""
+    month = _MONTH_NUM.get((m[1] or "").lower()) or int(m[3] or 0)
+    return f"{m[2]}-{month:02d}" if month else m[2]
+
+
+def structured_history(data: bytes, filename: str) -> list[dict] | None:
+    """The jobs of a file that keeps title, employer and dates in fields of their own (a LinkedIn export, a JSON Resume), or
+    None for any other. Read from flattened text, "Staff Nurse - ICU" at "Apollo Hospitals, Chennai" became a nurse at "ICU"."""
+    ext = (filename or "").rsplit(".", 1)[-1].lower()
+    if ext == "zip":
+        rows = [(r.get("Title"), r.get("Company Name"), r.get("Started On"), r.get("Finished On"))
+                for r in _linkedin_tables(data).get("positions.csv", [])]
+    elif ext == "json":
+        work = json.loads(data.decode("utf-8-sig", errors="replace")).get("work")
+        rows = [(r.get("position"), r.get("name") or r.get("company"), r.get("startDate"), r.get("endDate"))
+                for r in (work if isinstance(work, list) else []) if isinstance(r, dict)]
+    else:
+        return None
+    return work_history.clean([{"title": t, "employer": e, "start": _month_year(a if isinstance(a, str) else ""),
+                                "end": _month_year(b if isinstance(b, str) else "")} for t, e, a, b in rows if isinstance(t, str)])
 
 
 def fetch_google_doc_text(url: str) -> str:
@@ -395,6 +434,10 @@ def listed_skills(text: str) -> set[str]:
             found |= items
         out |= found
     return out
+
+
+def _said(ym: str) -> str:
+    return f"{_MONTH_ABBR[int(ym[5:7]) - 1]} {ym[:4]}" if len(ym) == 7 else ym
 
 
 _MONTH_ABBR = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -1092,10 +1135,11 @@ def _infer_field_from_work(categories: list[str]) -> str:
     return ""
 
 
-def parse_profile_fields(text: str) -> dict:
+def parse_profile_fields(text: str, history: list[dict] | None = None) -> dict:
     """Best-effort onboarding pre-fill from resume text. Every key is optional in the
     result - a field this can't confidently answer is simply absent, and the caller
     (the onboarding wizard) must keep asking for it rather than assume a default.
+    `history`: the jobs, where the file states them in fields (structured_history).
     """
     text = text or ""
     out: dict = {}
@@ -1152,7 +1196,9 @@ def parse_profile_fields(text: str) -> dict:
         if month:
             out["grad_month"] = month
 
-    exp_years, has_present = _guess_experience_years(text)
+    # Jobs stated in fields give the years too, so a year range in a description or a certificate adds nothing.
+    dated = "\n\n".join(f"{r['title']}\n{_said(r['start'])} - {_said(r['end']) or 'Present'}" for r in history or [] if r["start"])
+    exp_years, has_present = _guess_experience_years(dated or text)
     if still_studying:
         # No experience band for a student: it is hidden in the wizard, and a summer
         # internship must not move anyone off entry-level roles.
@@ -1177,7 +1223,7 @@ def parse_profile_fields(text: str) -> dict:
 
     # cities + the countries they imply. A resume says where someone HAS been, not where
     # they want to work, so these only pre-fill the location step.
-    history = work_history.parse(text)
+    history = work_history.parse(text) if history is None else history
     if history:
         out["work_history"] = history
     if cities:

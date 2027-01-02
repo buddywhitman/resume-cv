@@ -12898,7 +12898,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         return
                     data = base64.b64decode(data_b64)
                     text = resume_parser.extract_text(data, filename)
-                fields = resume_parser.parse_profile_fields(text)
+                fields = resume_parser.parse_profile_fields(
+                    text, None if _link else resume_parser.structured_history(data, filename))
                 # file_check: hidden text aimed at screening software, told only to the person who uploaded it.
                 out = {"fields": fields, "file_check": None if _link else resume_scan.check(data, filename)}
                 # The nameless copy (resume_corpus.py): only from a screen that showed the current
