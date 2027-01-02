@@ -231,6 +231,57 @@ class TestBackfillWritesCorrectly(unittest.TestCase):
         self.assertIn("Json(posting.certifications", inspect.getsource(B.process))
 
 
+
+class TestMarkupIsReadAsText(unittest.TestCase):
+    """Greenhouse sends its text as escaped HTML. Tagged as markup, three postings in ten were misread."""
+
+    RAW = ("&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;We build&amp;nbsp;payments software.&lt;/p&gt;&lt;/div&gt;"
+           "&lt;ul&gt;&lt;li&gt;8+ years of experience, including at least 2 years leading a team&lt;/li&gt;"
+           "&lt;li&gt;Python &amp;amp; SQL&lt;/li&gt;&lt;/ul&gt;")
+
+    def test_plain_text(self):
+        import description_store as D
+        text = D.plain_text(self.RAW)
+        self.assertTrue(D.is_markup(self.RAW))
+        self.assertFalse(D.is_markup(text))
+        self.assertIn("We build payments software.", text)
+        self.assertIn("Python & SQL", text)
+        for junk in ("&lt;", "<", "nbsp", "class="):
+            self.assertNotIn(junk, text)
+        self.assertEqual(D.plain_text(text), text)
+        for plain in ("Revenue < 5 and > 3, R&D budget", "a plain sentence", ""):
+            self.assertFalse(D.is_markup(plain), plain)
+
+    def test_a_posting_is_cleaned_before_it_is_tagged(self):
+        p = S.JobPosting(target_id="t", company="Acme", title="Engineering Manager",
+                         url="https://boards.greenhouse.io/acme/jobs/1", location="Berlin, Germany", description=self.RAW)
+        self.assertNotIn("&lt;", p.description)
+        self.assertEqual(p.yoe_min, 8)
+        self.assertNotIn("point of sale systems", [str(s).lower() for s in p.tech_stack or []])
+
+
+class TestYearsReader(unittest.TestCase):
+    def test_years_that_are_part_of_or_beside_the_requirement(self):
+        from hierarchical_tagger import extract_yoe
+        for text, years in (
+                ("8+ years of experience, including at least 2 years in people management", 8),
+                ("10+ years of experience in sales, of which 3 years of experience in SaaS", 10),
+                ("7+ years of experience in design, with 3+ years of experience in management", 7),
+                ("10+ years of experience in finance\nPreferred 5+ years of experience in audit", 10),
+                ("3+ years of experience", 3),
+                ("4+ years in a technical GTM role, including 1+ year selling directly to enterprises\nAn engineering background", 4),
+                ("a degree in engineering with 1 0 1 2 + years of relevant engineering experience", None),
+                ("We grew for 9 years. Experience: 2+ years of support experience, including 1+ year in retail", 2),
+                ("Preferred: 5+ years of experience", 5)):
+            got = extract_yoe(text)
+            self.assertEqual(got[0] if isinstance(got, tuple) else got, years, text)
+
+    def test_a_heading_after_the_clearance_does_not_make_it_optional(self):
+        from inference import CLEARANCE_OPTIONAL_RE
+        self.assertIsNone(CLEARANCE_OPTIONAL_RE.search("Active Secret security clearance\nPreferred Requirements: Java"))
+        self.assertIsNotNone(CLEARANCE_OPTIONAL_RE.search("security clearance preferred"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 

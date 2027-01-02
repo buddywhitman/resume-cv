@@ -105,6 +105,16 @@ BARE_REMOTE_SQL = PENDING_SQL.replace("refreshed_at IS NULL", """(refreshed_at I
           (SELECT applied_at FROM schema_migrations WHERE step = 3), 'epoch'))
       AND location ~* '^[[:space:]]*(fully[[:space:]]+)?remote[[:space:]]*$' AND url NOT LIKE '%%myworkdayjobs.com%%'""")
 
+# Text stored before 2 January 2027 as the employer's HTML (every Greenhouse posting): tagged as markup, so about
+# three in ten were misread. Read again from our own copy, with no request to anybody. A row leaves this list when
+# its text is written back clean.
+STORED_MARKUP_SQL = """
+    SELECT id, jobs.fingerprint, target_id, company, title, url, d.description AS _stored, """ + ", ".join("jobs." + f for f in FIELDS) + """
+    FROM jobs JOIN job_descriptions d ON d.fingerprint = jobs.fingerprint
+    WHERE is_active = TRUE AND LEFT(d.description, 60) LIKE '%%&lt;%%' AND id < %s
+    ORDER BY id DESC LIMIT %s
+"""
+
 _WORD_RE = re.compile(r"[a-z][a-z0-9+#]{3,}")
 
 
@@ -117,9 +127,10 @@ def mentions_title(text: str, title: str) -> bool:
     return sum(1 for w in words if w in low) * 2 >= len(words)
 
 
-def derive(row: dict, text: str, places: list) -> dict | None:
-    """The new values for FIELDS, or None when the fetch gave nothing to go on."""
-    usable = bool(text) and len(text) >= 200 and mentions_title(text, row["title"])
+def derive(row: dict, text: str, places: list, ours: bool = False) -> dict | None:
+    """The new values for FIELDS, or None when the fetch gave nothing to go on. `ours`: the text is our stored copy of
+    this posting, so it need not prove that it is the right page."""
+    usable = bool(text) and (ours or (len(text) >= 200 and mentions_title(text, row["title"])))
     posting = S.JobPosting(target_id=row["target_id"], company=row["company"] or "",
                            title=row["title"] or "", url=row["url"], location=row["location"] or "",
                            description=text if usable else "")
@@ -217,6 +228,57 @@ def changes(row: dict, new: dict) -> dict:
     return out
 
 
+def stored_pass(conn, limit: int, apply: bool, minutes: float = 0) -> dict:
+    """Re-derive rows from the text we hold (STORED_MARKUP_SQL) and write that text back readable. Newest first, a few
+    hundred texts in memory at a time, each batch its own commit; stops after `minutes`."""
+    stats, began, below = {"read": 0, "changed": 0}, datetime.datetime.now(), 2 ** 62
+    spent = lambda: (datetime.datetime.now() - began).total_seconds()       # noqa: E731
+    while stats["read"] < limit and not (minutes and spent() > minutes * 60):
+        log = []
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(STORED_MARKUP_SQL, [below, min(300, limit - stats["read"])])
+            rows = [dict(r) for r in cur.fetchall()]
+            for row in rows:
+                below = row["id"]
+                text = description_store.plain_text(row.pop("_stored"))
+                stats["read"] += 1
+                new = derive(row, text, [], ours=True) or {}
+                new.pop("_description", None)
+                evidence = new.pop("_evidence", None)
+                row["_title_field"] = taxonomy.classify_category(row["title"] or "") \
+                    or taxonomy.refine_category(row.get("category_path") or "", row["title"] or "")
+                diff = changes(row, new)
+                if row.get("tech_stack") and new.get("tech_stack") == []:
+                    diff["tech_stack"] = (row["tech_stack"], [])     # the only skills came from the markup itself
+                if diff:
+                    stats["changed"] += 1
+                    log.append({"id": row["id"], "changes": diff})
+                if apply:
+                    if diff:
+                        cur.execute("UPDATE jobs SET " + ", ".join(f"{k} = %s" for k in diff) + " WHERE id = %s",
+                                    [_adapt(k, v[1]) for k, v in diff.items()] + [row["id"]])
+                    description_store.rewrite(cur, row["fingerprint"], text, evidence)
+        if apply:
+            _write_undo(log)
+            conn.commit()
+        else:
+            conn.rollback()
+        if not rows:
+            break
+    print(f"stored markup: read {stats['read']}, changed {stats['changed']} in {spent():.0f} s"
+          + ("" if apply else "   (dry run)"))
+    return stats
+
+
+def _write_undo(log: list) -> None:
+    if not log:
+        return
+    UNDO_DIR.mkdir(exist_ok=True)
+    with gzip.open(UNDO_DIR / f"refresh_{datetime.date.today():%Y%m%d}.jsonl.gz", "at", encoding="utf-8") as f:
+        for rec in log:
+            f.write(json.dumps(rec, default=str) + "\n")
+
+
 def _adapt(field, value):
     return psycopg2.extras.Json(value or []) if field == "certifications" else value
 
@@ -290,6 +352,9 @@ def main():
     ap.add_argument("--limit", type=int, default=400)
     ap.add_argument("--concurrency", type=int, default=10)
     ap.add_argument("--bare-remote", action="store_true", help='only roles whose place is just "Remote"')
+    ap.add_argument("--stored-markup", action="store_true",
+                    help="re-read postings whose stored text is still HTML, from that text (no requests)")
+    ap.add_argument("--minutes", type=float, default=0, help="with --stored-markup: stop after this long")
     ap.add_argument("--restore", default="")
     ap.add_argument("--dsn", default=DB_DSN)
     # Relay mode (docs/deployment/actions-offload.md): the network-heavy middle runs on
@@ -317,6 +382,10 @@ def main():
                 n += 1
         conn.commit()
         print(f"restored {n} rows")
+        return
+    if args.stored_markup:
+        stored_pass(conn, args.limit, args.apply, args.minutes)
+        conn.close()
         return
 
     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
@@ -416,11 +485,7 @@ def main():
             except Exception as e:
                 print(f"  description store failed: {e}")
     if args.apply:
-        UNDO_DIR.mkdir(exist_ok=True)
-        path = UNDO_DIR / f"refresh_{datetime.date.today():%Y%m%d}.jsonl.gz"
-        with gzip.open(path, "at", encoding="utf-8") as f:
-            for rec in log:
-                f.write(json.dumps(rec, default=str) + "\n")
+        _write_undo(log)
         conn.commit()
     conn.close()
     print("re-read: {read}  unreadable (left as it was): {unreadable}  of which retry later: {retry}  changed: {changed}  "

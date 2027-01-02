@@ -241,7 +241,9 @@ def _candidate(text: str, m: re.Match, single: bool) -> Optional[dict]:
         if lo < 1_000 and hi >= 10_000 and lo * 1_000 <= hi:
             lo *= 1_000
 
-    before, after = _before(text, m.start()), _after(text, m.end())
+    # "Base salary range (excluding equity and bonus): €67.000" is the salary, not the bonus.
+    before = re.sub(r"\((?:excluding|excl\.?|not\s+including|before)\b[^)]*\)", " ", _before(text, m.start()), flags=re.I)
+    after = _after(text, m.end())
     if _FOUR_WEEKS_RE.search(before[-60:]) or _FOUR_WEEKS_RE.search(text[m.end():m.end() + 50]):
         return None
     if not _is_pay(before, after, not single):

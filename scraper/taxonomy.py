@@ -2341,7 +2341,7 @@ def classify_leadership(title: str, description: str = "") -> str:
     lead = classify_seniority(title)[2]
     if lead:
         return lead
-    text = (description or "")[:DESC_SCAN_CHARS]
+    text = re.sub(r"\bpeople manager roles?\s*:", " ", (description or "")[:DESC_SCAN_CHARS], flags=re.I)  # not this role
     if _MGR_HINT.search(text):
         return "manager"
     if _IC_HINT.search(text):
