@@ -2,7 +2,9 @@
 
 Written by a Claude Duet cloud session (not Claude Code) for whoever picks Employed up next.
 Nothing here is merged, deployed or opened as a PR. Every branch is based on `beta` at a6f75ca
-(#984), merges cleanly into `beta`, and the three tips merge cleanly with each other.
+(#984) and merges cleanly into `beta`. `rank/combined` is `rank/employer-variety` plus
+`rank/unnamed-sponsor-far` (their only overlap was appended tests): every ranking change in one
+branch, without the eligibility change.
 
 ## Branches
 
@@ -25,6 +27,7 @@ bench/personabench-fixture            offline fixture (5,197 live rows, no text)
 | rank/closeness-by-rubric | 0.0100 | 0.921 | 0.892 | 8.5 | 4.8 |
 | rank/employer-variety | 0.0101 | 0.921 | 0.892 | 8.5 | 3.9 |
 | rank/unnamed-sponsor-far | 0.0079 | 0.921 | 0.892 | 8.5 | 4.8 |
+| rank/combined | 0.0080 | 0.921 | 0.892 | 8.5 | 3.9 |
 
 Edge personas (own table): career switcher nDCG 0.85 -> 1.00, cleared citizen 0.50 -> 1.00,
 leadership track 0.57 -> 0.71, part-time returner 0.48 -> 0.79. `elig/remote-refusal-employer-home`:
