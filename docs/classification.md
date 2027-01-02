@@ -223,6 +223,11 @@ job asks for. They were read as that until 3 January 2027: 12,539 live openings 
 followed, so guards, drivers and shop staff were "senior" and hidden from the people who could take them. Stored rows are put
 right weekly by `retag_jobs.py --years` (ingest never rewrites `yoe_min` or `role_type` on a row it has).
 
+**"LLM" is not a degree** (January 2027). `\bll\.?m\b` read every mention of a language model as the law degree, so an AI role
+that stated no degree asked for a master's: 173 of 226 such readings on 4,524 real postings. The law degree now needs its
+dots, "in law" or an LLB beside it. `_edu_stated` also skips "optional", "is desirable" and "you don't need a PhD". Stored
+rows are put right weekly (`retag_jobs.py --degrees`).
+
 **Skills of the job, not of the employer** (`evidence/boilerplate.own_skills`, January 2027). A skill named only in sentences
 an employer repeats on 40% of its job titles, across three or more fields of work, is taken off: "where everyone can excel"
 put Excel on 679 Databricks openings, "runs on AWS, Azure and GCP" put three clouds on MongoDB's sales people, a privacy

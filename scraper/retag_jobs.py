@@ -1196,6 +1196,48 @@ def years_pass(conn, apply_changes):
     print("done")
 
 
+def degrees_pass(conn, apply_changes):
+    """Re-read the degree on stored rows that ask for a master's or a doctorate: until 3 January 2027 "LLM" (a language model)
+    was read as the law degree, so every AI role that stated no degree asked for a master's. Without a text the row changes
+    only when it carries the skill, which is what the word really was."""
+    todo, undo, moves, scanned = [], [], Counter(), 0
+    with conn.cursor(name="degrees_retag") as cur:
+        cur.itersize = 1000
+        cur.execute("SELECT j.id, j.title, d.description, j.education_req, j.inferred_signals, 'llm' = ANY(COALESCE(j.tech_stack, '{}'))"
+                    " FROM jobs j LEFT JOIN job_descriptions d ON d.fingerprint = j.fingerprint WHERE j.is_active"
+                    " AND j.education_req IN ('masters', 'phd') AND NOT COALESCE(j.inferred_signals, '{}') && ARRAY['education', 'education_field']")
+        for jid, title, text, edu, inferred, llm in cur:
+            scanned += 1
+            if not text and not (llm and edu == "masters"):
+                continue
+            j = JobPosting(target_id="", company="", title=title or "", url="", location="",
+                           description=(description_store.plain_text(text) if description_store.is_markup(text) else text) if text else "")
+            if j.education_req == edu:
+                continue
+            marks = ("education", "education_field")
+            now = [s for s in inferred or [] if s not in marks] + [s for s in j.inferred_signals or [] if s in marks]
+            moves[f"{edu} -> {j.education_req}{' (usual for the field)' if set(now) & set(marks) else ''}"] += 1
+            todo.append((j.education_req, now, jid))
+            undo.append({"id": jid, "education_req": edu, "inferred_signals": inferred})
+    conn.commit()
+    print(f"scanned {scanned} active rows asking for a master's or a doctorate; {len(todo)} change")
+    for k, n in moves.most_common(20):
+        print(f"    {k:50} {n}")
+    if not todo or not apply_changes:
+        print("(dry run - pass --apply to write)" if todo else "nothing to do")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / "undo" / f"degrees_undo_{stamp}.json"
+    undo_path.parent.mkdir(exist_ok=True)
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, "UPDATE jobs SET education_req = %s, inferred_signals = %s WHERE id = %s", todo[i:i + 2000])
+            conn.commit()
+    print("done")
+
+
 def shifts_pass(conn, apply_changes):
     """Fill `shifts` on stored rows nobody has read for it, from the title and the text we keep. New and re-read rows get
     it at ingest. Only ever fills an empty value, so it needs no undo file. A row that says nothing stays empty: writing
@@ -1362,6 +1404,8 @@ def main():
                     help="read clearance and citizenship requirements from stored texts; such a role cannot sponsor")
     ap.add_argument("--employer-skills", action="store_true",
                     help="take off skills that only the employer's own repeated sentences name (see employer_skills)")
+    ap.add_argument("--degrees", action="store_true",
+                    help="re-read the degree of rows asking for a master's or a doctorate: 'LLM' is not one")
     ap.add_argument("--years", action="store_true",
                     help="re-read the years of rows asking for ten or more: an age or the employer's history is not experience")
     ap.add_argument("--shifts", action="store_true",
@@ -1381,6 +1425,9 @@ def main():
         return
     if args.employer_skills:
         employer_skills(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.degrees:
+        degrees_pass(psycopg2.connect(args.dsn), args.apply)
         return
     if args.years:
         years_pass(psycopg2.connect(args.dsn), args.apply)

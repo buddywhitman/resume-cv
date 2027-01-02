@@ -1318,16 +1318,20 @@ def _domain_text(description: str) -> str:
 # "master of your craft" and preferences.)
 # "Bachelor's degree in Accounting (CPA preferred)" asks for the degree; "degree (preferred)" does not.
 _EDU_SOFT_AFTER = re.compile(
-    r"^[^.,;(\n]{0,34}?(?:\(\s*)?\b(?:preferred(?!\s*(?:requirements?|qualifications?|skills?|experience|criteria|education|attributes)\b)|preferably|desirable|desired|an?\s+(?:plus|asset|advantage|bonus)|"
+    r"^[^.,;(\n]{0,34}?(?:\(\s*)?\b(?:preferred(?!\s*(?:requirements?|qualifications?|skills?|experience|criteria|education|attributes)\b)|preferably|desirable|desired|optional|an?\s+(?:plus|asset|advantage|bonus)|"
     r"nice[\s-]to[\s-]have|would\s+be\s+(?:an?\s+)?(?:advantage|asset|plus|beneficial))\b", re.I)
+# "a PhD, is desirable"; "You don't need a PhD".
+_EDU_SOFT_IS = re.compile(r"^\s*,?\s*(?:is|are|would\s+be)\s+(?:\w+\s+)?(?:desirable|desired|preferred|optional|advantageous|beneficial)\b", re.I)
+_EDU_DENIED_BEFORE = re.compile(r"\b(?:don['’]?t|do\s+not|no|not|without)\s+(?:(?:need|require|have|necessarily|formal|to)\s+){1,3}(?:an?\s+)?$", re.I)
 _EDU_SOFT_BEFORE = re.compile(
-    r"\b(?:preferably|ideally|desirable|desired|nice[\s-]to[\s-]have|bonus)\b[^.;\n]{0,40}$", re.I)
+    r"\b(?:preferably|ideally|desirable|desired|optional(?:ly)?|nice[\s-]to[\s-]have|bonus)\b[^.;\n]{0,40}$", re.I)
 
 
 def _edu_stated(pattern, text: str) -> bool:
     """True when `pattern` matches somewhere as a stated requirement (not a preference)."""
     for m in pattern.finditer(text):
-        if _EDU_SOFT_AFTER.match(text[m.end():m.end() + 70]):
+        after, before = text[m.end():m.end() + 70], text[max(0, m.start() - 40):m.start()]
+        if _EDU_SOFT_AFTER.match(after) or _EDU_SOFT_IS.match(after) or _EDU_DENIED_BEFORE.search(before):
             continue
         if _EDU_SOFT_BEFORE.search(text[max(0, m.start() - 60):m.start()]):
             continue
@@ -1684,10 +1688,14 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                               r"architecture|research|studies|accountancy|finance|information|health|nursing|"
                               r"data|library|music|urban|commerce|economics|mathematics|statistics|"
                               r"international|professional)\b"
-                              r"|\bmasters?\s+in\s+(?!charge\b|the\b|your\b|a\b|an\b|chief\b)\w+"
-                              r"|\bm\.?sc\b|\bmba\b|\bm\.?\s?tech\b|\bll\.?m\b|\bmca\b|\bm\.com\b|\bpgdm\b"
+                              r"|\bmasters?\s+in\s+(?!charge\b|the\b|your\b|a\b|an\b|chief\b|sales\b)\w+"
+                              # MSC is also a shipping line.
+                              r"|\bm\.sc\b|\bmsc\b(?=\s*(?:in\b|degree|or\b|/|from\b|level|required|preferred|students?\b|graduates?\b|[);.]))"
+                              r"|(?:/\s*|\bor\s+|\bbsc\s*,\s*|\band\s+)msc\b|\bmba\b|\bm\.?\s?tech\b|\bmca\b|\bm\.com\b|\bpgdm\b"
                               r"|\bm\.?\s?s\.?\s+(?:degree|in)\b|\bm\.?s\.?\s*(?:,|/|or)\s*ph\.?d\b|\bm\.?e\.?\s*/\s*m\.?\s?tech\b"
                               r"|\bpost[\s-]?graduate\s+(?:degree|diploma)\b"
+                              # The law degree. A bare "LLM" is a language model: it made a master's out of every AI role.
+                              r"|\bll\.\s?m\b|\bllm\s+(?:degree|in\s+(?:\w+\s+){0,3}law)\b|\b(?:ll\.?b|j\.?d)\.?\s*(?:,|/|&|or|and)\s*(?:an?\s+)?llm\b|\bllm\s*/\s*(?:ll\.?b|j\.?d)\b"
                               # es/pt/fr/de/it and CJK equivalents
                               r"|\bmaestr[íi]a\b|\bmestrado\b|\bma[îi]trise\b"
                               r"|\bmagister\b|\blaurea\s+magistrale\b|\bdiplom\b|\bbac\s*\+\s*5\b"
@@ -1695,7 +1703,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         "bachelors": re.compile(r"\bbachelor'?s?\b|\bb\.?sc\b|\bb\.?\s?tech\b|\bll\.?b\b"
                                 r"|\bundergraduate\s+degree\b|\bb\.?e\.?\s+degree\b|\bbaccalaureate\s+degree\b"
                                 r"|\bb\.?\s?[sa]\.?\s+(?:degree|in)\b"
-                                r"|\bb\.?[sa]\.?\s*(?:,|/|or)\s*(?:b\.?[sa]|m\.?[sa]|ph\.?d)\b"
+                                r"|\bb\.?[sa]\.?\s*(?:,|/|or)\s*(?:b\.?[sa]|m\.?[sa]|ph\.?d|masters?)\b"
                                 r"|\bb\.?e\.?\s*/\s*b\.?\s?tech\b|\bb\.com\b|\bbcom\b|\bbba\b|\bbca\b|\bmbbs\b"
                                 r"|\b(?:4|four)[\s-]year\s+(?:college\s+|university\s+)?degree\b"
                                 r"|\b(?:college|university|undergraduate|academic)\s+degree\b"

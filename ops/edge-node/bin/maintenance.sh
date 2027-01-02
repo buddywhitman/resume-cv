@@ -188,6 +188,7 @@ case "$PROFILE" in
     run retag_clearance     40 retag_jobs.py --clearance --apply
     run retag_shortage      15 retag_jobs.py --shortage --apply
     run retag_levels        20 retag_jobs.py --levels --apply
+    run retag_degrees       20 retag_jobs.py --degrees --apply
     run retag_years         30 retag_jobs.py --years --apply
     run retag_shifts        30 retag_jobs.py --shifts --apply
     run retag_places        20 retag_jobs.py --locations --misread-only --apply

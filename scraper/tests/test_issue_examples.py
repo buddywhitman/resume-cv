@@ -184,6 +184,25 @@ class SkillsOfTheJobNotTheEmployer(unittest.TestCase):
         self.assertEqual(own_skills(told, have), have)
 
 
+class DegreesThatAreAskedFor(unittest.TestCase):
+    """"LLM" was read as the law degree, so 173 of 226 "master's required" on 4,524 real postings were wrong."""
+    def test_degree(self):
+        import scraper
+
+        def read(text, title="Software Engineer"):
+            j = scraper.JobPosting(target_id="", company="", title=title, url="", location="", description=text)
+            return None if set(j.inferred_signals or []) & {"education", "education_field"} else j.education_req
+        for text, want in {
+                "You will build LLM agents and evaluate LLMs. LLM experience in production.": None, "An LLM in law or an LL.M. is required.": "masters",
+                "LLB or LLM from a recognised university.": "bachelors", "You don't need a PhD, a list of publications, or every line above.": "high_school",
+                "A higher degree, such as a PhD, is desirable.": None, "Optional: PhD in databases.": None, "You will join MSC, a world leader in shipping.": None,
+                "MSc in Statistics.": "masters", "BSc/MSc in Physics.": "bachelors", "MS or Ph.D. in Computer Science.": "masters",
+                "BS, Master's, or PhD in Computer Science.": "bachelors", "A Master's Degree in Architecture is required.": "masters",
+                "You hold a PhD in Computer Science.": "phd", "MBA from a top-tier institute.": "masters"}.items():
+            got = read(text)
+            self.assertIn(got, (want, "unspecified") if want is None else (want,), text)
+
+
 class FrontLineTitles(unittest.TestCase):
     def test_level(self):
         from hierarchical_tagger import tag_job_hierarchical
