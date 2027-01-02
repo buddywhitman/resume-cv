@@ -63,6 +63,7 @@ INTEGRATION_MODULES = [
     "test_live_query_parity",
     "test_pages_answer_from_memory_e2e",
     "test_corpus_archive",
+    "test_jd_versions",
     "test_demo_links",
     "test_schema_locks",
     "test_board_seen",

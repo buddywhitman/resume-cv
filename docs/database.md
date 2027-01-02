@@ -127,7 +127,8 @@ Country pages change with every board read and keep their hour.
 | A posting's text (`job_descriptions`) | 60 days after the role closed (`RETENTION_CLOSED_TEXT_DAYS`) | the archive file with that text is in the private bucket at its full size, and nobody applied to, saved or reported the role |
 | Page checks (`job_liveness`) | the same 60 days, or the role is gone | none |
 
-The `jobs` row stays, because the hiring history is made of it. Without `R2_PRIVATE_BUCKET` no text leaves. Without `--apply` it only counts.
+A closed role's earlier texts and edit log (`jd_texts`, `jd_versions`, docs/corpus.md) go with its text, when all of them
+are archived. The `jobs` row stays, because the hiring history is made of it. Without `R2_PRIVATE_BUCKET` no text leaves. Without `--apply` it only counts.
 
 ## The front
 

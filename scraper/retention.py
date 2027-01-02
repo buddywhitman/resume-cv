@@ -12,6 +12,8 @@ Hashed denylist entries (risk_denylist) are untouched and expire on their own.
 `--closed-roles` (after corpus_archive.py, same script) takes the weight off roles that closed long ago:
   job_descriptions       the text goes CLOSED_TEXT_DAYS after the role closed (default 60), and only when the archive file that
                          holds it is in the private bucket at its full size. No bucket, nothing goes.
+  jd_versions, jd_texts  the role's earlier texts and its edit log go with it, when every one of those texts is in the archive
+                         too (corpus_archive.py writes them); an old text another role's history still reads stays.
   job_liveness           the page checks of a role closed that long, or gone.
 The `jobs` row stays: the hiring history is made of it. So does the text of a role that somebody applied to, saved or reported.
 Without `--apply` it only counts.
@@ -58,7 +60,8 @@ def texts_in_bucket(root: Path, cfg: dict, fsys=None) -> set:
 def closed_roles(conn, archived: set, apply: bool = False, batch: int = 2000) -> dict:
     """Drop the texts and page checks of roles that closed long ago, a few thousand at a time."""
     import dedupe_roles
-    out = {"texts": 0, "texts_mb": 0.0, "texts_not_archived": 0, "checks": 0}
+    import description_store
+    out = {"texts": 0, "texts_mb": 0.0, "texts_not_archived": 0, "checks": 0, "old_texts": 0}
     with conn.cursor() as cur:
         keep = dedupe_roles.personal_ids(cur)
         cur.execute("""SELECT d.fingerprint, d.desc_sha1, j.id, pg_column_size(d.*) FROM job_descriptions d JOIN jobs j ON j.fingerprint = d.fingerprint
@@ -83,10 +86,15 @@ def closed_roles(conn, archived: set, apply: bool = False, batch: int = 2000) ->
     with conn.cursor() as cur:
         for i in range(0, len(texts), batch):       # the role may have reopened, or its text changed, since it was read
             part = texts[i:i + batch]
+            # An old text of another role may be written against one of these: it is stored whole first.
+            description_store.materialize(cur, part)
             cur.execute("""DELETE FROM job_descriptions d USING jobs j, unnest(%s::text[], %s::text[]) AS t(fp, sha)
-                           WHERE d.fingerprint = t.fp AND d.desc_sha1 = t.sha AND j.fingerprint = d.fingerprint AND NOT j.is_active""",
+                           WHERE d.fingerprint = t.fp AND d.desc_sha1 = t.sha AND j.fingerprint = d.fingerprint AND NOT j.is_active
+                           RETURNING d.fingerprint""",
                         ([p[0] for p in part], [p[1] for p in part]))
-            out["texts"] += cur.rowcount
+            gone = [r[0] for r in cur.fetchall()]
+            out["texts"] += len(gone)
+            out["old_texts"] += drop_history(cur, gone, archived)
             conn.commit()
         for i in range(0, len(checks), batch):
             cur.execute("DELETE FROM job_liveness l WHERE job_id = ANY(%s) AND NOT EXISTS (SELECT 1 FROM jobs j WHERE j.id = l.job_id AND j.is_active)",
@@ -94,6 +102,26 @@ def closed_roles(conn, archived: set, apply: bool = False, batch: int = 2000) ->
             out["checks"] += cur.rowcount
             conn.commit()
     return out
+
+
+def drop_history(cur, fingerprints: list, archived: set) -> int:
+    """The edit log and earlier texts of roles whose text just went. A role keeps them while any of its old texts is
+    not yet in the bucket; an old text stays while another role's log or another old text still reads it."""
+    if not fingerprints:
+        return 0
+    cur.execute("SELECT fingerprint, sha, prev_sha FROM jd_versions WHERE fingerprint = ANY(%s)", (fingerprints,))
+    shas: dict = {}
+    for fp, sha, prev in cur.fetchall():
+        shas.setdefault(fp, set()).update(bytes(s).hex() for s in (sha, prev) if s is not None)
+    done = [fp for fp, s in shas.items() if s <= archived]
+    if not done:
+        return 0
+    cur.execute("DELETE FROM jd_versions WHERE fingerprint = ANY(%s) RETURNING sha, prev_sha", (done,))
+    cands = list({bytes(s) for row in cur.fetchall() for s in row if s is not None})
+    cur.execute("""DELETE FROM jd_texts t WHERE t.sha = ANY(%s)
+                     AND NOT EXISTS (SELECT 1 FROM jd_versions v WHERE v.sha = t.sha OR v.prev_sha = t.sha)
+                     AND NOT EXISTS (SELECT 1 FROM jd_texts o WHERE o.base_sha = t.sha)""", (cands,))
+    return cur.rowcount
 
 
 def main_closed(apply: bool) -> None:
