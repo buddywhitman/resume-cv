@@ -64,7 +64,7 @@ class ManualBrowseTargets(unittest.TestCase):
                     self.assertGreater(a["page_size"], 0)
                     self.assertIn(a["offset_param"], ("jobOffset", "folderOffset"))
                 if m == "niche_ats":
-                    self.assertIn(t["board"]["vendor"], {"gem", "personio", "bamboohr", "rippling", "pinpoint", "breezy", "sensehq", "deel", "gupy", "talentio"})
+                    self.assertIn(t["board"]["vendor"], {"gem", "personio", "bamboohr", "rippling", "pinpoint", "breezy", "sensehq", "deel", "gupy", "talentio", "hibob"})
                     self.assertIn(t["board"]["slug"].split(":")[0], t["scrape_url"])
 
     def test_no_board_read_twice(self):

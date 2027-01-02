@@ -563,12 +563,11 @@ uncovered, so this pass found fewer gaps than the first four.
 31 more boards found the same way (`discovered_from: manual_browse_2027_01_03`, about 17,000 roles on the
 day) on existing readers (Zendesk, SentinelOne, Wiz, DigitalOcean, monday.com, Disney, Wolters Kluwer, Axis
 Max Life, eClerx, Tata Motors PV, ReNew, Syngene, Pearson ...). Five Avature boards (Tesco, TSMC,
-Woolworths Group, TotalEnergies, Siemens Energy/Omterra) were checked for the new `avature_api` reader but are
-held out of `targets.json` until that reader has run once from the scraper host; their URLs and page settings
-are in the leads file (`needs_reader_or_check`), ready to add with `timeout_seconds` 1800 (a full read is
-total/page size requests at least 2 s apart). HiBob boards (Volocopter, Ualá) wait for the same reason: the
-`companyIdentifier` header has not been tried from the scraper host. Both readers ship with no targets, so
-nothing calls them yet.
+Woolworths Group, TotalEnergies, Siemens Energy/Omterra) and two HiBob boards (Volocopter, Ualá) went in
+through a follow-up pull request, so beta's scraper run is the readers' first live read: paging was checked
+in a browser, but this network could not send the scraper's own requests (HiBob's feed answers 401 without
+the `companyIdentifier` header). The Avature boards keep `timeout_seconds` 1800, since a full read is
+total/page size requests at least 2 s apart. If beta marks a read incomplete, no jobs are purged.
 
 ## Four more niche_ats vendors (2027-01-03)
 
