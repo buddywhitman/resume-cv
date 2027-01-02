@@ -187,6 +187,7 @@ case "$PROFILE" in
     run retag_domains       20 retag_jobs.py --domains --apply
     run retag_clearance     40 retag_jobs.py --clearance --apply
     run retag_shortage      15 retag_jobs.py --shortage --apply
+    run retag_years         30 retag_jobs.py --years --apply
     run retag_places        20 retag_jobs.py --locations --misread-only --apply
     run false_skills        20 retag_jobs.py --false-skills --apply
     # Vacancy figures from statistical offices, shown beside ours. The offices publish monthly or quarterly.

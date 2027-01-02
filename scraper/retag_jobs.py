@@ -458,8 +458,8 @@ def rank_numerals(conn, apply_changes):
 
 
 # "Dulce, New Mexico" was stored as Mexico and "New England" as the UK until 1 January 2027, and "CAN - London ON N6N 1E4" as
-# the UK until the 3rd.
-MISREAD_PLACES = r"\mnew mexico\M|\mnuevo mexico\M|\mnew england\M|\meast jordan\M|^\s*can\s+-\s|\m[abceghj-nprstvxy]\d[a-z] ?\d[a-z]\d\M"
+# the UK and "CA - Livermore" as Canada until the 3rd.
+MISREAD_PLACES = r"\mnew mexico\M|\mnuevo mexico\M|\mnew england\M|\meast jordan\M|^\s*can\s+-\s|^\s*(ca|de|id|il|in)\s*[-–,:]\s*\w|\m[abceghj-nprstvxy]\d[a-z] ?\d[a-z]\d\M"
 
 
 def locations(conn, apply_changes, misread_only=False):
@@ -1090,6 +1090,60 @@ def clearance_pass(conn, apply_changes):
     print("done")
 
 
+# Experience of 16, 17, 18 or 21 years is nearly always an age, and 26 or more the employer's history.
+AGE_LIKE = (16, 17, 18, 21)
+
+
+def years_row(title, text, role_type, yoe_min, inferred):
+    """(role_type, yoe_min, inferred_signals) for a stored row whose years were an age or the employer's history
+    (hierarchical_tagger._years_of_something_else), or None when they stand. Without a text the years stand unless they
+    can hardly be anything else and the title names no rank."""
+    from hierarchical_tagger import extract_yoe, years_not_experience
+    if extract_title_yoe(title or "") == yoe_min:
+        return None
+    if yoe_min not in years_not_experience(text) or extract_yoe(text) == yoe_min if text else yoe_min not in AGE_LIKE and yoe_min < 26:
+        return None
+    j = JobPosting(target_id="", company="", title=title or "", url="", location="", description=text or "")
+    if not text and j.role_type in ("senior", "lead_exec"):
+        return None
+    signals = ("seniority", "experience")
+    return j.role_type, j.yoe_min, [s for s in inferred or [] if s not in signals] + [s for s in j.inferred_signals or [] if s in signals]
+
+
+def years_pass(conn, apply_changes):
+    """Re-read `yoe_min` and the level on stored rows that ask for ten years or more, with years_row. Ingest never rewrites
+    either on a row it has, so a wrong number stays until this runs."""
+    todo, undo, moves, scanned = [], [], Counter(), 0
+    with conn.cursor(name="years_retag") as cur:
+        cur.itersize = 1000
+        cur.execute("SELECT j.id, j.title, d.description, j.role_type, j.yoe_min, j.inferred_signals FROM jobs j"
+                    " LEFT JOIN job_descriptions d ON d.fingerprint = j.fingerprint WHERE j.is_active AND j.yoe_min >= 10")
+        for jid, title, text, role, yoe, inferred in cur:
+            scanned += 1
+            new = years_row(title, description_store.plain_text(text) if text and description_store.is_markup(text) else text, role, yoe, inferred)
+            if new and new[:2] != (role, yoe):
+                moves[f"{role}, {yoe} -> {new[0]}, {new[1]}"] += 1
+                todo.append(new + (jid,))
+                undo.append({"id": jid, "role_type": role, "yoe_min": yoe, "inferred_signals": inferred})
+    conn.commit()
+    print(f"scanned {scanned} active rows asking for ten years or more; {len(todo)} change")
+    for k, n in moves.most_common(20):
+        print(f"    {k:40} {n}")
+    if not todo or not apply_changes:
+        print("(dry run - pass --apply to write)" if todo else "nothing to do")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / "undo" / f"years_undo_{stamp}.json"
+    undo_path.parent.mkdir(exist_ok=True)
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, "UPDATE jobs SET role_type = %s, yoe_min = %s, inferred_signals = %s WHERE id = %s", todo[i:i + 2000])
+            conn.commit()
+    print("done")
+
+
 async def _fetch_texts(rows, concurrency=6):
     """{id: description} read from the employer's page, for rows with none stored."""
     import httpx
@@ -1223,6 +1277,8 @@ def main():
                     help="only re-read stated sponsorship from the posting text (see visa_pass)")
     ap.add_argument("--clearance", action="store_true",
                     help="read clearance and citizenship requirements from stored texts; such a role cannot sponsor")
+    ap.add_argument("--years", action="store_true",
+                    help="re-read the years of rows asking for ten or more: an age or the employer's history is not experience")
     ap.add_argument("--shortage", action="store_true",
                     help="put the official shortage lists on the sponsorship estimate of stored rows")
     ap.add_argument("--restore-visa", metavar="UNDO_JSON", default="",
@@ -1235,6 +1291,9 @@ def main():
         return
     if args.clearance:
         clearance_pass(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.years:
+        years_pass(psycopg2.connect(args.dsn), args.apply)
         return
     if args.shortage:
         shortage_pass(psycopg2.connect(args.dsn), args.apply)

@@ -21,6 +21,10 @@ CLASSIFY = [
     # The feed wrote the country, or the country and state, in front.
     ("USA VA Arlington", "us"), ("USA VA Vienna - 801 Follin Ln (VAC136)", "us"), ("USA HI Schofield", "us"),
     ("USA TX Fort Worth; USA FL Eglin AFB", "us"), ("CHN-Xinjiang-Urumqi", "cn"), ("CAN - Hamilton ON L8H 7P5", "ca"), ("CAN - London ON N6N 1E4", "ca"), ("London N6A 3K7", "ca"), ("London SW1A 1AA", "uk"), ("GBR - Cambridge", "uk"),
+    # A state code that is also a country's: the town says which.
+    ("CA - Los Angeles - Inglewood", "us"), ("CA - Livermore", "us"), ("CA - Van Nuys", "us"), ("IL - Chicago - Glencoe", "us"), ("IN - Fishers", "us"),
+    ("DE - Wilmington", "us"), ("ID - Boise", "us"), ("CA - San Jose; TX - Austin", "us"), ("CA - Toronto", "ca"), ("CA - London", "ca"),
+    ("IL - Haifa", "il"), ("IN - Bangalore", "india"), ("IN - Delhi", "india"), ("DE - Berlin", "de"), ("ID - Jakarta", "id"), ("CA - Remote", "ca"),
     ("United States Utah Roy", "us"), ("Washington D.C.", "us"), ("Vienna", "at"), ("Can Tho", "vn"), ("US-IN-Muncie", "us"),
     ("Cambridge", "unspecified"), ("Birmingham", "unspecified"), ("Manchester", "unspecified"),
 ]

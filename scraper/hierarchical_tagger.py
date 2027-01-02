@@ -937,6 +937,40 @@ _YOE_SOFT_AFTER_RE = re.compile(
     r"[^.;,\n]{0,60}?,?[ \t]*\b(?:(?:is\s+|are\s+)?(?:strongly\s+|highly\s+)?preferred(?!\s*(?:requirements?|qualifications?|skills?|experience|criteria|education|attributes|\d)\b)|a\s+plus|nice\s+to\s+have)\b", re.I)
 
 
+# Years that are not experience. An age ("must be at least 21 years of age"), the employer's own past ("over 30 years ago",
+# "serving clients for more than 90 years") and schooling ("15 years full time education"). Until 3 January 2027 they were read
+# as the years asked for, so about 20,000 openings for guards, drivers and shop staff were filed as senior.
+_YEARS_NOT_WORK_AFTER_RE = re.compile(
+    r"[\s')]*(?:of\s+age|(?:in\s+|de\s+)age|old\b|(?:or|and|oder|und)\s+(?:older|\u00e4lter)\b|ago\b|alt\b|de\s+edad|de\s+idade|"
+    r"d['\u2019]\u00e2ge|r\u00e9volus|cumplidos|completos|(?:of\s+)?(?:regular\s+|formal\s+|full[\s-]*time\s+)*(?:education|schooling)\b)", re.I)
+_AGE_BEFORE_RE = re.compile(r"\b(?:must\s+be|be\s+(?:at\s+least|over|a\s+minimum\s+of)|aged?|minimum\s+age\b.{0,12}|mayor(?:es)?\s+de|maior(?:es)?\s+de|"
+                            r"you\s+are|you['\u2019]re)\s*:?\s*(?:at\s+least|over|a\s+minimum\s+of|minimum)?\s*$", re.I)
+_PAST_BEFORE_RE = re.compile(r"\b(?:for|spanning|celebrat\w+|nearly|almost|with)\s+(?:well\s+)?(?:over|more\s+than|nearly|almost)?\s*$"
+                             r"|\b(?:over|in|within|during)\s+(?:the\s+)?(?:past|last)\s*$", re.I)
+_EMPLOYER_RE = re.compile(r"\b(?:we|we['\u2019]ve|our|us|company|firm|team|founded|established|since|history|legacy|family[\s-]owned|business)\b", re.I)
+_ASKING_RE = re.compile(r"\b(?:you|your|candidates?|applicants?|ideal\w*|look(?:ing)?|seek\w*|need\w*|requir\w*|must|minimum|at\s+least|expect\w*|qualif\w*|desired|bring|join|skilled|experienced)\b", re.I)
+
+
+def _years_of_something_else(text: str, m, value: int) -> bool:
+    """Whether the years found at `m` are an age, the employer's history or schooling."""
+    if _YEARS_NOT_WORK_AFTER_RE.match(text, m.end()):
+        return True
+    before = text[max(0, m.start() - 40):m.start()]
+    if 14 <= value <= 25 and _AGE_BEFORE_RE.search(before) and not re.match(r"[^.;,\n]{0,30}\b(?:experien\w*|exp|erfahrung|of|in|as|with|working)\b", text[m.end():], re.I):
+        return True
+    if value < 10 or not (_PAST_BEFORE_RE.search(before) or re.search(r"\b(?:over|more\s+than)\s*$", before, re.I)):
+        return False
+    # "With over 25 years of experience, we ..." is the employer's; "with over 12+ years of experience" in what is asked is not.
+    line = re.split(r"[.;\n]", text[max(0, m.start() - 120):m.start()])[-1] + text[m.end():m.end() + 60].split(".")[0]
+    return bool(_EMPLOYER_RE.search(line)) and not _ASKING_RE.search(line)
+
+
+def years_not_experience(text: str) -> set:
+    """The numbers of years in `text` that are an age, the employer's history or schooling."""
+    found = ((m, m.group("lo") or m.group("n") or _NUMBER_WORDS.get((m.group("w") or "").lower()) or 0) for m in _YOE_CANDIDATE.finditer(text or ""))
+    return {int(v) for m, v in found if _years_of_something_else(text, m, int(v))}
+
+
 def extract_yoe(text: str):
     """Lowest number of years the posting actually requires, or None.
 
@@ -961,6 +995,8 @@ def extract_yoe(text: str):
             value = _NUMBER_WORDS.get((m.group("w") or "").lower())
         # 40+ is a career length or a company age, not a requirement.
         if value is None or not 0 <= value <= 40:
+            continue
+        if _years_of_something_else(text, m, value):
             continue
         before = text[max(0, m.start() - 40):m.start()]
         # The larger number this one is part of, in the same sentence. It is the requirement even when the words
