@@ -2,8 +2,9 @@
 
 WHAT IS KEPT
 ------------
-Text only, never the file, and only when the person ticks the box at upload
-(`CONSENT_VERSION`). One copy per account: a new upload replaces the last. `scrub()` removes
+Text only, never the file, and only when the upload came from a screen that showed the current
+privacy notice (`CONSENT_VERSION`; `keep()` refuses any other). One copy per account: a new upload
+replaces the last. `scrub()` removes
 the name, email, phone, links and handles, postal address, date of birth, family names, other
 people's names, ID numbers and the references section. It uses fixed rules, no model.
 
@@ -25,7 +26,12 @@ import hashlib
 import json
 import re
 
-CONSENT_VERSION = "resume-copy-2026-12"
+# The privacy notice that tells people a nameless copy is kept. The upload screen sends the version
+# it showed; `keep()` stores nothing for any other, and records this one on the row. It must equal
+# dashboard.PRIVACY_NOTICE_VERSION (tests/test_resume_safety.py checks): a new notice without a new
+# value here stops copies (fails closed) rather than filing them under words nobody read.
+# Rows stored before 25 Dec 2026 carry "resume-copy-2026-12", the tick box of that time.
+CONSENT_VERSION = "privacy-2026-12-25"
 MAX_CHARS = 60_000
 MIN_CHARS = 200              # shorter than this is a scan with no text layer, not a résumé
 
@@ -253,9 +259,16 @@ _PARSED_KEYS = ("skills", "categories", "leadership_track", "education", "educat
                 "field_of_study", "grad_year", "grad_month", "stage", "exp", "inferred")
 
 
-def keep(cur, clerk_id: str, text: str, fields: dict, filename: str = "") -> bool:
+def keep(cur, clerk_id: str, text: str, fields: dict, filename: str = "", *, notice: str) -> bool:
     """Scrub and store. False when the scrubber would not vouch for it (nothing is stored, and an
-    earlier copy goes too: the person replaced that résumé)."""
+    earlier copy goes too: the person replaced that résumé).
+
+    `notice` is the privacy-notice version the person's screen showed. Anything but the current
+    one stores nothing and leaves an earlier copy as it was: that copy had its own notice, and
+    this request never agreed to anything. The check lives here, not only in the caller, so a
+    second caller cannot forget it."""
+    if notice != CONSENT_VERSION:
+        return False
     cur.execute("SELECT name, email FROM users WHERE clerk_id = %s;", (clerk_id,))
     row = cur.fetchone() or ("", "")
     done = scrub(text, row[0] or "", row[1] or "", filename)
@@ -274,6 +287,33 @@ def keep(cur, clerk_id: str, text: str, fields: dict, filename: str = "") -> boo
           (filename.rsplit(".", 1)[-1].lower() if "." in filename else "")[:8],
           json.dumps(parsed), json.dumps(removed), CONSENT_VERSION))
     return True
+
+
+# ---------------------------------------------------------------------------------------------
+# The scoring copy (users.resume_text)
+# ---------------------------------------------------------------------------------------------
+# Not the nameless copy above: the whole résumé text the feed scores against, written only by
+# POST /api/user/profile. Its rules sit here so every rule about storing résumé text is in one file.
+
+RESUME_TEXT_MAX = 50_000     # scored on every feed request, so bounded
+
+
+def profile_resume_text(body: dict) -> str | None:
+    """What POST /api/user/profile writes to users.resume_text: the new text, or None to keep the
+    stored one.
+
+    Absent, null, empty or blank all keep it. The route used to turn an absent field into '', and
+    `COALESCE(EXCLUDED.resume_text, users.resume_text)` never keeps anything over '' (it is not
+    NULL), so every profile sync without a résumé wiped the one on file. No client sends the field
+    today (the web app never POSTs this route; the API, CLI and plugins update the profile through
+    /api/user/onboarding), so nothing relies on a blank meaning "delete": deleting the account
+    removes it (account_deletion.delete_data)."""
+    raw = body.get("resume_text") if isinstance(body, dict) else None
+    if raw is None:
+        return None
+    # Postgres TEXT refuses NUL; the read side strips them already (dashboard._strip_nuls).
+    text = str(raw).replace("\x00", "")[:RESUME_TEXT_MAX]
+    return text if text.strip() else None
 
 
 def view(cur, clerk_id: str) -> dict:

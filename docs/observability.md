@@ -9,6 +9,10 @@
   rejects `enable_logs` and fails the *entire* init over one unknown keyword - losing all
   error reporting. It now drops an unsupported option and retries. `_scrub` removes
   credentials and `resume_text` before any event leaves the process.
+- **No frame locals reach Sentry** (`include_local_variables=False`, and `_scrub` drops any
+  `vars` again). sentry-sdk sends them by default whatever `send_default_pii` says, and the
+  values that matter have ordinary names (`u_row`, `body`, `text`, `data` in `/api/jobs` and the
+  résumé import), so a key-name scrubber cannot catch them. Stack, exception and tags remain.
 - **`scraper/deployment/docker-compose.yml`'s `environment:` block is an allowlist, not a
   pass-through.** A variable not named there never reaches the process however it is set
   in `.env`. Compose also reads `.env` from the *compose file's* directory, so the edge

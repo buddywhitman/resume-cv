@@ -27,6 +27,12 @@ def _rows(cur, table: str, column: str, value) -> list[dict]:
     return [dict(zip(cols, row)) for row in cur.fetchall()]
 
 
+def _rows_any(cur, table: str, column: str, values: list) -> list[dict]:
+    cur.execute(f"SELECT * FROM {table} WHERE {column} = ANY(%s);", (list(values),))
+    cols = [d.name for d in cur.description]
+    return [dict(zip(cols, row)) for row in cur.fetchall()]
+
+
 def collect(cur, user_id: int, clerk_id: str) -> dict:
     """Everything account_deletion.delete_data would have removed, as data instead of a delete."""
     # Some tables are created lazily by their own module (intel_user_settings on first use), so
@@ -41,7 +47,9 @@ def collect(cur, user_id: int, clerk_id: str) -> dict:
         import referral_payouts
         data["referral_payout_details"] = [
             referral_payouts.mask(referral_payouts.unseal_record(r)) for r in data["referral_payout_details"]]
-    data.update({table: _rows(cur, table, "clerk_id", clerk_id)
+    # Every identity of this person (account_deletion.linked_identities), as deletion removes them.
+    user_ids, clerk_ids = account_deletion.linked_identities(cur, user_id, clerk_id)
+    data.update({table: _rows_any(cur, table, "clerk_id", clerk_ids)
                  for table in account_deletion.BY_CLERK_ID if table in have})
     if {"support_tickets", "support_ticket_replies"} <= have:
         cur.execute("SELECT id FROM support_tickets WHERE clerk_id = %s;", (clerk_id,))
@@ -56,6 +64,12 @@ def collect(cur, user_id: int, clerk_id: str) -> dict:
     cols = [d.name for d in cur.description]
     row = cur.fetchone()
     data["account"] = dict(zip(cols, row)) if row else {}
+    others = [i for i in user_ids if i != user_id]
+    if others:   # the rows merged into this one keep their own details, résumé included
+        cur.execute("SELECT clerk_id, email, name, resume_text, created_at FROM users "
+                    "WHERE id = ANY(%s) ORDER BY id;", (others,))
+        cols = [d.name for d in cur.description]
+        data["linked_accounts"] = [dict(zip(cols, r)) for r in cur.fetchall()]
     if "edu_employers" in have:
         import edu_employers
         data["edu_employers"] = edu_employers.export(cur, clerk_id, data["account"].get("email") or "")

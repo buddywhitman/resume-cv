@@ -25,7 +25,7 @@ ENVIRONMENT = os.getenv("SENTRY_ENVIRONMENT", "production")
 # per-environment rather than in code.
 TRACES_SAMPLE_RATE = float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", "0.1"))
 PROFILE_SESSION_SAMPLE_RATE = float(os.getenv("SENTRY_PROFILE_SAMPLE_RATE", "0.1"))
-# send_default_pii attaches request headers, query strings, client IP and frame locals.
+# send_default_pii attaches request headers, query strings and client IP.
 # OFF by default: it is how an `?api_key=` query parameter reached Sentry. `_scrub` below
 # still removes credentials whatever this says - "personally identifying" and "lets
 # someone log in as them" are different categories and only the first is ever worth
@@ -84,6 +84,15 @@ def redact_watchlist(text: str) -> str:
         return m.group(1) + "?" + "&".join(kept + ["[watchlist removed]"])
     return _INTEL_HASH_RE.sub(r"\1", _INTEL_URL_RE.sub(keep, text))
 
+
+# Frame locals never leave. sentry-sdk sends them whatever send_default_pii says
+# (include_local_variables defaults to True), and _clean can only redact a value whose NAME says
+# it is secret. The values that matter here have ordinary names: /api/jobs holds the person's
+# résumé in `u_row` and their profile in `user_prefs_str`, the résumé import holds the file in
+# `data` and `data_b64` and its text in `text`, and every POST frame holds the whole `body`.
+# An exception anywhere under those frames would have carried them to Sentry. The stack, the
+# exception and the tags stay, which is what triage uses.
+INCLUDE_LOCAL_VARIABLES = False
 
 _initialised = False
 
@@ -175,6 +184,26 @@ def _is_client_disconnect(event, hint) -> bool:
     return False
 
 
+def _drop_frame_locals(obj, depth: int = 0) -> None:
+    """Remove `vars` from every stack frame in the event (exception, threads, log stacks).
+
+    The same rule as INCLUDE_LOCAL_VARIABLES, enforced again here so that an SDK that ignores
+    the option, or an event built some other way, still sends no locals."""
+    if depth > 12:
+        return
+    if isinstance(obj, dict):
+        frames = obj.get("frames")
+        if isinstance(frames, list):
+            for f in frames:
+                if isinstance(f, dict):
+                    f.pop("vars", None)
+        for v in obj.values():
+            _drop_frame_locals(v, depth + 1)
+    elif isinstance(obj, list):
+        for v in obj:
+            _drop_frame_locals(v, depth + 1)
+
+
 def _scrub(event, _hint):
     """Strip credentials before an event leaves the process, and drop the one asyncio
     condition that isn't ours to begin with (see _is_asyncio_orphan_future).
@@ -198,6 +227,7 @@ def _scrub(event, _hint):
         req = event.get("request")
         if isinstance(req, dict) and "/intel/" in str(req.get("url", "")) and req.get("query_string"):
             req["query_string"] = "[watchlist removed]"
+        _drop_frame_locals(event)
         _clean(event)
     except Exception:
         # A bug in scrubbing must not drop the event *and* must not let an unscrubbed one
@@ -245,6 +275,10 @@ def init_sentry(component: str) -> bool:
         dsn=SENTRY_DSN,
         environment=ENVIRONMENT,
         send_default_pii=SEND_DEFAULT_PII,
+        include_local_variables=INCLUDE_LOCAL_VARIABLES,
+        # No integration reads this server's request bodies today (BaseHTTPRequestHandler);
+        # if one ever does, a résumé upload is the whole file. Never attach them.
+        max_request_body_size="never",
         traces_sample_rate=TRACES_SAMPLE_RATE,
         profile_session_sample_rate=PROFILE_SESSION_SAMPLE_RATE,
         before_send=_scrub,
