@@ -48,6 +48,7 @@ import numpy as np
 import feed_relax
 import feed_search
 import inference
+import shift_tags
 import taxonomy
 import work_history
 from suitability_scorer import wanted_role_types, is_fresher, _full_time_for
@@ -117,6 +118,7 @@ WHY = {
     "place_country": "Elsewhere in the country", "place_unknown": "Location not stated",
     "place_near": "Nearby country", "place_region": "Nearby region", "place_far": "Farther away",
     "level": "Different level", "hours": "Different hours or contract", "mode": "Different work mode",
+    "shift": "Shift not stated or different",
     "org": "Different company type", "pay": "Says it is unpaid", "agency": "Commission insurance sales", "fresh": "Posted earlier",
 }
 
@@ -294,7 +296,8 @@ SELECT id, company, LOWER(title), LOWER(COALESCE(location, '')), LOWER(url),
        LOWER(COALESCE(org_type, '')), pay_kind IS NOT NULL, tech_stack,
        LOWER(COALESCE(industry_domain, '')), (salary_min IS NOT NULL OR salary_max IS NOT NULL),
        8 * (COALESCE(clearance_req, 'none') <> 'none')::int
-         + CASE citizenship_req WHEN 'resident' THEN 16 WHEN 'citizen' THEN 32 ELSE 0 END      -- CLEARED, RESIDENT, CITIZEN
+         + CASE citizenship_req WHEN 'resident' THEN 16 WHEN 'citizen' THEN 32 ELSE 0 END,      -- CLEARED, RESIDENT, CITIZEN
+       shifts
 FROM jobs_now WHERE is_active AND id > %s ORDER BY id
 """
 
@@ -335,15 +338,18 @@ SELECT id, COALESCE(company, ''), LOWER(COALESCE(title, '')), LOWER(COALESCE(loc
          + 4 * (COALESCE(title, '') ~* '__MANAGER__')::int
          + 8 * (COALESCE(clearance_req, 'none') <> 'none')::int
          + CASE citizenship_req WHEN 'resident' THEN 16 WHEN 'citizen' THEN 32 ELSE 0 END,
-       (salary_min IS NOT NULL OR salary_max IS NOT NULL)::int
+       (salary_min IS NOT NULL OR salary_max IS NOT NULL)::int,
+       (CASE WHEN shifts IS NULL THEN 0 ELSE ('day' = ANY(shifts))::int + 2 * ('evening' = ANY(shifts))::int
+         + 4 * ('night' = ANY(shifts))::int + 8 * ('rotating' = ANY(shifts))::int + 16 * ('weekend' = ANY(shifts))::int
+         + 32 * ('as_needed' = ANY(shifts))::int END)
 FROM jobs_now WHERE is_active
 """
 _FAST_COLS = ("id", "company", "title", "loc", "host", "agg", "seen", "scraped", "posted", "rt", "emp",
               "edu", "yoe", "inf", "scope", "scopes", "arr", "visa", "vlik", "rloc", "hglob", "cat",
-              "org", "unpaid", "skills", "dom", "grade", "paid")
+              "org", "unpaid", "skills", "dom", "grade", "paid", "shift")
 _FAST_NUM = {"id": np.int32, "host": np.int8, "agg": np.int8, "seen": np.int32, "scraped": np.int32,
              "yoe": np.int16, "inf": np.int8, "visa": np.int8, "vlik": np.float32, "rloc": np.int8,
-             "hglob": np.int8, "unpaid": np.int8, "grade": np.int8, "paid": np.int8}
+             "hglob": np.int8, "unpaid": np.int8, "grade": np.int8, "paid": np.int8, "shift": np.int8}
 _FAST_STR = {"company": "v_company", "title": "v_title", "loc": "v_loc", "rt": "v_rt", "emp": "v_emp",
              "edu": "v_edu", "scope": "v_scope", "arr": "v_arr", "cat": "v_cat", "org": "v_org",
              "dom": "v_dom"}
@@ -393,7 +399,7 @@ class FeedIndex:
             ("agg", "b"), ("seen", "i"), ("scraped", "i"), ("posted", "i"), ("rt", "h"),
             ("emp", "h"), ("edu", "h"), ("yoe", "h"), ("inf", "b"), ("scope", "h"),
             ("arr", "h"), ("visa", "b"), ("vlik", "f"), ("rloc", "b"), ("hglob", "b"),
-            ("cat", "h"), ("org", "h"), ("unpaid", "b"), ("dom", "h"), ("grade", "b"), ("paid", "b"))}
+            ("cat", "h"), ("org", "h"), ("unpaid", "b"), ("dom", "h"), ("grade", "b"), ("paid", "b"), ("shift", "b"))}
         scopes_ptr, scopes_codes = array.array("i", [0]), array.array("h")
         skills_ptr, skills_codes = array.array("i", [0]), array.array("i")
         tri = {None: -1, False: 0, True: 1}
@@ -404,7 +410,7 @@ class FeedIndex:
             n = 0
             for (jid, company, title, loc, url, agg, seen, scraped, posted_at, rt, emp, edu, yoe,
                  inferred, scope, scopes, arr, visa, vlik, rloc, hglob, cat, org, unpaid, skills,
-                 dom, paid, asks) in cur:
+                 dom, paid, asks, shifts) in cur:
                 cols["id"].append(jid)
                 cols["company"].append(self.v_company.code(company or ""))
                 title = title or ""
@@ -446,6 +452,7 @@ class FeedIndex:
                 cols["unpaid"].append(1 if unpaid else 0)
                 cols["dom"].append(self.v_dom.code(dom or ""))
                 cols["paid"].append(1 if paid else 0)
+                cols["shift"].append(shift_tags.mask(shifts))
                 cols["grade"].append((1 if _GRADE_RE.search(title) else 0)
                                      | (2 if SENIOR_TITLE_RE.search(title) else 0)
                                      | (4 if taxonomy.names_people_management(title) else 0)
@@ -1182,6 +1189,8 @@ def section_values(p: dict, chips: dict, field_domains=None) -> dict:
         org = {str(o).strip().lower() for o in (p.get("org_types") or [])} & {"startup", "mnc"}
         src["org"] = "profile" if org else None
     out["org"] = sorted(org) if len(org) == 1 else []
+    out["shift"] = [s for s in shift_tags.SHIFTS if s in set(chips.get("shifts") or [])]
+    src["shift"] = "chip" if out["shift"] else None
     wants_unpaid = bool({"volunteer"} & set(p.get("employment_types") or []) |
                         {"volunteer"} & set(chips.get("employment_kinds") or []))
     out["pay"] = not wants_unpaid
@@ -2030,6 +2039,10 @@ class Engine:
             org_ok = ix.org[sub] == ix.v_org.codes.get(want, -9)
             other = ix.org[sub] == ix.v_org.codes.get("mnc" if want == "startup" else "startup", -9)
             org_pts = np.where(org_ok, 20, np.where(other, 0, 10)).astype(np.int16)
+        # Shift: a role that states one of those picked
+        shift_ok = np.ones(len(sub), dtype=bool)
+        if sec["shift"]:
+            shift_ok = (ix.shift[sub] & shift_tags.mask(sec["shift"])) != 0
         # Pay
         pay_ok = (ix.unpaid[sub] == 0) if sec["pay"] else np.ones(len(sub), dtype=bool)
         agency = ix.agency_table()[ix.company[sub]]
@@ -2044,7 +2057,7 @@ class Engine:
         if sec["fresh"]:
             fresh_ok = age_s <= float(sec["fresh"]) * 3600
         # Exact matches and the loosening ladder.
-        others = [("level", kind_ok), ("mode", mode_ok), ("org", org_ok), ("pay", pay_ok),
+        others = [("level", kind_ok), ("mode", mode_ok), ("shift", shift_ok), ("org", org_ok), ("pay", pay_ok),
                   ("fresh", fresh_ok)]
         exact = field_ok & place_ok
         for _, mk in others:
@@ -2060,7 +2073,7 @@ class Engine:
         # posting date weigh least.
         f_w = np.array([0, 1, 2, 4, 6, 8, 10], dtype=np.int16)[np.minimum(fd, 6)]
         p_w = np.array([0, 1, 2, 4, 6, 8], dtype=np.int16)[np.minimum(pd, 5)]
-        weights = {"level": 3, "mode": 1, "org": 1, "pay": 2, "fresh": 1}
+        weights = {"level": 3, "mode": 1, "shift": 2, "org": 1, "pay": 2, "fresh": 1}
         closeness = (f_w + p_w).astype(np.int16)
         for name, mk in others:
             closeness += np.where(mk, 0, weights[name]).astype(np.int16)
@@ -2219,7 +2232,7 @@ class Engine:
         sk_far = (band == 2) & (fd >= 4) & (skill_hits > 0)
         reasons = [
             ("level", mid_guess),
-            ("fresh", ~fresh_ok), ("pay", ~pay_ok), ("agency", agency), ("org", ~org_ok), ("mode", ~mode_ok),
+            ("fresh", ~fresh_ok), ("pay", ~pay_ok), ("agency", agency), ("org", ~org_ok), ("mode", ~mode_ok), ("shift", ~shift_ok),
             ("level", ~kind_ok),
             ("place_far", pd == 5), ("place_region", pd == 4), ("place_near", pd == 3),
             ("place_unknown", (pd == 2) & ix.scope_table(("unspecified", "multiple"), null_as="unspecified")[ix.scope[sub]]),
@@ -2233,7 +2246,7 @@ class Engine:
         r.why = why[order]
         # Facets: how many exact matches each pane option would give, other sections as they are.
         r.facets, r.option_totals = self.facets(ix, p, req, sub, sec, {
-            "field": field_ok, "place": place_ok, "level": kind_ok, "mode": mode_ok,
+            "field": field_ok, "place": place_ok, "level": kind_ok, "mode": mode_ok, "shift": shift_ok,
             "org": org_ok, "pay": pay_ok, "fresh": fresh_ok}, tier, cat)
         r.ms = round((time.perf_counter() - t0) * 1000, 1)
         if key is not None:
@@ -2352,6 +2365,9 @@ class Engine:
                       | (ix.scope[sub] == ix.v_scope.codes.get("remote", -9)))
         out["modes"] = {"remote": int(np.count_nonzero(rm & remote_row)), "office": int(np.count_nonzero(rm & ~remote_row))}
         totals["modes"] = {"remote": int(np.count_nonzero(remote_row)), "office": int(np.count_nonzero(~remote_row))}
+        rm, sh = rest("shift"), ix.shift[sub]
+        out["shifts"] = {k: int(np.count_nonzero(rm & ((sh & b) != 0))) for k, b in shift_tags.BITS.items()}
+        totals["shifts"] = {k: int(np.count_nonzero(sh & b)) for k, b in shift_tags.BITS.items()}
         rm = rest("org")
         out["org"], totals["org"] = {}, {}
         for k in ("startup", "mnc"):

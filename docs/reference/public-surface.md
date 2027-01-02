@@ -9,10 +9,10 @@ What the product exposes and promises, read from the code. Each section names it
 
 | Tool | Arguments | Required | Needs | Read-only |
 | --- | --- | --- | --- | --- |
-| `search_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, limit, cursor | none | any key | yes |
-| `count_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before | none | any key | yes |
+| `search_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, shift, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, limit, cursor | none | any key | yes |
+| `count_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, shift, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before | none | any key | yes |
 | `get_job` | id | id | any key | yes |
-| `list_companies` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, limit | none | any key | yes |
+| `list_companies` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, shift, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, limit | none | any key | yes |
 | `company_profile` | name | name | any key | yes |
 | `market_overview` | none | none | any key | yes |
 | `market_technologies` | none | none | any key | yes |
@@ -80,7 +80,7 @@ What the product exposes and promises, read from the code. Each section names it
 | `intel_programme_compare` | programmes, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | programmes | any key | yes |
 | `intel_unit_demand` | unit, programmes, priority_cities, taught, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
 | `intel_unit_compare` | units, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | units | any key | yes |
-| `export_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, path, format | path | any key | no |
+| `export_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, shift, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, path, format | path | any key | no |
 | `get_my_profile` | none | none | signed in | yes |
 | `profile_options` | none | none | signed in | yes |
 | `update_my_profile` | stage, college, branch, field_of_study, cgpa, education, education_status, grad_month, grad_year, exp, work_history, categories, skills, cities, location_countries, work_auth, routes, employment_types, modes, leadership_track, pay, completed | none | signed in | no |

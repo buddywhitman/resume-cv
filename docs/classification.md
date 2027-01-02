@@ -223,6 +223,13 @@ job asks for. They were read as that until 3 January 2027: 12,539 live openings 
 followed, so guards, drivers and shop staff were "senior" and hidden from the people who could take them. Stored rows are put
 right weekly by `retag_jobs.py --years` (ingest never rewrites `yoe_min` or `role_type` on a row it has).
 
+**The shift** (`shift_tags.py`, column `shifts`, January 2027): `day`, `evening`, `night`, `rotating`, `weekend`,
+`as_needed` (per diem, PRN, casual). It reads the named shift ("3rd shift", "NOC"), the written hours ("7pm to 7am", split
+at the middle of the shift) and rotations. Pay for a shift ("night differential"), a denied shift ("no weekends"), an
+occasional one and an on-call rotation are not the shift of the job. On 385 real hospital, warehouse, hotel and call-centre
+postings it tags 105; on 4,139 mostly technical ones 40. The feed's "Shift" chip keeps roles that state one of the chosen
+shifts; a role that says nothing is never guessed at. Stored rows are read weekly by `retag_jobs.py --shifts`.
+
 A clearance that is only welcome ("Secret clearance preferred", "a plus", "nice to have") is not asked for either
 (`inference.CLEARANCE_OPTIONAL_RE`).
 

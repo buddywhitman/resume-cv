@@ -21,6 +21,7 @@ import time
 import numpy as np
 
 import feed_index
+import shift_tags
 import taxonomy
 
 DAY = 86400
@@ -305,7 +306,7 @@ def summary(ix, r: np.ndarray, listing: int) -> dict:
 # Filters the snapshot can answer. Anything else in the request sends the caller to SQL.
 API_FILTERS = frozenset((
     "q", "company", "domain", "role_type", "employment_type", "education", "org_type", "location_scope",
-    "work_mode", "category", "city", "skills", "tech", "tech_stack", "visa", "yoe_min", "yoe_max", "seen_after", "seen_before",
+    "work_mode", "shift", "category", "city", "skills", "tech", "tech_stack", "visa", "yoe_min", "yoe_max", "seen_after", "seen_before",
     "posted_after", "posted_before", "scraped_after"))
 API_NEUTRAL = frozenset(("limit", "cursor", "api_key", "format", "fields"))
 _COLUMN = {"domain": ("v_dom", "dom"), "role_type": ("v_rt", "rt"), "employment_type": ("v_emp", "emp"),
@@ -331,6 +332,11 @@ def api_mask(ix, params: dict, many, one, whole, date) -> np.ndarray | None:
         vals = many(params, key)
         if vals:
             m &= _codes(getattr(ix, vocab), vals)[getattr(ix, col)]
+    shifts = many(params, "shift")
+    if shifts:
+        if not all(s in shift_tags.BITS for s in shifts):
+            return None                      # public_api raises the documented error
+        m &= (ix.shift & shift_tags.mask(shifts)) != 0
     cats = many(params, "category")
     if cats:
         m &= ix.cat_table([c.rstrip("/") for c in cats])[ix.cat]

@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     clearance_req   VARCHAR(50) DEFAULT 'none',
     citizenship_req VARCHAR(20) DEFAULT 'none',
     employment_type VARCHAR(50) DEFAULT 'full-time',
-    certifications  JSONB DEFAULT '[]'::jsonb
+    certifications  JSONB DEFAULT '[]'::jsonb,
+    shifts          TEXT[]
 );
 """
 
@@ -53,6 +54,9 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS clearance_req VARCHAR(50) DEFAULT 'non
 -- Who the posting says may hold the job: 'citizen', 'resident' (citizens and permanent residents, a "U.S. person")
 -- or 'none'. hierarchical_tagger.classify_citizenship.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS citizenship_req VARCHAR(20) DEFAULT 'none';
+-- When the work is done, as the posting says it: any of shift_tags.SHIFTS. NULL: nobody has read the posting's text for
+-- it. Empty: read, and it does not say.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS shifts TEXT[];
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employment_type VARCHAR(50) DEFAULT 'full-time';
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS certifications JSONB DEFAULT '[]'::jsonb;
 -- Market scope ('us', 'india', 'remote', 'unspecified', ...) persisted at ingest so the

@@ -37,6 +37,7 @@ import logging
 from typing import Any, Iterator, Optional
 
 import description_store
+import shift_tags
 import taxonomy
 
 log = logging.getLogger("job_scraper.public_api")
@@ -48,7 +49,7 @@ JOB_FIELDS = [
     "id", "company", "title", "url", "location", "posted_at", "scraped_at",
     "last_seen_at", "is_active", "industry_domain", "category_path", "role_type",
     "seniority_label", "leadership", "employment_type", "yoe_min", "grad_year",
-    "education_req", "clearance_req", "citizenship_req", "work_arrangement", "location_scope",
+    "education_req", "clearance_req", "citizenship_req", "shifts", "work_arrangement", "location_scope",
     "visa_supported", "visa_likelihood", "visa_basis", "relocation_supported",
     "tech_stack", "org_type", "is_campus", "target_id", "inferred_signals",
     "skills",       # tech_stack under the name its filter has; last, so a CSV's other columns stay where they were
@@ -169,6 +170,14 @@ def build_where(params: dict) -> tuple[str, list]:
         if vals:
             where.append(f"{col} = ANY(%s)")
             args.append(vals)
+
+    shifts = _many(params, "shift")
+    if shifts:
+        unknown = [s for s in shifts if s not in shift_tags.BITS]
+        if unknown:
+            raise ApiError(f"shift must be one of {', '.join(shift_tags.SHIFTS)}, got {unknown[0]!r}")
+        where.append("j.shifts && %s::text[]")
+        args.append(shifts)
 
     cats = _many(params, "category")
     if cats:
