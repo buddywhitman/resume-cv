@@ -615,5 +615,18 @@ class LevelDistanceOrdersTheCloseRows(unittest.TestCase):
         self.assertLess(ids.index(102), ids.index(101))
         self.assertLess(ids.index(103), ids.index(101))
 
+
+class HoursOnlyProfilesStillHaveALevel(unittest.TestCase):
+    def test_part_time_returner_gets_levels_from_years(self):
+        p = {"employment_types": ["part_time"], "exp": [4, 8], "stage": "professional",
+             "education_status": "completed", "categories": ["healthcare/nursing"], "location_countries": ["ca"]}
+        sec = fi.section_values(p, {}, None)
+        self.assertEqual(sec["kind"], (["founding_engineer", "mid", "senior"], ["part_time"]))
+        self.assertEqual(sec["_src"]["level"], "default")
+
+    def test_no_years_no_level(self):
+        p = {"employment_types": ["part_time"], "stage": "professional", "categories": ["healthcare/nursing"]}
+        self.assertIsNone(fi.section_values(p, {}, None)["_src"]["level"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

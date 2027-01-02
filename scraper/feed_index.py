@@ -50,7 +50,7 @@ import feed_search
 import inference
 import taxonomy
 import work_history
-from suitability_scorer import wanted_role_types, is_fresher
+from suitability_scorer import wanted_role_types, is_fresher, _full_time_for
 
 log = logging.getLogger("job_scraper.feed_index")
 
@@ -1027,6 +1027,11 @@ def _rung_gap(ix, sub, levels) -> np.ndarray:
     return t[ix.rt[sub]]
 
 
+def _stated_years(p: dict) -> bool:
+    exp = p.get("exp") or []
+    return isinstance(exp, list) and len(exp) > 1 and all(isinstance(x, (int, float)) for x in exp[:2])
+
+
 def profile_level_window(p: dict, levels) -> set:
     """The profile's levels narrowed to the rungs around the years they stated, for ranking only.
 
@@ -1145,7 +1150,11 @@ def section_values(p: dict, chips: dict, field_domains=None) -> dict:
         elif still_studying(p):
             levels, src["level"] = ["internship", "junior", "new_grad"], "default"
         else:
-            src["level"] = None
+            # A profile that saved only hours ("Part time") asks for no level, so an experienced
+            # returner's feed ranked a junior technician level with a mid nursing role. Their
+            # stated years give the level, as full-time would have (PersonaBench edge persona).
+            levels = sorted(profile_level_window(p, _full_time_for(p))) if _stated_years(p) else []
+            src["level"] = "default" if levels else None
     hours = sorted(set(chips.get("employment_kinds") or []))
     if hours:
         src["hours"] = "chip"
