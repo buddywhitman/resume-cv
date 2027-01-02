@@ -141,6 +141,15 @@ class TestGradeG2(unittest.TestCase):
         self.assertEqual(O.grade(row(role_type="senior"), STUDENT, "g1"), 2)
         self.assertEqual(O.grade(row(category_path="data_ai/data"), STUDENT, "g1"), 0)
 
+
+class TestRecallCountsCopies(unittest.TestCase):
+    def test_a_copy_of_a_shown_row_is_not_missed(self):
+        from personabench import run as R
+        rows = {1: row(id=1), 2: row(id=2), 3: row(id=3)}
+        m = R.evaluate("p", STUDENT, [1], rows, [1, 2, 3], {}, "g2", copies={1: 7, 2: 7})
+        self.assertAlmostEqual(m["recall"], 2 / 3)
+        self.assertEqual([x["job_id"] for x in m["missed"]], [3])
+
 if __name__ == "__main__":
     unittest.main()
 
