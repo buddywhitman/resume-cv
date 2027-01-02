@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2027-01-01T05:13:51Z'
+BLOG_AS_OF = '2027-01-02T06:59:00Z'
 
-BLOG_SCHEDULED = (('australia-internet-vacancy-index-vs-job-postings', '2027-01-01T15:00:00Z'), ('back-out-of-job-offer-india-contract-act', '2027-01-05T03:30:00Z'), ('bres-employment-data-vs-job-adverts-uk-local-areas', '2027-01-06T15:00:00Z'), ('can-you-use-ai-in-job-applications-interviews', '2027-01-02T08:30:00Z'), ('cleveland-salary-range-job-posting-law', '2027-01-02T12:00:00Z'), ('delaware-pay-transparency-job-postings-2027', '2027-01-01T12:00:00Z'), ('e-verify-mismatch-job-applicant-rights', '2027-01-06T12:00:00Z'), ('edit-or-withdraw-job-application-after-submitting', '2027-01-03T03:30:00Z'), ('esco-isco-onet-occupation-codes-job-data', '2027-01-03T15:00:00Z'), ('eu-ai-act-recruitment-rules-december-2027', '2027-01-05T12:00:00Z'), ('how-ai-screens-job-applications', '2027-01-03T08:30:00Z'), ('how-long-to-hear-back-after-applying', '2027-01-04T03:30:00Z'), ('how-many-jobs-apply-same-company', '2027-01-03T13:30:00Z'), ('india-entry-level-hiring-january-2027', '2027-01-04T13:30:00Z'), ('isro-internship-2027-dates-eligibility', '2027-01-02T13:30:00Z'), ('legal-entity-identifier-job-posting-data-employer-matching', '2027-01-05T15:00:00Z'), ('nyc-local-law-144-ai-hiring-tools-applicants', '2027-01-04T12:00:00Z'), ('onet-soc-codes-for-job-posting-data', '2027-01-02T15:00:00Z'), ('online-test-disconnected-what-to-do', '2027-01-01T08:30:00Z'), ('open-source-internships-outreachy-lfx-2027', '2027-01-01T13:30:00Z'), ('previous-employer-not-verifying-employment-proof', '2027-01-02T03:30:00Z'), ('service-bond-india-break-what-you-may-owe', '2027-01-04T08:30:00Z'), ('uk-graduate-visa-18-months-from-2027', '2027-01-03T12:00:00Z'), ('uk-right-to-work-proof-for-new-job', '2027-01-07T15:00:00Z'), ('uk-work-references-employer-duties', '2027-01-07T12:00:00Z'), ('warn-notices-vs-job-postings-california-ai-2027', '2027-01-04T15:00:00Z'))
+BLOG_SCHEDULED = (('back-out-of-job-offer-india-contract-act', '2027-01-05T03:30:00Z'), ('bres-employment-data-vs-job-adverts-uk-local-areas', '2027-01-06T15:00:00Z'), ('can-you-use-ai-in-job-applications-interviews', '2027-01-02T08:30:00Z'), ('cleveland-salary-range-job-posting-law', '2027-01-02T12:00:00Z'), ('dc-employers-cannot-ask-for-salary-history', '2027-01-08T15:00:00Z'), ('dc-job-postings-pay-range-and-healthcare-benefits', '2027-01-08T12:00:00Z'), ('do-companies-keep-your-resume-on-file-india', '2027-01-05T08:30:00Z'), ('e-verify-mismatch-job-applicant-rights', '2027-01-06T12:00:00Z'), ('edit-or-withdraw-job-application-after-submitting', '2027-01-03T03:30:00Z'), ('esco-isco-onet-occupation-codes-job-data', '2027-01-03T15:00:00Z'), ('eu-ai-act-recruitment-rules-december-2027', '2027-01-05T12:00:00Z'), ('how-ai-screens-job-applications', '2027-01-03T08:30:00Z'), ('how-long-to-hear-back-after-applying', '2027-01-04T03:30:00Z'), ('how-many-jobs-apply-same-company', '2027-01-03T13:30:00Z'), ('hsbc-on-demand-video-interview-what-to-expect', '2027-01-05T13:30:00Z'), ('india-entry-level-hiring-january-2027', '2027-01-04T13:30:00Z'), ('isro-internship-2027-dates-eligibility', '2027-01-02T13:30:00Z'), ('legal-entity-identifier-job-posting-data-employer-matching', '2027-01-05T15:00:00Z'), ('nyc-local-law-144-ai-hiring-tools-applicants', '2027-01-04T12:00:00Z'), ('onet-soc-codes-for-job-posting-data', '2027-01-02T15:00:00Z'), ('service-bond-india-break-what-you-may-owe', '2027-01-04T08:30:00Z'), ('uk-graduate-visa-18-months-from-2027', '2027-01-03T12:00:00Z'), ('uk-right-to-work-proof-for-new-job', '2027-01-07T15:00:00Z'), ('uk-work-references-employer-duties', '2027-01-07T12:00:00Z'), ('warn-notices-vs-job-postings-california-ai-2027', '2027-01-04T15:00:00Z'))
 
-BLOG_SLUGS = ('what-online-coding-tests-monitor', 'qcew-employment-data-vs-job-posting-data', 'how-many-interview-rounds-are-normal', 'virginia-pay-range-job-posting-law', 'are-linkedin-auto-apply-tools-safe', 'first-job-uan-epf-umang-face-authentication', 'bls-oews-wage-data-vs-job-posting-salaries', 'retrenched-worker-reskilling-fund-15-days-wages-india', 'uk-recruitment-agency-job-advert-rules', 'what-can-cs-graduate-do-besides-software-development', 'google-summer-of-code-2027-dates-eligibility-india', 'canada-job-vacancy-wage-survey-vs-job-postings', 'netherlands-highly-skilled-migrant-salary-2027-indians', 'job-offer-text-message-scam-reply-yes', 'can-employer-hire-only-men-or-women-india', 'hpe-india-fresher-jobs-internships', 'germany-iab-job-vacancy-survey-vs-job-postings', 'working-hours-overtime-labour-codes-check-your-offer', 'british-columbia-job-postings-pay-range-rule', 'national-career-service-portal-how-to-use-it', 'task-based-job-scam-whatsapp-telegram-india', 'eurostat-job-vacancy-rate-vs-job-postings', 'singapore-employment-pass-salary-2027-indians', 'colorado-job-application-graduation-date-age-question', 'lost-job-india-first-week-pf-final-pay', 'fixed-term-job-offer-india-gratuity-benefits', 'uk-vacancy-statistics-vs-job-adverts-ons', 'apprentice-stipend-india-nats-naps-graduates', 'colorado-job-postings-pay-rule-complaints', 'final-salary-after-resignation-two-working-days-india', 'appointment-letter-vs-offer-letter-india-labour-codes', 'jolts-job-openings-vs-job-postings', 'pm-viksit-bharat-rozgar-yojana-first-job-15000', 'illinois-job-posting-pay-benefits-rule', 'job-offer-asking-for-money-deposit-fraud-india', 'bosch-india-graduate-apprentice-fresher-programs', 'internships-in-india-december-2026', 'genpact-fresher-jobs-nextgen-campus-program', 'wipro-fresher-programs-elite-turbo-wilp', 'amd-india-jobs-freshers', 'hcl-techbee-after-class-12-fee-stipend-salary', 'hcltech-amp-fresher-program-ascend-momentum-polaris', 'kolkata-ahmedabad-jobs-for-freshers', 'nvidia-india-jobs-freshers', 'how-many-job-postings-state-visa-sponsorship', 'vlsi-chip-design-jobs-freshers-india', 'micron-india-jobs-sanand-hyderabad', 'qualcomm-india-fresher-jobs-2027-campus-hire', 'is-indian-job-market-bad-freshers-2026', 'cisco-india-fresher-jobs', 'swiggy-fresher-jobs-early-careers', 'massachusetts-pay-range-job-posting-rule', 'most-common-entry-level-job-titles-india', 'cover-letter-india-freshers', 'new-jersey-pay-transparency-job-postings', 'product-manager-jobs-for-freshers-india', 'minnesota-salary-range-job-posting-rule', 'capgemini-off-campus-hiring-freshers', 'accenture-fresher-hiring-india', 'pay-fields-in-job-posting-data-research-checks', 'summer-internships-2027-is-it-too-late', 'uk-job-postings-that-show-salary', 'cognizant-genc-off-campus-hiring', 'government-internships-india-niti-drdo', 'california-job-posting-pay-scale-rule', 'ctc-to-in-hand-salary-freshers-india', 'nine-country-job-posting-scorecard-what-it-can-show', 'trainee-apprentice-graduate-engineer-trainee-jobs-india', 'do-job-postings-specify-batch-year-india', 'cvs-health-us-entry-level-tag-spot-check', 'do-entry-level-jobs-need-a-degree-india', 'germany-entry-level-job-postings-apprenticeships-definition', 'chennai-jobs-for-freshers', 'pune-jobs-for-freshers', 'new-york-pay-transparency-job-postings-remote', 'mumbai-jobs-for-freshers', 'uk-graduate-jobs-largest-entry-level-employers', 'pm-internship-scheme-should-you-join', 'infosys-off-campus-hiring-2026', 'us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('previous-employer-not-verifying-employment-proof', 'australia-internet-vacancy-index-vs-job-postings', 'open-source-internships-outreachy-lfx-2027', 'delaware-pay-transparency-job-postings-2027', 'online-test-disconnected-what-to-do', 'what-online-coding-tests-monitor', 'qcew-employment-data-vs-job-posting-data', 'how-many-interview-rounds-are-normal', 'virginia-pay-range-job-posting-law', 'are-linkedin-auto-apply-tools-safe', 'first-job-uan-epf-umang-face-authentication', 'bls-oews-wage-data-vs-job-posting-salaries', 'retrenched-worker-reskilling-fund-15-days-wages-india', 'uk-recruitment-agency-job-advert-rules', 'what-can-cs-graduate-do-besides-software-development', 'google-summer-of-code-2027-dates-eligibility-india', 'canada-job-vacancy-wage-survey-vs-job-postings', 'netherlands-highly-skilled-migrant-salary-2027-indians', 'job-offer-text-message-scam-reply-yes', 'can-employer-hire-only-men-or-women-india', 'hpe-india-fresher-jobs-internships', 'germany-iab-job-vacancy-survey-vs-job-postings', 'working-hours-overtime-labour-codes-check-your-offer', 'british-columbia-job-postings-pay-range-rule', 'national-career-service-portal-how-to-use-it', 'task-based-job-scam-whatsapp-telegram-india', 'eurostat-job-vacancy-rate-vs-job-postings', 'singapore-employment-pass-salary-2027-indians', 'colorado-job-application-graduation-date-age-question', 'lost-job-india-first-week-pf-final-pay', 'fixed-term-job-offer-india-gratuity-benefits', 'uk-vacancy-statistics-vs-job-adverts-ons', 'apprentice-stipend-india-nats-naps-graduates', 'colorado-job-postings-pay-rule-complaints', 'final-salary-after-resignation-two-working-days-india', 'appointment-letter-vs-offer-letter-india-labour-codes', 'jolts-job-openings-vs-job-postings', 'pm-viksit-bharat-rozgar-yojana-first-job-15000', 'illinois-job-posting-pay-benefits-rule', 'job-offer-asking-for-money-deposit-fraud-india', 'bosch-india-graduate-apprentice-fresher-programs', 'internships-in-india-december-2026', 'genpact-fresher-jobs-nextgen-campus-program', 'wipro-fresher-programs-elite-turbo-wilp', 'amd-india-jobs-freshers', 'hcl-techbee-after-class-12-fee-stipend-salary', 'hcltech-amp-fresher-program-ascend-momentum-polaris', 'kolkata-ahmedabad-jobs-for-freshers', 'nvidia-india-jobs-freshers', 'how-many-job-postings-state-visa-sponsorship', 'vlsi-chip-design-jobs-freshers-india', 'micron-india-jobs-sanand-hyderabad', 'qualcomm-india-fresher-jobs-2027-campus-hire', 'is-indian-job-market-bad-freshers-2026', 'cisco-india-fresher-jobs', 'swiggy-fresher-jobs-early-careers', 'massachusetts-pay-range-job-posting-rule', 'most-common-entry-level-job-titles-india', 'cover-letter-india-freshers', 'new-jersey-pay-transparency-job-postings', 'product-manager-jobs-for-freshers-india', 'minnesota-salary-range-job-posting-rule', 'capgemini-off-campus-hiring-freshers', 'accenture-fresher-hiring-india', 'pay-fields-in-job-posting-data-research-checks', 'summer-internships-2027-is-it-too-late', 'uk-job-postings-that-show-salary', 'cognizant-genc-off-campus-hiring', 'government-internships-india-niti-drdo', 'california-job-posting-pay-scale-rule', 'ctc-to-in-hand-salary-freshers-india', 'nine-country-job-posting-scorecard-what-it-can-show', 'trainee-apprentice-graduate-engineer-trainee-jobs-india', 'do-job-postings-specify-batch-year-india', 'cvs-health-us-entry-level-tag-spot-check', 'do-entry-level-jobs-need-a-degree-india', 'germany-entry-level-job-postings-apprenticeships-definition', 'chennai-jobs-for-freshers', 'pune-jobs-for-freshers', 'new-york-pay-transparency-job-postings-remote', 'mumbai-jobs-for-freshers', 'uk-graduate-jobs-largest-entry-level-employers', 'pm-internship-scheme-should-you-join', 'infosys-off-campus-hiring-2026', 'us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -69243,6 +69243,1500 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                   'raise coverage questions '
                                                   'that the text we read does '
                                                   'not settle.</p>'},
+  'australia-internet-vacancy-index-vs-job-postings': { 'slug': 'australia-internet-vacancy-index-vs-job-postings',
+                                                        'title': "Australia's "
+                                                                 'Internet '
+                                                                 'Vacancy '
+                                                                 'Index: What '
+                                                                 'It Counts '
+                                                                 'and What It '
+                                                                 'Misses',
+                                                        'description': 'The '
+                                                                       'Jobs '
+                                                                       'and '
+                                                                       'Skills '
+                                                                       'Australia '
+                                                                       'index '
+                                                                       'counts '
+                                                                       'new '
+                                                                       'online '
+                                                                       'ads on '
+                                                                       'three '
+                                                                       'job '
+                                                                       'boards, '
+                                                                       'deduplicated '
+                                                                       'and '
+                                                                       'coded '
+                                                                       'to '
+                                                                       'ANZSCO. '
+                                                                       'How to '
+                                                                       'compare '
+                                                                       'other '
+                                                                       'posting '
+                                                                       'data.',
+                                                        'seo_title': 'Internet '
+                                                                     'Vacancy '
+                                                                     'Index '
+                                                                     'Explained '
+                                                                     'for Data '
+                                                                     'Users',
+                                                        'seo_description': 'What '
+                                                                           'the '
+                                                                           'Internet '
+                                                                           'Vacancy '
+                                                                           'Index '
+                                                                           'counts, '
+                                                                           'its '
+                                                                           'limits, '
+                                                                           'and '
+                                                                           'how '
+                                                                           'to '
+                                                                           'compare '
+                                                                           'it '
+                                                                           'with '
+                                                                           'employer-site '
+                                                                           'posting '
+                                                                           'data.',
+                                                        'published_at': '2027-01-01T15:00:00Z',
+                                                        'updated_at': '2027-01-01T15:00:00Z',
+                                                        'author': { 'name': 'Guaq '
+                                                                            'AI '
+                                                                            'Research '
+                                                                            'Team',
+                                                                    'role': 'Career '
+                                                                            'and '
+                                                                            'Hiring '
+                                                                            'Research',
+                                                                    'url': 'https://jobs.guaqai.me',
+                                                                    'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                        'category': 'Market '
+                                                                    'Intelligence',
+                                                        'tags': [ 'global',
+                                                                  'australia',
+                                                                  'labour-market-data',
+                                                                  'vacancies'],
+                                                        'reading_time_minutes': 4,
+                                                        'word_count': 343,
+                                                        'featured': False,
+                                                        'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                        'faqs': [ { 'question': 'Which '
+                                                                                'sources '
+                                                                                'feed '
+                                                                                'the '
+                                                                                'Internet '
+                                                                                'Vacancy '
+                                                                                'Index?',
+                                                                    'answer': 'Job '
+                                                                              'advertisements '
+                                                                              'lodged '
+                                                                              'on '
+                                                                              'the '
+                                                                              'SEEK, '
+                                                                              'CareerOne '
+                                                                              'and '
+                                                                              'Workforce '
+                                                                              'Australia '
+                                                                              'online '
+                                                                              'job '
+                                                                              'boards.'},
+                                                                  { 'question': 'Does '
+                                                                                'it '
+                                                                                'count '
+                                                                                'employer '
+                                                                                'career '
+                                                                                'sites?',
+                                                                    'answer': 'No. '
+                                                                              'Jobs '
+                                                                              'and '
+                                                                              'Skills '
+                                                                              'Australia '
+                                                                              'says '
+                                                                              'it '
+                                                                              'does '
+                                                                              'not '
+                                                                              'account '
+                                                                              'for '
+                                                                              'jobs '
+                                                                              'advertised '
+                                                                              'through '
+                                                                              'employer '
+                                                                              'websites '
+                                                                              'or '
+                                                                              'other '
+                                                                              'job '
+                                                                              'boards.'},
+                                                                  { 'question': 'Is '
+                                                                                'a '
+                                                                                'job '
+                                                                                'advertisement '
+                                                                                'the '
+                                                                                'same '
+                                                                                'as '
+                                                                                'a '
+                                                                                'vacancy?',
+                                                                    'answer': 'No. '
+                                                                              'Jobs '
+                                                                              'and '
+                                                                              'Skills '
+                                                                              'Australia '
+                                                                              'says '
+                                                                              'they '
+                                                                              'are '
+                                                                              'different, '
+                                                                              'since '
+                                                                              'some '
+                                                                              'opportunities '
+                                                                              'are '
+                                                                              'never '
+                                                                              'advertised.'}],
+                                                        'cross_links': [ { 'label': 'How '
+                                                                                    'duplicates '
+                                                                                    'affect '
+                                                                                    'vacancy '
+                                                                                    'counts',
+                                                                           'url': '/blogs/job-posting-duplicates-vacancy-counts'}],
+                                                        'data_sources': [ 'Jobs '
+                                                                          'and '
+                                                                          'Skills '
+                                                                          'Australia, '
+                                                                          'Internet '
+                                                                          'Vacancy '
+                                                                          'Index, '
+                                                                          'data '
+                                                                          'for '
+                                                                          'November '
+                                                                          '2026 '
+                                                                          'released '
+                                                                          '16 '
+                                                                          'December '
+                                                                          '2026.',
+                                                                          'Jobs '
+                                                                          'and '
+                                                                          'Skills '
+                                                                          'Australia, '
+                                                                          'Internet '
+                                                                          'Vacancy '
+                                                                          'Index '
+                                                                          'Methodology.'],
+                                                        'toc': [ { 'id': '1-what-goes-in',
+                                                                   'text': '1. '
+                                                                           'What '
+                                                                           'goes '
+                                                                           'in',
+                                                                   'level': 2},
+                                                                 { 'id': '2-deduplication',
+                                                                   'text': '2. '
+                                                                           'Deduplication',
+                                                                   'level': 2},
+                                                                 { 'id': '3-what-it-says-it-misses',
+                                                                   'text': '3. '
+                                                                           'What '
+                                                                           'it '
+                                                                           'says '
+                                                                           'it '
+                                                                           'misses',
+                                                                   'level': 2},
+                                                                 { 'id': '4-comparing-with-employer-site-data',
+                                                                   'text': '4. '
+                                                                           'Comparing '
+                                                                           'with '
+                                                                           'employer-site '
+                                                                           'data',
+                                                                   'level': 2},
+                                                                 { 'id': '5-a-note-on-releases',
+                                                                   'text': '5. '
+                                                                           'A '
+                                                                           'note '
+                                                                           'on '
+                                                                           'releases',
+                                                                   'level': 2},
+                                                                 { 'id': 'limits',
+                                                                   'text': 'Limits',
+                                                                   'level': 2}],
+                                                        'html': '<p><strong>The '
+                                                                'Internet '
+                                                                'Vacancy Index '
+                                                                'is a monthly '
+                                                                'count of new '
+                                                                'online job '
+                                                                'advertisements '
+                                                                'on three job '
+                                                                'boards, not a '
+                                                                'count of '
+                                                                'vacancies or '
+                                                                'of all '
+                                                                'advertising.</strong> '
+                                                                'Jobs and '
+                                                                'Skills '
+                                                                'Australia '
+                                                                'reported <a '
+                                                                'href="https://www.jobsandskills.gov.au/data/internet-vacancy-index">202,900 '
+                                                                'advertisements '
+                                                                'in November '
+                                                                '2026</a>, '
+                                                                'seasonally '
+                                                                'adjusted, up '
+                                                                '0.4% on the '
+                                                                'month. Use it '
+                                                                'for direction '
+                                                                'and mix, and '
+                                                                'check its '
+                                                                'scope before '
+                                                                'comparing '
+                                                                'other data '
+                                                                'with it.</p>\n'
+                                                                '<p>Checked on '
+                                                                '26 December '
+                                                                '2026.</p>\n'
+                                                                '<h2 '
+                                                                'id="1-what-goes-in" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#1-what-goes-in" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '1. What goes '
+                                                                'in</h2>\n'
+                                                                '<p>The <a '
+                                                                'href="https://www.jobsandskills.gov.au/data/internet-vacancy-index/methodology">methodology</a> '
+                                                                'says it '
+                                                                'counts '
+                                                                'advertisements '
+                                                                'newly lodged '
+                                                                'during the '
+                                                                'month on '
+                                                                'SEEK, '
+                                                                'CareerOne and '
+                                                                'Workforce '
+                                                                'Australia '
+                                                                'online. Ads '
+                                                                'are coded to '
+                                                                'occupation at '
+                                                                'the 4-digit '
+                                                                'ANZSCO level, '
+                                                                'skill level '
+                                                                'and location. '
+                                                                'Those that '
+                                                                'cannot be '
+                                                                'coded to that '
+                                                                'level are '
+                                                                'dropped.</p>\n'
+                                                                '<h2 '
+                                                                'id="2-deduplication" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#2-deduplication" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '2. '
+                                                                'Deduplication</h2>\n'
+                                                                '<p>Duplicates '
+                                                                'are removed '
+                                                                'both within '
+                                                                'one board and '
+                                                                'across the '
+                                                                'three boards '
+                                                                'in the '
+                                                                'reference '
+                                                                'month, <a '
+                                                                'href="https://www.jobsandskills.gov.au/data/internet-vacancy-index/methodology">according '
+                                                                'to the same '
+                                                                'page</a>. A '
+                                                                'figure from '
+                                                                'another '
+                                                                'supplier that '
+                                                                'does not '
+                                                                'deduplicate '
+                                                                'is not '
+                                                                'comparable.</p>\n'
+                                                                '<h2 '
+                                                                'id="3-what-it-says-it-misses" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#3-what-it-says-it-misses" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '3. What it '
+                                                                'says it '
+                                                                'misses</h2>\n'
+                                                                '<p>The agency '
+                                                                'lists these '
+                                                                'limits: jobs '
+                                                                'advertised on '
+                                                                'other boards, '
+                                                                'employer '
+                                                                'websites, '
+                                                                'social media '
+                                                                'or newspapers '
+                                                                'are not '
+                                                                'covered; one '
+                                                                'ad for '
+                                                                'several '
+                                                                'positions '
+                                                                'counts once; '
+                                                                'and online '
+                                                                'ads can lean '
+                                                                'towards '
+                                                                'higher '
+                                                                'skilled '
+                                                                'roles. All '
+                                                                'are on the <a '
+                                                                'href="https://www.jobsandskills.gov.au/data/internet-vacancy-index/methodology">methodology '
+                                                                'page</a>.</p>\n'
+                                                                '<h2 '
+                                                                'id="4-comparing-with-employer-site-data" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#4-comparing-with-employer-site-data" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '4. Comparing '
+                                                                'with '
+                                                                'employer-site '
+                                                                'data</h2>\n'
+                                                                '<div '
+                                                                'class="table-wrap"><table '
+                                                                'class="reftable"><thead><tr><th>Difference</th><th>Internet '
+                                                                'Vacancy '
+                                                                'Index</th><th>Employer '
+                                                                'career site '
+                                                                'data</th></tr></thead><tbody><tr><td>Source</td><td>Three '
+                                                                'job '
+                                                                'boards</td><td>Individual '
+                                                                'employers&#x27; '
+                                                                'own '
+                                                                'pages</td></tr><tr><td>Unit</td><td>Newly '
+                                                                'lodged ads in '
+                                                                'a '
+                                                                'month</td><td>Depends '
+                                                                'on the '
+                                                                'supplier, '
+                                                                'often live '
+                                                                'roles at a '
+                                                                'date</td></tr><tr><td>Coding</td><td>ANZSCO</td><td>Depends '
+                                                                'on the '
+                                                                'supplier</td></tr></tbody></table></div>\n'
+                                                                '<p>The '
+                                                                'table&#x27;s '
+                                                                'right column '
+                                                                'describes the '
+                                                                'general type '
+                                                                'of data, not '
+                                                                'one product. '
+                                                                'Ask any '
+                                                                'supplier to '
+                                                                'state its '
+                                                                'unit, date '
+                                                                'rule, '
+                                                                'deduplication '
+                                                                'and '
+                                                                'occupation '
+                                                                'coding before '
+                                                                'lining up '
+                                                                'series.</p>\n'
+                                                                '<h2 '
+                                                                'id="5-a-note-on-releases" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#5-a-note-on-releases" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '5. A note on '
+                                                                'releases</h2>\n'
+                                                                '<p>The '
+                                                                'November '
+                                                                'report was '
+                                                                'released on '
+                                                                '16 December '
+                                                                '2026, and the '
+                                                                'agency lists '
+                                                                '<a '
+                                                                'href="https://www.jobsandskills.gov.au/data/internet-vacancy-index">27 '
+                                                                'January '
+                                                                '2027</a> for '
+                                                                'December '
+                                                                'data.</p>\n'
+                                                                '<p>Employed '
+                                                                'lists live '
+                                                                'roles from '
+                                                                'employer '
+                                                                'pages in <a '
+                                                                'href="https://jobs.guaqai.me/feed">the '
+                                                                'feed</a>. It '
+                                                                'does not '
+                                                                'publish an '
+                                                                'Australian '
+                                                                'total here, '
+                                                                'so no '
+                                                                'Employed '
+                                                                'figure is '
+                                                                'compared.</p>\n'
+                                                                '<h2 '
+                                                                'id="limits" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#limits" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                'Limits</h2>\n'
+                                                                '<p>We read '
+                                                                'the index '
+                                                                'page and '
+                                                                'methodology, '
+                                                                'not the data '
+                                                                'files. The '
+                                                                'agency&#x27;s '
+                                                                'site warned '
+                                                                'of reduced '
+                                                                'features from '
+                                                                '24 December '
+                                                                '2026 to 4 '
+                                                                'January '
+                                                                '2027.</p>'},
+  'delaware-pay-transparency-job-postings-2027': { 'slug': 'delaware-pay-transparency-job-postings-2027',
+                                                   'title': 'Delaware Pay '
+                                                            'Transparency: '
+                                                            'What Job Postings '
+                                                            'Must Show From '
+                                                            '2027',
+                                                   'description': "Delaware's "
+                                                                  'law needs a '
+                                                                  'pay range '
+                                                                  'and '
+                                                                  'benefits '
+                                                                  'summary in '
+                                                                  'postings by '
+                                                                  'employers '
+                                                                  'with 26 or '
+                                                                  'more '
+                                                                  'employees, '
+                                                                  'two years '
+                                                                  'after its '
+                                                                  '2025 '
+                                                                  'approval.',
+                                                   'seo_title': 'Delaware Pay '
+                                                                'Range Law for '
+                                                                'Job Postings '
+                                                                '(2027)',
+                                                   'seo_description': 'Delaware '
+                                                                      'section '
+                                                                      '709C: '
+                                                                      'pay '
+                                                                      'range '
+                                                                      'and '
+                                                                      'benefits '
+                                                                      'in '
+                                                                      'postings '
+                                                                      'from '
+                                                                      'September '
+                                                                      '2027 '
+                                                                      'for '
+                                                                      'employers '
+                                                                      'with 26 '
+                                                                      'or more '
+                                                                      'employees.',
+                                                   'published_at': '2027-01-01T12:00:00Z',
+                                                   'updated_at': '2027-01-01T12:00:00Z',
+                                                   'author': { 'name': 'Guaq '
+                                                                       'AI '
+                                                                       'Research '
+                                                                       'Team',
+                                                               'role': 'Career '
+                                                                       'and '
+                                                                       'Hiring '
+                                                                       'Research',
+                                                               'url': 'https://jobs.guaqai.me',
+                                                               'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                   'category': 'Career & '
+                                                               'Hiring',
+                                                   'tags': [ 'global',
+                                                             'delaware',
+                                                             'pay-transparency',
+                                                             'united-states'],
+                                                   'reading_time_minutes': 4,
+                                                   'word_count': 343,
+                                                   'featured': False,
+                                                   'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                   'faqs': [ { 'question': 'When '
+                                                                           'does '
+                                                                           'the '
+                                                                           'Delaware '
+                                                                           'rule '
+                                                                           'start?',
+                                                               'answer': 'The '
+                                                                         'Act '
+                                                                         'takes '
+                                                                         'effect '
+                                                                         'two '
+                                                                         'years '
+                                                                         'after '
+                                                                         'enactment. '
+                                                                         'It '
+                                                                         'was '
+                                                                         'approved '
+                                                                         'on '
+                                                                         '26 '
+                                                                         'September '
+                                                                         '2025.'},
+                                                             { 'question': 'Which '
+                                                                           'employers '
+                                                                           'are '
+                                                                           'covered?',
+                                                               'answer': 'The '
+                                                                         'Act '
+                                                                         'does '
+                                                                         'not '
+                                                                         'apply '
+                                                                         'to '
+                                                                         'an '
+                                                                         'employer '
+                                                                         'with '
+                                                                         '25 '
+                                                                         'or '
+                                                                         'fewer '
+                                                                         'employees.'},
+                                                             { 'question': 'Does '
+                                                                           'it '
+                                                                           'cover '
+                                                                           'remote '
+                                                                           'jobs?',
+                                                               'answer': 'For '
+                                                                         'covered '
+                                                                         'employers '
+                                                                         'it '
+                                                                         'applies '
+                                                                         'to '
+                                                                         'jobs '
+                                                                         'located '
+                                                                         'in '
+                                                                         'Delaware '
+                                                                         'and '
+                                                                         'to '
+                                                                         'non-international '
+                                                                         'remote '
+                                                                         'positions '
+                                                                         'offered '
+                                                                         'by a '
+                                                                         'Delaware-based '
+                                                                         'employer.'}],
+                                                   'cross_links': [ { 'label': 'Colorado '
+                                                                               'job '
+                                                                               'postings '
+                                                                               'pay '
+                                                                               'rule',
+                                                                      'url': '/blogs/colorado-job-postings-pay-rule-complaints'}],
+                                                   'data_sources': [ 'Laws of '
+                                                                     'Delaware, '
+                                                                     'Volume '
+                                                                     '85, '
+                                                                     'Chapter '
+                                                                     '228 '
+                                                                     '(House '
+                                                                     'Substitute '
+                                                                     '2 for '
+                                                                     'House '
+                                                                     'Bill '
+                                                                     '105), '
+                                                                     'approved '
+                                                                     '26 '
+                                                                     'September '
+                                                                     '2025.'],
+                                                   'toc': [ { 'id': '1-what-a-posting-must-contain',
+                                                              'text': '1. What '
+                                                                      'a '
+                                                                      'posting '
+                                                                      'must '
+                                                                      'contain',
+                                                              'level': 2},
+                                                            { 'id': '2-special-cases',
+                                                              'text': '2. '
+                                                                      'Special '
+                                                                      'cases',
+                                                              'level': 2},
+                                                            { 'id': '3-if-there-was-no-posting',
+                                                              'text': '3. If '
+                                                                      'there '
+                                                                      'was no '
+                                                                      'posting',
+                                                              'level': 2},
+                                                            { 'id': '4-enforcement',
+                                                              'text': '4. '
+                                                                      'Enforcement',
+                                                              'level': 2},
+                                                            { 'id': '5-what-employers-and-applicants-can-do-before-2027',
+                                                              'text': '5. What '
+                                                                      'employers '
+                                                                      'and '
+                                                                      'applicants '
+                                                                      'can do '
+                                                                      'before '
+                                                                      '2027',
+                                                              'level': 2},
+                                                            { 'id': 'limits',
+                                                              'text': 'Limits',
+                                                              'level': 2}],
+                                                   'html': '<p><strong>From '
+                                                           'September 2027, '
+                                                           'Delaware employers '
+                                                           'with 26 or more '
+                                                           'employees must put '
+                                                           'the pay or pay '
+                                                           'range, plus a '
+                                                           'general '
+                                                           'description of '
+                                                           'benefits, in '
+                                                           'internal and '
+                                                           'external job '
+                                                           'postings.</strong> '
+                                                           'The <a '
+                                                           'href="https://legis.delaware.gov/SessionLaws/Chapter?id=42391">Act</a> '
+                                                           'was approved on 26 '
+                                                           'September 2025 and '
+                                                           'takes effect two '
+                                                           'years later. It is '
+                                                           'not in force yet, '
+                                                           'so a posting '
+                                                           'without a range '
+                                                           'today does not '
+                                                           'break it.</p>\n'
+                                                           '<p>Checked on 26 '
+                                                           'December '
+                                                           '2026.</p>\n'
+                                                           '<h2 '
+                                                           'id="1-what-a-posting-must-contain" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#1-what-a-posting-must-contain" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '1. What a posting '
+                                                           'must contain</h2>\n'
+                                                           '<ul><li>The hourly '
+                                                           'or salary '
+                                                           'compensation, or '
+                                                           'the range. The <a '
+                                                           'href="https://legis.delaware.gov/SessionLaws/Chapter?id=42391">Act</a> '
+                                                           'says the breadth '
+                                                           'of the range is '
+                                                           'one factor in '
+                                                           'judging good '
+                                                           'faith.</li><li>A '
+                                                           'general '
+                                                           'description of '
+                                                           'benefits and other '
+                                                           'compensation.</li></ul>\n'
+                                                           '<p>The range must '
+                                                           'be set in good '
+                                                           'faith by reference '
+                                                           'to a pay scale, an '
+                                                           'earlier range, pay '
+                                                           'of current holders '
+                                                           'of equivalent '
+                                                           'positions or the '
+                                                           'budgeted '
+                                                           'amount.</p>\n'
+                                                           '<h2 '
+                                                           'id="2-special-cases" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#2-special-cases" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '2. Special '
+                                                           'cases</h2>\n'
+                                                           '<p>Commission jobs '
+                                                           'must say they are '
+                                                           'commission based '
+                                                           'and need not state '
+                                                           'the figure. Tipped '
+                                                           'jobs must say so '
+                                                           'and give the base '
+                                                           'wage or its range. '
+                                                           'Temporary or '
+                                                           'interim roles '
+                                                           'needing immediate '
+                                                           'hire are exempt '
+                                                           'from the posting '
+                                                           'duty. These are <a '
+                                                           'href="https://legis.delaware.gov/SessionLaws/Chapter?id=42391">in '
+                                                           'the Act</a>.</p>\n'
+                                                           '<h2 '
+                                                           'id="3-if-there-was-no-posting" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#3-if-there-was-no-posting" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '3. If there was no '
+                                                           'posting</h2>\n'
+                                                           '<p>The employer '
+                                                           'must still give '
+                                                           'the range and '
+                                                           'benefits summary '
+                                                           'before any offer '
+                                                           'or discussion of '
+                                                           'pay, and whenever '
+                                                           'an applicant '
+                                                           'asks.</p>\n'
+                                                           '<h2 '
+                                                           'id="4-enforcement" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#4-enforcement" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '4. '
+                                                           'Enforcement</h2>\n'
+                                                           '<p>The Department '
+                                                           'of Labor '
+                                                           'administers it. A '
+                                                           'first offense '
+                                                           'draws a written '
+                                                           'warning, and later '
+                                                           'offenses a civil '
+                                                           'penalty of <a '
+                                                           'href="https://legis.delaware.gov/SessionLaws/Chapter?id=42391">$500 '
+                                                           'to $10,000</a> '
+                                                           'each. A third '
+                                                           'party that reposts '
+                                                           'a job is not '
+                                                           'liable.</p>\n'
+                                                           '<h2 '
+                                                           'id="5-what-employers-and-applicants-can-do-before-2027" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#5-what-employers-and-applicants-can-do-before-2027" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '5. What employers '
+                                                           'and applicants can '
+                                                           'do before '
+                                                           '2027</h2>\n'
+                                                           '<p>Employers can '
+                                                           'write ranges for '
+                                                           'each role family '
+                                                           'and check them '
+                                                           'against current '
+                                                           'pay. Applicants '
+                                                           'can ask for the '
+                                                           'range now; the '
+                                                           'employer is not '
+                                                           'yet required to '
+                                                           'answer under this '
+                                                           'Act.</p>\n'
+                                                           '<p>Across the '
+                                                           'United States, '
+                                                           '49.4% of roles in '
+                                                           'the Employed index '
+                                                           'showed pay on 24 '
+                                                           'December 2026. '
+                                                           'That is a national '
+                                                           'figure from '
+                                                           'employer career '
+                                                           'sites Employed '
+                                                           'reads, not a '
+                                                           'Delaware count. '
+                                                           'Browse <a '
+                                                           'href="https://jobs.guaqai.me/feed">the '
+                                                           'Employed '
+                                                           'feed</a>.</p>\n'
+                                                           '<h2 id="limits" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#limits" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           'Limits</h2>\n'
+                                                           '<p>We read the '
+                                                           'enacted session '
+                                                           'law. Department '
+                                                           'regulations may '
+                                                           'add detail, and '
+                                                           'you should check '
+                                                           'the current '
+                                                           'Delaware Code '
+                                                           'before relying on '
+                                                           'this.</p>'},
+  'online-test-disconnected-what-to-do': { 'slug': 'online-test-disconnected-what-to-do',
+                                           'title': 'Online Test Disconnected '
+                                                    'or Power Cut? What to Do '
+                                                    'Next',
+                                           'description': 'Whether your '
+                                                          'answers are saved '
+                                                          'depends on the '
+                                                          'platform. What '
+                                                          'HackerRank and '
+                                                          'HackerEarth '
+                                                          'publish, and the '
+                                                          'email to send the '
+                                                          'recruiter.',
+                                           'seo_title': 'Online Assessment '
+                                                        'Disconnected? What to '
+                                                        'Do Next',
+                                           'seo_description': 'Power cut '
+                                                              'during an '
+                                                              'online test? '
+                                                              'What the '
+                                                              'platforms say '
+                                                              'about saved '
+                                                              'answers, '
+                                                              'resuming and '
+                                                              're-invites, and '
+                                                              'what to send '
+                                                              'the recruiter.',
+                                           'published_at': '2027-01-01T08:30:00Z',
+                                           'updated_at': '2027-01-01T08:30:00Z',
+                                           'author': { 'name': 'Guaq AI '
+                                                               'Research Team',
+                                                       'role': 'Career and '
+                                                               'Hiring '
+                                                               'Research',
+                                                       'url': 'https://jobs.guaqai.me',
+                                                       'avatar_url': '/assets/brand/wordmark-light.png'},
+                                           'category': 'Career & Hiring',
+                                           'tags': [ 'online-assessment',
+                                                     'troubleshooting',
+                                                     'freshers'],
+                                           'reading_time_minutes': 4,
+                                           'word_count': 387,
+                                           'featured': False,
+                                           'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                           'faqs': [ { 'question': 'Can a '
+                                                                   'recruiter '
+                                                                   'reinvite '
+                                                                   'me after a '
+                                                                   'power cut?',
+                                                       'answer': 'On '
+                                                                 'HackerRank, '
+                                                                 'yes. Its '
+                                                                 'help page '
+                                                                 'says a '
+                                                                 'recruiter '
+                                                                 'can reinvite '
+                                                                 'a candidate '
+                                                                 'after a '
+                                                                 'power outage '
+                                                                 'or lost '
+                                                                 'connection.'},
+                                                     { 'question': 'Are my '
+                                                                   'answers '
+                                                                   'saved?',
+                                                       'answer': 'It depends. '
+                                                                 'HackerEarth '
+                                                                 'says '
+                                                                 'multiple '
+                                                                 'choice '
+                                                                 'answers are '
+                                                                 'saved only '
+                                                                 'when you '
+                                                                 'press '
+                                                                 'Submit, '
+                                                                 'while code '
+                                                                 'keystrokes '
+                                                                 'are saved '
+                                                                 'automatically.'},
+                                                     { 'question': 'Who should '
+                                                                   'I contact '
+                                                                   'first?',
+                                                       'answer': 'The '
+                                                                 'recruiter or '
+                                                                 'the address '
+                                                                 'in your '
+                                                                 'invitation, '
+                                                                 'because they '
+                                                                 'control '
+                                                                 'reinvites. '
+                                                                 'Copy the '
+                                                                 "platform's "
+                                                                 'support if '
+                                                                 'the '
+                                                                 'invitation '
+                                                                 'names it.'}],
+                                           'cross_links': [ { 'label': 'What '
+                                                                       'online '
+                                                                       'tests '
+                                                                       'monitor',
+                                                              'url': '/blogs/what-online-coding-tests-monitor'},
+                                                            { 'label': 'How '
+                                                                       'many '
+                                                                       'interview '
+                                                                       'rounds '
+                                                                       'is '
+                                                                       'normal',
+                                                              'url': '/blogs/how-many-interview-rounds-are-normal'}],
+                                           'data_sources': [ 'HackerRank '
+                                                             'Knowledge Base, '
+                                                             'Reinvite '
+                                                             'Candidates to a '
+                                                             'Test, read 27 '
+                                                             'December 2026.',
+                                                             'HackerEarth Help '
+                                                             'Center, '
+                                                             'auto-save and '
+                                                             'Smart Browser '
+                                                             'articles, read '
+                                                             '27 December '
+                                                             '2026.'],
+                                           'toc': [ { 'id': '1-do-this-in-the-first-few-minutes',
+                                                      'text': '1. Do this in '
+                                                              'the first few '
+                                                              'minutes',
+                                                      'level': 2},
+                                                    { 'id': '2-what-gets-saved',
+                                                      'text': '2. What gets '
+                                                              'saved',
+                                                      'level': 2},
+                                                    { 'id': '3-a-hackerrank-re-invite-replaces-your-report',
+                                                      'text': '3. A HackerRank '
+                                                              're-invite '
+                                                              'replaces your '
+                                                              'report',
+                                                      'level': 2},
+                                                    { 'id': '4-the-email-to-send',
+                                                      'text': '4. The email to '
+                                                              'send',
+                                                      'level': 2},
+                                                    { 'id': '5-before-the-next-test',
+                                                      'text': '5. Before the '
+                                                              'next test',
+                                                      'level': 2},
+                                                    { 'id': 'limits',
+                                                      'text': 'Limits',
+                                                      'level': 2}],
+                                           'html': '<p><strong>First reopen '
+                                                   'your invitation link and '
+                                                   'see whether the test '
+                                                   'resumes. If it does not, '
+                                                   'email the recruiter '
+                                                   'straight away with the '
+                                                   'time and what '
+                                                   'happened.</strong> '
+                                                   'HackerRank says recruiters '
+                                                   'can <a '
+                                                   'href="https://support.hackerrank.com/articles/1002936098">reinvite '
+                                                   'candidates</a> after a '
+                                                   'power or internet failure. '
+                                                   'Whether your earlier '
+                                                   'answers survive depends on '
+                                                   'the platform and the '
+                                                   'settings.</p>\n'
+                                                   '<p>Checked on 27 December '
+                                                   '2026.</p>\n'
+                                                   '<h2 '
+                                                   'id="1-do-this-in-the-first-few-minutes" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#1-do-this-in-the-first-few-minutes" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '1. Do this in the first '
+                                                   'few minutes</h2>\n'
+                                                   '<ol><li>Restore power or '
+                                                   'switch to a backup '
+                                                   'connection, such as a '
+                                                   'phone '
+                                                   'hotspot.</li><li>Reopen '
+                                                   'the invitation email and '
+                                                   'press the start button '
+                                                   'again.</li><li>If the '
+                                                   'timer is still running, '
+                                                   'continue and submit each '
+                                                   'answer as you finish '
+                                                   'it.</li><li>If you cannot '
+                                                   'get back in, note the time '
+                                                   'and any error '
+                                                   'text.</li></ol>\n'
+                                                   '<p>For Smart Browser '
+                                                   'sessions, HackerEarth says '
+                                                   'you can <a '
+                                                   'href="https://help.hackerearth.com/smart-browser">usually '
+                                                   'resume</a> by clicking '
+                                                   'Start again from the '
+                                                   'invitation or relaunching '
+                                                   'the app.</p>\n'
+                                                   '<h2 id="2-what-gets-saved" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#2-what-gets-saved" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '2. What gets saved</h2>\n'
+                                                   '<p>On HackerEarth, the <a '
+                                                   'href="https://help.hackerearth.com/does-the-platform-automatically-save-a-candidate-s-activities-">auto-save '
+                                                   'article</a> says multiple '
+                                                   'choice answers are not '
+                                                   'saved automatically: you '
+                                                   'have to press Submit. Code '
+                                                   'keystrokes are saved '
+                                                   'automatically, but you '
+                                                   'still need to submit after '
+                                                   'compiling. Make it a habit '
+                                                   'on any platform to submit '
+                                                   'as you go.</p>\n'
+                                                   '<h2 '
+                                                   'id="3-a-hackerrank-re-invite-replaces-your-report" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#3-a-hackerrank-re-invite-replaces-your-report" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '3. A HackerRank re-invite '
+                                                   'replaces your report</h2>\n'
+                                                   '<p>The <a '
+                                                   'href="https://support.hackerrank.com/articles/1002936098">HackerRank '
+                                                   'page</a> says that when a '
+                                                   'candidate is reinvited, '
+                                                   'the previous report is '
+                                                   'automatically deleted, and '
+                                                   'that the recruiter can ask '
+                                                   'support to recover it. So '
+                                                   'if you had finished most '
+                                                   'of the test, say so before '
+                                                   'they reinvite you, and ask '
+                                                   'which attempt will be '
+                                                   'assessed.</p>\n'
+                                                   '<h2 '
+                                                   'id="4-the-email-to-send" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#4-the-email-to-send" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '4. The email to send</h2>\n'
+                                                   '<blockquote><p>Subject: '
+                                                   'Test interrupted, [your '
+                                                   'name], [role]<br>My '
+                                                   'assessment was interrupted '
+                                                   'at [time] on [date] by [a '
+                                                   'power cut / lost '
+                                                   'connection]. I had '
+                                                   'completed [sections]. I '
+                                                   'tried reopening the link '
+                                                   'and saw [result]. Could '
+                                                   'you let me know whether I '
+                                                   'can resume or be '
+                                                   'reinvited? I am available '
+                                                   '[times].</p></blockquote>\n'
+                                                   '<p>Send it the same day. '
+                                                   'Keep any outage message '
+                                                   'from your provider, but do '
+                                                   'not wait for it before '
+                                                   'writing.</p>\n'
+                                                   '<h2 '
+                                                   'id="5-before-the-next-test" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#5-before-the-next-test" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '5. Before the next '
+                                                   'test</h2>\n'
+                                                   '<p>Charge the laptop '
+                                                   'fully, keep a hotspot '
+                                                   'ready, and avoid the last '
+                                                   'hour before the deadline '
+                                                   'so there is room for a '
+                                                   'second attempt.</p>\n'
+                                                   '<p><a '
+                                                   'href="https://jobs.guaqai.me/feed">The '
+                                                   'Employed feed</a> links '
+                                                   'each listing to the '
+                                                   'employer&#x27;s page, '
+                                                   'where the application '
+                                                   'steps are described.</p>\n'
+                                                   '<h2 id="limits" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#limits" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   'Limits</h2>\n'
+                                                   '<p>No platform page we '
+                                                   'read promises a second '
+                                                   'attempt. The employer '
+                                                   'decides. Other platforms '
+                                                   'may save differently, so '
+                                                   'check the instructions in '
+                                                   'your invitation.</p>'},
+  'open-source-internships-outreachy-lfx-2027': { 'slug': 'open-source-internships-outreachy-lfx-2027',
+                                                  'title': 'Paid Open Source '
+                                                           'Internships: '
+                                                           'Outreachy and LFX '
+                                                           'Mentorship',
+                                                  'description': 'Two paid, '
+                                                                 'remote open '
+                                                                 'source '
+                                                                 'programmes '
+                                                                 'compared: '
+                                                                 'who can '
+                                                                 'apply, '
+                                                                 'stipends '
+                                                                 'including '
+                                                                 'the India '
+                                                                 'figure, and '
+                                                                 'how to '
+                                                                 'prepare for '
+                                                                 '2027.',
+                                                  'seo_title': 'Outreachy and '
+                                                               'LFX '
+                                                               'Mentorship: '
+                                                               'Paid Open '
+                                                               'Source Work',
+                                                  'seo_description': 'Outreachy '
+                                                                     'and LFX '
+                                                                     'Mentorship '
+                                                                     'eligibility '
+                                                                     'and '
+                                                                     'stipends, '
+                                                                     'including '
+                                                                     'what LFX '
+                                                                     'lists '
+                                                                     'for '
+                                                                     'India, '
+                                                                     'and how '
+                                                                     'to '
+                                                                     'prepare '
+                                                                     'before '
+                                                                     'applying.',
+                                                  'published_at': '2027-01-01T13:30:00Z',
+                                                  'updated_at': '2027-01-01T13:30:00Z',
+                                                  'author': { 'name': 'Guaq AI '
+                                                                      'Research '
+                                                                      'Team',
+                                                              'role': 'Career '
+                                                                      'and '
+                                                                      'Hiring '
+                                                                      'Research',
+                                                              'url': 'https://jobs.guaqai.me',
+                                                              'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                  'category': 'Career & Hiring',
+                                                  'tags': [ 'open-source',
+                                                            'internships',
+                                                            'students'],
+                                                  'reading_time_minutes': 4,
+                                                  'word_count': 393,
+                                                  'featured': False,
+                                                  'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                  'faqs': [ { 'question': 'Does '
+                                                                          'Outreachy '
+                                                                          'pay '
+                                                                          'interns '
+                                                                          'in '
+                                                                          'India?',
+                                                              'answer': 'Yes. '
+                                                                        'Its '
+                                                                        'applicant '
+                                                                        'guide '
+                                                                        'says '
+                                                                        'interns '
+                                                                        'receive '
+                                                                        'a '
+                                                                        '7,000 '
+                                                                        'USD '
+                                                                        'stipend '
+                                                                        'for '
+                                                                        'the '
+                                                                        'three '
+                                                                        'month '
+                                                                        'internship, '
+                                                                        'and '
+                                                                        'applicants '
+                                                                        'come '
+                                                                        'from '
+                                                                        'around '
+                                                                        'the '
+                                                                        'world.'},
+                                                            { 'question': 'What '
+                                                                          'does '
+                                                                          'LFX '
+                                                                          'Mentorship '
+                                                                          'pay '
+                                                                          'in '
+                                                                          'India?',
+                                                              'answer': 'The '
+                                                                        'stipend '
+                                                                        'table '
+                                                                        'read '
+                                                                        'on 27 '
+                                                                        'December '
+                                                                        '2026 '
+                                                                        'lists '
+                                                                        '1,300 '
+                                                                        'USD '
+                                                                        'for '
+                                                                        'India, '
+                                                                        'for '
+                                                                        'funded '
+                                                                        'programs.'},
+                                                            { 'question': 'Are '
+                                                                          'these '
+                                                                          'the '
+                                                                          'same '
+                                                                          'as '
+                                                                          'Google '
+                                                                          'Summer '
+                                                                          'of '
+                                                                          'Code?',
+                                                              'answer': 'No. '
+                                                                        'They '
+                                                                        'are '
+                                                                        'separate '
+                                                                        'programmes, '
+                                                                        'and '
+                                                                        'past '
+                                                                        'Google '
+                                                                        'Summer '
+                                                                        'of '
+                                                                        'Code '
+                                                                        'interns '
+                                                                        'cannot '
+                                                                        'join '
+                                                                        'Outreachy.'}],
+                                                  'cross_links': [ { 'label': 'Google '
+                                                                              'Summer '
+                                                                              'of '
+                                                                              'Code '
+                                                                              '2027',
+                                                                     'url': '/blogs/google-summer-of-code-2027-dates-eligibility-india'},
+                                                                   { 'label': 'Where '
+                                                                              'internships '
+                                                                              'are',
+                                                                     'url': '/blogs/internships-in-india-where-they-are'}],
+                                                  'data_sources': [ 'Outreachy '
+                                                                    'applicant '
+                                                                    'guide and '
+                                                                    'home '
+                                                                    'page, '
+                                                                    'read 27 '
+                                                                    'December '
+                                                                    '2026.',
+                                                                    'LFX '
+                                                                    'Mentorship '
+                                                                    'documentation, '
+                                                                    'read 27 '
+                                                                    'December '
+                                                                    '2026.'],
+                                                  'toc': [ { 'id': '1-side-by-side',
+                                                             'text': '1. Side '
+                                                                     'by side',
+                                                             'level': 2},
+                                                           { 'id': '2-who-can-apply-to-outreachy',
+                                                             'text': '2. Who '
+                                                                     'can '
+                                                                     'apply to '
+                                                                     'Outreachy',
+                                                             'level': 2},
+                                                           { 'id': '3-who-can-apply-to-lfx',
+                                                             'text': '3. Who '
+                                                                     'can '
+                                                                     'apply to '
+                                                                     'LFX',
+                                                             'level': 2},
+                                                           { 'id': '4-timing-for-2027',
+                                                             'text': '4. '
+                                                                     'Timing '
+                                                                     'for 2027',
+                                                             'level': 2},
+                                                           { 'id': '5-what-to-do-before-applications-open',
+                                                             'text': '5. What '
+                                                                     'to do '
+                                                                     'before '
+                                                                     'applications '
+                                                                     'open',
+                                                             'level': 2},
+                                                           { 'id': 'limits',
+                                                             'text': 'Limits',
+                                                             'level': 2}],
+                                                  'html': '<p><strong>Outreachy '
+                                                          'and LFX Mentorship '
+                                                          'both offer paid, '
+                                                          'remote work on open '
+                                                          'source, with '
+                                                          'different '
+                                                          'rules.</strong> '
+                                                          'Outreachy lists a '
+                                                          '<a '
+                                                          'href="https://www.outreachy.org/docs/applicant/">7,000 '
+                                                          'USD stipend</a> and '
+                                                          'is aimed at people '
+                                                          'who face '
+                                                          'underrepresentation '
+                                                          'or discrimination '
+                                                          'in tech. LFX has no '
+                                                          'such focus, and its '
+                                                          'stipend depends on '
+                                                          'your country: <a '
+                                                          'href="https://mentorship.linuxfoundation.org/docs/stipends/stipend-amounts">1,300 '
+                                                          'USD for '
+                                                          'India</a>.</p>\n'
+                                                          '<p>Checked on 27 '
+                                                          'December 2026.</p>\n'
+                                                          '<h2 '
+                                                          'id="1-side-by-side" '
+                                                          'class="blog-heading"><a '
+                                                          'href="#1-side-by-side" '
+                                                          'class="heading-anchor" '
+                                                          'aria-hidden="true">#</a> '
+                                                          '1. Side by '
+                                                          'side</h2>\n'
+                                                          '<div '
+                                                          'class="table-wrap"><table '
+                                                          'class="reftable"><thead><tr><th></th><th>Outreachy</th><th>LFX '
+                                                          'Mentorship</th></tr></thead><tbody><tr><td>Stipend</td><td>7,000 '
+                                                          'USD</td><td>By '
+                                                          'country, 1,300 USD '
+                                                          'for '
+                                                          'India</td></tr><tr><td>Age</td><td>18 '
+                                                          'or older</td><td>18 '
+                                                          'or '
+                                                          'older</td></tr><tr><td>Limit</td><td>One '
+                                                          'internship, '
+                                                          'ever</td><td>One '
+                                                          'completed program '
+                                                          'in a '
+                                                          'career</td></tr></tbody></table></div>\n'
+                                                          '<p>Sources: <a '
+                                                          'href="https://www.outreachy.org/docs/applicant/">Outreachy '
+                                                          'applicant '
+                                                          'guide</a>, <a '
+                                                          'href="https://mentorship.linuxfoundation.org/docs/mentees">LFX '
+                                                          'mentee rules</a> '
+                                                          'and <a '
+                                                          'href="https://mentorship.linuxfoundation.org/docs/stipends/stipend-amounts">LFX '
+                                                          'stipend '
+                                                          'table</a>.</p>\n'
+                                                          '<h2 '
+                                                          'id="2-who-can-apply-to-outreachy" '
+                                                          'class="blog-heading"><a '
+                                                          'href="#2-who-can-apply-to-outreachy" '
+                                                          'class="heading-anchor" '
+                                                          'aria-hidden="true">#</a> '
+                                                          '2. Who can apply to '
+                                                          'Outreachy</h2>\n'
+                                                          '<p>The <a '
+                                                          'href="https://www.outreachy.org/docs/applicant/">applicant '
+                                                          'guide</a> says it '
+                                                          'is open worldwide '
+                                                          'to people who face '
+                                                          'underrepresentation, '
+                                                          'systemic bias or '
+                                                          'discrimination in '
+                                                          'the technology '
+                                                          'industry of their '
+                                                          'country, and it '
+                                                          'openly welcomes '
+                                                          'women, trans and '
+                                                          'non-binary '
+                                                          'applicants. Interns '
+                                                          'work <a '
+                                                          'href="https://www.outreachy.org/docs/applicant/">30 '
+                                                          'hours a week</a>, '
+                                                          'cannot hold another '
+                                                          'internship or a '
+                                                          'full-time job in '
+                                                          'that period, and '
+                                                          'cannot be past '
+                                                          'Google Summer of '
+                                                          'Code interns. '
+                                                          'Projects include '
+                                                          'design, '
+                                                          'documentation and '
+                                                          'data science as '
+                                                          'well as code.</p>\n'
+                                                          '<h2 '
+                                                          'id="3-who-can-apply-to-lfx" '
+                                                          'class="blog-heading"><a '
+                                                          'href="#3-who-can-apply-to-lfx" '
+                                                          'class="heading-anchor" '
+                                                          'aria-hidden="true">#</a> '
+                                                          '3. Who can apply to '
+                                                          'LFX</h2>\n'
+                                                          '<p><a '
+                                                          'href="https://mentorship.linuxfoundation.org/docs/getting-started">LFX&#x27;s '
+                                                          'rules</a> require '
+                                                          'you to be 18 or '
+                                                          'older, eligible to '
+                                                          'work in the country '
+                                                          'you live in, and '
+                                                          'able to give '
+                                                          'consistent hours. '
+                                                          'You may have <a '
+                                                          'href="https://mentorship.linuxfoundation.org/docs/mentees">up '
+                                                          'to 3</a> '
+                                                          'applications open '
+                                                          'at once. Not every '
+                                                          'program is funded. '
+                                                          'Funded stipends are '
+                                                          'paid in <a '
+                                                          'href="https://mentorship.linuxfoundation.org/docs/stipends">two '
+                                                          'equal halves</a>, '
+                                                          'after the midterm '
+                                                          'and final '
+                                                          'evaluations.</p>\n'
+                                                          '<h2 '
+                                                          'id="4-timing-for-2027" '
+                                                          'class="blog-heading"><a '
+                                                          'href="#4-timing-for-2027" '
+                                                          'class="heading-anchor" '
+                                                          'aria-hidden="true">#</a> '
+                                                          '4. Timing for '
+                                                          '2027</h2>\n'
+                                                          '<p>The guide we '
+                                                          'read describes the '
+                                                          'round that began in '
+                                                          'December 2026, '
+                                                          'whose first '
+                                                          'applications closed '
+                                                          'in August 2026. The '
+                                                          '<a '
+                                                          'href="https://www.outreachy.org/">Outreachy '
+                                                          'home page</a> says '
+                                                          'it is seeking '
+                                                          'sponsorship for a '
+                                                          'May 2027 cohort. We '
+                                                          'found no confirmed '
+                                                          'May 2027 dates, so '
+                                                          'check the site in '
+                                                          'January. For LFX, '
+                                                          'each program page '
+                                                          'carries its own '
+                                                          'term dates.</p>\n'
+                                                          '<h2 '
+                                                          'id="5-what-to-do-before-applications-open" '
+                                                          'class="blog-heading"><a '
+                                                          'href="#5-what-to-do-before-applications-open" '
+                                                          'class="heading-anchor" '
+                                                          'aria-hidden="true">#</a> '
+                                                          '5. What to do '
+                                                          'before applications '
+                                                          'open</h2>\n'
+                                                          '<ol><li>Pick one '
+                                                          'project whose '
+                                                          'language you '
+                                                          'already '
+                                                          'use.</li><li>Read '
+                                                          'its contribution '
+                                                          'guide and set up '
+                                                          'the '
+                                                          'build.</li><li>Make '
+                                                          'a small fix or a '
+                                                          'documentation '
+                                                          'change and see it '
+                                                          'through '
+                                                          'review.</li><li>Write '
+                                                          'down what you did, '
+                                                          'with '
+                                                          'links.</li></ol>\n'
+                                                          '<p><a '
+                                                          'href="https://jobs.guaqai.me/feed">The '
+                                                          'Employed feed</a> '
+                                                          'lists internships '
+                                                          'from '
+                                                          'employers&#x27; own '
+                                                          'pages if you also '
+                                                          'want a company '
+                                                          'route.</p>\n'
+                                                          '<h2 id="limits" '
+                                                          'class="blog-heading"><a '
+                                                          'href="#limits" '
+                                                          'class="heading-anchor" '
+                                                          'aria-hidden="true">#</a> '
+                                                          'Limits</h2>\n'
+                                                          '<p>Rules and '
+                                                          'stipends change '
+                                                          'between rounds, and '
+                                                          'the LFX guides '
+                                                          'moved to a new site '
+                                                          'in October 2026. '
+                                                          'Acceptance is '
+                                                          'competitive. Check '
+                                                          'your college&#x27;s '
+                                                          'rules and any tax '
+                                                          'on a foreign '
+                                                          'stipend '
+                                                          'yourself.</p>'},
   'what-online-coding-tests-monitor': { 'slug': 'what-online-coding-tests-monitor',
                                         'title': 'What Do Online Coding Tests '
                                                  'Monitor? Tabs, Webcam and '
@@ -69496,11 +70990,622 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                 'employers choose the '
                                                 'settings, and features '
                                                 'change. We have not tested '
-                                                'either product.</p>'}}
+                                                'either product.</p>'},
+  'previous-employer-not-verifying-employment-proof': { 'slug': 'previous-employer-not-verifying-employment-proof',
+                                                        'title': 'Previous '
+                                                                 'Employer '
+                                                                 'Will Not '
+                                                                 'Verify You? '
+                                                                 'Proof You '
+                                                                 'Can Show',
+                                                        'description': 'If a '
+                                                                       'former '
+                                                                       'employer '
+                                                                       'ignores '
+                                                                       'a '
+                                                                       'background '
+                                                                       'check, '
+                                                                       'your '
+                                                                       'EPF '
+                                                                       'passbook, '
+                                                                       'tax '
+                                                                       'information '
+                                                                       'statement '
+                                                                       'and '
+                                                                       'payslips '
+                                                                       'can '
+                                                                       'show '
+                                                                       'you '
+                                                                       'worked '
+                                                                       'there.',
+                                                        'seo_title': 'Former '
+                                                                     'Employer '
+                                                                     'Not '
+                                                                     'Verifying? '
+                                                                     'Employment '
+                                                                     'Proof',
+                                                        'seo_description': 'Former '
+                                                                           'employer '
+                                                                           'not '
+                                                                           'answering '
+                                                                           'a '
+                                                                           'background '
+                                                                           'check? '
+                                                                           'Records '
+                                                                           'you '
+                                                                           'can '
+                                                                           'pull '
+                                                                           'yourself: '
+                                                                           'EPF '
+                                                                           'passbook, '
+                                                                           'AIS, '
+                                                                           'payslips '
+                                                                           'and '
+                                                                           'letters.',
+                                                        'published_at': '2027-01-02T03:30:00Z',
+                                                        'updated_at': '2027-01-02T03:30:00Z',
+                                                        'author': { 'name': 'Guaq '
+                                                                            'AI '
+                                                                            'Research '
+                                                                            'Team',
+                                                                    'role': 'Career '
+                                                                            'and '
+                                                                            'Hiring '
+                                                                            'Research',
+                                                                    'url': 'https://jobs.guaqai.me',
+                                                                    'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                        'category': 'Career & '
+                                                                    'Hiring',
+                                                        'tags': [ 'background-verification',
+                                                                  'epf',
+                                                                  'career'],
+                                                        'reading_time_minutes': 4,
+                                                        'word_count': 391,
+                                                        'featured': False,
+                                                        'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                        'faqs': [ { 'question': 'Can '
+                                                                                'my '
+                                                                                'PF '
+                                                                                'passbook '
+                                                                                'show '
+                                                                                'I '
+                                                                                'worked '
+                                                                                'somewhere?',
+                                                                    'answer': 'It '
+                                                                              'shows '
+                                                                              'the '
+                                                                              'contributions '
+                                                                              'an '
+                                                                              'employer '
+                                                                              'paid '
+                                                                              'to '
+                                                                              'your '
+                                                                              'account. '
+                                                                              'It '
+                                                                              'supports '
+                                                                              'your '
+                                                                              'claim '
+                                                                              'but '
+                                                                              'the '
+                                                                              'new '
+                                                                              'employer '
+                                                                              'decides '
+                                                                              'what '
+                                                                              'to '
+                                                                              'accept.'},
+                                                                  { 'question': 'What '
+                                                                                'if '
+                                                                                'the '
+                                                                                'company '
+                                                                                'did '
+                                                                                'not '
+                                                                                'deduct '
+                                                                                'PF?',
+                                                                    'answer': 'Use '
+                                                                              'bank '
+                                                                              'salary '
+                                                                              'credits, '
+                                                                              'payslips, '
+                                                                              'your '
+                                                                              'appointment '
+                                                                              'letter '
+                                                                              'and '
+                                                                              'tax '
+                                                                              'records, '
+                                                                              'and '
+                                                                              'tell '
+                                                                              'the '
+                                                                              'verifier '
+                                                                              'why '
+                                                                              'PF '
+                                                                              'is '
+                                                                              'absent.'},
+                                                                  { 'question': 'Should '
+                                                                                'I '
+                                                                                'wait '
+                                                                                'for '
+                                                                                'the '
+                                                                                'old '
+                                                                                'employer '
+                                                                                'to '
+                                                                                'reply?',
+                                                                    'answer': 'No. '
+                                                                              'Tell '
+                                                                              'the '
+                                                                              'new '
+                                                                              'employer '
+                                                                              'early '
+                                                                              'and '
+                                                                              'send '
+                                                                              'your '
+                                                                              'own '
+                                                                              'documents '
+                                                                              'while '
+                                                                              'you '
+                                                                              'keep '
+                                                                              'following '
+                                                                              'up.'}],
+                                                        'cross_links': [ { 'label': 'Appointment '
+                                                                                    'letter '
+                                                                                    'and '
+                                                                                    'offer '
+                                                                                    'letter',
+                                                                           'url': '/blogs/appointment-letter-vs-offer-letter-india-labour-codes'},
+                                                                         { 'label': 'Final '
+                                                                                    'salary '
+                                                                                    'after '
+                                                                                    'you '
+                                                                                    'resign',
+                                                                           'url': '/blogs/final-salary-after-resignation-two-working-days-india'}],
+                                                        'data_sources': [ 'EPFO, '
+                                                                          'frequently '
+                                                                          'asked '
+                                                                          'questions, '
+                                                                          'read '
+                                                                          '27 '
+                                                                          'December '
+                                                                          '2026.',
+                                                                          'Income '
+                                                                          'Tax '
+                                                                          'e-filing '
+                                                                          'portal, '
+                                                                          'Annual '
+                                                                          'Information '
+                                                                          'Statement '
+                                                                          'help, '
+                                                                          'read '
+                                                                          '27 '
+                                                                          'December '
+                                                                          '2026.'],
+                                                        'toc': [ { 'id': '1-pull-your-epf-passbook',
+                                                                   'text': '1. '
+                                                                           'Pull '
+                                                                           'your '
+                                                                           'EPF '
+                                                                           'passbook',
+                                                                   'level': 2},
+                                                                 { 'id': '2-check-your-tax-information-statement',
+                                                                   'text': '2. '
+                                                                           'Check '
+                                                                           'your '
+                                                                           'tax '
+                                                                           'information '
+                                                                           'statement',
+                                                                   'level': 2},
+                                                                 { 'id': '3-assemble-one-folder',
+                                                                   'text': '3. '
+                                                                           'Assemble '
+                                                                           'one '
+                                                                           'folder',
+                                                                   'level': 2},
+                                                                 { 'id': '4-what-to-write-to-the-new-employer',
+                                                                   'text': '4. '
+                                                                           'What '
+                                                                           'to '
+                                                                           'write '
+                                                                           'to '
+                                                                           'the '
+                                                                           'new '
+                                                                           'employer',
+                                                                   'level': 2},
+                                                                 { 'id': '5-keep-asking-the-old-employer',
+                                                                   'text': '5. '
+                                                                           'Keep '
+                                                                           'asking '
+                                                                           'the '
+                                                                           'old '
+                                                                           'employer',
+                                                                   'level': 2},
+                                                                 { 'id': 'limits',
+                                                                   'text': 'Limits',
+                                                                   'level': 2}],
+                                                        'html': '<p><strong>Tell '
+                                                                'your new '
+                                                                'employer '
+                                                                'early and '
+                                                                'send records '
+                                                                'that do not '
+                                                                'depend on the '
+                                                                'old '
+                                                                'one.</strong> '
+                                                                'Your EPF '
+                                                                'passbook '
+                                                                'shows what an '
+                                                                'employer <a '
+                                                                'href="https://pmvbry.epfindia.gov.in/faq-epfo/">paid '
+                                                                'into your '
+                                                                'account</a>, '
+                                                                'and your '
+                                                                'Annual '
+                                                                'Information '
+                                                                'Statement '
+                                                                'includes <a '
+                                                                'href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ais-annual-information-statement">salary '
+                                                                'data</a> '
+                                                                'where it was '
+                                                                'reported. Add '
+                                                                'payslips, '
+                                                                'bank credits '
+                                                                'and your '
+                                                                'appointment '
+                                                                'letter. The '
+                                                                'new employer '
+                                                                'decides what '
+                                                                'it '
+                                                                'accepts.</p>\n'
+                                                                '<p>Checked on '
+                                                                '27 December '
+                                                                '2026.</p>\n'
+                                                                '<h2 '
+                                                                'id="1-pull-your-epf-passbook" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#1-pull-your-epf-passbook" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '1. Pull your '
+                                                                'EPF '
+                                                                'passbook</h2>\n'
+                                                                '<p>EPFO&#x27;s '
+                                                                '<a '
+                                                                'href="https://pmvbry.epfindia.gov.in/faq-epfo/">FAQ</a> '
+                                                                'says an '
+                                                                'activated UAN '
+                                                                'lets you '
+                                                                'check and '
+                                                                'download your '
+                                                                'passbook, and '
+                                                                'that the '
+                                                                'passbook '
+                                                                'indicates the '
+                                                                'amount the '
+                                                                'employer '
+                                                                'paid. '
+                                                                'Download it '
+                                                                'while logged '
+                                                                'in as '
+                                                                'yourself and '
+                                                                'check that '
+                                                                'the '
+                                                                'employer&#x27;s '
+                                                                'name and the '
+                                                                'months match '
+                                                                'your '
+                                                                'dates.</p>\n'
+                                                                '<p>If '
+                                                                'contributions '
+                                                                'were cut from '
+                                                                'your salary '
+                                                                'but are '
+                                                                'missing, the '
+                                                                'same FAQ '
+                                                                'points '
+                                                                'members to '
+                                                                'the grievance '
+                                                                'portal at <a '
+                                                                'href="https://epfigms.gov.in">epfigms.gov.in</a>.</p>\n'
+                                                                '<h2 '
+                                                                'id="2-check-your-tax-information-statement" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#2-check-your-tax-information-statement" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '2. Check your '
+                                                                'tax '
+                                                                'information '
+                                                                'statement</h2>\n'
+                                                                '<p>The <a '
+                                                                'href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ais-annual-information-statement">e-filing '
+                                                                'portal</a> '
+                                                                'describes the '
+                                                                'Annual '
+                                                                'Information '
+                                                                'Statement as '
+                                                                'a '
+                                                                'comprehensive '
+                                                                'view of '
+                                                                'information '
+                                                                'for a '
+                                                                'taxpayer, '
+                                                                'including '
+                                                                'salary '
+                                                                'details '
+                                                                'reported by '
+                                                                'the employer. '
+                                                                'It helps '
+                                                                'where PF was '
+                                                                'not deducted '
+                                                                'but tax was. '
+                                                                'If salary was '
+                                                                'below the '
+                                                                'level where '
+                                                                'anything was '
+                                                                'reported, it '
+                                                                'may show '
+                                                                'nothing.</p>\n'
+                                                                '<h2 '
+                                                                'id="3-assemble-one-folder" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#3-assemble-one-folder" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '3. Assemble '
+                                                                'one '
+                                                                'folder</h2>\n'
+                                                                '<ul><li>Appointment '
+                                                                'or offer '
+                                                                'letter, and '
+                                                                'resignation '
+                                                                'acceptance.</li><li>Payslips '
+                                                                'for the first '
+                                                                'and last '
+                                                                'months, and a '
+                                                                'few '
+                                                                'between.</li><li>Bank '
+                                                                'statement '
+                                                                'lines showing '
+                                                                'salary '
+                                                                'credits.</li><li>EPF '
+                                                                'passbook and '
+                                                                'the tax '
+                                                                'statement.</li><li>Work '
+                                                                'email showing '
+                                                                'your joining '
+                                                                'and exit, if '
+                                                                'you still '
+                                                                'have it '
+                                                                'lawfully.</li></ul>\n'
+                                                                '<p>Share only '
+                                                                'what the '
+                                                                'check needs, '
+                                                                'and mask '
+                                                                'account '
+                                                                'numbers and '
+                                                                'other details '
+                                                                'that are not '
+                                                                'relevant. Do '
+                                                                'not send '
+                                                                'company '
+                                                                'documents you '
+                                                                'were not '
+                                                                'allowed to '
+                                                                'keep.</p>\n'
+                                                                '<h2 '
+                                                                'id="4-what-to-write-to-the-new-employer" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#4-what-to-write-to-the-new-employer" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '4. What to '
+                                                                'write to the '
+                                                                'new '
+                                                                'employer</h2>\n'
+                                                                '<p>Say that '
+                                                                'the former '
+                                                                'employer has '
+                                                                'not '
+                                                                'responded, '
+                                                                'list the '
+                                                                'dates you '
+                                                                'asked, attach '
+                                                                'your records, '
+                                                                'and offer a '
+                                                                'manager or '
+                                                                'colleague as '
+                                                                'a reference. '
+                                                                'A calm '
+                                                                'message with '
+                                                                'dates is '
+                                                                'easier to '
+                                                                'approve than '
+                                                                'a long '
+                                                                'complaint.</p>\n'
+                                                                '<h2 '
+                                                                'id="5-keep-asking-the-old-employer" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#5-keep-asking-the-old-employer" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '5. Keep '
+                                                                'asking the '
+                                                                'old '
+                                                                'employer</h2>\n'
+                                                                '<p>Email the '
+                                                                'HR address '
+                                                                'and ask for a '
+                                                                'service '
+                                                                'certificate '
+                                                                'or relieving '
+                                                                'letter, and '
+                                                                'keep the '
+                                                                'thread. If '
+                                                                'money or '
+                                                                'documents are '
+                                                                'being held '
+                                                                'back, the '
+                                                                'state labour '
+                                                                'office is the '
+                                                                'place to ask '
+                                                                'about your '
+                                                                'options.</p>\n'
+                                                                '<p><a '
+                                                                'href="https://jobs.guaqai.me/feed">The '
+                                                                'Employed '
+                                                                'feed</a> '
+                                                                'links '
+                                                                'listings to '
+                                                                'the '
+                                                                'employer&#x27;s '
+                                                                'own page, '
+                                                                'where '
+                                                                'document '
+                                                                'requirements '
+                                                                'are sometimes '
+                                                                'listed.</p>\n'
+                                                                '<h2 '
+                                                                'id="limits" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#limits" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                'Limits</h2>\n'
+                                                                '<p>This is '
+                                                                'not legal '
+                                                                'advice. No '
+                                                                'official page '
+                                                                'we read says '
+                                                                'a new '
+                                                                'employer must '
+                                                                'accept these '
+                                                                'records as '
+                                                                'verification, '
+                                                                'and '
+                                                                'background '
+                                                                'check firms '
+                                                                'follow the '
+                                                                'employer&#x27;s '
+                                                                'instructions.</p>'}}
 
-BLOG_TAGS = { 'online-assessment': ['what-online-coding-tests-monitor'],
-  'proctoring': ['what-online-coding-tests-monitor'],
-  'freshers': [ 'what-online-coding-tests-monitor',
+BLOG_TAGS = { 'background-verification': [ 'previous-employer-not-verifying-employment-proof'],
+  'epf': [ 'previous-employer-not-verifying-employment-proof',
+           'first-job-uan-epf-umang-face-authentication',
+           'lost-job-india-first-week-pf-final-pay',
+           'pm-viksit-bharat-rozgar-yojana-first-job-15000'],
+  'career': [ 'previous-employer-not-verifying-employment-proof',
+              'early-career-tech-hiring-trends-2026'],
+  'global': [ 'australia-internet-vacancy-index-vs-job-postings',
+              'delaware-pay-transparency-job-postings-2027',
+              'qcew-employment-data-vs-job-posting-data',
+              'virginia-pay-range-job-posting-law',
+              'bls-oews-wage-data-vs-job-posting-salaries',
+              'uk-recruitment-agency-job-advert-rules',
+              'canada-job-vacancy-wage-survey-vs-job-postings',
+              'job-offer-text-message-scam-reply-yes',
+              'germany-iab-job-vacancy-survey-vs-job-postings',
+              'british-columbia-job-postings-pay-range-rule',
+              'eurostat-job-vacancy-rate-vs-job-postings',
+              'colorado-job-application-graduation-date-age-question',
+              'uk-vacancy-statistics-vs-job-adverts-ons',
+              'colorado-job-postings-pay-rule-complaints',
+              'jolts-job-openings-vs-job-postings',
+              'illinois-job-posting-pay-benefits-rule',
+              'massachusetts-pay-range-job-posting-rule',
+              'new-jersey-pay-transparency-job-postings',
+              'minnesota-salary-range-job-posting-rule',
+              'pay-fields-in-job-posting-data-research-checks',
+              'uk-job-postings-that-show-salary',
+              'california-job-posting-pay-scale-rule',
+              'nine-country-job-posting-scorecard-what-it-can-show',
+              'cvs-health-us-entry-level-tag-spot-check',
+              'germany-entry-level-job-postings-apprenticeships-definition',
+              'new-york-pay-transparency-job-postings-remote',
+              'uk-graduate-jobs-largest-entry-level-employers',
+              'us-entry-level-job-postings-what-the-tag-includes',
+              'one-employer-dominates-job-posting-count',
+              'job-posting-dates-posted-first-seen-last-seen',
+              'how-to-check-job-posting-still-open',
+              'questions-to-ask-labour-market-data-vendor',
+              'remote-hybrid-job-postings-nine-countries',
+              'job-posting-data-point-in-time-look-ahead-bias',
+              'job-posting-duplicates-vacancy-counts',
+              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+              'washington-job-posting-pay-range-rule',
+              'job-posting-data-curriculum-review',
+              'eu-pay-transparency-directive-job-applicants',
+              'job-posting-data-same-store-index',
+              'do-us-job-postings-show-salary'],
+  'australia': ['australia-internet-vacancy-index-vs-job-postings'],
+  'labour-market-data': [ 'australia-internet-vacancy-index-vs-job-postings',
+                          'bls-oews-wage-data-vs-job-posting-salaries',
+                          'canada-job-vacancy-wage-survey-vs-job-postings',
+                          'germany-iab-job-vacancy-survey-vs-job-postings',
+                          'eurostat-job-vacancy-rate-vs-job-postings',
+                          'uk-vacancy-statistics-vs-job-adverts-ons',
+                          'jolts-job-openings-vs-job-postings',
+                          'pay-fields-in-job-posting-data-research-checks',
+                          'nine-country-job-posting-scorecard-what-it-can-show',
+                          'germany-entry-level-job-postings-apprenticeships-definition',
+                          'one-employer-dominates-job-posting-count',
+                          'job-posting-dates-posted-first-seen-last-seen',
+                          'questions-to-ask-labour-market-data-vendor',
+                          'remote-hybrid-job-postings-nine-countries',
+                          'job-posting-data-point-in-time-look-ahead-bias',
+                          'job-posting-duplicates-vacancy-counts',
+                          'job-posting-data-curriculum-review'],
+  'vacancies': [ 'australia-internet-vacancy-index-vs-job-postings',
+                 'canada-job-vacancy-wage-survey-vs-job-postings',
+                 'germany-iab-job-vacancy-survey-vs-job-postings'],
+  'open-source': [ 'open-source-internships-outreachy-lfx-2027',
+                   'google-summer-of-code-2027-dates-eligibility-india'],
+  'internships': [ 'open-source-internships-outreachy-lfx-2027',
+                   'google-summer-of-code-2027-dates-eligibility-india',
+                   'internships-in-india-december-2026',
+                   'genpact-fresher-jobs-nextgen-campus-program',
+                   'summer-internships-2027-is-it-too-late',
+                   'government-internships-india-niti-drdo',
+                   'pm-internship-scheme-should-you-join',
+                   'marketing-content-jobs-for-freshers-india',
+                   'internships-in-india-where-they-are',
+                   'early-career-tech-hiring-trends-2026'],
+  'students': [ 'open-source-internships-outreachy-lfx-2027',
+                'google-summer-of-code-2027-dates-eligibility-india',
+                'summer-internships-2027-is-it-too-late',
+                'government-internships-india-niti-drdo',
+                'pm-internship-scheme-should-you-join',
+                'internships-in-india-where-they-are'],
+  'delaware': ['delaware-pay-transparency-job-postings-2027'],
+  'pay-transparency': [ 'delaware-pay-transparency-job-postings-2027',
+                        'virginia-pay-range-job-posting-law',
+                        'british-columbia-job-postings-pay-range-rule',
+                        'colorado-job-postings-pay-rule-complaints',
+                        'illinois-job-posting-pay-benefits-rule',
+                        'massachusetts-pay-range-job-posting-rule',
+                        'new-jersey-pay-transparency-job-postings',
+                        'minnesota-salary-range-job-posting-rule',
+                        'california-job-posting-pay-scale-rule',
+                        'new-york-pay-transparency-job-postings-remote',
+                        'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+                        'washington-job-posting-pay-range-rule',
+                        'eu-pay-transparency-directive-job-applicants',
+                        'do-us-job-postings-show-salary'],
+  'united-states': [ 'delaware-pay-transparency-job-postings-2027',
+                     'qcew-employment-data-vs-job-posting-data',
+                     'virginia-pay-range-job-posting-law',
+                     'bls-oews-wage-data-vs-job-posting-salaries',
+                     'job-offer-text-message-scam-reply-yes',
+                     'colorado-job-application-graduation-date-age-question',
+                     'colorado-job-postings-pay-rule-complaints',
+                     'jolts-job-openings-vs-job-postings',
+                     'illinois-job-posting-pay-benefits-rule',
+                     'massachusetts-pay-range-job-posting-rule',
+                     'new-jersey-pay-transparency-job-postings',
+                     'minnesota-salary-range-job-posting-rule',
+                     'california-job-posting-pay-scale-rule',
+                     'us-entry-level-job-postings-what-the-tag-includes'],
+  'online-assessment': [ 'online-test-disconnected-what-to-do',
+                         'what-online-coding-tests-monitor'],
+  'troubleshooting': ['online-test-disconnected-what-to-do'],
+  'freshers': [ 'online-test-disconnected-what-to-do',
+                'what-online-coding-tests-monitor',
                 'how-many-interview-rounds-are-normal',
                 'first-job-uan-epf-umang-face-authentication',
                 'hpe-india-fresher-jobs-internships',
@@ -69593,76 +71698,12 @@ BLOG_TAGS = { 'online-assessment': ['what-online-coding-tests-monitor'],
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'global': [ 'qcew-employment-data-vs-job-posting-data',
-              'virginia-pay-range-job-posting-law',
-              'bls-oews-wage-data-vs-job-posting-salaries',
-              'uk-recruitment-agency-job-advert-rules',
-              'canada-job-vacancy-wage-survey-vs-job-postings',
-              'job-offer-text-message-scam-reply-yes',
-              'germany-iab-job-vacancy-survey-vs-job-postings',
-              'british-columbia-job-postings-pay-range-rule',
-              'eurostat-job-vacancy-rate-vs-job-postings',
-              'colorado-job-application-graduation-date-age-question',
-              'uk-vacancy-statistics-vs-job-adverts-ons',
-              'colorado-job-postings-pay-rule-complaints',
-              'jolts-job-openings-vs-job-postings',
-              'illinois-job-posting-pay-benefits-rule',
-              'massachusetts-pay-range-job-posting-rule',
-              'new-jersey-pay-transparency-job-postings',
-              'minnesota-salary-range-job-posting-rule',
-              'pay-fields-in-job-posting-data-research-checks',
-              'uk-job-postings-that-show-salary',
-              'california-job-posting-pay-scale-rule',
-              'nine-country-job-posting-scorecard-what-it-can-show',
-              'cvs-health-us-entry-level-tag-spot-check',
-              'germany-entry-level-job-postings-apprenticeships-definition',
-              'new-york-pay-transparency-job-postings-remote',
-              'uk-graduate-jobs-largest-entry-level-employers',
-              'us-entry-level-job-postings-what-the-tag-includes',
-              'one-employer-dominates-job-posting-count',
-              'job-posting-dates-posted-first-seen-last-seen',
-              'how-to-check-job-posting-still-open',
-              'questions-to-ask-labour-market-data-vendor',
-              'remote-hybrid-job-postings-nine-countries',
-              'job-posting-data-point-in-time-look-ahead-bias',
-              'job-posting-duplicates-vacancy-counts',
-              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-              'washington-job-posting-pay-range-rule',
-              'job-posting-data-curriculum-review',
-              'eu-pay-transparency-directive-job-applicants',
-              'job-posting-data-same-store-index',
-              'do-us-job-postings-show-salary'],
+  'proctoring': ['what-online-coding-tests-monitor'],
   'labor-market-data': ['qcew-employment-data-vs-job-posting-data'],
   'qcew': ['qcew-employment-data-vs-job-posting-data'],
-  'united-states': [ 'qcew-employment-data-vs-job-posting-data',
-                     'virginia-pay-range-job-posting-law',
-                     'bls-oews-wage-data-vs-job-posting-salaries',
-                     'job-offer-text-message-scam-reply-yes',
-                     'colorado-job-application-graduation-date-age-question',
-                     'colorado-job-postings-pay-rule-complaints',
-                     'jolts-job-openings-vs-job-postings',
-                     'illinois-job-posting-pay-benefits-rule',
-                     'massachusetts-pay-range-job-posting-rule',
-                     'new-jersey-pay-transparency-job-postings',
-                     'minnesota-salary-range-job-posting-rule',
-                     'california-job-posting-pay-scale-rule',
-                     'us-entry-level-job-postings-what-the-tag-includes'],
   'interviews': ['how-many-interview-rounds-are-normal'],
   'hiring-process': ['how-many-interview-rounds-are-normal'],
   'virginia': ['virginia-pay-range-job-posting-law'],
-  'pay-transparency': [ 'virginia-pay-range-job-posting-law',
-                        'british-columbia-job-postings-pay-range-rule',
-                        'colorado-job-postings-pay-rule-complaints',
-                        'illinois-job-posting-pay-benefits-rule',
-                        'massachusetts-pay-range-job-posting-rule',
-                        'new-jersey-pay-transparency-job-postings',
-                        'minnesota-salary-range-job-posting-rule',
-                        'california-job-posting-pay-scale-rule',
-                        'new-york-pay-transparency-job-postings-remote',
-                        'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-                        'washington-job-posting-pay-range-rule',
-                        'eu-pay-transparency-directive-job-applicants',
-                        'do-us-job-postings-show-salary'],
   'linkedin': [ 'are-linkedin-auto-apply-tools-safe',
                 'best-job-portals-for-freshers-india'],
   'auto-apply': ['are-linkedin-auto-apply-tools-safe'],
@@ -69672,28 +71713,9 @@ BLOG_TAGS = { 'online-assessment': ['what-online-coding-tests-monitor'],
                     'how-old-are-live-job-postings-india',
                     'immediate-joiner-notice-period-freshers-explained'],
   'account-safety': ['are-linkedin-auto-apply-tools-safe'],
-  'epf': [ 'first-job-uan-epf-umang-face-authentication',
-           'lost-job-india-first-week-pf-final-pay',
-           'pm-viksit-bharat-rozgar-yojana-first-job-15000'],
   'uan': ['first-job-uan-epf-umang-face-authentication'],
   'first-job': [ 'first-job-uan-epf-umang-face-authentication',
                  'pm-viksit-bharat-rozgar-yojana-first-job-15000'],
-  'labour-market-data': [ 'bls-oews-wage-data-vs-job-posting-salaries',
-                          'canada-job-vacancy-wage-survey-vs-job-postings',
-                          'germany-iab-job-vacancy-survey-vs-job-postings',
-                          'eurostat-job-vacancy-rate-vs-job-postings',
-                          'uk-vacancy-statistics-vs-job-adverts-ons',
-                          'jolts-job-openings-vs-job-postings',
-                          'pay-fields-in-job-posting-data-research-checks',
-                          'nine-country-job-posting-scorecard-what-it-can-show',
-                          'germany-entry-level-job-postings-apprenticeships-definition',
-                          'one-employer-dominates-job-posting-count',
-                          'job-posting-dates-posted-first-seen-last-seen',
-                          'questions-to-ask-labour-market-data-vendor',
-                          'remote-hybrid-job-postings-nine-countries',
-                          'job-posting-data-point-in-time-look-ahead-bias',
-                          'job-posting-duplicates-vacancy-counts',
-                          'job-posting-data-curriculum-review'],
   'wages': ['bls-oews-wage-data-vs-job-posting-salaries'],
   'layoffs': [ 'retrenched-worker-reskilling-fund-15-days-wages-india',
                'lost-job-india-first-week-pf-final-pay'],
@@ -69735,25 +71757,8 @@ BLOG_TAGS = { 'online-assessment': ['what-online-coding-tests-monitor'],
                    'early-career-tech-hiring-trends-2026'],
   'data': ['what-can-cs-graduate-do-besides-software-development'],
   'gsoc': ['google-summer-of-code-2027-dates-eligibility-india'],
-  'open-source': ['google-summer-of-code-2027-dates-eligibility-india'],
-  'internships': [ 'google-summer-of-code-2027-dates-eligibility-india',
-                   'internships-in-india-december-2026',
-                   'genpact-fresher-jobs-nextgen-campus-program',
-                   'summer-internships-2027-is-it-too-late',
-                   'government-internships-india-niti-drdo',
-                   'pm-internship-scheme-should-you-join',
-                   'marketing-content-jobs-for-freshers-india',
-                   'internships-in-india-where-they-are',
-                   'early-career-tech-hiring-trends-2026'],
-  'students': [ 'google-summer-of-code-2027-dates-eligibility-india',
-                'summer-internships-2027-is-it-too-late',
-                'government-internships-india-niti-drdo',
-                'pm-internship-scheme-should-you-join',
-                'internships-in-india-where-they-are'],
   'canada': [ 'canada-job-vacancy-wage-survey-vs-job-postings',
               'british-columbia-job-postings-pay-range-rule'],
-  'vacancies': [ 'canada-job-vacancy-wage-survey-vs-job-postings',
-                 'germany-iab-job-vacancy-survey-vs-job-postings'],
   'netherlands': ['netherlands-highly-skilled-migrant-salary-2027-indians'],
   'work-abroad': [ 'netherlands-highly-skilled-migrant-salary-2027-indians',
                    'singapore-employment-pass-salary-2027-indians'],
@@ -70142,7 +72147,6 @@ BLOG_TAGS = { 'online-assessment': ['what-online-coding-tests-monitor'],
   'backlogs': ['backlog-rules-off-campus-hiring-drives-india'],
   'branch-eligibility': [ 'tech-companies-all-branches-allowed-directory',
                           'non-cs-engineering-branches-software-jobs-eligibility'],
-  'career': ['early-career-tech-hiring-trends-2026'],
   'new-grad': ['early-career-tech-hiring-trends-2026'],
   'market-trends': ['early-career-tech-hiring-trends-2026'],
   'naukri': ['best-job-portals-for-freshers-india'],
@@ -70153,7 +72157,11 @@ BLOG_TAGS = { 'online-assessment': ['what-online-coding-tests-monitor'],
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'what-online-coding-tests-monitor',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'previous-employer-not-verifying-employment-proof',
+                       'open-source-internships-outreachy-lfx-2027',
+                       'delaware-pay-transparency-job-postings-2027',
+                       'online-test-disconnected-what-to-do',
+                       'what-online-coding-tests-monitor',
                        'how-many-interview-rounds-are-normal',
                        'virginia-pay-range-job-posting-law',
                        'are-linkedin-auto-apply-tools-safe',
@@ -70248,7 +72256,8 @@ BLOG_CATEGORIES = { 'Career & Hiring': [ 'what-online-coding-tests-monitor',
                        'non-cs-engineering-branches-software-jobs-eligibility',
                        'early-career-tech-hiring-trends-2026',
                        'best-job-portals-for-freshers-india'],
-  'Market Intelligence': [ 'qcew-employment-data-vs-job-posting-data',
+  'Market Intelligence': [ 'australia-internet-vacancy-index-vs-job-postings',
+                           'qcew-employment-data-vs-job-posting-data',
                            'bls-oews-wage-data-vs-job-posting-salaries',
                            'canada-job-vacancy-wage-survey-vs-job-postings',
                            'hpe-india-fresher-jobs-internships',
@@ -106810,6 +108819,795 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                         'decisions, and remote jobs raise '
                                         'coverage questions that the text we '
                                         'read does not settle.\n',
+  'australia-internet-vacancy-index-vs-job-postings': '---\n'
+                                                      'title: "Australia\'s '
+                                                      'Internet Vacancy Index: '
+                                                      'What It Counts and What '
+                                                      'It Misses"\n'
+                                                      'slug: '
+                                                      '"australia-internet-vacancy-index-vs-job-postings"\n'
+                                                      'description: "The Jobs '
+                                                      'and Skills Australia '
+                                                      'index counts new online '
+                                                      'ads on three job '
+                                                      'boards, deduplicated '
+                                                      'and coded to ANZSCO. '
+                                                      'How to compare other '
+                                                      'posting data."\n'
+                                                      'seo_title: "Internet '
+                                                      'Vacancy Index Explained '
+                                                      'for Data Users"\n'
+                                                      'seo_description: "What '
+                                                      'the Internet Vacancy '
+                                                      'Index counts, its '
+                                                      'limits, and how to '
+                                                      'compare it with '
+                                                      'employer-site posting '
+                                                      'data."\n'
+                                                      'published_at: '
+                                                      '"2027-01-01T15:00:00Z"\n'
+                                                      'updated_at: '
+                                                      '"2027-01-01T15:00:00Z"\n'
+                                                      'author:\n'
+                                                      '  name: "Guaq AI '
+                                                      'Research Team"\n'
+                                                      '  role: "Career and '
+                                                      'Hiring Research"\n'
+                                                      '  url: '
+                                                      '"https://jobs.guaqai.me"\n'
+                                                      '  avatar_url: '
+                                                      '"/assets/brand/wordmark-light.png"\n'
+                                                      'category: "Market '
+                                                      'Intelligence"\n'
+                                                      'tags:\n'
+                                                      '  - "global"\n'
+                                                      '  - "australia"\n'
+                                                      '  - '
+                                                      '"labour-market-data"\n'
+                                                      '  - "vacancies"\n'
+                                                      'reading_time_minutes: '
+                                                      '4\n'
+                                                      'featured: false\n'
+                                                      'og_image: '
+                                                      '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                      'faqs:\n'
+                                                      '  - question: "Which '
+                                                      'sources feed the '
+                                                      'Internet Vacancy '
+                                                      'Index?"\n'
+                                                      '    answer: "Job '
+                                                      'advertisements lodged '
+                                                      'on the SEEK, CareerOne '
+                                                      'and Workforce Australia '
+                                                      'online job boards."\n'
+                                                      '  - question: "Does it '
+                                                      'count employer career '
+                                                      'sites?"\n'
+                                                      '    answer: "No. Jobs '
+                                                      'and Skills Australia '
+                                                      'says it does not '
+                                                      'account for jobs '
+                                                      'advertised through '
+                                                      'employer websites or '
+                                                      'other job boards."\n'
+                                                      '  - question: "Is a job '
+                                                      'advertisement the same '
+                                                      'as a vacancy?"\n'
+                                                      '    answer: "No. Jobs '
+                                                      'and Skills Australia '
+                                                      'says they are '
+                                                      'different, since some '
+                                                      'opportunities are never '
+                                                      'advertised."\n'
+                                                      'data_sources:\n'
+                                                      '  - "Jobs and Skills '
+                                                      'Australia, Internet '
+                                                      'Vacancy Index, data for '
+                                                      'November 2026 released '
+                                                      '16 December 2026."\n'
+                                                      '  - "Jobs and Skills '
+                                                      'Australia, Internet '
+                                                      'Vacancy Index '
+                                                      'Methodology."\n'
+                                                      'cross_links:\n'
+                                                      '  - label: "How '
+                                                      'duplicates affect '
+                                                      'vacancy counts"\n'
+                                                      '    url: '
+                                                      '"/blogs/job-posting-duplicates-vacancy-counts"\n'
+                                                      '---\n'
+                                                      '\n'
+                                                      '**The Internet Vacancy '
+                                                      'Index is a monthly '
+                                                      'count of new online job '
+                                                      'advertisements on three '
+                                                      'job boards, not a count '
+                                                      'of vacancies or of all '
+                                                      'advertising.** Jobs and '
+                                                      'Skills Australia '
+                                                      'reported [202,900 '
+                                                      'advertisements in '
+                                                      'November '
+                                                      '2026](https://www.jobsandskills.gov.au/data/internet-vacancy-index), '
+                                                      'seasonally adjusted, up '
+                                                      '0.4% on the month. Use '
+                                                      'it for direction and '
+                                                      'mix, and check its '
+                                                      'scope before comparing '
+                                                      'other data with it.\n'
+                                                      '\n'
+                                                      'Checked on 26 December '
+                                                      '2026.\n'
+                                                      '\n'
+                                                      '## 1. What goes in\n'
+                                                      '\n'
+                                                      'The '
+                                                      '[methodology](https://www.jobsandskills.gov.au/data/internet-vacancy-index/methodology) '
+                                                      'says it counts '
+                                                      'advertisements newly '
+                                                      'lodged during the month '
+                                                      'on SEEK, CareerOne and '
+                                                      'Workforce Australia '
+                                                      'online. Ads are coded '
+                                                      'to occupation at the '
+                                                      '4-digit ANZSCO level, '
+                                                      'skill level and '
+                                                      'location. Those that '
+                                                      'cannot be coded to that '
+                                                      'level are dropped.\n'
+                                                      '\n'
+                                                      '## 2. Deduplication\n'
+                                                      '\n'
+                                                      'Duplicates are removed '
+                                                      'both within one board '
+                                                      'and across the three '
+                                                      'boards in the reference '
+                                                      'month, [according to '
+                                                      'the same '
+                                                      'page](https://www.jobsandskills.gov.au/data/internet-vacancy-index/methodology). '
+                                                      'A figure from another '
+                                                      'supplier that does not '
+                                                      'deduplicate is not '
+                                                      'comparable.\n'
+                                                      '\n'
+                                                      '## 3. What it says it '
+                                                      'misses\n'
+                                                      '\n'
+                                                      'The agency lists these '
+                                                      'limits: jobs advertised '
+                                                      'on other boards, '
+                                                      'employer websites, '
+                                                      'social media or '
+                                                      'newspapers are not '
+                                                      'covered; one ad for '
+                                                      'several positions '
+                                                      'counts once; and online '
+                                                      'ads can lean towards '
+                                                      'higher skilled roles. '
+                                                      'All are on the '
+                                                      '[methodology '
+                                                      'page](https://www.jobsandskills.gov.au/data/internet-vacancy-index/methodology).\n'
+                                                      '\n'
+                                                      '## 4. Comparing with '
+                                                      'employer-site data\n'
+                                                      '\n'
+                                                      '| Difference | Internet '
+                                                      'Vacancy Index | '
+                                                      'Employer career site '
+                                                      'data |\n'
+                                                      '|---|---|---|\n'
+                                                      '| Source | Three job '
+                                                      'boards | Individual '
+                                                      "employers' own pages |\n"
+                                                      '| Unit | Newly lodged '
+                                                      'ads in a month | '
+                                                      'Depends on the '
+                                                      'supplier, often live '
+                                                      'roles at a date |\n'
+                                                      '| Coding | ANZSCO | '
+                                                      'Depends on the supplier '
+                                                      '|\n'
+                                                      '\n'
+                                                      "The table's right "
+                                                      'column describes the '
+                                                      'general type of data, '
+                                                      'not one product. Ask '
+                                                      'any supplier to state '
+                                                      'its unit, date rule, '
+                                                      'deduplication and '
+                                                      'occupation coding '
+                                                      'before lining up '
+                                                      'series.\n'
+                                                      '\n'
+                                                      '## 5. A note on '
+                                                      'releases\n'
+                                                      '\n'
+                                                      'The November report was '
+                                                      'released on 16 December '
+                                                      '2026, and the agency '
+                                                      'lists [27 January '
+                                                      '2027](https://www.jobsandskills.gov.au/data/internet-vacancy-index) '
+                                                      'for December data.\n'
+                                                      '\n'
+                                                      'Employed lists live '
+                                                      'roles from employer '
+                                                      'pages in [the '
+                                                      'feed](https://jobs.guaqai.me/feed). '
+                                                      'It does not publish an '
+                                                      'Australian total here, '
+                                                      'so no Employed figure '
+                                                      'is compared.\n'
+                                                      '\n'
+                                                      '## Limits\n'
+                                                      '\n'
+                                                      'We read the index page '
+                                                      'and methodology, not '
+                                                      'the data files. The '
+                                                      "agency's site warned of "
+                                                      'reduced features from '
+                                                      '24 December 2026 to 4 '
+                                                      'January 2027.\n',
+  'delaware-pay-transparency-job-postings-2027': '---\n'
+                                                 'title: "Delaware Pay '
+                                                 'Transparency: What Job '
+                                                 'Postings Must Show From '
+                                                 '2027"\n'
+                                                 'slug: '
+                                                 '"delaware-pay-transparency-job-postings-2027"\n'
+                                                 'description: "Delaware\'s '
+                                                 'law needs a pay range and '
+                                                 'benefits summary in postings '
+                                                 'by employers with 26 or more '
+                                                 'employees, two years after '
+                                                 'its 2025 approval."\n'
+                                                 'seo_title: "Delaware Pay '
+                                                 'Range Law for Job Postings '
+                                                 '(2027)"\n'
+                                                 'seo_description: "Delaware '
+                                                 'section 709C: pay range and '
+                                                 'benefits in postings from '
+                                                 'September 2027 for employers '
+                                                 'with 26 or more employees."\n'
+                                                 'published_at: '
+                                                 '"2027-01-01T12:00:00Z"\n'
+                                                 'updated_at: '
+                                                 '"2027-01-01T12:00:00Z"\n'
+                                                 'author:\n'
+                                                 '  name: "Guaq AI Research '
+                                                 'Team"\n'
+                                                 '  role: "Career and Hiring '
+                                                 'Research"\n'
+                                                 '  url: '
+                                                 '"https://jobs.guaqai.me"\n'
+                                                 '  avatar_url: '
+                                                 '"/assets/brand/wordmark-light.png"\n'
+                                                 'category: "Career & Hiring"\n'
+                                                 'tags:\n'
+                                                 '  - "global"\n'
+                                                 '  - "delaware"\n'
+                                                 '  - "pay-transparency"\n'
+                                                 '  - "united-states"\n'
+                                                 'reading_time_minutes: 4\n'
+                                                 'featured: false\n'
+                                                 'og_image: '
+                                                 '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                 'faqs:\n'
+                                                 '  - question: "When does the '
+                                                 'Delaware rule start?"\n'
+                                                 '    answer: "The Act takes '
+                                                 'effect two years after '
+                                                 'enactment. It was approved '
+                                                 'on 26 September 2025."\n'
+                                                 '  - question: "Which '
+                                                 'employers are covered?"\n'
+                                                 '    answer: "The Act does '
+                                                 'not apply to an employer '
+                                                 'with 25 or fewer '
+                                                 'employees."\n'
+                                                 '  - question: "Does it cover '
+                                                 'remote jobs?"\n'
+                                                 '    answer: "For covered '
+                                                 'employers it applies to jobs '
+                                                 'located in Delaware and to '
+                                                 'non-international remote '
+                                                 'positions offered by a '
+                                                 'Delaware-based employer."\n'
+                                                 'data_sources:\n'
+                                                 '  - "Laws of Delaware, '
+                                                 'Volume 85, Chapter 228 '
+                                                 '(House Substitute 2 for '
+                                                 'House Bill 105), approved 26 '
+                                                 'September 2025."\n'
+                                                 'cross_links:\n'
+                                                 '  - label: "Colorado job '
+                                                 'postings pay rule"\n'
+                                                 '    url: '
+                                                 '"/blogs/colorado-job-postings-pay-rule-complaints"\n'
+                                                 '---\n'
+                                                 '\n'
+                                                 '**From September 2027, '
+                                                 'Delaware employers with 26 '
+                                                 'or more employees must put '
+                                                 'the pay or pay range, plus a '
+                                                 'general description of '
+                                                 'benefits, in internal and '
+                                                 'external job postings.** The '
+                                                 '[Act](https://legis.delaware.gov/SessionLaws/Chapter?id=42391) '
+                                                 'was approved on 26 September '
+                                                 '2025 and takes effect two '
+                                                 'years later. It is not in '
+                                                 'force yet, so a posting '
+                                                 'without a range today does '
+                                                 'not break it.\n'
+                                                 '\n'
+                                                 'Checked on 26 December '
+                                                 '2026.\n'
+                                                 '\n'
+                                                 '## 1. What a posting must '
+                                                 'contain\n'
+                                                 '\n'
+                                                 '- The hourly or salary '
+                                                 'compensation, or the range. '
+                                                 'The '
+                                                 '[Act](https://legis.delaware.gov/SessionLaws/Chapter?id=42391) '
+                                                 'says the breadth of the '
+                                                 'range is one factor in '
+                                                 'judging good faith.\n'
+                                                 '- A general description of '
+                                                 'benefits and other '
+                                                 'compensation.\n'
+                                                 '\n'
+                                                 'The range must be set in '
+                                                 'good faith by reference to a '
+                                                 'pay scale, an earlier range, '
+                                                 'pay of current holders of '
+                                                 'equivalent positions or the '
+                                                 'budgeted amount.\n'
+                                                 '\n'
+                                                 '## 2. Special cases\n'
+                                                 '\n'
+                                                 'Commission jobs must say '
+                                                 'they are commission based '
+                                                 'and need not state the '
+                                                 'figure. Tipped jobs must say '
+                                                 'so and give the base wage or '
+                                                 'its range. Temporary or '
+                                                 'interim roles needing '
+                                                 'immediate hire are exempt '
+                                                 'from the posting duty. These '
+                                                 'are [in the '
+                                                 'Act](https://legis.delaware.gov/SessionLaws/Chapter?id=42391).\n'
+                                                 '\n'
+                                                 '## 3. If there was no '
+                                                 'posting\n'
+                                                 '\n'
+                                                 'The employer must still give '
+                                                 'the range and benefits '
+                                                 'summary before any offer or '
+                                                 'discussion of pay, and '
+                                                 'whenever an applicant asks.\n'
+                                                 '\n'
+                                                 '## 4. Enforcement\n'
+                                                 '\n'
+                                                 'The Department of Labor '
+                                                 'administers it. A first '
+                                                 'offense draws a written '
+                                                 'warning, and later offenses '
+                                                 'a civil penalty of [$500 to '
+                                                 '$10,000](https://legis.delaware.gov/SessionLaws/Chapter?id=42391) '
+                                                 'each. A third party that '
+                                                 'reposts a job is not '
+                                                 'liable.\n'
+                                                 '\n'
+                                                 '## 5. What employers and '
+                                                 'applicants can do before '
+                                                 '2027\n'
+                                                 '\n'
+                                                 'Employers can write ranges '
+                                                 'for each role family and '
+                                                 'check them against current '
+                                                 'pay. Applicants can ask for '
+                                                 'the range now; the employer '
+                                                 'is not yet required to '
+                                                 'answer under this Act.\n'
+                                                 '\n'
+                                                 'Across the United States, '
+                                                 '49.4% of roles in the '
+                                                 'Employed index showed pay on '
+                                                 '24 December 2026. That is a '
+                                                 'national figure from '
+                                                 'employer career sites '
+                                                 'Employed reads, not a '
+                                                 'Delaware count. Browse [the '
+                                                 'Employed '
+                                                 'feed](https://jobs.guaqai.me/feed).\n'
+                                                 '\n'
+                                                 '## Limits\n'
+                                                 '\n'
+                                                 'We read the enacted session '
+                                                 'law. Department regulations '
+                                                 'may add detail, and you '
+                                                 'should check the current '
+                                                 'Delaware Code before relying '
+                                                 'on this.\n',
+  'online-test-disconnected-what-to-do': '---\n'
+                                         'title: "Online Test Disconnected or '
+                                         'Power Cut? What to Do Next"\n'
+                                         'slug: '
+                                         '"online-test-disconnected-what-to-do"\n'
+                                         'description: "Whether your answers '
+                                         'are saved depends on the platform. '
+                                         'What HackerRank and HackerEarth '
+                                         'publish, and the email to send the '
+                                         'recruiter."\n'
+                                         'seo_title: "Online Assessment '
+                                         'Disconnected? What to Do Next"\n'
+                                         'seo_description: "Power cut during '
+                                         'an online test? What the platforms '
+                                         'say about saved answers, resuming '
+                                         'and re-invites, and what to send the '
+                                         'recruiter."\n'
+                                         'published_at: '
+                                         '"2027-01-01T08:30:00Z"\n'
+                                         'updated_at: "2027-01-01T08:30:00Z"\n'
+                                         'author:\n'
+                                         '  name: "Guaq AI Research Team"\n'
+                                         '  role: "Career and Hiring '
+                                         'Research"\n'
+                                         '  url: "https://jobs.guaqai.me"\n'
+                                         '  avatar_url: '
+                                         '"/assets/brand/wordmark-light.png"\n'
+                                         'category: "Career & Hiring"\n'
+                                         'tags:\n'
+                                         '  - "online-assessment"\n'
+                                         '  - "troubleshooting"\n'
+                                         '  - "freshers"\n'
+                                         'reading_time_minutes: 4\n'
+                                         'featured: false\n'
+                                         'og_image: '
+                                         '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                         'faqs:\n'
+                                         '  - question: "Can a recruiter '
+                                         'reinvite me after a power cut?"\n'
+                                         '    answer: "On HackerRank, yes. Its '
+                                         'help page says a recruiter can '
+                                         'reinvite a candidate after a power '
+                                         'outage or lost connection."\n'
+                                         '  - question: "Are my answers '
+                                         'saved?"\n'
+                                         '    answer: "It depends. HackerEarth '
+                                         'says multiple choice answers are '
+                                         'saved only when you press Submit, '
+                                         'while code keystrokes are saved '
+                                         'automatically."\n'
+                                         '  - question: "Who should I contact '
+                                         'first?"\n'
+                                         '    answer: "The recruiter or the '
+                                         'address in your invitation, because '
+                                         'they control reinvites. Copy the '
+                                         "platform's support if the invitation "
+                                         'names it."\n'
+                                         'data_sources:\n'
+                                         '  - "HackerRank Knowledge Base, '
+                                         'Reinvite Candidates to a Test, read '
+                                         '27 December 2026."\n'
+                                         '  - "HackerEarth Help Center, '
+                                         'auto-save and Smart Browser '
+                                         'articles, read 27 December 2026."\n'
+                                         'cross_links:\n'
+                                         '  - label: "What online tests '
+                                         'monitor"\n'
+                                         '    url: '
+                                         '"/blogs/what-online-coding-tests-monitor"\n'
+                                         '  - label: "How many interview '
+                                         'rounds is normal"\n'
+                                         '    url: '
+                                         '"/blogs/how-many-interview-rounds-are-normal"\n'
+                                         '---\n'
+                                         '**First reopen your invitation link '
+                                         'and see whether the test resumes. If '
+                                         'it does not, email the recruiter '
+                                         'straight away with the time and what '
+                                         'happened.** HackerRank says '
+                                         'recruiters can [reinvite '
+                                         'candidates](https://support.hackerrank.com/articles/1002936098) '
+                                         'after a power or internet failure. '
+                                         'Whether your earlier answers survive '
+                                         'depends on the platform and the '
+                                         'settings.\n'
+                                         '\n'
+                                         'Checked on 27 December 2026.\n'
+                                         '\n'
+                                         '## 1. Do this in the first few '
+                                         'minutes\n'
+                                         '\n'
+                                         '1. Restore power or switch to a '
+                                         'backup connection, such as a phone '
+                                         'hotspot.\n'
+                                         '2. Reopen the invitation email and '
+                                         'press the start button again.\n'
+                                         '3. If the timer is still running, '
+                                         'continue and submit each answer as '
+                                         'you finish it.\n'
+                                         '4. If you cannot get back in, note '
+                                         'the time and any error text.\n'
+                                         '\n'
+                                         'For Smart Browser sessions, '
+                                         'HackerEarth says you can [usually '
+                                         'resume](https://help.hackerearth.com/smart-browser) '
+                                         'by clicking Start again from the '
+                                         'invitation or relaunching the app.\n'
+                                         '\n'
+                                         '## 2. What gets saved\n'
+                                         '\n'
+                                         'On HackerEarth, the [auto-save '
+                                         'article](https://help.hackerearth.com/does-the-platform-automatically-save-a-candidate-s-activities-) '
+                                         'says multiple choice answers are not '
+                                         'saved automatically: you have to '
+                                         'press Submit. Code keystrokes are '
+                                         'saved automatically, but you still '
+                                         'need to submit after compiling. Make '
+                                         'it a habit on any platform to submit '
+                                         'as you go.\n'
+                                         '\n'
+                                         '## 3. A HackerRank re-invite '
+                                         'replaces your report\n'
+                                         '\n'
+                                         'The [HackerRank '
+                                         'page](https://support.hackerrank.com/articles/1002936098) '
+                                         'says that when a candidate is '
+                                         'reinvited, the previous report is '
+                                         'automatically deleted, and that the '
+                                         'recruiter can ask support to recover '
+                                         'it. So if you had finished most of '
+                                         'the test, say so before they '
+                                         'reinvite you, and ask which attempt '
+                                         'will be assessed.\n'
+                                         '\n'
+                                         '## 4. The email to send\n'
+                                         '\n'
+                                         '> Subject: Test interrupted, [your '
+                                         'name], [role]\n'
+                                         '>\n'
+                                         '> My assessment was interrupted at '
+                                         '[time] on [date] by [a power cut / '
+                                         'lost connection]. I had completed '
+                                         '[sections]. I tried reopening the '
+                                         'link and saw [result]. Could you let '
+                                         'me know whether I can resume or be '
+                                         'reinvited? I am available [times].\n'
+                                         '\n'
+                                         'Send it the same day. Keep any '
+                                         'outage message from your provider, '
+                                         'but do not wait for it before '
+                                         'writing.\n'
+                                         '\n'
+                                         '## 5. Before the next test\n'
+                                         '\n'
+                                         'Charge the laptop fully, keep a '
+                                         'hotspot ready, and avoid the last '
+                                         'hour before the deadline so there is '
+                                         'room for a second attempt.\n'
+                                         '\n'
+                                         '[The Employed '
+                                         'feed](https://jobs.guaqai.me/feed) '
+                                         "links each listing to the employer's "
+                                         'page, where the application steps '
+                                         'are described.\n'
+                                         '\n'
+                                         '## Limits\n'
+                                         '\n'
+                                         'No platform page we read promises a '
+                                         'second attempt. The employer '
+                                         'decides. Other platforms may save '
+                                         'differently, so check the '
+                                         'instructions in your invitation.\n',
+  'open-source-internships-outreachy-lfx-2027': '---\n'
+                                                'title: "Paid Open Source '
+                                                'Internships: Outreachy and '
+                                                'LFX Mentorship"\n'
+                                                'slug: '
+                                                '"open-source-internships-outreachy-lfx-2027"\n'
+                                                'description: "Two paid, '
+                                                'remote open source programmes '
+                                                'compared: who can apply, '
+                                                'stipends including the India '
+                                                'figure, and how to prepare '
+                                                'for 2027."\n'
+                                                'seo_title: "Outreachy and LFX '
+                                                'Mentorship: Paid Open Source '
+                                                'Work"\n'
+                                                'seo_description: "Outreachy '
+                                                'and LFX Mentorship '
+                                                'eligibility and stipends, '
+                                                'including what LFX lists for '
+                                                'India, and how to prepare '
+                                                'before applying."\n'
+                                                'published_at: '
+                                                '"2027-01-01T13:30:00Z"\n'
+                                                'updated_at: '
+                                                '"2027-01-01T13:30:00Z"\n'
+                                                'author:\n'
+                                                '  name: "Guaq AI Research '
+                                                'Team"\n'
+                                                '  role: "Career and Hiring '
+                                                'Research"\n'
+                                                '  url: '
+                                                '"https://jobs.guaqai.me"\n'
+                                                '  avatar_url: '
+                                                '"/assets/brand/wordmark-light.png"\n'
+                                                'category: "Career & Hiring"\n'
+                                                'tags:\n'
+                                                '  - "open-source"\n'
+                                                '  - "internships"\n'
+                                                '  - "students"\n'
+                                                'reading_time_minutes: 4\n'
+                                                'featured: false\n'
+                                                'og_image: '
+                                                '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                'faqs:\n'
+                                                '  - question: "Does Outreachy '
+                                                'pay interns in India?"\n'
+                                                '    answer: "Yes. Its '
+                                                'applicant guide says interns '
+                                                'receive a 7,000 USD stipend '
+                                                'for the three month '
+                                                'internship, and applicants '
+                                                'come from around the world."\n'
+                                                '  - question: "What does LFX '
+                                                'Mentorship pay in India?"\n'
+                                                '    answer: "The stipend '
+                                                'table read on 27 December '
+                                                '2026 lists 1,300 USD for '
+                                                'India, for funded programs."\n'
+                                                '  - question: "Are these the '
+                                                'same as Google Summer of '
+                                                'Code?"\n'
+                                                '    answer: "No. They are '
+                                                'separate programmes, and past '
+                                                'Google Summer of Code interns '
+                                                'cannot join Outreachy."\n'
+                                                'data_sources:\n'
+                                                '  - "Outreachy applicant '
+                                                'guide and home page, read 27 '
+                                                'December 2026."\n'
+                                                '  - "LFX Mentorship '
+                                                'documentation, read 27 '
+                                                'December 2026."\n'
+                                                'cross_links:\n'
+                                                '  - label: "Google Summer of '
+                                                'Code 2027"\n'
+                                                '    url: '
+                                                '"/blogs/google-summer-of-code-2027-dates-eligibility-india"\n'
+                                                '  - label: "Where internships '
+                                                'are"\n'
+                                                '    url: '
+                                                '"/blogs/internships-in-india-where-they-are"\n'
+                                                '---\n'
+                                                '**Outreachy and LFX '
+                                                'Mentorship both offer paid, '
+                                                'remote work on open source, '
+                                                'with different rules.** '
+                                                'Outreachy lists a [7,000 USD '
+                                                'stipend](https://www.outreachy.org/docs/applicant/) '
+                                                'and is aimed at people who '
+                                                'face underrepresentation or '
+                                                'discrimination in tech. LFX '
+                                                'has no such focus, and its '
+                                                'stipend depends on your '
+                                                'country: [1,300 USD for '
+                                                'India](https://mentorship.linuxfoundation.org/docs/stipends/stipend-amounts).\n'
+                                                '\n'
+                                                'Checked on 27 December 2026.\n'
+                                                '\n'
+                                                '## 1. Side by side\n'
+                                                '\n'
+                                                '| | Outreachy | LFX '
+                                                'Mentorship |\n'
+                                                '|---|---|---|\n'
+                                                '| Stipend | 7,000 USD | By '
+                                                'country, 1,300 USD for India '
+                                                '|\n'
+                                                '| Age | 18 or older | 18 or '
+                                                'older |\n'
+                                                '| Limit | One internship, '
+                                                'ever | One completed program '
+                                                'in a career |\n'
+                                                '\n'
+                                                'Sources: [Outreachy applicant '
+                                                'guide](https://www.outreachy.org/docs/applicant/), '
+                                                '[LFX mentee '
+                                                'rules](https://mentorship.linuxfoundation.org/docs/mentees) '
+                                                'and [LFX stipend '
+                                                'table](https://mentorship.linuxfoundation.org/docs/stipends/stipend-amounts).\n'
+                                                '\n'
+                                                '## 2. Who can apply to '
+                                                'Outreachy\n'
+                                                '\n'
+                                                'The [applicant '
+                                                'guide](https://www.outreachy.org/docs/applicant/) '
+                                                'says it is open worldwide to '
+                                                'people who face '
+                                                'underrepresentation, systemic '
+                                                'bias or discrimination in the '
+                                                'technology industry of their '
+                                                'country, and it openly '
+                                                'welcomes women, trans and '
+                                                'non-binary applicants. '
+                                                'Interns work [30 hours a '
+                                                'week](https://www.outreachy.org/docs/applicant/), '
+                                                'cannot hold another '
+                                                'internship or a full-time job '
+                                                'in that period, and cannot be '
+                                                'past Google Summer of Code '
+                                                'interns. Projects include '
+                                                'design, documentation and '
+                                                'data science as well as '
+                                                'code.\n'
+                                                '\n'
+                                                '## 3. Who can apply to LFX\n'
+                                                '\n'
+                                                "[LFX's "
+                                                'rules](https://mentorship.linuxfoundation.org/docs/getting-started) '
+                                                'require you to be 18 or '
+                                                'older, eligible to work in '
+                                                'the country you live in, and '
+                                                'able to give consistent '
+                                                'hours. You may have [up to '
+                                                '3](https://mentorship.linuxfoundation.org/docs/mentees) '
+                                                'applications open at once. '
+                                                'Not every program is funded. '
+                                                'Funded stipends are paid in '
+                                                '[two equal '
+                                                'halves](https://mentorship.linuxfoundation.org/docs/stipends), '
+                                                'after the midterm and final '
+                                                'evaluations.\n'
+                                                '\n'
+                                                '## 4. Timing for 2027\n'
+                                                '\n'
+                                                'The guide we read describes '
+                                                'the round that began in '
+                                                'December 2026, whose first '
+                                                'applications closed in August '
+                                                '2026. The [Outreachy home '
+                                                'page](https://www.outreachy.org/) '
+                                                'says it is seeking '
+                                                'sponsorship for a May 2027 '
+                                                'cohort. We found no confirmed '
+                                                'May 2027 dates, so check the '
+                                                'site in January. For LFX, '
+                                                'each program page carries its '
+                                                'own term dates.\n'
+                                                '\n'
+                                                '## 5. What to do before '
+                                                'applications open\n'
+                                                '\n'
+                                                '1. Pick one project whose '
+                                                'language you already use.\n'
+                                                '2. Read its contribution '
+                                                'guide and set up the build.\n'
+                                                '3. Make a small fix or a '
+                                                'documentation change and see '
+                                                'it through review.\n'
+                                                '4. Write down what you did, '
+                                                'with links.\n'
+                                                '\n'
+                                                '[The Employed '
+                                                'feed](https://jobs.guaqai.me/feed) '
+                                                'lists internships from '
+                                                "employers' own pages if you "
+                                                'also want a company route.\n'
+                                                '\n'
+                                                '## Limits\n'
+                                                '\n'
+                                                'Rules and stipends change '
+                                                'between rounds, and the LFX '
+                                                'guides moved to a new site in '
+                                                'October 2026. Acceptance is '
+                                                'competitive. Check your '
+                                                "college's rules and any tax "
+                                                'on a foreign stipend '
+                                                'yourself.\n',
   'what-online-coding-tests-monitor': '---\n'
                                       'title: "What Do Online Coding Tests '
                                       'Monitor? Tabs, Webcam and Screen"\n'
@@ -106974,13 +109772,372 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                       'descriptions. Other test platforms '
                                       'behave differently, employers choose '
                                       'the settings, and features change. We '
-                                      'have not tested either product.\n'}
+                                      'have not tested either product.\n',
+  'previous-employer-not-verifying-employment-proof': '---\n'
+                                                      'title: "Previous '
+                                                      'Employer Will Not '
+                                                      'Verify You? Proof You '
+                                                      'Can Show"\n'
+                                                      'slug: '
+                                                      '"previous-employer-not-verifying-employment-proof"\n'
+                                                      'description: "If a '
+                                                      'former employer ignores '
+                                                      'a background check, '
+                                                      'your EPF passbook, tax '
+                                                      'information statement '
+                                                      'and payslips can show '
+                                                      'you worked there."\n'
+                                                      'seo_title: "Former '
+                                                      'Employer Not Verifying? '
+                                                      'Employment Proof"\n'
+                                                      'seo_description: '
+                                                      '"Former employer not '
+                                                      'answering a background '
+                                                      'check? Records you can '
+                                                      'pull yourself: EPF '
+                                                      'passbook, AIS, payslips '
+                                                      'and letters."\n'
+                                                      'published_at: '
+                                                      '"2027-01-02T03:30:00Z"\n'
+                                                      'updated_at: '
+                                                      '"2027-01-02T03:30:00Z"\n'
+                                                      'author:\n'
+                                                      '  name: "Guaq AI '
+                                                      'Research Team"\n'
+                                                      '  role: "Career and '
+                                                      'Hiring Research"\n'
+                                                      '  url: '
+                                                      '"https://jobs.guaqai.me"\n'
+                                                      '  avatar_url: '
+                                                      '"/assets/brand/wordmark-light.png"\n'
+                                                      'category: "Career & '
+                                                      'Hiring"\n'
+                                                      'tags:\n'
+                                                      '  - '
+                                                      '"background-verification"\n'
+                                                      '  - "epf"\n'
+                                                      '  - "career"\n'
+                                                      'reading_time_minutes: '
+                                                      '4\n'
+                                                      'featured: false\n'
+                                                      'og_image: '
+                                                      '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                      'faqs:\n'
+                                                      '  - question: "Can my '
+                                                      'PF passbook show I '
+                                                      'worked somewhere?"\n'
+                                                      '    answer: "It shows '
+                                                      'the contributions an '
+                                                      'employer paid to your '
+                                                      'account. It supports '
+                                                      'your claim but the new '
+                                                      'employer decides what '
+                                                      'to accept."\n'
+                                                      '  - question: "What if '
+                                                      'the company did not '
+                                                      'deduct PF?"\n'
+                                                      '    answer: "Use bank '
+                                                      'salary credits, '
+                                                      'payslips, your '
+                                                      'appointment letter and '
+                                                      'tax records, and tell '
+                                                      'the verifier why PF is '
+                                                      'absent."\n'
+                                                      '  - question: "Should I '
+                                                      'wait for the old '
+                                                      'employer to reply?"\n'
+                                                      '    answer: "No. Tell '
+                                                      'the new employer early '
+                                                      'and send your own '
+                                                      'documents while you '
+                                                      'keep following up."\n'
+                                                      'data_sources:\n'
+                                                      '  - "EPFO, frequently '
+                                                      'asked questions, read '
+                                                      '27 December 2026."\n'
+                                                      '  - "Income Tax '
+                                                      'e-filing portal, Annual '
+                                                      'Information Statement '
+                                                      'help, read 27 December '
+                                                      '2026."\n'
+                                                      'cross_links:\n'
+                                                      '  - label: "Appointment '
+                                                      'letter and offer '
+                                                      'letter"\n'
+                                                      '    url: '
+                                                      '"/blogs/appointment-letter-vs-offer-letter-india-labour-codes"\n'
+                                                      '  - label: "Final '
+                                                      'salary after you '
+                                                      'resign"\n'
+                                                      '    url: '
+                                                      '"/blogs/final-salary-after-resignation-two-working-days-india"\n'
+                                                      '---\n'
+                                                      '**Tell your new '
+                                                      'employer early and send '
+                                                      'records that do not '
+                                                      'depend on the old '
+                                                      'one.** Your EPF '
+                                                      'passbook shows what an '
+                                                      'employer [paid into '
+                                                      'your '
+                                                      'account](https://pmvbry.epfindia.gov.in/faq-epfo/), '
+                                                      'and your Annual '
+                                                      'Information Statement '
+                                                      'includes [salary '
+                                                      'data](https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ais-annual-information-statement) '
+                                                      'where it was reported. '
+                                                      'Add payslips, bank '
+                                                      'credits and your '
+                                                      'appointment letter. The '
+                                                      'new employer decides '
+                                                      'what it accepts.\n'
+                                                      '\n'
+                                                      'Checked on 27 December '
+                                                      '2026.\n'
+                                                      '\n'
+                                                      '## 1. Pull your EPF '
+                                                      'passbook\n'
+                                                      '\n'
+                                                      "EPFO's "
+                                                      '[FAQ](https://pmvbry.epfindia.gov.in/faq-epfo/) '
+                                                      'says an activated UAN '
+                                                      'lets you check and '
+                                                      'download your passbook, '
+                                                      'and that the passbook '
+                                                      'indicates the amount '
+                                                      'the employer paid. '
+                                                      'Download it while '
+                                                      'logged in as yourself '
+                                                      'and check that the '
+                                                      "employer's name and the "
+                                                      'months match your '
+                                                      'dates.\n'
+                                                      '\n'
+                                                      'If contributions were '
+                                                      'cut from your salary '
+                                                      'but are missing, the '
+                                                      'same FAQ points members '
+                                                      'to the grievance portal '
+                                                      'at '
+                                                      '[epfigms.gov.in](https://epfigms.gov.in).\n'
+                                                      '\n'
+                                                      '## 2. Check your tax '
+                                                      'information statement\n'
+                                                      '\n'
+                                                      'The [e-filing '
+                                                      'portal](https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ais-annual-information-statement) '
+                                                      'describes the Annual '
+                                                      'Information Statement '
+                                                      'as a comprehensive view '
+                                                      'of information for a '
+                                                      'taxpayer, including '
+                                                      'salary details reported '
+                                                      'by the employer. It '
+                                                      'helps where PF was not '
+                                                      'deducted but tax was. '
+                                                      'If salary was below the '
+                                                      'level where anything '
+                                                      'was reported, it may '
+                                                      'show nothing.\n'
+                                                      '\n'
+                                                      '## 3. Assemble one '
+                                                      'folder\n'
+                                                      '\n'
+                                                      '- Appointment or offer '
+                                                      'letter, and resignation '
+                                                      'acceptance.\n'
+                                                      '- Payslips for the '
+                                                      'first and last months, '
+                                                      'and a few between.\n'
+                                                      '- Bank statement lines '
+                                                      'showing salary '
+                                                      'credits.\n'
+                                                      '- EPF passbook and the '
+                                                      'tax statement.\n'
+                                                      '- Work email showing '
+                                                      'your joining and exit, '
+                                                      'if you still have it '
+                                                      'lawfully.\n'
+                                                      '\n'
+                                                      'Share only what the '
+                                                      'check needs, and mask '
+                                                      'account numbers and '
+                                                      'other details that are '
+                                                      'not relevant. Do not '
+                                                      'send company documents '
+                                                      'you were not allowed to '
+                                                      'keep.\n'
+                                                      '\n'
+                                                      '## 4. What to write to '
+                                                      'the new employer\n'
+                                                      '\n'
+                                                      'Say that the former '
+                                                      'employer has not '
+                                                      'responded, list the '
+                                                      'dates you asked, attach '
+                                                      'your records, and offer '
+                                                      'a manager or colleague '
+                                                      'as a reference. A calm '
+                                                      'message with dates is '
+                                                      'easier to approve than '
+                                                      'a long complaint.\n'
+                                                      '\n'
+                                                      '## 5. Keep asking the '
+                                                      'old employer\n'
+                                                      '\n'
+                                                      'Email the HR address '
+                                                      'and ask for a service '
+                                                      'certificate or '
+                                                      'relieving letter, and '
+                                                      'keep the thread. If '
+                                                      'money or documents are '
+                                                      'being held back, the '
+                                                      'state labour office is '
+                                                      'the place to ask about '
+                                                      'your options.\n'
+                                                      '\n'
+                                                      '[The Employed '
+                                                      'feed](https://jobs.guaqai.me/feed) '
+                                                      'links listings to the '
+                                                      "employer's own page, "
+                                                      'where document '
+                                                      'requirements are '
+                                                      'sometimes listed.\n'
+                                                      '\n'
+                                                      '## Limits\n'
+                                                      '\n'
+                                                      'This is not legal '
+                                                      'advice. No official '
+                                                      'page we read says a new '
+                                                      'employer must accept '
+                                                      'these records as '
+                                                      'verification, and '
+                                                      'background check firms '
+                                                      "follow the employer's "
+                                                      'instructions.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 154,
-  "generated_at": "2027-01-01T03:30:00Z",
+  "total_posts": 159,
+  "generated_at": "2027-01-02T03:30:00Z",
   "posts": [
+    {
+      "slug": "previous-employer-not-verifying-employment-proof",
+      "title": "Previous Employer Will Not Verify You? Proof You Can Show",
+      "description": "If a former employer ignores a background check, your EPF passbook, tax information statement and payslips can show you worked there.",
+      "published_at": "2027-01-02T03:30:00Z",
+      "updated_at": "2027-01-02T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/previous-employer-not-verifying-employment-proof",
+      "markdown_url": "https://jobs.guaqai.me/blogs/previous-employer-not-verifying-employment-proof.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "background-verification",
+        "epf",
+        "career"
+      ],
+      "word_count": 391,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "australia-internet-vacancy-index-vs-job-postings",
+      "title": "Australia's Internet Vacancy Index: What It Counts and What It Misses",
+      "description": "The Jobs and Skills Australia index counts new online ads on three job boards, deduplicated and coded to ANZSCO. How to compare other posting data.",
+      "published_at": "2027-01-01T15:00:00Z",
+      "updated_at": "2027-01-01T15:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/australia-internet-vacancy-index-vs-job-postings",
+      "markdown_url": "https://jobs.guaqai.me/blogs/australia-internet-vacancy-index-vs-job-postings.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "global",
+        "australia",
+        "labour-market-data",
+        "vacancies"
+      ],
+      "word_count": 343,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "open-source-internships-outreachy-lfx-2027",
+      "title": "Paid Open Source Internships: Outreachy and LFX Mentorship",
+      "description": "Two paid, remote open source programmes compared: who can apply, stipends including the India figure, and how to prepare for 2027.",
+      "published_at": "2027-01-01T13:30:00Z",
+      "updated_at": "2027-01-01T13:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/open-source-internships-outreachy-lfx-2027",
+      "markdown_url": "https://jobs.guaqai.me/blogs/open-source-internships-outreachy-lfx-2027.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "open-source",
+        "internships",
+        "students"
+      ],
+      "word_count": 393,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "delaware-pay-transparency-job-postings-2027",
+      "title": "Delaware Pay Transparency: What Job Postings Must Show From 2027",
+      "description": "Delaware's law needs a pay range and benefits summary in postings by employers with 26 or more employees, two years after its 2025 approval.",
+      "published_at": "2027-01-01T12:00:00Z",
+      "updated_at": "2027-01-01T12:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/delaware-pay-transparency-job-postings-2027",
+      "markdown_url": "https://jobs.guaqai.me/blogs/delaware-pay-transparency-job-postings-2027.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "global",
+        "delaware",
+        "pay-transparency",
+        "united-states"
+      ],
+      "word_count": 343,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "online-test-disconnected-what-to-do",
+      "title": "Online Test Disconnected or Power Cut? What to Do Next",
+      "description": "Whether your answers are saved depends on the platform. What HackerRank and HackerEarth publish, and the email to send the recruiter.",
+      "published_at": "2027-01-01T08:30:00Z",
+      "updated_at": "2027-01-01T08:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/online-test-disconnected-what-to-do",
+      "markdown_url": "https://jobs.guaqai.me/blogs/online-test-disconnected-what-to-do.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "online-assessment",
+        "troubleshooting",
+        "freshers"
+      ],
+      "word_count": 387,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "what-online-coding-tests-monitor",
       "title": "What Do Online Coding Tests Monitor? Tabs, Webcam and Screen",
@@ -110726,9 +113883,131 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 01 Jan 2027 03:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 03:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
     <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
+    <item>
+      <title>Previous Employer Will Not Verify You? Proof You Can Show</title>
+      <link>https://jobs.guaqai.me/blogs/previous-employer-not-verifying-employment-proof</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/previous-employer-not-verifying-employment-proof</guid>
+      <pubDate>Sat, 02 Jan 2027 03:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>If a former employer ignores a background check, your EPF passbook, tax information statement and payslips can show you worked there.</description>
+      <content:encoded><![CDATA[<p><strong>Tell your new employer early and send records that do not depend on the old one.</strong> Your EPF passbook shows what an employer <a href="https://pmvbry.epfindia.gov.in/faq-epfo/">paid into your account</a>, and your Annual Information Statement includes <a href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ais-annual-information-statement">salary data</a> where it was reported. Add payslips, bank credits and your appointment letter. The new employer decides what it accepts.</p>
+<p>Checked on 27 December 2026.</p>
+<h2 id="1-pull-your-epf-passbook" class="blog-heading"><a href="#1-pull-your-epf-passbook" class="heading-anchor" aria-hidden="true">#</a> 1. Pull your EPF passbook</h2>
+<p>EPFO&#x27;s <a href="https://pmvbry.epfindia.gov.in/faq-epfo/">FAQ</a> says an activated UAN lets you check and download your passbook, and that the passbook indicates the amount the employer paid. Download it while logged in as yourself and check that the employer&#x27;s name and the months match your dates.</p>
+<p>If contributions were cut from your salary but are missing, the same FAQ points members to the grievance portal at <a href="https://epfigms.gov.in">epfigms.gov.in</a>.</p>
+<h2 id="2-check-your-tax-information-statement" class="blog-heading"><a href="#2-check-your-tax-information-statement" class="heading-anchor" aria-hidden="true">#</a> 2. Check your tax information statement</h2>
+<p>The <a href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ais-annual-information-statement">e-filing portal</a> describes the Annual Information Statement as a comprehensive view of information for a taxpayer, including salary details reported by the employer. It helps where PF was not deducted but tax was. If salary was below the level where anything was reported, it may show nothing.</p>
+<h2 id="3-assemble-one-folder" class="blog-heading"><a href="#3-assemble-one-folder" class="heading-anchor" aria-hidden="true">#</a> 3. Assemble one folder</h2>
+<ul><li>Appointment or offer letter, and resignation acceptance.</li><li>Payslips for the first and last months, and a few between.</li><li>Bank statement lines showing salary credits.</li><li>EPF passbook and the tax statement.</li><li>Work email showing your joining and exit, if you still have it lawfully.</li></ul>
+<p>Share only what the check needs, and mask account numbers and other details that are not relevant. Do not send company documents you were not allowed to keep.</p>
+<h2 id="4-what-to-write-to-the-new-employer" class="blog-heading"><a href="#4-what-to-write-to-the-new-employer" class="heading-anchor" aria-hidden="true">#</a> 4. What to write to the new employer</h2>
+<p>Say that the former employer has not responded, list the dates you asked, attach your records, and offer a manager or colleague as a reference. A calm message with dates is easier to approve than a long complaint.</p>
+<h2 id="5-keep-asking-the-old-employer" class="blog-heading"><a href="#5-keep-asking-the-old-employer" class="heading-anchor" aria-hidden="true">#</a> 5. Keep asking the old employer</h2>
+<p>Email the HR address and ask for a service certificate or relieving letter, and keep the thread. If money or documents are being held back, the state labour office is the place to ask about your options.</p>
+<p><a href="https://jobs.guaqai.me/feed">The Employed feed</a> links listings to the employer&#x27;s own page, where document requirements are sometimes listed.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>This is not legal advice. No official page we read says a new employer must accept these records as verification, and background check firms follow the employer&#x27;s instructions.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Australia&#x27;s Internet Vacancy Index: What It Counts and What It Misses</title>
+      <link>https://jobs.guaqai.me/blogs/australia-internet-vacancy-index-vs-job-postings</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/australia-internet-vacancy-index-vs-job-postings</guid>
+      <pubDate>Fri, 01 Jan 2027 15:00:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>The Jobs and Skills Australia index counts new online ads on three job boards, deduplicated and coded to ANZSCO. How to compare other posting data.</description>
+      <content:encoded><![CDATA[<p><strong>The Internet Vacancy Index is a monthly count of new online job advertisements on three job boards, not a count of vacancies or of all advertising.</strong> Jobs and Skills Australia reported <a href="https://www.jobsandskills.gov.au/data/internet-vacancy-index">202,900 advertisements in November 2026</a>, seasonally adjusted, up 0.4% on the month. Use it for direction and mix, and check its scope before comparing other data with it.</p>
+<p>Checked on 26 December 2026.</p>
+<h2 id="1-what-goes-in" class="blog-heading"><a href="#1-what-goes-in" class="heading-anchor" aria-hidden="true">#</a> 1. What goes in</h2>
+<p>The <a href="https://www.jobsandskills.gov.au/data/internet-vacancy-index/methodology">methodology</a> says it counts advertisements newly lodged during the month on SEEK, CareerOne and Workforce Australia online. Ads are coded to occupation at the 4-digit ANZSCO level, skill level and location. Those that cannot be coded to that level are dropped.</p>
+<h2 id="2-deduplication" class="blog-heading"><a href="#2-deduplication" class="heading-anchor" aria-hidden="true">#</a> 2. Deduplication</h2>
+<p>Duplicates are removed both within one board and across the three boards in the reference month, <a href="https://www.jobsandskills.gov.au/data/internet-vacancy-index/methodology">according to the same page</a>. A figure from another supplier that does not deduplicate is not comparable.</p>
+<h2 id="3-what-it-says-it-misses" class="blog-heading"><a href="#3-what-it-says-it-misses" class="heading-anchor" aria-hidden="true">#</a> 3. What it says it misses</h2>
+<p>The agency lists these limits: jobs advertised on other boards, employer websites, social media or newspapers are not covered; one ad for several positions counts once; and online ads can lean towards higher skilled roles. All are on the <a href="https://www.jobsandskills.gov.au/data/internet-vacancy-index/methodology">methodology page</a>.</p>
+<h2 id="4-comparing-with-employer-site-data" class="blog-heading"><a href="#4-comparing-with-employer-site-data" class="heading-anchor" aria-hidden="true">#</a> 4. Comparing with employer-site data</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Difference</th><th>Internet Vacancy Index</th><th>Employer career site data</th></tr></thead><tbody><tr><td>Source</td><td>Three job boards</td><td>Individual employers&#x27; own pages</td></tr><tr><td>Unit</td><td>Newly lodged ads in a month</td><td>Depends on the supplier, often live roles at a date</td></tr><tr><td>Coding</td><td>ANZSCO</td><td>Depends on the supplier</td></tr></tbody></table></div>
+<p>The table&#x27;s right column describes the general type of data, not one product. Ask any supplier to state its unit, date rule, deduplication and occupation coding before lining up series.</p>
+<h2 id="5-a-note-on-releases" class="blog-heading"><a href="#5-a-note-on-releases" class="heading-anchor" aria-hidden="true">#</a> 5. A note on releases</h2>
+<p>The November report was released on 16 December 2026, and the agency lists <a href="https://www.jobsandskills.gov.au/data/internet-vacancy-index">27 January 2027</a> for December data.</p>
+<p>Employed lists live roles from employer pages in <a href="https://jobs.guaqai.me/feed">the feed</a>. It does not publish an Australian total here, so no Employed figure is compared.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>We read the index page and methodology, not the data files. The agency&#x27;s site warned of reduced features from 24 December 2026 to 4 January 2027.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Paid Open Source Internships: Outreachy and LFX Mentorship</title>
+      <link>https://jobs.guaqai.me/blogs/open-source-internships-outreachy-lfx-2027</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/open-source-internships-outreachy-lfx-2027</guid>
+      <pubDate>Fri, 01 Jan 2027 13:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Two paid, remote open source programmes compared: who can apply, stipends including the India figure, and how to prepare for 2027.</description>
+      <content:encoded><![CDATA[<p><strong>Outreachy and LFX Mentorship both offer paid, remote work on open source, with different rules.</strong> Outreachy lists a <a href="https://www.outreachy.org/docs/applicant/">7,000 USD stipend</a> and is aimed at people who face underrepresentation or discrimination in tech. LFX has no such focus, and its stipend depends on your country: <a href="https://mentorship.linuxfoundation.org/docs/stipends/stipend-amounts">1,300 USD for India</a>.</p>
+<p>Checked on 27 December 2026.</p>
+<h2 id="1-side-by-side" class="blog-heading"><a href="#1-side-by-side" class="heading-anchor" aria-hidden="true">#</a> 1. Side by side</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th></th><th>Outreachy</th><th>LFX Mentorship</th></tr></thead><tbody><tr><td>Stipend</td><td>7,000 USD</td><td>By country, 1,300 USD for India</td></tr><tr><td>Age</td><td>18 or older</td><td>18 or older</td></tr><tr><td>Limit</td><td>One internship, ever</td><td>One completed program in a career</td></tr></tbody></table></div>
+<p>Sources: <a href="https://www.outreachy.org/docs/applicant/">Outreachy applicant guide</a>, <a href="https://mentorship.linuxfoundation.org/docs/mentees">LFX mentee rules</a> and <a href="https://mentorship.linuxfoundation.org/docs/stipends/stipend-amounts">LFX stipend table</a>.</p>
+<h2 id="2-who-can-apply-to-outreachy" class="blog-heading"><a href="#2-who-can-apply-to-outreachy" class="heading-anchor" aria-hidden="true">#</a> 2. Who can apply to Outreachy</h2>
+<p>The <a href="https://www.outreachy.org/docs/applicant/">applicant guide</a> says it is open worldwide to people who face underrepresentation, systemic bias or discrimination in the technology industry of their country, and it openly welcomes women, trans and non-binary applicants. Interns work <a href="https://www.outreachy.org/docs/applicant/">30 hours a week</a>, cannot hold another internship or a full-time job in that period, and cannot be past Google Summer of Code interns. Projects include design, documentation and data science as well as code.</p>
+<h2 id="3-who-can-apply-to-lfx" class="blog-heading"><a href="#3-who-can-apply-to-lfx" class="heading-anchor" aria-hidden="true">#</a> 3. Who can apply to LFX</h2>
+<p><a href="https://mentorship.linuxfoundation.org/docs/getting-started">LFX&#x27;s rules</a> require you to be 18 or older, eligible to work in the country you live in, and able to give consistent hours. You may have <a href="https://mentorship.linuxfoundation.org/docs/mentees">up to 3</a> applications open at once. Not every program is funded. Funded stipends are paid in <a href="https://mentorship.linuxfoundation.org/docs/stipends">two equal halves</a>, after the midterm and final evaluations.</p>
+<h2 id="4-timing-for-2027" class="blog-heading"><a href="#4-timing-for-2027" class="heading-anchor" aria-hidden="true">#</a> 4. Timing for 2027</h2>
+<p>The guide we read describes the round that began in December 2026, whose first applications closed in August 2026. The <a href="https://www.outreachy.org/">Outreachy home page</a> says it is seeking sponsorship for a May 2027 cohort. We found no confirmed May 2027 dates, so check the site in January. For LFX, each program page carries its own term dates.</p>
+<h2 id="5-what-to-do-before-applications-open" class="blog-heading"><a href="#5-what-to-do-before-applications-open" class="heading-anchor" aria-hidden="true">#</a> 5. What to do before applications open</h2>
+<ol><li>Pick one project whose language you already use.</li><li>Read its contribution guide and set up the build.</li><li>Make a small fix or a documentation change and see it through review.</li><li>Write down what you did, with links.</li></ol>
+<p><a href="https://jobs.guaqai.me/feed">The Employed feed</a> lists internships from employers&#x27; own pages if you also want a company route.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>Rules and stipends change between rounds, and the LFX guides moved to a new site in October 2026. Acceptance is competitive. Check your college&#x27;s rules and any tax on a foreign stipend yourself.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Delaware Pay Transparency: What Job Postings Must Show From 2027</title>
+      <link>https://jobs.guaqai.me/blogs/delaware-pay-transparency-job-postings-2027</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/delaware-pay-transparency-job-postings-2027</guid>
+      <pubDate>Fri, 01 Jan 2027 12:00:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Delaware&#x27;s law needs a pay range and benefits summary in postings by employers with 26 or more employees, two years after its 2025 approval.</description>
+      <content:encoded><![CDATA[<p><strong>From September 2027, Delaware employers with 26 or more employees must put the pay or pay range, plus a general description of benefits, in internal and external job postings.</strong> The <a href="https://legis.delaware.gov/SessionLaws/Chapter?id=42391">Act</a> was approved on 26 September 2025 and takes effect two years later. It is not in force yet, so a posting without a range today does not break it.</p>
+<p>Checked on 26 December 2026.</p>
+<h2 id="1-what-a-posting-must-contain" class="blog-heading"><a href="#1-what-a-posting-must-contain" class="heading-anchor" aria-hidden="true">#</a> 1. What a posting must contain</h2>
+<ul><li>The hourly or salary compensation, or the range. The <a href="https://legis.delaware.gov/SessionLaws/Chapter?id=42391">Act</a> says the breadth of the range is one factor in judging good faith.</li><li>A general description of benefits and other compensation.</li></ul>
+<p>The range must be set in good faith by reference to a pay scale, an earlier range, pay of current holders of equivalent positions or the budgeted amount.</p>
+<h2 id="2-special-cases" class="blog-heading"><a href="#2-special-cases" class="heading-anchor" aria-hidden="true">#</a> 2. Special cases</h2>
+<p>Commission jobs must say they are commission based and need not state the figure. Tipped jobs must say so and give the base wage or its range. Temporary or interim roles needing immediate hire are exempt from the posting duty. These are <a href="https://legis.delaware.gov/SessionLaws/Chapter?id=42391">in the Act</a>.</p>
+<h2 id="3-if-there-was-no-posting" class="blog-heading"><a href="#3-if-there-was-no-posting" class="heading-anchor" aria-hidden="true">#</a> 3. If there was no posting</h2>
+<p>The employer must still give the range and benefits summary before any offer or discussion of pay, and whenever an applicant asks.</p>
+<h2 id="4-enforcement" class="blog-heading"><a href="#4-enforcement" class="heading-anchor" aria-hidden="true">#</a> 4. Enforcement</h2>
+<p>The Department of Labor administers it. A first offense draws a written warning, and later offenses a civil penalty of <a href="https://legis.delaware.gov/SessionLaws/Chapter?id=42391">$500 to $10,000</a> each. A third party that reposts a job is not liable.</p>
+<h2 id="5-what-employers-and-applicants-can-do-before-2027" class="blog-heading"><a href="#5-what-employers-and-applicants-can-do-before-2027" class="heading-anchor" aria-hidden="true">#</a> 5. What employers and applicants can do before 2027</h2>
+<p>Employers can write ranges for each role family and check them against current pay. Applicants can ask for the range now; the employer is not yet required to answer under this Act.</p>
+<p>Across the United States, 49.4% of roles in the Employed index showed pay on 24 December 2026. That is a national figure from employer career sites Employed reads, not a Delaware count. Browse <a href="https://jobs.guaqai.me/feed">the Employed feed</a>.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>We read the enacted session law. Department regulations may add detail, and you should check the current Delaware Code before relying on this.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Online Test Disconnected or Power Cut? What to Do Next</title>
+      <link>https://jobs.guaqai.me/blogs/online-test-disconnected-what-to-do</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/online-test-disconnected-what-to-do</guid>
+      <pubDate>Fri, 01 Jan 2027 08:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Whether your answers are saved depends on the platform. What HackerRank and HackerEarth publish, and the email to send the recruiter.</description>
+      <content:encoded><![CDATA[<p><strong>First reopen your invitation link and see whether the test resumes. If it does not, email the recruiter straight away with the time and what happened.</strong> HackerRank says recruiters can <a href="https://support.hackerrank.com/articles/1002936098">reinvite candidates</a> after a power or internet failure. Whether your earlier answers survive depends on the platform and the settings.</p>
+<p>Checked on 27 December 2026.</p>
+<h2 id="1-do-this-in-the-first-few-minutes" class="blog-heading"><a href="#1-do-this-in-the-first-few-minutes" class="heading-anchor" aria-hidden="true">#</a> 1. Do this in the first few minutes</h2>
+<ol><li>Restore power or switch to a backup connection, such as a phone hotspot.</li><li>Reopen the invitation email and press the start button again.</li><li>If the timer is still running, continue and submit each answer as you finish it.</li><li>If you cannot get back in, note the time and any error text.</li></ol>
+<p>For Smart Browser sessions, HackerEarth says you can <a href="https://help.hackerearth.com/smart-browser">usually resume</a> by clicking Start again from the invitation or relaunching the app.</p>
+<h2 id="2-what-gets-saved" class="blog-heading"><a href="#2-what-gets-saved" class="heading-anchor" aria-hidden="true">#</a> 2. What gets saved</h2>
+<p>On HackerEarth, the <a href="https://help.hackerearth.com/does-the-platform-automatically-save-a-candidate-s-activities-">auto-save article</a> says multiple choice answers are not saved automatically: you have to press Submit. Code keystrokes are saved automatically, but you still need to submit after compiling. Make it a habit on any platform to submit as you go.</p>
+<h2 id="3-a-hackerrank-re-invite-replaces-your-report" class="blog-heading"><a href="#3-a-hackerrank-re-invite-replaces-your-report" class="heading-anchor" aria-hidden="true">#</a> 3. A HackerRank re-invite replaces your report</h2>
+<p>The <a href="https://support.hackerrank.com/articles/1002936098">HackerRank page</a> says that when a candidate is reinvited, the previous report is automatically deleted, and that the recruiter can ask support to recover it. So if you had finished most of the test, say so before they reinvite you, and ask which attempt will be assessed.</p>
+<h2 id="4-the-email-to-send" class="blog-heading"><a href="#4-the-email-to-send" class="heading-anchor" aria-hidden="true">#</a> 4. The email to send</h2>
+<blockquote><p>Subject: Test interrupted, [your name], [role]<br>My assessment was interrupted at [time] on [date] by [a power cut / lost connection]. I had completed [sections]. I tried reopening the link and saw [result]. Could you let me know whether I can resume or be reinvited? I am available [times].</p></blockquote>
+<p>Send it the same day. Keep any outage message from your provider, but do not wait for it before writing.</p>
+<h2 id="5-before-the-next-test" class="blog-heading"><a href="#5-before-the-next-test" class="heading-anchor" aria-hidden="true">#</a> 5. Before the next test</h2>
+<p>Charge the laptop fully, keep a hotspot ready, and avoid the last hour before the deadline so there is room for a second attempt.</p>
+<p><a href="https://jobs.guaqai.me/feed">The Employed feed</a> links each listing to the employer&#x27;s page, where the application steps are described.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>No platform page we read promises a second attempt. The employer decides. Other platforms may save differently, so check the instructions in your invitation.</p>]]></content:encoded>
+    </item>
     <item>
       <title>What Do Online Coding Tests Monitor? Tabs, Webcam and Screen</title>
       <link>https://jobs.guaqai.me/blogs/what-online-coding-tests-monitor</link>
