@@ -9,6 +9,8 @@ Bengaluru", and "jpmc", "jp morgan" and "JPMorgan" all find JPMorgan Chase.
 Pure: the caller hands in the live company names (for acronyms and squashed names) and the
 city spelling groups; this returns (SQL, params) to AND into the feed's WHERE.
 """
+import bisect
+import functools
 import re
 import unicodedata
 
@@ -178,6 +180,7 @@ class CompanyIndex:
     def __init__(self, companies):
         self.names = sorted({c for c in companies if c})
         self.squashed = [(squash(c), c) for c in self.names]
+        self._sorted = sorted(sq for sq, _ in self.squashed)
         self.by_acronym, self.by_squash, self.group = {}, {}, {}
         try:
             import entities
@@ -193,6 +196,11 @@ class CompanyIndex:
             # for any of them finds all of them.
             self.group.setdefault(canon(c), []).append(c)
         self.canon = {c: k for k, names in self.group.items() for c in names}
+
+    def starts(self, squashed: str) -> bool:
+        """Does any employer's squashed name start with this?"""
+        i = bisect.bisect_left(self._sorted, squashed)
+        return i < len(self._sorted) and self._sorted[i].startswith(squashed)
 
     def find(self, term: str, limit: int = 300) -> list:
         t = squash(term)
@@ -226,21 +234,24 @@ def _phrase_index():
 _PHRASES = _phrase_index()
 
 
+@functools.lru_cache(maxsize=1)
+def _category_names() -> dict:
+    out = {}
+    for path, node in taxonomy.CATEGORY_INDEX.items():
+        for name in {fold(node.get("name", ""))} | {fold(k) for k in node.get("kw", [])}:
+            out.setdefault(name, []).append(path)
+    return out
+
+
 def _category_paths(term: str) -> list:
     """Categories whose name or keywords are this term."""
-    out = []
-    for path, node in taxonomy.CATEGORY_INDEX.items():
-        names = {fold(node.get("name", ""))} | {fold(k) for k in node.get("kw", [])}
-        if term in names:
-            out.append(path)
-    return out
+    return list(_category_names().get(term, ()))
 
 
 def _known_phrase(phrase: str, companies: CompanyIndex) -> bool:
     return (phrase in _PHRASES or phrase in REMOTE or phrase in LEVEL or phrase in EMPLOYMENT
             or phrase in COUNTRY_ALIASES or bool(_category_paths(phrase))
-            or (" " in phrase and bool(companies.by_acronym.get(squash(phrase))
-                                       or any(sq.startswith(squash(phrase)) for sq, _ in companies.squashed))))
+            or (" " in phrase and bool(companies.by_acronym.get(squash(phrase)) or companies.starts(squash(phrase)))))
 
 
 def terms(query: str, companies: CompanyIndex) -> list:

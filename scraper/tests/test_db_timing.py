@@ -105,5 +105,24 @@ class DbTiming(unittest.TestCase):
         self.assertNotIn("someone@example.com", logs.output[0])
 
 
+class RequestEvent(unittest.TestCase):
+    def test_it_says_where_the_time_went(self):
+        import time
+        from email.message import Message
+        from unittest import mock
+        import axiom_sink
+        import dashboard
+        h = object.__new__(dashboard.DashboardHandler)
+        h.path, h.command, h.headers, h.client_address = "/api/jobs?x=1", "GET", Message(), ("127.0.0.1", 0)
+        h._req_start_time, h._req_cpu = time.perf_counter(), time.thread_time()
+        db_timing.begin(h.path)
+        db_timing._record(None, "SELECT 1", 12.5)
+        with mock.patch.object(axiom_sink, "send_event") as sent:
+            h.log_message('"%s" %s %s', "GET /api/jobs HTTP/1.1", "200", "-")
+        event = sent.call_args[0][1]
+        self.assertEqual((event["db_ms"], event["db_queries"], event["route"]), (12.5, 1, "/api/jobs"))
+        self.assertGreaterEqual(event["cpu_ms"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -48,6 +48,12 @@ class Terms(unittest.TestCase):
         _, ps = fs.search_sql("swe", self.idx)
         self.assertTrue(any(isinstance(p, str) and p.startswith("(^|[^a-z0-9])swe") for p in ps))
 
+    def test_an_employer_name_typed_with_spaces_is_one_phrase(self):
+        ix = fs.CompanyIndex(["JPMorganChase", "Goldman Sachs", "Zebra"])
+        self.assertTrue(ix.starts("goldmansachs") and ix.starts("zeb"))
+        self.assertFalse(ix.starts("goldmansachsx") or ix.starts("zz") or fs.CompanyIndex([]).starts("a"))
+        self.assertEqual(fs.terms("goldman sachs teller", ix), ["goldman sachs", "teller"])
+
     def test_nothing_to_search(self):
         self.assertEqual(fs.search_sql("   ", self.idx), ("", []))
         self.assertEqual(fs.search_sql("jobs in the", self.idx), ("", []))

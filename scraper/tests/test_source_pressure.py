@@ -29,12 +29,13 @@ class SourcePressure(unittest.TestCase):
                                 " VALUES (%s, 'test_vendor', NOW(), %s, %s, %s)", (f"pressure-{i}", status, err, why))
                 cur.execute("INSERT INTO target_health (target_id, scrape_method, last_run_at, status, error_message)"
                             " VALUES ('pressure-old', 'test_vendor', NOW() - INTERVAL '5 days', 'error', '429')")
-                cur.execute("INSERT INTO target_reads (target_id, status, duration_s, source_group) VALUES ('pressure-0', 'ok', 12, 'test_vendor')")
+                cur.execute("INSERT INTO target_reads (target_id, status, duration_s, source_group) VALUES ('pressure-0', 'ok', 4, 'test_vendor'),"
+                            " ('pressure-1', 'ok', 12, 'test_vendor'), ('pressure-2', 'ok', 212, 'test_vendor')")
                 got = [r for r in freshness.pressure(cur, 500) if r["source"] == "test_vendor"]
         finally:
             conn.rollback()
             conn.close()
-        self.assertEqual(got, [{"source": "test_vendor", "boards": 7, "refused": 3, "out_of_time": 2, "median_read_s": 12.0}])
+        self.assertEqual(got, [{"source": "test_vendor", "boards": 7, "refused": 3, "out_of_time": 2, "median_read_s": 12.0, "p95_read_s": 192.0}])
 
 
 if __name__ == "__main__":
