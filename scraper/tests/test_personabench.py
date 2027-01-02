@@ -150,6 +150,18 @@ class TestRecallCountsCopies(unittest.TestCase):
         self.assertAlmostEqual(m["recall"], 2 / 3)
         self.assertEqual([x["job_id"] for x in m["missed"]], [3])
 
+
+class TestRemoteRefusal(unittest.TestCase):
+    """A remote role that refuses sponsorship is open where its employer hires, when known."""
+    def test_employer_home_decides(self):
+        base = row(location_scopes=["remote"], location_scope="remote", location="Remote", visa_supported=False,
+                   title="Data Analyst", role_type="mid", yoe_min=5, category_path="data_ai/data", education_req="bachelors")
+        us = dict(MID, work_auth={"us": ["citizen"]})
+        self.assertEqual(O.judge(dict(base, employer_scopes=["us"]), us)[0], "eligible")
+        self.assertEqual(O.judge(dict(base, employer_scopes=["uk"]), us)[0], "ineligible")
+        self.assertEqual(O.judge(base, us)[0], "eligible")                       # not known: unchanged
+        self.assertEqual(O.judge(dict(base, visa_supported=None, employer_scopes=["uk"]), us)[0], "eligible")
+
 if __name__ == "__main__":
     unittest.main()
 

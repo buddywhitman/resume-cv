@@ -153,9 +153,16 @@ def judge(row: dict, p: dict) -> tuple[str, str]:
             and not ENTRY_WORD_RE.search(title):
         return "ineligible", "senior title for 0-2 years"
 
-    # Where they may work. A row naming no place cannot be judged and stays eligible.
+    # Where they may work. A row naming no place cannot be judged and stays eligible, unless it
+    # refuses sponsorship or asks for residence: then it is open where its employer hires
+    # (`employer_scopes`, the countries of the employer's other live roles, when the caller
+    # supplies them).
     scopes = _row_scopes(row) - {"unspecified", "multiple", ""}
     auth = _authorised(p)
+    refuses = row.get("visa_supported") is False or row.get("requires_local_residence") is True
+    if refuses and auth and "employer_scopes" in row and (not scopes or scopes <= {"remote"}):
+        if not (set(row["employer_scopes"] or ()) & auth) and row.get("hires_globally") is not True:
+            return "ineligible", "refuses sponsorship; employer hires elsewhere"
     if scopes and auth and not (scopes & auth) and "remote" not in scopes:
         sponsor_ok = bool(scopes & _wants_sponsor(p)) and (
             row.get("visa_supported") is True or (row.get("visa_supported") is None
