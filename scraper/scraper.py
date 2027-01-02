@@ -1361,7 +1361,7 @@ _NOT_A_POSTING_RE = re.compile(
     r"|\bdo\s+not\s+sell\b"
     r"|\bexecutive\s+bios\b"
     r"|\bbecome\s+an?\s+(?:partner|reseller|installer)\b"
-    r"|^click\s+here$"
+    r"|^(?:please\s+)?click\s+(?:here|on\b|the\b|below)|^apply\s+(?:here|now|today|online)\b"
     # The same thing in other words and languages, and an employer trying out its own system.
     r"|\binitiativbewerbung(?:en)?\b|\bcandidatura\s+(?:espont[âa]nea|spontanea)\b|\bcandidature\s+spontan[ée]e\b"
     r"|\bspontanans[öo]kan\b|\bopen\s+sollicitatie\b"

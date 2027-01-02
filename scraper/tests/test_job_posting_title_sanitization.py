@@ -119,9 +119,10 @@ class TestIsProbablyAJobTitle(unittest.TestCase):
         for title in ("Skip to main content", "Privacy Policy", ""):
             self.assertEqual(why(title, own, "successfactors_api"), "title", title)
         for title in ("Talent Pool - Nurses", "Initiativbewerbung (m/w/d)", "Candidature spontanée", "General Interest",
-                      "Don't see your role? Apply here", "TEST - DO NOT APPLY", "Test Job"):
+                      "Don't see your role? Apply here", "TEST - DO NOT APPLY", "Test Job", "Click here to apply",
+                      "Apply Here!", "Apply online"):
             self.assertEqual(why(title, own, "jazzhr_api"), "talent_pool", title)
-        for title in ("Test Engineer", "Interest Rate Derivatives Trader", "General Manager", "Testing Specialist"):
+        for title in ("Test Engineer", "Interest Rate Derivatives Trader", "General Manager", "Testing Specialist", "Applied Scientist"):
             self.assertEqual(why(title, own, "jazzhr_api"), "", title)
         # A page's links still have to name a role, as does a row whose reader is not known.
         self.assertEqual(why("Industrielektriker dagtid", own, "playwright_html"), "title")
