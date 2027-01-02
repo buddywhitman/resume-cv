@@ -1008,6 +1008,25 @@ def needs_sponsorship_everywhere(p: dict) -> bool:
     return any("need_sponsorship" in (st or []) for st in auth.values())
 
 
+# Level rungs for ranking distance: new-grad and junior are one rung (the first full-time job).
+_RUNGS = {"internship": 0, "new_grad": 1, "junior": 1, "mid": 2, "senior": 3, "lead_exec": 4,
+          "founding_engineer": 3}
+
+
+def _rung_gap(ix, sub, levels) -> np.ndarray:
+    """Over `sub`: rungs from the row's level to the nearest of `levels` (0 for a level off the
+    ladder or unset: nothing to measure)."""
+    want = [_RUNGS[str(w).strip().lower()] for w in levels if str(w).strip().lower() in _RUNGS]
+    vals = ix.v_rt.values
+    t = np.zeros(len(vals) + 1, dtype=np.int8)
+    if want:
+        for code, v in enumerate(vals):
+            r = _RUNGS.get(str(v).lower())
+            if r is not None:
+                t[code] = min(abs(r - w) for w in want)
+    return t[ix.rt[sub]]
+
+
 def profile_level_window(p: dict, levels) -> set:
     """The profile's levels narrowed to the rungs around the years they stated, for ranking only.
 
@@ -1016,8 +1035,8 @@ def profile_level_window(p: dict, levels) -> set:
     ones, with the same level points. Eligibility is untouched: those roles stay in the feed and
     only leave the exact set. A level chip (the person picking levels by hand) is never narrowed,
     and neither is a leadership track above the floor. The window (PersonaBench g2 / RUBRIC.md r1):
-    two or more years takes new-grad programmes out, four or more junior roles too, and at most
-    eight years without a leadership track takes lead and executive roles out.
+    two or more years takes new-grad programmes out, four or more junior roles too, nine or more mid
+    roles too, and at most eight years without a leadership track takes lead and executive roles out.
     """
     levels = set(levels or ())
     if still_studying(p):
@@ -1032,6 +1051,8 @@ def profile_level_window(p: dict, levels) -> set:
         out.discard("new_grad")
     if lo >= 4:
         out.discard("junior")
+    if lo >= 9:
+        out.discard("mid")
     if hi <= 8 and not p.get("leadership_track"):
         out.discard("lead_exec")
     return out or levels
@@ -1968,6 +1989,13 @@ class Engine:
         closeness = (f_w + p_w).astype(np.int16)
         for name, mk in others:
             closeness += np.where(mk, 0, weights[name]).astype(np.int16)
+        # A level two or more rungs from every level asked for (a junior role for someone with
+        # twelve years, a director role for someone with two) is further than a neighbouring
+        # field at their level: one rung off costs 3, two or more cost 6, against 4 for the
+        # neighbouring field (PersonaBench g2; RUBRIC.md r1 "a level one step off").
+        if levels:
+            gap = _rung_gap(ix, sub, levels)
+            closeness += np.where(~kind_ok & ~guessed & (gap >= 2), 3, 0).astype(np.int16)
         mismatch = np.zeros(len(sub), dtype=np.int8)
         for _, mk in others:
             mismatch += (~mk).astype(np.int8)

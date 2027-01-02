@@ -568,7 +568,7 @@ class LevelWindowForRanking(unittest.TestCase):
         self.assertEqual(fi.profile_level_window({"exp": [2, 3]}, self.ALL),
                          {"junior", "mid", "senior", "lead_exec", "founding_engineer"} - {"lead_exec"})
         self.assertEqual(fi.profile_level_window({"exp": [9, 15]}, self.ALL),
-                         {"mid", "senior", "lead_exec", "founding_engineer"})
+                         {"senior", "lead_exec", "founding_engineer"})
 
     def test_students_and_leadership_track_keep_their_levels(self):
         stud = {"stage": "in_college", "exp": [0, 1]}
