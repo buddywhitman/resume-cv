@@ -128,3 +128,11 @@ The dispatch-1 task and draft-1 key are for practice only. Before using an asses
 two independent keys, drop disagreements and calibrate with at least eight engineers. Publish the sample
 size and cutoffs for each part that separates participants. There are currently no such data or bands.
 No paid dependency, live inference, sandbox, task scheduler or camera access is involved.
+
+## Frappe referral verification
+
+Before enabling a tracked opening, add a hidden Data field named `custom_employed_click` to Job Applicant and its public web form. Enable No Copy. Set it from the matching query parameter on load, accept exactly one 32-character lowercase hex value, then remove it from the address bar. Allow the integration to read this field. Never hard-code a value in a tracking URL or treat the field as evidence of skill.
+
+The verified /go route creates a fresh random receipt for each navigation. The employer database stores its digest and links it to the job and, when recorded by /go, the apply event. Feed and swipe count their original in-app event separately. The first qualifying submission within seven days binds the receipt to one ATS application. Sync checks organization, opening, source and dates. Confirmation checks the live receipt, acceptance, linked employee and joining date. A copied URL may be redeemed by its first recipient. This proves the referral path, not the applicant's personal identity. Old source-only applications lose the referral label on sync. Unbound receipts expire and are pruned on role sync after eight days.
+
+For the Windows beta pilot run `scraper/scripts/frappe-beta.ps1 -Install` from PowerShell 7 with the existing Ubuntu HRMS containers and configured SSH alias. It creates the Employed-Frappe-Beta scheduled task for the signed-in user. Keep the workstation online. Check Task Scheduler, then verify the loopback ping from the beta host and the public form. Use the task's Stop and Disable controls to suspend forwarding. Heavy services stay on the workstation.

@@ -7875,6 +7875,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             job_id = None
         surface = (query.get("s", [""])[0] or "other")[:32]
         clerk = (query.get("c", [""])[0] or "")[:64]
+        speculative = any("prefetch" in (self.headers.get(h) or "").lower()
+                          for h in ("Sec-Purpose", "Purpose")) if self.headers else False
+        if speculative:
+            self.send_response(204)
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
         signed = bool(job_id) and apply_tracking.verify(clerk, job_id, surface, query.get("t", [""])[0])
         dest = None
         conn = None
@@ -7892,6 +7899,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     original = cur.fetchone()
                     dest = original[0] if original and not gone else None
                     if dest:
+                        exact = None
                         cur.execute("SAVEPOINT apply_destination")
                         try:
                             cur.execute("""SELECT l.url,NULL::jsonb FROM employer_apply_links l
@@ -7912,10 +7920,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         except (psycopg2.errors.UndefinedTable, psycopg2.errors.UndefinedColumn, ValueError):
                             cur.execute("ROLLBACK TO SAVEPOINT apply_destination")
                         cur.execute("RELEASE SAVEPOINT apply_destination")
-                    if dest and apply_tracking.counts_open(signed, surface, crawler, self.headers.get("Sec-Fetch-Mode")):
+                    event_id = None
+                    mode = self.headers.get("Sec-Fetch-Mode")
+                    if dest and apply_tracking.counts_open(signed, surface, crawler, mode):
                         ev = apply_tracking.normalise({"job_id": job_id, "surface": surface,
                                                        "rank": query.get("r", [None])[0]})
-                        apply_tracking.record(cur, clerk if signed else None, ev)
+                        event_id = apply_tracking.record(cur, clerk if signed else None, ev)
+                    # Feed/swipe already log an in-app event. Give each navigation a distinct
+                    # receipt without counting that click twice. Never issue one to a prefetch.
+                    if dest and exact and not crawler and (event_id or mode == "navigate"):
+                        dest = employer_pilot.frappe_destination(cur, job_id, dest, event_id)
                 conn.commit()
         except Exception as e:
             if conn:
