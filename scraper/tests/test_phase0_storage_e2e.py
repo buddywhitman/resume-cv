@@ -64,6 +64,43 @@ class TestPhase0Storage(unittest.TestCase):
             cur.execute("SELECT changed_at > %s FROM job_descriptions WHERE fingerprint = %s", (changed, p.fingerprint))
             self.assertTrue(cur.fetchone()[0])
 
+    def test_stored_markup_is_read_again_from_our_copy(self):
+        """refresh_postings --stored-markup corrects the tags and the text, and no longer picks the row."""
+        import description_store as D
+        import refresh_postings as R
+        p = self.posting(4, "You will analyse retail data every day. 8+ years of experience in SQL, "
+                            "including at least 2 years leading a team.")
+        self.db.insert_many([p])
+        raw = ("&lt;p&gt;You will analyse retail data every day.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;8+ years of experience in SQL, "
+               "including at least 2 years leading a team.&lt;/li&gt;&lt;/ul&gt;")
+        with self.conn.cursor() as cur:
+            cur.execute("UPDATE job_descriptions SET description = %s, desc_sha1 = %s WHERE fingerprint = %s RETURNING changed_at",
+                        (raw, D.digest(raw), p.fingerprint))
+            changed = cur.fetchone()[0]
+            cur.execute("UPDATE jobs SET yoe_min = 2 WHERE fingerprint = %s", (p.fingerprint,))
+
+        def row():
+            with self.conn.cursor() as cur:
+                cur.execute("SELECT j.yoe_min, d.description, d.changed_at FROM jobs j JOIN job_descriptions d USING (fingerprint)"
+                            " WHERE fingerprint = %s", (p.fingerprint,))
+                return cur.fetchone()
+
+        import psycopg2
+        conn = psycopg2.connect(DSN)
+        undo = R._write_undo
+        try:
+            R._write_undo = lambda log: None
+            R.stored_pass(conn, 5, apply=False)
+            self.assertEqual(row()[:2], (2, raw))                       # a dry run writes nothing
+            R.stored_pass(conn, 5, apply=True)
+        finally:
+            R._write_undo = undo
+            conn.close()
+        years, text, at = row()
+        self.assertEqual(years, 8)
+        self.assertNotIn("&lt;", text)
+        self.assertEqual(at, changed)                                   # the employer changed nothing
+
     def test_liveness_close_then_board_revives(self):
         p = self.posting(2, "Analyst role. You will analyse payments data with SQL and Python every day.")
         self.db.insert_many([p])

@@ -202,6 +202,16 @@ existing `target_tracks`).
   history (undo file `cross_board_undo_*.json.gz`). Signature to check for: one company
   name on many `target_id`s of the same ATS.
 
+* **Greenhouse text is escaped HTML.** Its API returns the posting as `&lt;p&gt;...`, and until 2 January 2027 it was
+  tagged and stored like that. Measured on 1,600 real postings: three in ten got a wrong tag (about 190 had the skill "point
+  of sale systems" from a stray `pos`, 72 the wrong years, others the wrong field, pay, degree or employer size), and
+  tagging took 77 ms a posting instead of 53. `JobPosting.__post_init__` now runs `description_store.plain_text` before
+  anything reads the text, so a new source cannot bring markup back. Stored rows: `refresh_postings.py
+  --stored-markup` re-reads our own copy with no requests (daily step `reread_markup`, until it reports "read 0").
+  It leaves `job_descriptions.changed_at` alone, because the employer edited nothing.
+* **A number of years inside a bigger one** ("8+ years, including at least 2 years leading") is part of it, and one
+  marked preferred does not lower the one required (`hierarchical_tagger.extract_yoe`).
+
 ## Commission agencies and directory pages (2026-12-03)
 
 - `feed_index._COMMISSION_AGENCY_RE`: American Income Life / Globe Life AO / AIL agencies and Spade

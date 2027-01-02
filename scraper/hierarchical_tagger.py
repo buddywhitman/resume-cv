@@ -928,20 +928,29 @@ _OPEN_ENTRY_RE = re.compile(
     r"|\bentry[\s-]level\s+(?:position|role|opportunity|candidates?)\b", re.I)
 
 
+# "8+ years of engineering, including 3+ years leading a team": the three are part of the eight.
+_YOE_PART_RE = re.compile(r"(?:\b(?:includ(?:ing|es?)|of\s+which)|,\s+with)\s+(?:at\s+least\s+|a\s+minimum\s+of\s+|minimum\s+)?$", re.I)
+# "Preferred 5+ years managing ...", "1+ year of sales preferred": welcome, not asked for.
+_YOE_SOFT_BEFORE_RE = re.compile(r"\b(?:preferred|preferably|ideally|nice\s+to\s+have|bonus)\b[\s:,\-]*(?:at\s+least\s+)?$", re.I)
+_YOE_SOFT_AFTER_RE = re.compile(
+    r"[^.;,\n]{0,60}?,?[ \t]*\b(?:(?:is\s+|are\s+)?(?:strongly\s+|highly\s+)?preferred(?!\s*(?:requirements?|qualifications?|skills?|experience|criteria|education|attributes|\d)\b)|a\s+plus|nice\s+to\s+have)\b", re.I)
+
+
 def extract_yoe(text: str):
     """Lowest number of years the posting actually requires, or None.
 
     The *minimum* across qualifying candidates on purpose: a posting asking "3+ years with
     Python, 8+ years overall" is reachable by someone with three, and over-stating the bar
     hides roles from people who qualify. Anything without experience-ish context nearby is
-    ignored entirely.
+    ignored entirely. A number that is part of a larger one, or only preferred, counts when the
+    posting gives no other.
     """
     if not text:
         return None
-    found = []
+    found, aside, last, last_end = [], [], None, 0
     for m in _YOE_CANDIDATE.finditer(text):
-        window = text[max(0, m.start() - _YOE_WINDOW): m.end() + _YOE_WINDOW]
-        if not _YOE_CONTEXT.search(window):
+        # "1 0 1 2 + years": a figure the employer's editor broke apart says nothing.
+        if re.search(r"\d\s$", text[max(0, m.start() - 2):m.start()]):
             continue
         if m.group("lo"):
             value = int(m.group("lo"))
@@ -950,9 +959,25 @@ def extract_yoe(text: str):
         else:
             value = _NUMBER_WORDS.get((m.group("w") or "").lower())
         # 40+ is a career length or a company age, not a requirement.
-        if value is not None and 0 <= value <= 40:
+        if value is None or not 0 <= value <= 40:
+            continue
+        before = text[max(0, m.start() - 40):m.start()]
+        # The larger number this one is part of, in the same sentence. It is the requirement even when the words
+        # around it say "role" rather than "experience".
+        whole = last if last is not None and last > value and not re.search(r"[.;\n]", text[last_end:m.start()]) else None
+        last, last_end = value, m.end()
+        part = bool(_YOE_PART_RE.search(before))
+        if part and whole is not None:
+            found.append(whole)
+        window = text[max(0, m.start() - _YOE_WINDOW): m.end() + _YOE_WINDOW]
+        if not _YOE_CONTEXT.search(window):
+            continue
+        if (part and (whole is not None or any(v > value for v in found))) or _YOE_SOFT_BEFORE_RE.search(before) \
+                or _YOE_SOFT_AFTER_RE.match(text, m.end()):
+            aside.append(value)
+        else:
             found.append(value)
-    return min(found) if found else None
+    return min(found or aside) if found or aside else None
 
 
 # Years stated in the title itself: "| 2 to 4 years |", "(5+ yrs)", "3-5 Years Exp". Only
@@ -1181,8 +1206,9 @@ def _domain_text(description: str) -> str:
 # full stop between), so "Bachelor's degree or equivalent, master's preferred" still reads
 # bachelors. (Measured: 8 of 10 sampled stored `masters` rows were wrong, from "mastery",
 # "master of your craft" and preferences.)
+# "Bachelor's degree in Accounting (CPA preferred)" asks for the degree; "degree (preferred)" does not.
 _EDU_SOFT_AFTER = re.compile(
-    r"^[^.,;\n]{0,34}?\b(?:preferred|preferably|desirable|desired|an?\s+(?:plus|asset|advantage|bonus)|"
+    r"^[^.,;(\n]{0,34}?(?:\(\s*)?\b(?:preferred(?!\s*(?:requirements?|qualifications?|skills?|experience|criteria|education|attributes)\b)|preferably|desirable|desired|an?\s+(?:plus|asset|advantage|bonus)|"
     r"nice[\s-]to[\s-]have|would\s+be\s+(?:an?\s+)?(?:advantage|asset|plus|beneficial))\b", re.I)
 _EDU_SOFT_BEFORE = re.compile(
     r"\b(?:preferably|ideally|desirable|desired|nice[\s-]to[\s-]have|bonus)\b[^.;\n]{0,40}$", re.I)

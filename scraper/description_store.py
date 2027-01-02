@@ -12,6 +12,7 @@ re-posted to look fresh). Evidence is refreshed on every write since the tagger 
 than employers do.
 """
 import hashlib
+import html
 import json
 import re
 
@@ -34,6 +35,30 @@ ON CONFLICT (fingerprint) DO UPDATE SET
                        THEN NOW() ELSE job_descriptions.changed_at END,
     stored_at   = NOW()
 """
+
+
+_BLOCK_RE = re.compile(r"<\s*/?(?:br|p|li|ul|ol|div|h[1-6]|tr|table|section|article|header|footer|blockquote|dd|dt|hr)\b[^>]*>",
+                       re.I)
+_TAG_RE = re.compile(r"<(script|style)\b[^>]*>.*?</\1\s*>|</?[a-z][^>]*>|<!--.*?-->", re.S | re.I)
+
+
+def is_markup(text: str) -> bool:
+    return bool(text) and ("&lt;" in text or "</" in text or "&nbsp;" in text or "<br" in text)
+
+
+def plain_text(raw: str) -> str:
+    """A posting's markup as the lines a reader sees: one per paragraph and bullet.
+
+    Greenhouse sends its HTML escaped a second time ("&lt;li&gt;5+&amp;nbsp;years"), so it is unescaped until real
+    tags appear. Every tag rule reads words and sentences; in markup they misread about three postings in ten."""
+    text = raw or ""
+    for _ in range(2):
+        if "&lt;" not in text:
+            break
+        text = html.unescape(text)
+    text = html.unescape(_TAG_RE.sub(" ", _BLOCK_RE.sub("\n", text)))
+    text = re.sub(r"[ \t\r\f\v\xa0\u200b]+", " ", text)
+    return re.sub(r" ?\n\s*", "\n", text).strip()
 
 
 def normalise(text: str) -> str:
@@ -70,3 +95,11 @@ def store(cur, rows) -> int:
     if values:
         psycopg2.extras.execute_values(cur, UPSERT_SQL, values, page_size=500)
     return len(values)
+
+
+def rewrite(cur, fingerprint: str, text: str, evidence=None) -> None:
+    """Replace a stored text with a more readable copy of itself. `changed_at` stays: the employer edited nothing."""
+    text = normalise(text)
+    cur.execute("UPDATE job_descriptions SET description = %s, desc_sha1 = %s, chars = %s,"
+                " evidence = COALESCE(%s::jsonb, evidence), stored_at = NOW() WHERE fingerprint = %s",
+                (text, digest(text), len(text), json.dumps(evidence) if evidence else None, fingerprint))

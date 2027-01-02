@@ -1826,6 +1826,8 @@ class JobPosting:
                 except Exception as e:
                     log.debug(f"skill count failed for {self.title!r}: {e}")
                 return
+        if description_store.is_markup(self.description):
+            self.description = description_store.plain_text(self.description)
         self.enrich()
 
     def enrich(self) -> None:

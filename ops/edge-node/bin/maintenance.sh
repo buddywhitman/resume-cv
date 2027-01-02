@@ -111,6 +111,9 @@ case "$PROFILE" in
     # A level move that kept the old placeholder floor put 2,362 apprenticeships at 1 year
     # (#181); this restores 0, logs the count, and is a no-op once converged.
     run entry_years_rejoin  15 retag_jobs.py --rejoin-levels --apply
+    # Greenhouse text stored as HTML before 2 January 2027, tagged wrong in three cases of ten: read again from our own
+    # copy, newest first, no requests. Remove this line once it reports "read 0".
+    run reread_markup       30 refresh_postings.py --stored-markup --limit 20000 --minutes 25 --apply
     # Panel backstop. The scrape writes company_daily itself, but the panel is the one
     # artefact that CANNOT be backfilled - a day with no row is a permanent hole in every
     # series built on it. If all three of today's scrapes failed, this still records the

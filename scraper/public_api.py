@@ -36,6 +36,7 @@ import json
 import logging
 from typing import Any, Iterator, Optional
 
+import description_store
 import taxonomy
 
 log = logging.getLogger("job_scraper.public_api")
@@ -338,6 +339,8 @@ def get_job(conn, job_id: int) -> dict:
             text = (cur.fetchone() or [None])[0]
     # One sentence, so a reader can check the tag; the full text stays on the employer's page (`url`).
     from hierarchical_tagger import visa_quote
+    if description_store.is_markup(text):       # Greenhouse text stored before 2 January 2027
+        text = description_store.plain_text(text)
     job["visa_quote"] = visa_quote(text, job["visa_supported"]) if text else None
     return job
 

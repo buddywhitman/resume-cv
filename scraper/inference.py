@@ -127,6 +127,8 @@ CLEARANCE_OPTIONAL_RE = re.compile(
     r"\b(?:active\s+|current\s+|existing\s+|an?\s+|u\.?s\.?\s+|government\s+)*(?:(?:top\s+)?secret|ts\s*[/-]\s*sci|public\s+trust|security|sc|dv|nv1|nv2)"
     r"(?:\s*/\s*sci)?(?:\s+(?:security\s+)?(?:clearance|cleared))?\s*(?:is\s+|are\s+|[(\-,:]\s*)?(?:strongly\s+|highly\s+)?"
     r"(?:preferred|desired|desirable|a\s+(?:big\s+|strong\s+)?plus|an?\s+(?:added\s+)?(?:advantage|bonus|asset)|nice\s+to\s+have|advantageous|beneficial|helpful)\b"
+    # "... a U.S. security clearance" and, as the next heading, "Preferred Requirements:"
+    r"(?!\s*(?:requirements?|qualifications?|skills?|experience|criteria|education|attributes)\b)"
     r"|\b(?:preferred|desired|desirable|nice\s+to\s+have|bonus)\s*[:\-]\s*(?:an?\s+)?(?:active\s+|current\s+)?(?:(?:top\s+)?secret|ts\s*/\s*sci|security)\s+clearance\b", re.I)
 
 # A role explicitly aimed at local/domestic candidates.
