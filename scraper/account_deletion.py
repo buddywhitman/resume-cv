@@ -53,6 +53,10 @@ def linked_identities(cur, user_id: int, clerk_id: str) -> tuple[list, list]:
     row = cur.fetchone()
     if row and row[0]:
         clerks.add(row[0])
+    # A database that never ran the merge migration (older installs, narrow test schemas) has no merges to follow.
+    cur.execute("SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('users') AND attname = 'merged_into' AND NOT attisdropped;")
+    if not cur.fetchone():
+        return sorted(ids), sorted(clerks)
     frontier = [user_id]
     for _ in range(4):           # merges point at a canonical row; bounded like canonical_user
         cur.execute("SELECT id, clerk_id FROM users WHERE merged_into = ANY(%s);", (frontier,))
