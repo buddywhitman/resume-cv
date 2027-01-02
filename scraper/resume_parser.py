@@ -12,7 +12,9 @@ a silent answer: the onboarding wizard still shows each step, just pre-answered,
 an edit affordance. Same rule inference.py already follows for visa-sponsorship
 guesses: a deduction must never pass for a fact.
 """
+import functools
 import io
+import json
 import re
 import zipfile
 import csv
@@ -325,10 +327,142 @@ def fetch_resume_link_text(url: str) -> str:
     raise ValueError(_NOT_SHARED)
 
 
+# ---------------------------------------------------------------------------
+# Skills as people write them: "Excel, Power BI, Word", one per line, or "CRM (Salesforce)". extract_resume_skills
+# looks a phrase up between two spaces, so a comma after it hid it: of the 1,819 skills in our list, 1,313 were not
+# read from a comma-separated line (2027-01-02).
+# ---------------------------------------------------------------------------
+_ITEM_SPLIT = re.compile(r"\s*[,;|•·●▪/\t()\[\]]\s*|\s{3,}|\s+[-–—]\s+|\s+and\s+|\s*&\s+")
+_SKILLS_HEAD = re.compile(r"^\W*(?:(?:technical|key|core|professional|soft|relevant|other|it|computer|clinical|design)\s+(?:and\s+\w+\s+)?)?"
+                          r"(?:skills?|competenc\w+|tools?|technologies|expertise|proficienc\w+|tech stack)\b[^.]{0,30}$", re.I)
+_ANY_HEAD = re.compile(r"^\W*(?:(?:work|professional|relevant)\s+)?(?:experience|employment|education|academic\w*|projects?|awards?|honou?rs|"
+                       r"publications?|references?|summary|profile|objective|volunteer\w*|certifications?|achievements?|languages?|"
+                       r"interests?|hobbies|activities)\b[^.,|]{0,25}$", re.I)
+_PASTIMES = re.compile(r"^\W*(?:(?:personal|other)\s+)?(?:interests?|hobbies|languages?|extra[- ]?curricular\w*)\b", re.I)
+# One of these in a list means our entry for the product it names.
+_PRODUCTS = {"salesforce": "Salesforce CRM", "hubspot": "HubSpot CRM", "golang": "Go", "ms excel": "Excel",
+             "microsoft excel": "Excel", "machine learning (ml)": "Machine learning"}
+
+
+@functools.lru_cache(maxsize=1)
+def _skill_names():
+    """({lowercase spelling: label}, pattern for phrases, pattern for names with their own capitals)."""
+    labels = [s for _id, _name, items in taxonomy.SKILL_AREAS for s in items]
+    have = set(labels)
+    names = {}
+    for s in labels:
+        names.setdefault(s.lower(), s)
+    for k, s in _PRODUCTS.items():
+        if s in have:
+            names.setdefault(k, s)
+    for s in labels:                                   # "X (A, B)" is also written X, A or B
+        m = re.match(r"^([^(]+?)\s*\(([^)]+)\)$", s)
+        if m:
+            names.setdefault(m[1].lower(), s)
+            for part in re.split(r"[,/]\s*", m[2]):
+                if len(part) > 2 and (part.isupper() or (len(part) > 4 and part[0].isupper())):
+                    names.setdefault(part.lower(), s)
+    def alt(words):
+        return "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
+    phrases = re.compile(r"(?<![\w+#.-])(?:" + alt(k for k in names if " " in k and len(k) > 5) + r")(?![\w+#])", re.I)
+    branded = re.compile(r"(?<![\w+#.-])(?:" + alt(s for s in labels if " " not in s and len(s) > 3
+                                                  and sum(c.isupper() for c in s) > 1) + r")(?![\w+#])")
+    return names, phrases, branded
+
+
+def listed_skills(text: str) -> set[str]:
+    """Our labels for the skills a résumé names: a phrase or a name with its own capitals ("GraphQL") anywhere, and
+    an ordinary word ("Statistics", "R") only as an item of a list of skills."""
+    names, phrases, branded = _skill_names()
+    out, in_skills, pastime = set(), False, False
+    for line in re.split(r"[\r\n]+", text or ""):
+        if _SKILLS_HEAD.match(line) and ":" not in line.rstrip(" :"):
+            in_skills, pastime = True, False
+            continue
+        if _ANY_HEAD.match(line) and line.strip(" .-*•").lower() not in names:    # "Project management" is a skill
+            in_skills, pastime = False, bool(_PASTIMES.match(line))
+            continue
+        if pastime or _PASTIMES.match(line):
+            continue
+        flat = re.sub(r"[ \t]+", " ", line)
+        found = {names[m.group(0).lower()] for m in phrases.finditer(flat)}
+        found |= {names[m.group(0).lower()] for m in branded.finditer(flat)}
+        head, colon, rest = line.partition(":")
+        body = rest if colon and len(head) < 40 else line
+        items = {names[i] for i in (x.strip(" .-*–—•").lower() for x in _ITEM_SPLIT.split(body)) if i in names}
+        items = {i for i in items if len(i) > 2 or len(items | found) > 1}
+        if in_skills or len(items | found) > 1 or (colon and _SKILLS_HEAD.match(head)):
+            found |= items
+        out |= found
+    return out
+
+
+_MONTH_ABBR = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def extract_text_from_json_resume(data: bytes) -> str:
+    """A JSON Resume file (jsonresume.org/schema), laid out as the lines the rest of the parser reads. Email, phone,
+    address and profile links are left out; a section of the wrong type is skipped."""
+    try:
+        d = json.loads(data.decode("utf-8-sig", errors="replace"))
+    except json.JSONDecodeError as e:        # a ValueError, so extract_text would show its wording to the person
+        raise ValueError("That JSON file looks damaged. Export it again, or upload a PDF or DOCX.") from e
+    if not isinstance(d, dict) or not any(d.get(k) for k in ("basics", "work", "education", "skills")):
+        raise ValueError("That JSON file is not a JSON Resume. Upload a PDF or DOCX instead.")
+
+    def s(v):
+        return re.sub(r"\s+", " ", v).strip() if isinstance(v, str) else ""
+
+    def rows(key):
+        v = d.get(key)
+        return [r for r in v if isinstance(r, dict)] if isinstance(v, list) else []
+
+    def texts(v):
+        return [t for t in map(s, v) if t] if isinstance(v, list) else []
+
+    def date(v):
+        m = re.match(r"((?:19|20)\d\d)(?:-(0[1-9]|1[0-2]))?", s(v))
+        return "" if not m else (_MONTH_ABBR[int(m[2]) - 1] + " " if m[2] else "") + m[1]
+
+    def dated(r, *parts):
+        start, end = date(r.get("startDate")), date(r.get("endDate"))
+        span = f"{start} - {end or 'Present'}" if start else end
+        return " | ".join(p for p in (*parts, span) if p)
+
+    basics = d.get("basics") if isinstance(d.get("basics"), dict) else {}
+    place = basics.get("location") if isinstance(basics.get("location"), dict) else {}
+    out = [s(basics.get("name")), s(basics.get("label")), ", ".join(t for t in (s(place.get("city")), s(place.get("region"))) if t),
+           s(basics.get("summary"))]
+    work = rows("work")
+    if work:
+        out.append("EXPERIENCE")
+    for r in work:
+        out += [dated(r, s(r.get("position")), s(r.get("name")) or s(r.get("company"))), s(r.get("summary"))]
+        out += ["- " + t for t in texts(r.get("highlights"))] + [""]
+    if rows("education"):
+        out.append("EDUCATION")
+    for r in rows("education"):
+        degree = " in ".join(t for t in (s(r.get("studyType")), s(r.get("area"))) if t)
+        out.append(dated(r, degree, s(r.get("institution"))))
+    if rows("projects"):
+        out.append("PROJECTS")
+    for r in rows("projects"):
+        out += [" ".join([s(r.get("name")), s(r.get("description")), *texts(r.get("keywords"))])]
+    if rows("skills"):
+        out.append("SKILLS")
+    for r in rows("skills"):
+        out.append(", ".join(t for t in (s(r.get("name")), *texts(r.get("keywords"))) if t))
+    if rows("certificates"):
+        out.append("CERTIFICATIONS")
+    out += [s(r.get("name")) for r in rows("certificates")]
+    return "\n".join(out)
+
+
 _EXT_EXTRACTORS = {
     "pdf": extract_text_from_pdf,
     "docx": extract_text_from_docx,
     "tex": extract_text_from_tex,
+    "json": extract_text_from_json_resume,
     "txt": lambda data: data.decode("utf-8", errors="replace"),
 }
 
@@ -970,7 +1104,7 @@ def parse_profile_fields(text: str) -> dict:
     # dictionary is lowercase; the picker matches by exact text, so each skill is returned in
     # the onboarding list's own spelling ("java" -> "Java") or the answer sat unticked next
     # to a "Java" of its own.
-    skills = sorted({taxonomy.skill_label(s) for s in extract_resume_skills(text)} - {""},
+    skills = sorted(({taxonomy.skill_label(s) for s in extract_resume_skills(text)} | listed_skills(text)) - {""},
                     key=str.lower)
     if skills:
         out["skills"] = skills

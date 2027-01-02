@@ -17,6 +17,10 @@ class EmptyBoards(unittest.TestCase):
         for fails in (3, 8, 40):
             self.assertEqual(S.backoff_hours(fails, "empty"), S.MAX_READ_INTERVAL_HOURS)
 
+    def test_a_board_we_ran_out_of_time_on_is_read_daily_too(self):
+        for fails in (3, 8, 40):
+            self.assertEqual(S.backoff_hours(fails, "timeout"), S.MAX_READ_INTERVAL_HOURS)
+
     def test_transient_still_runs_every_time(self):
         self.assertEqual(S.backoff_hours(2, "empty"), 0.0)
 

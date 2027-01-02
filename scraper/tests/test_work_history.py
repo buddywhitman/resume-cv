@@ -70,6 +70,28 @@ class Reading(unittest.TestCase):
         self.assertEqual([(r["title"], r["employer"], r["start"], r["end"]) for r in rows],
                          [("Account Executive", "Acme Foods", "2021-01", "2024-12")])
 
+    def test_json_resume(self):
+        doc = {"basics": {"name": "Asha Rao", "email": "asha@example.com", "phone": "555", "location": {"city": "Pune", "address": "1 Lane"}},
+               "work": [{"name": "Acme Foods", "position": "Account Executive", "startDate": "2021-01-04", "endDate": "2024-12", "highlights": ["Sold"]},
+                        {"company": "Beta Labs", "position": "Sales Intern", "startDate": "2019", "endDate": "2020"}, "junk"],
+               "education": [{"institution": "Some University", "area": "Commerce", "studyType": "Bachelor", "endDate": "2019-05"}],
+               "skills": [{"name": "Sales", "keywords": ["Salesforce", "Excel"]}], "certificates": "wrong type"}
+        text = resume_parser.extract_text(json.dumps(doc).encode(), "resume.json")
+        self.assertEqual([(r["title"], r["employer"], r["start"], r["end"]) for r in wh.parse(text)],
+                         [("Account Executive", "Acme Foods", "2021-01", "2024-12"), ("Sales Intern", "Beta Labs", "2019", "2020")])
+        for private in ("asha@example.com", "555", "1 Lane"):
+            self.assertNotIn(private, text)
+        fields = resume_parser.parse_profile_fields(text)
+        self.assertEqual(fields["education"], "bachelors")
+        self.assertIn("Salesforce CRM", fields["skills"])
+
+    def test_any_other_json_says_what_to_do(self):
+        for data in (b"[1, 2]", b'{"a": 1}', b'"x"'):
+            with self.assertRaisesRegex(ValueError, "not a JSON Resume"):
+                resume_parser.extract_text(data, "resume.json")
+        with self.assertRaisesRegex(ValueError, "damaged"):
+            resume_parser.extract_text(b'{"work": [', "resume.json")
+
 
 class Cleaning(unittest.TestCase):
     def test_client_rows_are_made_safe(self):

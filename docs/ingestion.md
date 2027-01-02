@@ -65,7 +65,8 @@ HiringThing 19,924 (4,184), Phenom 19,514 (17), JobSyn 16,569 (3), Ashby 14,041 
   timed out with zero rows. Verified after the fix: boeing 705 roles, cadence_india 572, broadcom 360, all
   previously 0.
 - **Repeatedly-failing targets are backed off, never disabled** (`backoff_hours`, ADR 018): 0-2 consecutive
-  failures retry every run, 3-5 wait 16h, 6-11 wait 48h, 12+ weekly. `target_health` used to record failures
+  failures retry every run, 3-5 wait 16h, 6-11 wait 48h, 12+ weekly; a board that answered with no
+  openings, or that we ran out of time on, waits a day at most. `target_health` used to record failures
   that nothing acted on, so a month-dead target was retried every 8h forever while healthy ones queued behind
   it. The never-disable property is load-bearing: a source that comes back heals itself, and
   `record_target_health` resets the counter to 0 on any success - keep that `THEN 0` or recovery breaks
@@ -395,7 +396,7 @@ For the `/jobs/high-finance` and `/jobs/big-law` hubs (`job_hubs.SETS`). `json_f
   - **Scrape**: cron `5 3 * * *` (host time IST, so 21:35 UTC: the full run, `SCRAPE_SHARDS=2`, `SCRAPE_CONCURRENCY=6`) and `30 20 * * *` (15:00 UTC: a small one, 1 process, 3 boards) on the edge node, see deployment/edge_node.md "Fast hours", under
     a lock on `/tmp/job_scraper.lock`; a board is skipped until its interval has elapsed (`quiet_interval_hours`:
     0 h if a posting was first seen in the last 2 days, 16 h up to 7 days, else 24 h; failing boards back off
-    per `backoff_hours`, `empty` boards capped at 24 h). Per-target limit `TARGET_TIMEOUT_SECONDS` 300 s.
+    per `backoff_hours`, `empty` and `timeout` boards capped at 24 h). Per-target limit `TARGET_TIMEOUT_SECONDS` 300 s.
   - **Daily 06:30 maintenance**: tagging gaps, junk purge, panel snapshot backstop, entity refresh,
     `market_export`, datasets. **Weekly Sunday 06:45**: `discover_targets`, `repair_targets`, URL dedupe.
     **Monthly 1st 07:15**: `verify_targets`, `prune_dead_targets`, `discover_campus_boards`.

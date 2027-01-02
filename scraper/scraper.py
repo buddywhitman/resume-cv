@@ -416,9 +416,11 @@ def backoff_hours(consecutive_failures: int, status: Optional[str] = None) -> fl
     """
     if consecutive_failures < 3:
         return 0.0        # transient - keep trying every run
-    if status == "empty":
+    if status in ("empty", "timeout"):
         # Reached the board, it answered, it just has no openings: not a dead source, and
         # not something to leave alone for a week (a new posting would sit unread).
+        # A timeout is our own limit, not the board's answer: in December 133 live Workday boards
+        # ran out of time 12 times over and then sat unread for a week after the cause was fixed.
         return MAX_READ_INTERVAL_HOURS
     if consecutive_failures < 6:
         return 16.0       # skip roughly every other run
@@ -2608,16 +2610,16 @@ class DB:
             log.debug(f"could not load target backoff state: {e}")
         return out
 
-    def load_empty_targets(self) -> set:
-        """Ids whose last read reached the board and found no openings (status 'empty').
-        backoff_hours() treats these as live-but-quiet rather than as failing sources."""
-        out: set = set()
+    def load_live_but_failing(self) -> dict:
+        """{target_id: status} where the last read found no openings ('empty') or ran out of our time
+        ('timeout'). backoff_hours() treats neither as a dead source."""
+        out: dict = {}
         try:
             with self.conn.cursor() as cur:
-                cur.execute("SELECT target_id FROM target_health WHERE status = 'empty';")
-                out = {r[0] for r in cur.fetchall()}
+                cur.execute("SELECT target_id, status FROM target_health WHERE status IN ('empty', 'timeout');")
+                out = dict(cur.fetchall())
         except Exception as e:
-            log.debug(f"could not load empty targets: {e}")
+            log.debug(f"could not load empty and timed-out targets: {e}")
         return out
 
     def load_quiet_ages(self) -> dict:
@@ -9517,12 +9519,12 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             # every one of them every run. Never a permanent disable - see backoff_hours.
             if not dry_run and not only_target and db:
                 health = db.load_target_backoff()
-                empties = db.load_empty_targets()
+                alive = db.load_live_but_failing()
                 deferred = []
                 kept = []
                 for t in pending:
                     fails, hours_since = health.get(t["id"], (0, 1e9))
-                    wait = backoff_hours(fails, "empty" if t["id"] in empties else None)
+                    wait = backoff_hours(fails, alive.get(t["id"]))
                     if wait and hours_since < wait:
                         deferred.append(t["id"])
                     else:

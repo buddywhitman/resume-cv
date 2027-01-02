@@ -404,5 +404,31 @@ class TestTextExtraction(unittest.TestCase):
         self.assertIn("no text", str(cm.exception))
 
 
+class ListedSkills(unittest.TestCase):
+    """A skill is read wherever it sits in a list, and an ordinary word only from a list."""
+    @classmethod
+    def setUpClass(cls):
+        import taxonomy
+        cls.labels = [s for _id, _name, items in taxonomy.SKILL_AREAS for s in items]
+
+    def test_nearly_every_skill_we_offer_is_read_from_a_list(self):
+        for page in ("SKILLS\n%s\n", "Skills: Word, %s, Outlook", "Key skills: Word | %s | Outlook"):
+            missed = [s for s in self.labels if s not in rp.listed_skills(page % s)]
+            self.assertLess(len(missed), 20, (page, missed))
+
+    def test_product_names_and_abbreviations(self):
+        got = rp.listed_skills("SKILLS\nSalesforce, HubSpot; Golang | IFRS\nPython, R, C, SQL\n")
+        self.assertLessEqual({"Salesforce CRM", "HubSpot CRM", "Go", "IFRS", "R", "C"}, got)
+
+    def test_ordinary_words_in_prose_and_hobbies_are_not_skills(self):
+        text = ("Master of Science in Statistics\n- Acting head of the audit; go to person for collections, and trading desks\n"
+                "Interests: Photography, Singing\nHOBBIES\nAnimation, Carpentry\n")
+        self.assertEqual(rp.listed_skills(text), set())
+
+    def test_names_with_their_own_capitals_are_read_in_a_sentence(self):
+        self.assertLessEqual({"GraphQL", "Incident response"},
+                             rp.listed_skills("- Moved the GraphQL gateway and led incident response."))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
