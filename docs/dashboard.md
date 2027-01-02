@@ -1359,6 +1359,10 @@ or "You have worked at ...", in the person's own words.
 The browser leaves the history out of `/api/jobs` (`feedUrl`), because addresses are logged; `with_work_history` reads it from
 the saved profile. `WORK_HISTORY_SCORING=false` turns the ordering off and keeps the data.
 
+A file that keeps jobs in fields of their own is not read from its text: `resume_parser.structured_history` takes title, employer and dates
+as written from a LinkedIn export's `Positions.csv` or a JSON Resume, and the years of experience are added up from those jobs alone. Of eight
+awkward ones, reading the text lost two, named four wrong employers and took two certificates for jobs.
+
 A JSON Resume file (`.json`, jsonresume.org) is a fourth way in: `extract_text_from_json_resume` lays it out as the lines the
 parser already reads and leaves out the email, phone, address and links.
 
