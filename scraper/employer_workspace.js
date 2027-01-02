@@ -959,8 +959,12 @@ async function start() {
   const menu = ui('workspaces').querySelector('.menu-list');
   for (const org of reply.organizations) for (const key of org.workspaces) {
     if (key !== 'employers' && !tabs[key]) continue;
-    const link = add(menu, 'a', org.name + ' · ' + reply.workspaces[key]);
-    link.href = workspaceUrl(org,key);
+    // Workspace changes require a live session. A link here invites speculative
+    // requests for an uncacheable tenant page before the user switches.
+    const link = add(menu, 'button', org.name + ' · ' + reply.workspaces[key]);
+    link.type = 'button';
+    link.dataset.workspace = key;
+    link.onclick = () => location.assign(workspaceUrl(org, key));
     if (org === seat && key === 'employers') link.setAttribute('aria-current','page');
   }
   ui('workspaces').hidden = menu.children.length < 2;

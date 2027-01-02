@@ -361,12 +361,12 @@ class TestEmployerBrowser(unittest.TestCase):
         recruiter.set_viewport_size({"width": 390, "height": 844})
         expect(recruiter.locator("#title")).to_have_text("Fixture Labs")
         expect(recruiter.locator("#landing")).to_be_hidden()
-        expect(recruiter.locator("#workspaces a")).to_have_count(5)
+        expect(recruiter.locator("#workspaces button")).to_have_count(5)
         token = recruiter.evaluate("Clerk.session.getToken()")
         headers = {"Authorization": "Bearer " + token}
         for workspace in ("quant", "gov", "vc", "edu"):
             recruiter.locator("#workspaces > summary").click()
-            recruiter.locator(f'#workspaces a[href*="workspace={workspace}"]').click()
+            recruiter.locator(f'#workspaces button[data-workspace="{workspace}"]').click()
             expect(recruiter.locator("#intelScreen")).to_be_visible(timeout=15000)
             scope_org = university if workspace == "edu" else org
             settings = recruiter.request.post(
@@ -513,7 +513,7 @@ class TestEmployerBrowser(unittest.TestCase):
         analyst = self.new_page()
         self.sign_in(analyst, "analyst", "SSO")
         expect(analyst.locator("#title")).to_have_text("Fixture Labs")
-        expect(analyst.locator("#workspaces a")).to_have_count(1)
+        expect(analyst.locator("#workspaces button")).to_have_count(1)
         self.show(analyst, "active", "all")
         self.open_row(analyst, attributed)
         expect(analyst.locator("#drawerFoot form")).to_be_visible()

@@ -46,6 +46,51 @@ def pilot_db():
 
 
 class TestEmployerPilot(unittest.TestCase):
+    def test_frappe_click_binds_once_and_rejects_mismatched_evidence(self):
+        from urllib.parse import parse_qs, urlsplit
+
+        w = Workspace(self, people=0)
+        seat = w.seats["org_admin"]
+        role = "frappe:HR-OPN-2026-0001"
+        pilot.save_role(w.conn, w.org, {"ashby_job_id": role, "title": "Engineer", "rules": []})
+        dest = "https://careers.example.org/job_application/new?job_title=HR-OPN-2026-0001&source=Pilot"
+        with w.conn.cursor() as cur:
+            cur.execute("""INSERT INTO employer_apply_links
+                           (job_id,org_id,url,ashby_job_id,ashby_posting_id,source_id,verified_at,
+                            fee_minor,currency,terms_ref)
+                           VALUES (1,%s,%s,%s,%s,'Pilot',NOW(),500,'USD','test')""",
+                        (w.org, dest, role, role))
+            assert pilot.frappe_destination(cur, 2, dest, 7) == dest
+            url = pilot.frappe_destination(cur, 1, dest, 8)
+            token = parse_qs(urlsplit(url).query)[pilot.CLICK_FIELD][0]
+            assert pilot.frappe_destination(cur, 1, url, 9) == url
+            cur.execute("SELECT clicked_at, digest FROM employer_frappe_clicks WHERE event_id=8")
+            clicked, digest = cur.fetchone()
+            assert digest != token
+        w.conn.commit()
+
+        def applicant(n, receipt=token, delta=0, source="Pilot"):
+            return pilot._frappe_record({
+                "name": f"HR-APP-2026-{n}", "job_title": role[7:], "source": source,
+                "creation": (clicked + timedelta(seconds=delta)).isoformat(),
+                "status": "Accepted", pilot.CLICK_FIELD: receipt
+            }, timezone.utc, {"evidence_field": "", "rules": []})
+
+        first = applicant(1)
+        batch = [applicant(2, delta=1), first, applicant(3, None), applicant(4, "f"*32),
+                 applicant(5, delta=-1), applicant(6, delta=8*86400), applicant(7, source="Organic")]
+        with patch.object(pilot, "_frappe_batch", return_value=(batch, False)):
+            for _ in range(2):
+                pilot.sync_role(w.conn, seat, role)
+        with w.conn.cursor() as cur:
+            cur.execute("SELECT application_id FROM employer_applications WHERE referral_verified")
+            assert cur.fetchall() == [(first["id"],)]
+            assert not pilot._click_matches(cur, w.org + 1, first, clicked)
+            assert not pilot._click_matches(cur, w.org, dict(first, jobId="frappe:other"), clicked)
+            assert not pilot._click_matches(cur, w.org, applicant(1, delta=8*86400), clicked + timedelta(days=8))
+            assert not pilot._click_matches(cur, w.org, first, clicked - timedelta(seconds=1))
+        w.conn.commit()
+
     def test_frappe_loopback_requires_beta_opt_in(self):
         key = "synthetic"
         config = {key: {"origin": "http://127.0.0.1:18121", "careers_origin": "https://careers.example.org",

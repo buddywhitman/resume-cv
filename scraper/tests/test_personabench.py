@@ -105,6 +105,86 @@ class TestMetrics(unittest.TestCase):
         self.assertTrue(all(M.passes(good).values()))
 
 
+
+class TestGradeG2(unittest.TestCase):
+    """RUBRIC.md r1: 2 = picked field, named place, their level; 1 = one of the three a step off."""
+    def test_picked_field_place_level(self):
+        self.assertEqual(O.grade(row(), STUDENT), 2)
+
+    def test_one_step_off_each_way(self):
+        self.assertEqual(O.grade(row(location_scopes=["us"], location_scope="us", location="Austin, US"), STUDENT), 1)
+        self.assertEqual(O.grade(row(category_path="data_ai/data"), STUDENT), 1)          # neighbouring root
+        self.assertEqual(O.grade(row(role_type="junior"), dict(STUDENT, employment_types=["internship"],
+                                                               grad_year=2099)), 1)    # one rung up
+
+    def test_new_grad_and_junior_are_one_rung(self):
+        early = dict(MID, exp=[1, 3], categories=["data_ai/data"])
+        r = row(category_path="data_ai/data", location_scopes=["us"], location_scope="us", location="Austin, US")
+        self.assertEqual(O.level_distance(dict(r, role_type="new_grad"), early), 0)
+        self.assertEqual(O.level_distance(dict(r, role_type="senior"), early), 1)
+        self.assertEqual(O.level_distance(dict(r, role_type="lead_exec"), early), 2)
+
+    def test_two_steps_off_is_zero(self):
+        self.assertEqual(O.grade(row(category_path="data_ai/data", location_scopes=["us"], location_scope="us",
+                                     location="Austin, US"), STUDENT), 0)
+        self.assertEqual(O.grade(row(category_path="healthcare/nursing"), STUDENT), 0)    # unrelated field
+        self.assertEqual(O.grade(row(role_type="senior"), STUDENT), 0)                   # far level
+
+    def test_guessed_level_reads_the_title(self):
+        guess = dict(role_type="mid", inferred_signals=["seniority"], title="Product Analyst")
+        self.assertEqual(O.grade(row(**guess), STUDENT), 1)                        # no entry word
+        self.assertEqual(O.grade(row(**dict(guess, title="Graduate Product Analyst")), STUDENT), 2)
+        mid = row(category_path="data_ai/data", location_scopes=["us"], location_scope="us", **guess)
+        self.assertEqual(O.grade(mid, MID), 2)                                     # any title suits 4-8 years
+
+    def test_g1_kept_for_old_reports(self):
+        self.assertEqual(O.grade(row(role_type="senior"), STUDENT, "g1"), 2)
+        self.assertEqual(O.grade(row(category_path="data_ai/data"), STUDENT, "g1"), 0)
+
+
+class TestRecallCountsCopies(unittest.TestCase):
+    def test_a_copy_of_a_shown_row_is_not_missed(self):
+        from personabench import run as R
+        rows = {1: row(id=1), 2: row(id=2), 3: row(id=3)}
+        m = R.evaluate("p", STUDENT, [1], rows, [1, 2, 3], {}, "g2", copies={1: 7, 2: 7})
+        self.assertAlmostEqual(m["recall"], 2 / 3)
+        self.assertEqual([x["job_id"] for x in m["missed"]], [3])
+
+
+class TestNoAuthorisedHome(unittest.TestCase):
+    def test_sponsorship_everywhere_is_still_judged(self):
+        p = dict(MID, work_auth={"us": ["need_sponsorship"]})
+        r = row(title="Data Analyst", role_type="mid", yoe_min=5, category_path="data_ai/data", location_scopes=["us"],
+                location_scope="us", location="Austin, US")
+        self.assertEqual(O.judge(dict(r, visa_likelihood=0.2), p)[0], "ineligible")
+        self.assertEqual(O.judge(dict(r, visa_likelihood=0.8), p)[0], "eligible")
+        self.assertEqual(O.judge(dict(r, visa_supported=True), p)[0], "eligible")
+
+
+class TestDiagnostics(unittest.TestCase):
+    def test_first_screen(self):
+        from personabench import run as R
+        import datetime
+        d = (datetime.date.today() - datetime.timedelta(days=4)).isoformat()
+        rows = {1: row(id=1, company="A", posted_at=d, tech_stack=["python"]), 2: row(id=2, company="A", posted_at=d),
+                3: row(id=3, company="B", posted_at=None)}
+        m = R.diagnostics(dict(STUDENT, skills=["python"]), [1, 2, 3], rows)
+        self.assertEqual(m["age_days_median"], 4)
+        self.assertAlmostEqual(m["skill_share@20"], 1 / 3)
+        self.assertEqual(m["max_employer@20"], 2)
+
+
+class TestRemoteRefusal(unittest.TestCase):
+    """A remote role that refuses sponsorship is open where its employer hires, when known."""
+    def test_employer_home_decides(self):
+        base = row(location_scopes=["remote"], location_scope="remote", location="Remote", visa_supported=False,
+                   title="Data Analyst", role_type="mid", yoe_min=5, category_path="data_ai/data", education_req="bachelors")
+        us = dict(MID, work_auth={"us": ["citizen"]})
+        self.assertEqual(O.judge(dict(base, employer_scopes=["us"]), us)[0], "eligible")
+        self.assertEqual(O.judge(dict(base, employer_scopes=["uk"]), us)[0], "ineligible")
+        self.assertEqual(O.judge(base, us)[0], "eligible")                       # not known: unchanged
+        self.assertEqual(O.judge(dict(base, visa_supported=None, employer_scopes=["uk"]), us)[0], "eligible")
+
 if __name__ == "__main__":
     unittest.main()
 

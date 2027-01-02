@@ -4564,12 +4564,19 @@ def eligibility_route_sql(routes, auth_scopes, city_patterns, needs_sponsorship:
             # evidence that it is abroad. It is admitted here unless it states a refusal.
             # A role offered in several countries ("Bengaluru; Singapore", "Remote - APAC")
             # is one they may take when ANY of its countries is one they may work in.
+            # A remote or unplaced role that refuses sponsorship (or asks you to live there
+            # already) names no country to match, so it used to be hidden from everyone. Its
+            # employer's other live roles say where it hires: it is open to someone authorised
+            # in one of those countries (feed_index.route_mask, the same rule).
             arm = ("(LOWER(COALESCE(location_scope,'unspecified')) = ANY(%s)"
                    " OR location_scopes && %s::text[]"
                    " OR (LOWER(COALESCE(location_scope,'')) IN ('remote','unspecified')"
                    "     AND visa_supported IS NOT FALSE"
-                   "     AND requires_local_residence IS NOT TRUE))")
-            arm_params = [auth_scopes, list(auth_scopes)]
+                   "     AND requires_local_residence IS NOT TRUE)"
+                   " OR (LOWER(COALESCE(location_scope,'')) IN ('remote','unspecified')"
+                   "     AND company IN (SELECT home.company FROM jobs home WHERE home.is_active"
+                   "                     AND LOWER(home.location_scope) = ANY(%s))))")
+            arm_params = [auth_scopes, list(auth_scopes), list(auth_scopes)]
             if city_patterns:
                 # A globally-remote role has no city to match, so requiring one would
                 # discard exactly the roles a "Remote" city preference is asking for.
@@ -5526,8 +5533,10 @@ def feed_exact_sql(prefs: dict, categories=None, cities=None, location_scopes=No
     # internships, OR (the other levels AND the hours). Once levels are given only they count
     # (saved hours never re-admit other levels); with no level the hours alone decide. AND-ing
     # the two separately dropped internships for anyone who saved Internship + Full time.
-    wanted = sorted(set(role_types or [])) or sorted(
-        wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs))
+    # The profile's levels narrowed around the stated years (feed_index.profile_level_window),
+    # as the in-memory engine does; a level chip is never narrowed.
+    wanted = sorted(set(role_types or [])) or sorted(feed_index.profile_level_window(
+        prefs, wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs)))
     saved = [str(k) for k in (prefs.get("employment_types") or [])]
     kinds = employment_kinds or [k for k in saved if k in feed_index.HOURS_KINDS]
     emp_sql, emp_params = employment_condition(kinds) if kinds else ("", [])
@@ -5705,7 +5714,8 @@ def feed_rank_sql(prefs: dict, categories=None, role_types=None, employment_kind
                 f" WHEN NOT {GUESSED_LEVEL_SQL} AND {role_type_condition(want, True)} THEN {RANK_LEVEL_WIDE}"
                 f" WHEN {role_type_condition(want, True)} THEN {RANK_LEVEL_GUESS} ELSE 0 END)", [want] * 3)
     levels = sorted(set(role_types or []))
-    wanted = levels or sorted(wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs))
+    wanted = levels or sorted(feed_index.profile_level_window(
+        prefs, wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs)))
     if wanted:
         add(*level_case(wanted))
     elif still_studying(prefs):
@@ -7875,6 +7885,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             job_id = None
         surface = (query.get("s", [""])[0] or "other")[:32]
         clerk = (query.get("c", [""])[0] or "")[:64]
+        speculative = any("prefetch" in (self.headers.get(h) or "").lower()
+                          for h in ("Sec-Purpose", "Purpose")) if self.headers else False
+        if speculative:
+            self.send_response(204)
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
         signed = bool(job_id) and apply_tracking.verify(clerk, job_id, surface, query.get("t", [""])[0])
         dest = None
         conn = None
@@ -7892,6 +7909,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     original = cur.fetchone()
                     dest = original[0] if original and not gone else None
                     if dest:
+                        exact = None
                         cur.execute("SAVEPOINT apply_destination")
                         try:
                             cur.execute("""SELECT l.url,NULL::jsonb FROM employer_apply_links l
@@ -7912,10 +7930,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         except (psycopg2.errors.UndefinedTable, psycopg2.errors.UndefinedColumn, ValueError):
                             cur.execute("ROLLBACK TO SAVEPOINT apply_destination")
                         cur.execute("RELEASE SAVEPOINT apply_destination")
-                    if dest and apply_tracking.counts_open(signed, surface, crawler, self.headers.get("Sec-Fetch-Mode")):
+                    event_id = None
+                    mode = self.headers.get("Sec-Fetch-Mode")
+                    if dest and apply_tracking.counts_open(signed, surface, crawler, mode):
                         ev = apply_tracking.normalise({"job_id": job_id, "surface": surface,
                                                        "rank": query.get("r", [None])[0]})
-                        apply_tracking.record(cur, clerk if signed else None, ev)
+                        event_id = apply_tracking.record(cur, clerk if signed else None, ev)
+                    # Feed/swipe already log an in-app event. Give each navigation a distinct
+                    # receipt without counting that click twice. Never issue one to a prefetch.
+                    if dest and exact and not crawler and (event_id or mode == "navigate"):
+                        dest = employer_pilot.frappe_destination(cur, job_id, dest, event_id)
                 conn.commit()
         except Exception as e:
             if conn:
