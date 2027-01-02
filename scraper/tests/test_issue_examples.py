@@ -150,6 +150,58 @@ class YearsThatAreNotExperience(unittest.TestCase):
             self.assertEqual(row(*stays), (), stays)
 
 
+class SkillsOfTheJobNotTheEmployer(unittest.TestCase):
+    """Read on 4,500 postings of 40 employers, 2 January 2027."""
+    def test_everyday_words_are_not_skills(self):
+        from hierarchical_tagger import names_skill
+        for skill, yes, no in (
+                ("safe", ("Agile, Scrum, SAFe or Kanban", "Certified SAFe Agilist", "Scaled Agile Framework"),
+                 ("fosters a safe environment", "an agile, safe and inclusive team", "psychologically safe")),
+                ("advanced excel", ("Word, Excel and PowerPoint", "export to Excel spreadsheets", "Microsoft Excel", "excel o google sheets"),
+                 ("where everyone can excel. We take", "you excel in fast-paced settings", "leaders who excel in service"))):
+            for t in yes:
+                self.assertTrue(names_skill(skill, t.lower()), t)
+            for t in no:
+                self.assertFalse(names_skill(skill, t.lower()), t)
+
+    def test_what_an_employer_says_in_every_opening_is_not_the_job(self):
+        from evidence.boilerplate import own_skills
+        blurb = "Our exchange lets people trade crypto, equities, derivatives and prediction markets in one place. "
+        jobs = [("Backend Engineer", "engineering/software", "You will write Python services for payments at scale."),
+                ("Recruiter", "people/recruiting", "You will hire engineers across Europe and the Americas."),
+                ("Derivatives Counsel", "legal/counsel", "You will advise on derivatives rules in several countries."),
+                ("Accountant", "finance/accounting", "You will close the books every month with the whole team."),
+                ("Office Manager", "operations/facilities", "You will run the office and its suppliers in Dublin.")]
+        told = [(t, p, blurb + d) for t, p, d in jobs]
+        got = own_skills(told, [["python", "derivatives"]] + [["derivatives"]] * 4)
+        self.assertEqual(got, [["python"], [], ["derivatives"], [], []])
+
+    def test_a_requirement_shared_by_one_line_of_work_stays(self):
+        from evidence.boilerplate import own_skills
+        told = [(f"Registered Nurse - {w}", "healthcare/nursing", f"Current basic life support certification is required for this role. Ward: {w}.")
+                for w in ("Intensive Care", "Emergency", "Surgery", "Oncology", "Maternity", "Paediatrics")]
+        have = [["basic life support"]] * 6
+        self.assertEqual(own_skills(told, have), have)
+
+
+class FrontLineTitles(unittest.TestCase):
+    def test_level(self):
+        from hierarchical_tagger import tag_job_hierarchical
+        for title, text, level in (("Server", "", "junior"), ("Warehouse Person", "", "junior"), ("Line Cook", "", "junior"), ("Room Attendant", "", "junior"),
+                                   ("SQL Server Administrator", "", "mid"), ("Executive Housekeeper", "", "mid"), ("Warehouse Supervisor", "", "mid"),
+                                   ("Warehouse Equipment Specialist", "What you'll need: Entry level experience", "junior"),
+                                   ("Geologist", "Review the data produced by entry-level geologists.", "mid"), ("Nurse Extern", "", "internship")):
+            self.assertEqual(tag_job_hierarchical(title, "", text)["exp_level"], level, title)
+
+    def test_field(self):
+        from taxonomy import classify_category
+        for title, path in {"Integration Engineers (Java)": "engineering/software/solutions", "Account Executives": "business/sales/ae",
+                            "Echo/Vascular Technician": "healthcare/allied_health/cardio_resp", "Medical Superintendent": "healthcare/health_admin/hospital_mgmt",
+                            "Store Person - Sylvia Park": "hospitality/retail_ops/store_associates", "AML Officer": "legal/compliance/aml",
+                            "Manager, Solutions Architecture": "engineering/software/solutions"}.items():
+            self.assertEqual(classify_category(title), path, title)
+
+
 class ClerksOfManyKinds(unittest.TestCase):
     """A clerk is whatever the word before it says; only an unnamed or office clerk is clerical work."""
     def test_each_clerk_goes_where_the_work_is(self):

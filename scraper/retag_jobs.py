@@ -522,17 +522,30 @@ FALSE_SKILLS = {
     "jest": ("engineering", "data_ai"),
     "rive": ("design", "media", "engineering"),
     "net promoter score": ("business", "product", "data_ai", "hospitality"),
+    # "a safe environment", "where everyone can excel", a privacy notice, a list of benefits, "acting as the bridge".
+    "safe": ("engineering", "product", "data_ai"),
+    "advanced excel": None,                     # asked for in any field: taken off only when the text is there and does not
+    "arbitration": ("legal", "public"),
+    "telemedicine": ("healthcare", "product"),
+    "childcare": ("education", "healthcare", "hospitality", "public"),
+    "acting": ("media", "education"),
 }
 
 
 def skills_without_false(tech_stack, title, text, category=""):
     """The stored skills minus every FALSE_SKILLS entry the posting does not name. Without the
     posting's text that cannot be known, so the skill goes only where the job's field never asks for it."""
-    from hierarchical_tagger import extract_skills
-    named = set(extract_skills(f"{title or ''}\n{text or ''}".lower()))
+    from hierarchical_tagger import names_skill
+    from taxonomy import filter_skills
+    said = f"{title or ''}\n{text or ''}".lower()
     root = (category or "").split("/")[0]
-    return [s for s in tech_stack if s not in FALSE_SKILLS or s in named
-            or (not text and root in FALSE_SKILLS[s])]
+
+    def stays(s):
+        fields = FALSE_SKILLS[s]
+        return names_skill(s, said) or (not text and (fields is None or root in fields))
+    doubt = [s for s in tech_stack if s in FALSE_SKILLS and stays(s)]
+    doubt = filter_skills(doubt, category, title or "")
+    return [s for s in tech_stack if s not in FALSE_SKILLS or s in doubt]
 
 
 def false_skills(conn, apply_changes):
@@ -556,6 +569,44 @@ def false_skills(conn, apply_changes):
         return
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     undo_path = Path(__file__).parent / "undo" / f"false_skills_undo_{stamp}.json"
+    undo_path.parent.mkdir(exist_ok=True)
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, "UPDATE jobs SET tech_stack = %s WHERE id = %s", todo[i:i + 2000])
+            conn.commit()
+    print("done")
+
+
+def employer_skills(conn, apply_changes):
+    """Take off the skills only the employer's own sentences name (evidence.boilerplate.own_skills), for the boards where a
+    skill is on so many openings that it may be one. New rows lose them at ingest; this is for the rows stored before."""
+    from evidence.boilerplate import MIN_POSTINGS, own_skills
+    todo, undo, gone = [], [], Counter()
+    with conn.cursor() as cur:
+        cur.execute("""WITH a AS (SELECT target_id, tech_stack FROM jobs WHERE is_active AND target_id IS NOT NULL),
+                            t AS (SELECT target_id, count(*) n FROM a GROUP BY 1 HAVING count(*) >= %s)
+                       SELECT DISTINCT target_id FROM (SELECT a.target_id, s, count(*) c, max(t.n) n FROM a JOIN t USING (target_id),
+                              unnest(a.tech_stack) s GROUP BY 1, 2) x WHERE c >= 0.3 * n ORDER BY 1""", (MIN_POSTINGS,))
+        boards = [r[0] for r in cur.fetchall()]
+        for board in boards:
+            cur.execute("SELECT j.id, j.title, j.category_path, d.description, j.tech_stack FROM jobs j LEFT JOIN job_descriptions d"
+                        " ON d.fingerprint = j.fingerprint WHERE j.is_active AND j.target_id = %s ORDER BY j.id DESC LIMIT 3000", (board,))
+            rows = cur.fetchall()
+            told = [(r[1], r[2], description_store.plain_text(r[3]) if r[3] and description_store.is_markup(r[3]) else r[3]) for r in rows]
+            for r, own in zip(rows, own_skills(told, [r[4] for r in rows])):
+                if own != list(r[4] or []):
+                    gone.update(set(r[4]) - set(own))
+                    todo.append((own, r[0]))
+                    undo.append({"id": r[0], "tech_stack": r[4]})
+            conn.commit()
+    print(f"{len(boards)} boards read; {len(todo)} active rows carry a skill only the employer's own text names: {dict(gone.most_common(25))}")
+    if not todo or not apply_changes:
+        print("(dry run - pass --apply to write)" if todo else "nothing to do")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / "undo" / f"employer_skills_undo_{stamp}.json"
     undo_path.parent.mkdir(exist_ok=True)
     undo_path.write_text(json.dumps(undo), encoding="utf-8")
     print(f"  undo: {undo_path}")
@@ -1309,6 +1360,8 @@ def main():
                     help="only re-read stated sponsorship from the posting text (see visa_pass)")
     ap.add_argument("--clearance", action="store_true",
                     help="read clearance and citizenship requirements from stored texts; such a role cannot sponsor")
+    ap.add_argument("--employer-skills", action="store_true",
+                    help="take off skills that only the employer's own repeated sentences name (see employer_skills)")
     ap.add_argument("--years", action="store_true",
                     help="re-read the years of rows asking for ten or more: an age or the employer's history is not experience")
     ap.add_argument("--shifts", action="store_true",
@@ -1325,6 +1378,9 @@ def main():
         return
     if args.clearance:
         clearance_pass(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.employer_skills:
+        employer_skills(psycopg2.connect(args.dsn), args.apply)
         return
     if args.years:
         years_pass(psycopg2.connect(args.dsn), args.apply)

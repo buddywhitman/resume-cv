@@ -223,6 +223,14 @@ job asks for. They were read as that until 3 January 2027: 12,539 live openings 
 followed, so guards, drivers and shop staff were "senior" and hidden from the people who could take them. Stored rows are put
 right weekly by `retag_jobs.py --years` (ingest never rewrites `yoe_min` or `role_type` on a row it has).
 
+**Skills of the job, not of the employer** (`evidence/boilerplate.own_skills`, January 2027). A skill named only in sentences
+an employer repeats on 40% of its job titles, across three or more fields of work, is taken off: "where everyone can excel"
+put Excel on 679 Databricks openings, "runs on AWS, Azure and GCP" put three clouds on MongoDB's sales people, a privacy
+notice put "arbitration" on all 210 Coinbase roles. On 4,524 real postings 3,352 of 38,354 skills go. Three fields, because
+"BLS required" on a board of nurses repeats too and is a real requirement. New rows lose them at ingest, stored ones weekly
+(`retag_jobs.py --employer-skills`). Everyday words have their own patterns in `_SKILL_EXTRAS` ("a safe environment" is not
+SAFe); add a word there and to `retag_jobs.FALSE_SKILLS` together.
+
 **The shift** (`shift_tags.py`, column `shifts`, January 2027): `day`, `evening`, `night`, `rotating`, `weekend`,
 `as_needed` (per diem, PRN, casual). It reads the named shift ("3rd shift", "NOC"), the written hours ("7pm to 7am", split
 at the middle of the shift) and rotations. Pay for a shift ("night differential"), a denied shift ("no weekends"), an

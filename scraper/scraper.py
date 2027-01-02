@@ -9931,6 +9931,9 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 _bp_out = evidence_boilerplate_pass(job, _bp, apply=_bp_mode == "on")
                                 if _bp_out and job.evidence_trace:
                                     job.evidence_trace["boilerplate"] = _bp_out
+                            told = [(j.title, j.category_path, j.description) for j in jobs]
+                            for job, own in zip(jobs, evidence_boilerplate.own_skills(told, [j.tech_stack for j in jobs])):
+                                job.tech_stack = own
                         except Exception as bp_e:
                             log.debug(f"boilerplate pass skipped for {target['id']}: {bp_e}")
 
