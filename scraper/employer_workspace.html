@@ -137,9 +137,9 @@ button:disabled { opacity: .55; cursor: wait; }
 .menu > summary::after { content: "\25BE"; margin-left: .45rem; }
 .menu[open] > summary { border-color: var(--ink); }
 .menu-list { position: absolute; right: 0; z-index: 6; display: grid; gap: .3rem; min-width: 17rem; margin-top: .35rem; padding: .7rem; border: 1px solid var(--ink); border-radius: .7rem; background: var(--surface); box-shadow: var(--sh); }
-#workspaces a { padding: .45rem .7rem; border: 1px solid transparent; border-radius: .5rem; text-decoration: none; font-weight: 700; }
-#workspaces a[aria-current] { background: var(--lime); color: var(--on-lime); }
-#workspaces a:hover { border-color: var(--ink); }
+#workspaces button { text-align: left; background: transparent; color: inherit; padding: .45rem .7rem; border: 1px solid transparent; border-radius: .5rem; text-decoration: none; font-weight: 700; }
+#workspaces button[aria-current] { background: var(--lime); color: var(--on-lime); }
+#workspaces button:hover { border-color: var(--ink); }
 #status { overflow-wrap: anywhere; }
 #status:not(:empty) { margin-bottom: .6rem; }
 #status[data-error], .note-bar { border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: .4rem; background: var(--surface-2); padding: .5rem .8rem; }

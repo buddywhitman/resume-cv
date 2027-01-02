@@ -204,6 +204,16 @@ ALTER TABLE employer_apply_links ADD COLUMN IF NOT EXISTS stopped_at TIMESTAMPTZ
 ALTER TABLE employer_apply_links ADD COLUMN IF NOT EXISTS ashby_posting_id TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS employer_verified_source_unique
     ON employer_apply_links(org_id,ashby_job_id,source_id) WHERE verified_at IS NOT NULL;
+CREATE TABLE IF NOT EXISTS employer_frappe_clicks (
+    digest TEXT PRIMARY KEY,
+    job_id BIGINT NOT NULL REFERENCES employer_apply_links(job_id) ON DELETE CASCADE,
+    event_id BIGINT UNIQUE,
+    clicked_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+    application_id TEXT,
+    UNIQUE(job_id, application_id)
+);
+CREATE INDEX IF NOT EXISTS employer_click_expiry ON employer_frappe_clicks(clicked_at)
+    WHERE application_id IS NULL;
 CREATE TABLE IF NOT EXISTS employer_target_apply_links (
     target_id TEXT PRIMARY KEY,
     org_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -316,10 +326,57 @@ def _frappe_read(connection, kind, name=None, **params):
 _FRAPPE_FIELDS = ["name", "job_title", "source", "status", "creation", "modified", "resume_link"]
 
 
+CLICK_FIELD = "custom_employed_click"
+
+
+def frappe_destination(cur, job_id, dest, event_id):
+    """Only exact, verified Frappe routes can receive a browser receipt."""
+    parsed = urlsplit(dest)
+    if CLICK_FIELD in parse_qs(parsed.query, keep_blank_values=True):
+        return dest
+    token = uuid4().hex
+    cur.execute("""INSERT INTO employer_frappe_clicks (digest, job_id, event_id)
+                   SELECT %s,job_id,%s FROM employer_apply_links
+                   WHERE job_id=%s AND url=%s AND redirect_active AND verified_at IS NOT NULL
+                     AND ashby_job_id LIKE 'frappe:%%' AND stopped_at IS NULL
+                   RETURNING job_id""",
+                (hashlib.sha256(token.encode()).hexdigest(), event_id, job_id, dest))
+    if not cur.fetchone():
+        return dest
+    return parsed._replace(query=parsed.query + "&" + CLICK_FIELD + "=" + token).geturl()
+
+
+def _click_matches(cur, org_id, record, submitted, *, bind=False):
+    """A receipt binds once, even across sync retries. Never reassign after deletion."""
+    token = record.get("employedClick")
+    if not submitted or not isinstance(token, str) or not re.fullmatch("[a-f0-9]{32}", token):
+        return False
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    cur.execute("""SELECT c.application_id, c.job_id FROM employer_frappe_clicks c
+                   JOIN employer_apply_links l ON l.job_id=c.job_id
+                   WHERE c.digest=%s AND l.org_id=%s AND l.ashby_job_id=%s AND l.source_id=%s
+                     AND l.ashby_posting_id=%s AND l.verified_at<=c.clicked_at
+                     AND (l.stopped_at IS NULL OR %s<l.stopped_at)
+                     AND %s BETWEEN c.clicked_at AND c.clicked_at + INTERVAL '7 days'
+                   FOR UPDATE OF c""",
+                (digest, org_id, _job(record), _source(record), record.get("appliedViaJobPostingId"),
+                 submitted, submitted))
+    row = cur.fetchone()
+    if not row:
+        return False
+    if row[0] is not None or not bind:
+        return row[0] == record["id"]
+    cur.execute("""UPDATE employer_frappe_clicks SET application_id=%s WHERE digest=%s
+                   AND NOT EXISTS (SELECT 1 FROM employer_frappe_clicks
+                                   WHERE job_id=%s AND application_id=%s)""",
+                (record["id"], digest, row[1], record["id"]))
+    return bool(cur.rowcount)
+
+
 def _frappe_fields(policy):
     custom = {key for key in [policy["evidence_field"], *(rule["id"] for rule in policy["rules"])]
               if re.fullmatch(r"custom_[a-z0-9_]+", key)}
-    return [*_FRAPPE_FIELDS, *sorted(custom)]
+    return [*_FRAPPE_FIELDS, *sorted(custom - {CLICK_FIELD})]
 
 
 def _frappe_record(row, zone, policy):
@@ -334,6 +391,7 @@ def _frappe_record(row, zone, policy):
     except (TypeError, ValueError):
         submitted = None
     return {"id": _application_id("frappe:" + str(row.get("name") or "")), "jobId": role,
+            "employedClick": row.get(CLICK_FIELD),
             "appliedViaJobPostingId": role, "source": {"id": row.get("source") or None},
             "status": row.get("status"), "createdAt": submitted, "updatedAt": row.get("modified"),
             "applicationFormSubmissions": [{"submittedValues": answers}]}
@@ -346,7 +404,8 @@ def _frappe_batch(org_key, job_id, policy):
     for offset in range(0, 501, 100):
         limit = min(100, 501 - offset)
         rows = _frappe_read(connection, "Job Applicant", filters=[["job_title", "=", opening]],
-                            fields=_frappe_fields(policy), order_by="creation desc, name desc",
+                            fields=_frappe_fields(policy) + ([CLICK_FIELD] if policy.get("read_click") else []),
+                            order_by="creation desc, name desc",
                             limit_start=offset, limit_page_length=limit)
         for row in rows:
             if not isinstance(row, dict) or row.get("job_title") != opening:
@@ -358,7 +417,7 @@ def _frappe_batch(org_key, job_id, policy):
     return list(records.values())[:500], len(records) > 500
 
 
-def _application_info(org_key, app, *, expand=False, policy=None):
+def _application_info(org_key, app, *, expand=False, policy=None, read_click=False):
     if not app.startswith("frappe:"):
         return _ashby(org_key, "application.info", {
             "applicationId": app, **({"expand": ["applicationFormSubmissions"]} if expand else {})
@@ -366,7 +425,8 @@ def _application_info(org_key, app, *, expand=False, policy=None):
     connection = _frappe_connection(org_key)
     # The list endpoint supports a field allowlist; avoid returning contact or attachment data.
     rows = _frappe_read(connection, "Job Applicant", filters=[["name", "=", app.removeprefix("frappe:")]],
-                        fields=_frappe_fields(policy) if policy else _FRAPPE_FIELDS, limit_page_length=2)
+                        fields=(_frappe_fields(policy) if policy else _FRAPPE_FIELDS) +
+                               ([CLICK_FIELD] if read_click else []), limit_page_length=2)
     if len(rows) != 1 or not isinstance(rows[0], dict):
         raise ProviderError("The Frappe HR application is unavailable.")
     record = _frappe_record(rows[0], connection[2], policy or {"rules": [], "evidence_field": ""})
@@ -1006,15 +1066,16 @@ def sync_role(conn, seat, job_id, *, full=True):
     conn.commit()
 
     policy, token, recent = role
+    read_policy = dict(policy, read_click=True) if sources and job_id.startswith("frappe:") else policy
     if full or not recent or any(found.get("form_unavailable") for found in previous.values()):
         token = None
     try:
-        records, capped, next_token = _application_batch(org_key, job_id, policy, token)
+        records, capped, next_token = _application_batch(org_key, job_id, read_policy, token)
     except ProviderError:
         if not token:
             raise
         token = None                # an expired token is refused; read everyone instead
-        records, capped, next_token = _application_batch(org_key, job_id, policy)
+        records, capped, next_token = _application_batch(org_key, job_id, read_policy)
     form_policy = {"rules": policy["rules"], "evidence_field": policy["evidence_field"]}
 
     def read(record):
@@ -1030,8 +1091,19 @@ def sync_role(conn, seat, job_id, *, full=True):
                        FOR UPDATE""", (org_id, job_id))
         if not cur.fetchone():
             raise ValueError("The role was closed during the sync.")
+        if job_id.startswith("frappe:") and sources:
+            cur.execute("""DELETE FROM employer_frappe_clicks WHERE application_id IS NULL
+                           AND clicked_at < NOW() - INTERVAL '8 days'
+                           AND job_id IN (SELECT job_id FROM employer_apply_links WHERE org_id=%s AND ashby_job_id=%s)""",
+                        (org_id, job_id))
+            # The oldest submission wins if a browser submitted the same form twice.
+            candidates.sort(key=lambda item: (_submitted(item[0]) or datetime.max.replace(tzinfo=timezone.utc),
+                                              item[0]["id"]))
         for record, checks, links, unavailable in candidates:
             submitted = _submitted(record)
+            referred = _attributed(record, submitted, sources)
+            if referred and job_id.startswith("frappe:"):
+                referred = _click_matches(cur, org_id, record, submitted, bind=True)
             findings = {"eligibility": checks, "input_links": links, "form_policy": form_policy,
                         "ats_updated_at": None if unavailable else record.get("updatedAt"),
                         "form_unavailable": unavailable}
@@ -1046,7 +1118,7 @@ def sync_role(conn, seat, job_id, *, full=True):
                          referral_verified=EXCLUDED.referral_verified,findings=EXCLUDED.findings,
                          missing_syncs=0,updated_at=NOW()""",
                         (org_id, job_id, record["id"], str(record.get("status") or "Unknown")[:30],
-                         _stage(record), _source(record), submitted, _attributed(record, submitted, sources),
+                         _stage(record), _source(record), submitted, referred,
                          json.dumps(findings)))
         complete = not token and not capped
         removed = _remove_missing(cur, org_id, job_id, [r["id"] for r in records]) if complete else 0
@@ -1210,6 +1282,8 @@ def save_link(conn, org_key, actor, body):
                 raise ValueError("Provide the ATS tracking URL, source ID and both control applications.")
             query = parse_qs(parsed.query, keep_blank_values=True)
             if frappe:
+                if CLICK_FIELD in query:
+                    raise ValueError("The click parameter is assigned per browser visit.")
                 origin, _, _ = _frappe_connection(org_key, for_careers=True)
                 public_origin = urlsplit(origin)
                 if (public_origin.scheme != parsed.scheme or public_origin.netloc != parsed.netloc
@@ -1267,7 +1341,7 @@ def confirm_start(conn, seat, actor, body):
         if not cur.fetchone():
             raise ValueError("The application has no verified referral for this organisation.")
     conn.commit()
-    live = _application_info(seat["org_key"], app_id)
+    live = _application_info(seat["org_key"], app_id, read_click=True)
     if live.get("id") != app_id:
         raise ProviderError("The ATS returned a different application.")
     if app_id.startswith("frappe:"):
@@ -1293,6 +1367,9 @@ def confirm_start(conn, seat, actor, body):
         matches = cur.fetchall()
         if len(matches) != 1 or start < matches[0][0].date():
             raise ValueError("The application has no unique verified referral with agreed terms.")
+        if app_id.startswith("frappe:") and (_submitted(live) != matches[0][0] or
+                not _click_matches(cur, seat["org_id"], live, matches[0][0])):
+            raise ValueError("The ATS application no longer matches the original click.")
         _, fee, currency, terms = matches[0]
         cur.execute("""INSERT INTO employer_start_commissions
                        (org_id,application_id,candidate_id,actual_start,confirmed_by,fee_minor,currency,terms_ref)
