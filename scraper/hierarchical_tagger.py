@@ -584,7 +584,12 @@ NO_VISA_KEYWORDS = re.compile(
     r"indefinite\s+leave\s+to\s+remain|"
     r"must\s+be\s+a\s+citizen|us\s+citizens?\s+only|citizens?\s+only|"
     r"must\s+(?:have|possess)\s+(?:the\s+)?(?:legal\s+)?right\s+to\s+work|"
-    r"authoriz\w+\s+to\s+work\s+(?:in|without)|"
+    r"authori[sz]\w+\s+to\s+work\s+(?:in|within|without)|"
+    # "Right to work in the UK required", "with the legal right to work in the UK", and the two-sided American form
+    r"(?:with\s+(?:the\s+|a\s+)?(?:full\s+|legal\s+|valid\s+)?)right\s+to\s+work\s+in|"
+    r"right\s+to\s+work\s+in\s+(?:the\s+)?[\w.]+(?:\s+\w+)?\s+(?:is\s+)?required|"
+    r"(?:must|should)\s+(?:\w+\s+){0,2}have\s+current\s+and\s+future\s+(?:[\w.]+\s+){0,2}work\s+authori[sz]ation|"
+    r"responsible\s+for\s+obtaining\s+(?:and\s+maintaining\s+)?(?:the\s+|their\s+own\s+)?(?:right\s+to\s+work|work\s+permit|visa)|"
     r"c2c\s+not\s+allowed|no\s+visa|"
     # "Visa sponsorship: No", "not sponsoring", "not eligible for sponsorship", "must not
     # require sponsorship now or in the future", "U.S. person" (ITAR's citizen-or-green-
@@ -710,7 +715,7 @@ def _visa_segments(text: str):
 
 
 # Every pattern above needs one of these, so other sentences are skipped without running them.
-_VISA_HINTS = ("sponsor", "visa", "citizen", "authoriz", "right to work", "green", "residen",
+_VISA_HINTS = ("sponsor", "visa", "citizen", "authoriz", "authoris", "right to work", "green", "residen",
                "remain", "c2c", "person", "immigration", "permit", "pass", "blue card")
 
 
