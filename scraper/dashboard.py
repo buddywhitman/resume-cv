@@ -5526,8 +5526,10 @@ def feed_exact_sql(prefs: dict, categories=None, cities=None, location_scopes=No
     # internships, OR (the other levels AND the hours). Once levels are given only they count
     # (saved hours never re-admit other levels); with no level the hours alone decide. AND-ing
     # the two separately dropped internships for anyone who saved Internship + Full time.
-    wanted = sorted(set(role_types or [])) or sorted(
-        wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs))
+    # The profile's levels narrowed around the stated years (feed_index.profile_level_window),
+    # as the in-memory engine does; a level chip is never narrowed.
+    wanted = sorted(set(role_types or [])) or sorted(feed_index.profile_level_window(
+        prefs, wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs)))
     saved = [str(k) for k in (prefs.get("employment_types") or [])]
     kinds = employment_kinds or [k for k in saved if k in feed_index.HOURS_KINDS]
     emp_sql, emp_params = employment_condition(kinds) if kinds else ("", [])
@@ -5705,7 +5707,8 @@ def feed_rank_sql(prefs: dict, categories=None, role_types=None, employment_kind
                 f" WHEN NOT {GUESSED_LEVEL_SQL} AND {role_type_condition(want, True)} THEN {RANK_LEVEL_WIDE}"
                 f" WHEN {role_type_condition(want, True)} THEN {RANK_LEVEL_GUESS} ELSE 0 END)", [want] * 3)
     levels = sorted(set(role_types or []))
-    wanted = levels or sorted(wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs))
+    wanted = levels or sorted(feed_index.profile_level_window(
+        prefs, wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs)))
     if wanted:
         add(*level_case(wanted))
     elif still_studying(prefs):
