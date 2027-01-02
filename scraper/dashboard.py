@@ -6842,7 +6842,7 @@ def job_liveness_gate(conn, job_id: int, wait_s: float = CLICK_WAIT_S) -> dict:
         if not active:
             return {**out, "state": "closed"}
         if seen_recently or checked_recently or not LIVE_CHECK_ENABLED:
-            if LIVE_CHECK_ENABLED and not (just_seen or checked_recently):
+            if LIVE_CHECK_ENABLED and wait_s and not (just_seen or checked_recently):
                 _check_later(job_id, url)
             return {**out, "state": "open"}
         if not wait_s:               # a crawler following the link: nobody is about to spend an evening on it
@@ -7913,7 +7913,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if conn:
                 # A crawler is not applying: it gets the address, and neither the employer's site nor the click count hears of it.
                 crawler = bool(telemetry.agent_class(self.headers.get("User-Agent", "") if self.headers else ""))
-                gate = job_liveness_gate(conn, job_id, 0 if crawler else CLICK_WAIT_S)
+                # Most requests here come from bots that give no name, about 2,000 a day on 2 Jan 2027, and each had us
+                # ask an employer's site. A browser says a link was followed; a signed link was sent to a person.
+                mode = self.headers.get("Sec-Fetch-Mode") if self.headers else None
+                person = not crawler and (signed or mode == "navigate")
+                gate = job_liveness_gate(conn, job_id, CLICK_WAIT_S if person else 0)
                 if gate.get("state") == "closed":
                     gone = gate
                 with conn.cursor() as cur:
@@ -7943,7 +7947,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             cur.execute("ROLLBACK TO SAVEPOINT apply_destination")
                         cur.execute("RELEASE SAVEPOINT apply_destination")
                     event_id = None
-                    mode = self.headers.get("Sec-Fetch-Mode")
                     if dest and apply_tracking.counts_open(signed, surface, crawler, mode):
                         ev = apply_tracking.normalise({"job_id": job_id, "surface": surface,
                                                        "rank": query.get("r", [None])[0]})

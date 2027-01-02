@@ -74,6 +74,27 @@ class ClickWait(unittest.TestCase):
         self.assertEqual((out["state"], asked), ("open", False))
         self.assertLess(took, 0.1)
 
+    def test_a_role_seen_this_morning_is_rechecked_for_a_person_only(self):
+        seen = ("https://example.com/job/1", "Acme", "Engineer", True, None, True, False, False)
+        with mock.patch.object(Cursor, "fetchone", lambda self: seen), mock.patch.object(d, "_check_later") as later:
+            d.job_liveness_gate(Conn(), 1, 0)
+            later.assert_not_called()
+            d.job_liveness_gate(Conn(), 1)
+            later.assert_called_once()
+
+    def test_only_a_followed_link_has_the_employer_asked(self):
+        """Bots that give no name sent about 2,000 requests a day to /go/ (2 Jan 2027)."""
+        browser = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36"
+        for headers, signed, wait in (({"User-Agent": browser}, False, 0), ({"User-Agent": browser}, True, d.CLICK_WAIT_S),
+                                      ({"User-Agent": browser, "Sec-Fetch-Mode": "navigate"}, False, d.CLICK_WAIT_S),
+                                      ({"User-Agent": "GPTBot/1.1", "Sec-Fetch-Mode": "navigate"}, False, 0)):
+            h = mock.Mock(headers=headers)
+            with mock.patch.object(d, "job_liveness_gate", return_value={"state": "closed"}) as gate, \
+                    mock.patch.object(d.apply_tracking, "verify", return_value=signed):
+                d.DashboardHandler._handle_go(h, "7", {})
+            self.assertEqual(gate.call_args.args[2], wait, (headers, signed))
+            self.assertEqual(h.send_html.call_args.args[1], 410)
+
     def test_when_every_slot_is_taken_the_person_still_goes_through(self):
         full = mock.Mock(acquire=mock.Mock(return_value=False))
         with mock.patch.object(d, "_ask_slots", full):

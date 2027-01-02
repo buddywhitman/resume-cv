@@ -28,8 +28,10 @@ flowchart LR
    that was not re-confirmed in the last 3 hours (or checked open in the last 6). A closed role
    shows "has taken this role down" instead of the employer's page, and the card disappears.
    A slow or failed check never blocks: after 0.9 seconds (`CLICK_WAIT_S`) the person goes through, and the
-   answer is stored when it comes, so the next visitor has it. A crawler following `/go/` is redirected without a check
-   and is not counted as a click.
+   answer is stored when it comes, so the next visitor has it. The check is for people: a signed
+   link, or a request in which the browser says a link was followed (`Sec-Fetch-Mode: navigate`). Everything else on
+   `/go/` (named crawlers, and about 2,000 requests a day from bots that give no name, 2 January 2027) is redirected on
+   what we already know, asks no employer and is not counted as a click.
    `LIVE_CHECK_ON_APPLY=false` turns the network check off.
 
 ## What counts as closed
