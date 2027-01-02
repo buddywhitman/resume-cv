@@ -24598,11 +24598,20 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.tesco.com/careers",
-    "scrape_url": "https://www.tesco.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "uk"
+    "ats": "avature",
+    "careers_url": "https://careers.tesco.com/en_GB/careers/SearchJobs/",
+    "scrape_url": "https://careers.tesco.com/en_GB/careers/SearchJobs",
+    "scrape_method": "avature_api",
+    "market": "uk",
+    "repaired_from": "playwright_html",
+    "discovered_roles": 743,
+    "avature": {
+      "page_size": 10,
+      "size_param": "jobRecordsPerPage",
+      "offset_param": "jobOffset"
+    },
+    "timeout_seconds": 1800,
+    "discovered_from": "manual_browse_2027_01_03"
   },
   {
     "id": "tesla",
@@ -25099,11 +25108,20 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.totalenergies.com/careers",
-    "scrape_url": "https://www.totalenergies.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "eu"
+    "ats": "avature",
+    "careers_url": "https://jobs.totalenergies.com/en_US/careers/SearchJobs/",
+    "scrape_url": "https://jobs.totalenergies.com/en_US/careers/SearchJobs",
+    "scrape_method": "avature_api",
+    "market": "global",
+    "repaired_from": "playwright_html",
+    "discovered_roles": 999,
+    "avature": {
+      "page_size": 20,
+      "size_param": "jobRecordsPerPage",
+      "offset_param": "jobOffset"
+    },
+    "timeout_seconds": 1800,
+    "discovered_from": "manual_browse_2027_01_03"
   },
   {
     "id": "tower",
@@ -25471,15 +25489,25 @@
   },
   {
     "id": "tsmc",
-    "name": "Tsmc",
+    "name": "TSMC",
     "tier": 2,
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://tsmc.io/careers",
-    "scrape_url": "https://tsmc.io/careers",
-    "scrape_method": "playwright_html"
+    "ats": "avature",
+    "careers_url": "https://careers.tsmc.com/en_US/careers/SearchJobs/",
+    "scrape_url": "https://careers.tsmc.com/en_US/careers/SearchJobs",
+    "scrape_method": "avature_api",
+    "repaired_from": "playwright_html",
+    "market": "apac",
+    "discovered_roles": 797,
+    "avature": {
+      "page_size": 10,
+      "size_param": "jobRecordsPerPage",
+      "offset_param": "jobOffset"
+    },
+    "timeout_seconds": 1800,
+    "discovered_from": "manual_browse_2027_01_03"
   },
   {
     "id": "tsys-tsys",
@@ -27002,10 +27030,18 @@
     "track": [
       "embedded"
     ],
-    "ats": "custom",
-    "careers_url": "https://volocopter.com/careers",
-    "scrape_url": "https://volocopter.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "hibob",
+    "careers_url": "https://www.volocopter.com/en/career",
+    "scrape_url": "https://volocopter.careers.hibob.com/api/job-ad",
+    "scrape_method": "niche_ats",
+    "repaired_from": "playwright_html",
+    "discovered_from": "manual_browse_2027_01_03",
+    "discovered_roles": 9,
+    "market": "eu",
+    "board": {
+      "vendor": "hibob",
+      "slug": "volocopter"
+    }
   },
   {
     "id": "volvo",
@@ -206777,6 +206813,67 @@
     "discovered_from": "manual_browse_2027_01_03",
     "discovered_roles": 140,
     "market": "global",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "woolworths-group",
+    "name": "Woolworths Group",
+    "careers_url": "https://careers.woolworthsgroup.com.au/en_GB/apply/SearchJobs/",
+    "scrape_url": "https://careers.woolworthsgroup.com.au/en_GB/apply/SearchJobs",
+    "scrape_method": "avature_api",
+    "market": "apac",
+    "discovered_roles": 401,
+    "avature": {
+      "page_size": 6,
+      "size_param": "jobRecordsPerPage",
+      "offset_param": "jobOffset"
+    },
+    "timeout_seconds": 1800,
+    "ats": "avature",
+    "discovered_from": "manual_browse_2027_01_03",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "siemens-energy",
+    "name": "Siemens Energy (Omterra)",
+    "careers_url": "https://jobs.omterra.com/en_US/jobs/Jobs/",
+    "scrape_url": "https://jobs.omterra.com/en_US/jobs/Jobs?listFilterMode=1",
+    "scrape_method": "avature_api",
+    "market": "global",
+    "discovered_roles": 999,
+    "avature": {
+      "page_size": 20,
+      "size_param": "folderRecordsPerPage",
+      "offset_param": "folderOffset"
+    },
+    "timeout_seconds": 1800,
+    "ats": "avature",
+    "discovered_from": "manual_browse_2027_01_03",
+    "tier": 2,
+    "track": [
+      "software"
+    ]
+  },
+  {
+    "id": "uala",
+    "name": "Ualá",
+    "ats": "hibob",
+    "scrape_method": "niche_ats",
+    "scrape_url": "https://uala.careers.hibob.com/api/job-ad",
+    "careers_url": "https://www.uala.com.ar/trabajar-en-uala",
+    "discovered_from": "manual_browse_2027_01_03",
+    "discovered_roles": 9,
+    "market": "latam",
+    "board": {
+      "vendor": "hibob",
+      "slug": "uala"
+    },
     "tier": 2,
     "track": [
       "software"
