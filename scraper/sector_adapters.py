@@ -804,6 +804,48 @@ def _state_in_front(location_str: str):
     return None
 
 
+def _country_at_the_end(location_str: str):
+    """The country of an address that ends in its two-letter code: "Stadtlohn, NW, DE, 48703", "Toronto, ON, CA", "Lima, LIM, PE"
+    (SuccessFactors boards). Of 1,516 such addresses on nine boards 120 read as another country, mostly Germany as Delaware and
+    Canada as California. None when the address is written another way or nothing settles a code that is also a US state's."""
+    import geo
+    import taxonomy
+    raw = re.sub(r"\s*\+\d+ more\W*$", "", location_str or "")
+    if re.search(r"[;|\n]", raw):
+        return None
+    seg = [s.strip() for s in raw.split(",")]
+    while len(seg) > 2 and (re.search(r"\d", seg[-1]) or not re.search(r"\w", seg[-1])):
+        seg.pop()                                                   # a postcode
+    if len(seg) < 2 or not re.fullmatch(r"[A-Z]{2}", seg[-1]) or re.search(r"\bremote\b", raw, re.I):
+        return None
+    code, region, town = seg[-1].lower(), _norm_token(_fold(seg[-2])) if len(seg) > 2 else "", _norm_token(_fold(re.sub(r"\(.*?\)|/.*", "", seg[0])))
+    country = "uk" if code == "gb" else taxonomy.COUNTRY_TO_SCOPE.get(code)
+    if not country or not town or any(len(s) == 2 and s.isupper() or _norm_token(_fold(s)) in COUNTRY_ALIASES and len(s) > 2 for s in seg[:1]):
+        return None                                                 # no country's code, or the country stands in front: "US, CA, San Jose"
+    if country == "us":
+        return "us"
+
+    def has(scope, group):
+        return UNAMBIGUOUS_CITIES.get(town) == scope or bool(geo.town(group, town))
+    there = has(country, code)
+    if not there and len(seg) == 2 and UNAMBIGUOUS_CITIES.get(town) not in (None, country):
+        return None                                                 # "Mumbai, MH": a state again
+    if code in US_STATE_CODES or code in CA_PROVINCES:
+        if there:
+            # "Dublin, CA" is not in Canada's list and "London, CA" is in both: two parts alone say California.
+            return country if len(seg) > 2 or not (code in US_STATE_CODES and geo.town(f"us:{code}", town)) else None
+        if code in US_STATE_CODES and geo.town(f"us:{code}", town):
+            return None
+        if code == "ca":
+            return country if region in CA_PROVINCES else None
+        if code == "de" and re.search(r",\s*(?!19[789])\d{5}\s*$", raw):
+            return country                                          # Delaware's postcodes start 197 to 199
+        return country if re.fullmatch(r"[A-Z]{1,3}", seg[-2] if len(seg) > 2 else "") and region not in COUNTRY_ALIASES else None
+    if not there and len(region) == 2 and region in taxonomy.COUNTRY_TO_SCOPE and has(taxonomy.COUNTRY_TO_SCOPE[region], region):
+        return None                                                 # "Berlin, DE, BE": the country, then its state
+    return country
+
+
 _CA_POSTCODE_RE = re.compile(r"\b[ABCEGHJ-NPRSTVXY]\d[A-Z] ?\d[A-Z]\d\b")       # a UK one ends in two letters
 _ISO3_FRONT_RE = re.compile(r"^\s*([A-Z]{3})\s+[-–]\s")
 
@@ -817,6 +859,9 @@ def classify_market_location_scope(location_str: str) -> str:
         return "us"
     if _state_in_front(location_str):
         return "us"
+    at_the_end = _country_at_the_end(location_str)
+    if at_the_end:
+        return at_the_end
     # "CAN - London ON N6N 1E4" read as England: a feed's own country code, or a Canadian postcode, settles which London.
     if not re.search(r"[;|]", location_str or ""):
         if _CA_POSTCODE_RE.search(location_str or ""):

@@ -203,6 +203,28 @@ class DegreesThatAreAskedFor(unittest.TestCase):
             self.assertIn(got, (want, "unspecified") if want is None else (want,), text)
 
 
+class TheCountryCodeAtTheEnd(unittest.TestCase):
+    """Of 1,516 addresses on nine SuccessFactors boards (3 January 2027) 120 read as another country."""
+
+    def test_real_addresses(self):
+        from sector_adapters import classify_market_location_scope as read, location_scopes
+        for place, want in (("Stadtlohn, NW, DE, 48703", "de"), ("Esslingen, DE, 73734", "de"), ("St. Ingbert, DE, 66386", "de"), ("BRUCHSAL, Baden-Württemberg, DE, 76646", "de"),
+                            ("Berlin, BE, DE", "de"), ("Alba, CN, IT", "it"), ("Lima, LIM, PE", "pe"), ("San Isidro, LIM, PE, 15047", "pe"), ("Santiago, RM, CL", "cl"),
+                            ("New Amsterdam, EB, GY", "gy"), ("Port of Spain, POS, TT", "tt"), ("San Jose, SJ, CR", "cr"), ("Bogota, DC, CO", "co"), ("Holon, IL", "il"),
+                            ("Toronto, ON, CA, M5H 4A9", "ca"), ("London, ON, CA", "ca"), ("London (ON), ON, CA", "ca"), ("St John's, NL, CA", "ca"), ("Airoli, MH, IN", "india"),
+                            ("Pratteln, CH +1 more…", "ch"), ("London, LND, GB", "uk"), ("Dallas, TX, US, 75219", "us"), ("Mason, US, 45039", "us")):
+            self.assertEqual(read(place), want, place)
+            self.assertEqual(location_scopes(place), [want], place)
+
+    def test_an_american_state_stays_american(self):
+        from sector_adapters import classify_market_location_scope as read
+        for place in ("Dublin, CA", "London, KY", "San Jose, CA, 95110", "San Jose, Santa Clara, CA", "Building 4, LAX, CA", "Wilmington, DE, 19801", "Hanover, DE", "Berlin, MD",
+                      "Fort Wayne, Allen, IN", "Off-Site, CA", "US, CA, San Jose", "Salem, MA", "Peru, IL", "Melbourne, FL"):
+            self.assertEqual(read(place), "us", place)
+        for place, want in (("Berlin, DE, BE", "de"), ("Mumbai, IN, MH", "india"), ("Chennai, IN, TN", "india"), ("Turin, IT, TO", "it")):       # the state last
+            self.assertEqual(read(place), want, place)
+
+
 class WhereAndHowMuch(unittest.TestCase):
     def test_a_distributed_database_hires_nobody(self):
         """463 of 478 "hires anywhere" on 4,524 real postings were a product, a team or a perk."""
