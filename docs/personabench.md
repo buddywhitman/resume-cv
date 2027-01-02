@@ -100,9 +100,21 @@ Leak@50 and recall only.
 | metric | g1 mean | g2 mean | g2 worst cell | target |
 |---|---:|---:|---:|---:|
 | Leak@50 | 0.0101 | 0.0101 | 0.42 | 0.002 |
-| Eligible recall | 0.819 | 0.819 | 0.685 | 0.98 |
+| Eligible recall | 0.921 | 0.921 | 0.822 | 0.98 |
 | nDCG@20 | 0.862 | 0.819 | 0.235 | 0.85 |
 | Inversions / 100 pairs | 12.3 | 16.5 | 88.9 | 3 |
+
+Recall counts a posting as returned when the feed shows its copy (same employer, title and place:
+the feed keeps one, `feed_index._drop_copies`); counting the hidden twin as a miss had put recall
+at 0.819. Most of what is still missed is one rule: a remote or unspecified role that states it
+will not sponsor is excluded for every profile with a stated work authorisation
+(`route_mask` / `eligibility_route_sql`, "authorized" arm), because it names no country to match.
+That hides it from the people who can take it too: a US citizen saw 3 of the fixture's 71 such
+roles (ePromos, BlackSky in Virginia, a Bethesda tutoring firm, Toptal "Anywhere"). On production
+that is 2,831 remote and 6,662 unspecified roles (count_jobs, visa=refused, 2027-01-02), about
+1.2% of the index. Admitting them where the employer's other postings are in one of the person's
+countries (`FeedIndex.company_scope_table`) is one option; it is an eligibility change for both
+the index and the SQL feed, so it is left for the owner.
 
 What the leaks are (top 50, all personas): 129 of 149 are "not authorised" and almost all come
 from the sponsored route. The engine's sponsored route admits a role in any country the person is
