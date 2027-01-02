@@ -160,6 +160,21 @@ class TestStoredRows(unittest.TestCase):
         wrote, _ = self._written(lambda: retag_jobs.locations(_Db(rows), True, misread_only=True))
         self.assertEqual(wrote, [("us", ["us"], 1)])
 
+        rows = [(1, "CA - Livermore", "ca", ["ca"]), (2, "CA - Toronto", "ca", ["ca"]), (3, "IL - Chicago - Glencoe", "il", ["il"])]
+        wrote, _ = self._written(lambda: retag_jobs.locations(_Db(rows), True, misread_only=True))
+        self.assertEqual(wrote, [("us", ["us"], 1), ("us", ["us"], 3)])
+
+    def test_an_age_stored_as_experience_is_read_again(self):
+        rows = [(1, "Security Officer", None, "senior", 21, []), (2, "Plant Engineer", None, "senior", 12, []),
+                (3, "Delivery Driver", "Must be at least 21 years of age. 2 years of driving experience required.", "senior", 21, ["visa"])]
+        db = _Db(rows)
+        with mock.patch.object(_Cursor, "__iter__", lambda c: iter(c.rows), create=True):
+            wrote, undo = self._written(lambda: retag_jobs.years_pass(db, True))
+        self.assertEqual([(w[-1], w[1]) for w in wrote], [(1, 2), (3, 2)])
+        self.assertNotIn("senior", [w[0] for w in wrote])
+        self.assertEqual(wrote[1][2], ["visa"])
+        self.assertEqual([(u["id"], u["yoe_min"]) for u in undo], [(1, 21), (3, 21)])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -123,6 +123,47 @@ class DomainFollowsTheField(unittest.TestCase):
             self.assertFalse(classify_category(title, text).startswith("hospitality/fnb"), title)
 
 
+class YearsThatAreNotExperience(unittest.TestCase):
+    """About 20,000 live openings for guards, drivers and shop staff were filed as senior on 3 January 2027."""
+    def test_an_age_a_history_and_a_schooling_are_not_asked_for(self):
+        from hierarchical_tagger import extract_yoe
+        for text, years in {
+                "Must be at least 21 years of age. Prior experience is a plus.": None, "Must be 18 years or older. 2 years of experience required.": 2,
+                "Must be 18 years or above, no experience needed": None, "Must be at least 21 years. Requires a valid license": None,
+                "We changed the car buying experience over 30 years ago": None, "values that have guided us for more than 90 years. Experience": None,
+                "With over 25 years of experience, we help clients grow.": None, "15 years full time education is required": None,
+                "Minimum 15 years of full-time education. Minimum 5 years of experience is required": 5,
+                "Mindestens 18 Jahre alt, Erfahrung von Vorteil": None, "Ser mayor de 18 años. Experiencia deseable": None,
+                "Minimum 20 years of experience in infrastructure": 20, "You must have at least 18 years experience in tunnels": 18,
+                "a skilled engineer with over 12+ years of experience to join our team": 12, "We are looking for someone with over 15 years of experience": 15,
+                "expérience confirmée en agence, idéalement de 8 ans ou plus": 8, "5 years and above of relevant experience": 5}.items():
+            self.assertEqual(extract_yoe(text), years, text)
+
+    def test_a_stored_row_is_put_right_and_a_real_requirement_stays(self):
+        from retag_jobs import years_row
+        row = lambda *a: (years_row(*a, []) or ())[:2]
+        self.assertEqual(row("Class A CDL Driver", "Must be at least 22 years of age. 1 year of driving experience required", "senior", 22), ("junior", 1))
+        self.assertEqual(row("Customer Advisor", "We changed the car buying experience over 30 years ago.", "senior", 30), ("mid", 2))
+        self.assertEqual(row("Store Associate", None, "senior", 16)[0], "junior")
+        for stays in (("Director of Audit", None, "lead_exec", 18), ("Engineer", None, "senior", 15),
+                      ("Head of Infrastructure", "Founded 20 years ago. Minimum 20 years of experience", "lead_exec", 20)):
+            self.assertEqual(row(*stays), (), stays)
+
+
+class ClerksOfManyKinds(unittest.TestCase):
+    """A clerk is whatever the word before it says; only an unnamed or office clerk is clerical work."""
+    def test_each_clerk_goes_where_the_work_is(self):
+        for title, path in {"Grocery Night Clerk": "hospitality/retail_ops", "STORE/NIGHT CLERK": "hospitality/retail_ops",
+                            "Retail Clerk": "hospitality/retail_ops", "Front End Clerk": "hospitality/retail_ops",
+                            "Stock Clerk": "hospitality/retail_ops", "Inventory Clerk": "operations/supply_chain",
+                            "Hotel Night Clerk": "hospitality/hotel_ops", "Unit Clerk": "healthcare/health_admin",
+                            "Accounting Clerk": "finance/accounting", "Law Clerk": "legal", "City Clerk": "public",
+                            "Office Clerk": "operations/admin", "File Clerk": "operations/admin", "Clerk": "operations/admin"}.items():
+            got = taxonomy.classify_category(title)
+            self.assertTrue(got == path or got.startswith(path + "/"), (title, got))
+        self.assertTrue(taxonomy.classify_category("Front End Developer").startswith("engineering/software"))
+
+
 class FieldFromTheDescription(unittest.TestCase):
     """At a data or AI company every description says data and AI. The title has to agree."""
     ABOUT = ("Our data platform uses machine learning, data analysis, data science and AI software engineering. "

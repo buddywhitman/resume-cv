@@ -778,6 +778,36 @@ _US_STATE_PREFIX_RE = re.compile(r"^\s*USA?[\s-]+([A-Z]{2})[\s-]+[A-Z]")
 _US_WORDS_RE = re.compile(r"^\s*united\s+states\b(?!\s+(?:minor|virgin))|\bwashington,?\s+d\.?\s?c\b", re.I)
 
 
+# Codes that are a US state and a country. In front of a town either reading is in use: "CA - Livermore", "IL - Chicago" and
+# "DE - Berlin", "IN - Bangalore" (4,000 Californian and Illinois roles were filed in Canada and Israel until 3 January 2027).
+_STATE_OR_COUNTRY = {"CA": "ca", "DE": "de", "ID": "id", "IL": "il", "IN": "india"}
+_STATE_OR_COUNTRY_RE = re.compile(r"^\s*(CA|DE|ID|IL|IN)\s*[-\u2013,:]\s*([^;|]+)")
+
+# Parts of Los Angeles and San Diego that postings name as towns and the gazetteer does not.
+_CALIFORNIAN = frozenset("van nuys|woodland hills|sherman oaks|beverly hills|north hollywood|hollywood|encino|tarzana|canoga park|reseda|northridge|"
+                         "la jolla|studio city|chatsworth|sylmar|san pedro|granada hills|north hills|panorama city|playa vista|marina del rey|city of industry".split("|"))
+
+
+def _state_in_front(location_str: str):
+    """"us" when a location opens with one of those codes and its first town that only one of the two has is in that state."""
+    m = _STATE_OR_COUNTRY_RE.match(location_str or "")
+    if not m:
+        return None
+    import geo
+    state, country = m.group(1).lower(), _STATE_OR_COUNTRY[m.group(1)]
+    for town in re.split(r"[-\u2013,/()]", m.group(2)):
+        town = _norm_token(_fold(town))
+        known = "us" if state == "ca" and town in _CALIFORNIAN else UNAMBIGUOUS_CITIES.get(town)
+        here, abroad = known == "us" or bool(geo.town(f"us:{state}", town)), known == country or bool(geo.town({"india": "in"}.get(country, country), town))
+        if here != abroad:
+            return "us" if here else None
+    return None
+
+
+_CA_POSTCODE_RE = re.compile(r"\b[ABCEGHJ-NPRSTVXY]\d[A-Z] ?\d[A-Z]\d\b")       # a UK one ends in two letters
+_ISO3_FRONT_RE = re.compile(r"^\s*([A-Z]{3})\s+[-–]\s")
+
+
 def classify_market_location_scope(location_str: str) -> str:
     """Market code for a scraped location string: a country written in front the way feeds do
     ("USA VA Arlington", "CHN-Xinjiang-Urumqi"), else what `_scope_from_text` reads."""
@@ -785,6 +815,16 @@ def classify_market_location_scope(location_str: str) -> str:
     m = _US_STATE_PREFIX_RE.match(location_str or "")
     if m and m.group(1).lower() in US_STATE_CODES:
         return "us"
+    if _state_in_front(location_str):
+        return "us"
+    # "CAN - London ON N6N 1E4" read as England: a feed's own country code, or a Canadian postcode, settles which London.
+    if not re.search(r"[;|]", location_str or ""):
+        if _CA_POSTCODE_RE.search(location_str or ""):
+            return "ca"
+        front = _ISO3_FRONT_RE.match(location_str or "")
+        named = front and place_resolver.prefix_scope(f"{front.group(1)}-XX")
+        if named:
+            return named
     got = _scope_from_text(location_str)
     if got != "unspecified":
         return got

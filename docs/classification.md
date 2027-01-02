@@ -217,6 +217,12 @@ real postings it reads 108, all correct on reading them, and misses 2; 43 of the
 people with a lasting status in its country (as for a clearance), and a `citizen` role only to citizens; "I can work here"
 keeps both. Stored rows are read weekly by `retag_jobs.py --clearance`.
 
+**Years that are not experience** (`hierarchical_tagger._years_of_something_else`, January 2027). "Must be at least 21 years
+of age", "over 30 years ago", "serving clients for more than 90 years" and "15 years full time education" are not the years a
+job asks for. They were read as that until 3 January 2027: 12,539 live openings said 18 years, 2,281 said 21, and the level
+followed, so guards, drivers and shop staff were "senior" and hidden from the people who could take them. Stored rows are put
+right weekly by `retag_jobs.py --years` (ingest never rewrites `yoe_min` or `role_type` on a row it has).
+
 A clearance that is only welcome ("Secret clearance preferred", "a plus", "nice to have") is not asked for either
 (`inference.CLEARANCE_OPTIONAL_RE`).
 
