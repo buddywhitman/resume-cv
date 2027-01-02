@@ -51,6 +51,8 @@ BROWSER_SUITES = [
     "test_apply_swipe_e2e.py",
     # The public map is the whole window on every screen; the words come after a scroll.
     "test_public_map_e2e.py",
+    # The ops console: links checked, a message read, a batch undone.
+    "test_add_by_hand_e2e.py",
     "test_a11y_keyboard_e2e.py",
     "test_detail_pane_e2e.py",
     "test_resume_reimport_confirmation_e2e.py",
@@ -86,6 +88,7 @@ SCOPED = {
     "test_university_workspace_e2e.py": {"paths": r"^scraper/(labour_market|lm_|edu_employers|intel\.py|programmes)",
                                          "diff": r"\bedu[A-Z]\w*\(|edu_\w+|api/edu/"},
     "test_edu_shared_e2e.py": {"paths": r"^scraper/(edu_shared|organizations|intel\.py)", "diff": r"\bedu[A-Z]\w*\(|eduOrg|api/edu/"},
+    "test_add_by_hand_e2e.py": {"paths": r"^scraper/(manual_ingest|targets_edit|liveness)", "diff": r"byhand|admin/ingest|add(?:Review|Boards|History)"},
     "test_demo_workspace_e2e.py": {"paths": r"^scraper/(demo_links|dashboard|audience_access)", "diff": r"demo|_Lane|authFetch"},
     "test_gov_workspace_e2e.py": {"paths": r"^scraper/(intel|labour_market|state_regions|briefs)", "diff": r"gov_|iaRegion|IA_FKEYS|iaHash"},
     "test_private_markets_e2e.py": {"paths": r"^scraper/(intel|labour_market|lm_|company_events|hiring_signals)",

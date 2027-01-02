@@ -91,6 +91,27 @@ def block_span(text: str, tid: str):
     return m.start(), end.end()
 
 
+def remove_items(ids, targets_path=None) -> list:
+    """Take entries out of targets.json as a TEXT edit, so every other line stays as it is. Returns the ids removed."""
+    path = Path(targets_path) if targets_path else TARGETS
+    raw, gone = path.read_bytes().decode("utf-8"), []
+    for tid in ids:
+        span = block_span(raw, tid)
+        if not span:
+            continue
+        s0, t0 = span
+        if raw[t0:t0 + 1] == ",":
+            t0 += 1
+        else:                                       # the last entry: the one before it loses its comma
+            s0 = len(raw[:s0].rstrip().rstrip(","))
+        raw = raw[:s0].rstrip(" \t") + raw[t0:].lstrip("\r\n") if raw[:s0].endswith("\n") else raw[:s0] + raw[t0:]
+        gone.append(tid)
+    json.loads(raw)
+    if gone:
+        path.write_bytes(raw.encode("utf-8"))
+    return gone
+
+
 def apply_items(items, apply: bool = False, targets_path=None, default_source="bangalore_employer_list", log=print) -> dict:
     """Re-verify each resolved board and write it as a TEXT edit. Returns {id: roles} for the ones written
     (or that would be, on a dry run). Shared by the CLI below and coverage_worker.py."""
