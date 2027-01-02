@@ -644,6 +644,34 @@ class OneEmployerDoesNotFillTheScreen(unittest.TestCase):
 
     def test_off(self):
         self.assertEqual(fi._spread_employers(np.arange(3), np.array([1, 1, 1]), np.zeros(3), 0).tolist(), [0, 1, 2])
+ABROAD_ROWS = [
+    _row(201, "Data Analyst", "data_ai/data/analytics", "Berlin, Germany", "de", rt="junior"),
+    _row(202, "Data Analyst", "data_ai/data/analytics", "Amsterdam, Netherlands", "nl", rt="junior", vlik=0.7),
+    _row(203, "Data Analyst", "data_ai/data/analytics", "London, UK", "uk", rt="junior", vlik=0.7),
+    _row(204, "Product Analyst", "product/biz_analysis", "Munich, Germany", "de", rt="junior"),
+]
+ABROAD = {"categories": ["data_ai/data"], "cities": ["berlin"], "location_countries": ["de", "nl"],
+          "work_auth": {"de": ["citizen"], "nl": ["need_sponsorship"]}, "employment_types": ["full_time"],
+          "education": "bachelors", "education_status": "completed", "stage": "professional", "exp": [1, 3]}
+
+
+class SponsorshipWhereTheyAsked(unittest.TestCase):
+    """A role reached only by sponsorship in a country the person did not name sits in the far
+    band (PersonaBench: most Leak@50 rows were UK roles shown to people asking about one other
+    country). Still in the feed: eligibility is unchanged."""
+    @classmethod
+    def setUpClass(cls):
+        cls.ix = fi.FeedIndex.load(_Conn(ABROAD_ROWS), _parse, yield_s=0)
+        cls.eng = fi.Engine({}, lambda: _Companies(), min_rows=1)
+
+    def test_unnamed_country_is_far(self):
+        r = self.eng.run(self.ix, ABROAD, {})
+        band = {int(self.ix.id[p]): int(b) for p, b in zip(r.order, r.band)}
+        self.assertIn(203, band, "still eligible through the sponsored route")
+        self.assertEqual(band[203], 2)
+        self.assertLessEqual(band[202], 1, "the country they asked sponsorship for stays close")
+        ids = [int(self.ix.id[p]) for p in r.order]
+        self.assertLess(ids.index(204), ids.index(203), "a home role in a neighbouring field comes first")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
