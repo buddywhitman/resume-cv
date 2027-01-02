@@ -118,7 +118,7 @@ WHY = {
     "place_country": "Elsewhere in the country", "place_unknown": "Location not stated",
     "place_near": "Nearby country", "place_region": "Nearby region", "place_far": "Farther away",
     "level": "Different level", "hours": "Different hours or contract", "mode": "Different work mode",
-    "shift": "Shift not stated or different",
+    "shift": "Shift not stated or different", "shift_other": "Different shift",
     "org": "Different company type", "pay": "Says it is unpaid", "agency": "Commission insurance sales", "fresh": "Posted earlier",
 }
 
@@ -1191,6 +1191,9 @@ def section_values(p: dict, chips: dict, field_domains=None) -> dict:
     out["org"] = sorted(org) if len(org) == 1 else []
     out["shift"] = [s for s in shift_tags.SHIFTS if s in set(chips.get("shifts") or [])]
     src["shift"] = "chip" if out["shift"] else None
+    if not out["shift"]:
+        out["shift"] = shift_tags.wanted(p.get("shifts"))
+        src["shift"] = "profile" if out["shift"] else None
     wants_unpaid = bool({"volunteer"} & set(p.get("employment_types") or []) |
                         {"volunteer"} & set(chips.get("employment_kinds") or []))
     out["pay"] = not wants_unpaid
@@ -2039,10 +2042,12 @@ class Engine:
             org_ok = ix.org[sub] == ix.v_org.codes.get(want, -9)
             other = ix.org[sub] == ix.v_org.codes.get("mnc" if want == "startup" else "startup", -9)
             org_pts = np.where(org_ok, 20, np.where(other, 0, 10)).astype(np.int16)
-        # Shift: a role that states one of those picked
+        # Shift: a role that states one of those picked in the filter pane
         shift_ok = np.ones(len(sub), dtype=bool)
         if sec["shift"]:
             shift_ok = (ix.shift[sub] & shift_tags.mask(sec["shift"])) != 0
+            if sec["_src"]["shift"] == "profile":       # what they can work: only a role that states other hours is out
+                shift_ok |= (ix.shift[sub] & shift_tags.mask(shift_tags.CLOCK)) == 0
         # Pay
         pay_ok = (ix.unpaid[sub] == 0) if sec["pay"] else np.ones(len(sub), dtype=bool)
         agency = ix.agency_table()[ix.company[sub]]
@@ -2232,7 +2237,7 @@ class Engine:
         sk_far = (band == 2) & (fd >= 4) & (skill_hits > 0)
         reasons = [
             ("level", mid_guess),
-            ("fresh", ~fresh_ok), ("pay", ~pay_ok), ("agency", agency), ("org", ~org_ok), ("mode", ~mode_ok), ("shift", ~shift_ok),
+            ("fresh", ~fresh_ok), ("pay", ~pay_ok), ("agency", agency), ("org", ~org_ok), ("mode", ~mode_ok), ("shift_other" if sec["_src"]["shift"] == "profile" else "shift", ~shift_ok),
             ("level", ~kind_ok),
             ("place_far", pd == 5), ("place_region", pd == 4), ("place_near", pd == 3),
             ("place_unknown", (pd == 2) & ix.scope_table(("unspecified", "multiple"), null_as="unspecified")[ix.scope[sub]]),

@@ -278,6 +278,8 @@ TOOLS = [
                 "routes": {"type": "array", "items": {"type": "string", "enum": ["authorized", "sponsored", "borderless"]},
                            "description": "How they could take a job: where already authorised, with visa sponsorship, or remote across borders."},
                 "employment_types": {"type": "array", "items": {"type": "string", "enum": EMPLOYMENT_TYPES}},
+                "shifts": {"type": "array", "items": {"type": "string", "enum": ["day", "evening", "night", "rotating"]},
+                           "description": "Shifts they can work. Roles that state only other shifts move below the matches; roles that say nothing stay."},
                 "modes": {"type": "array", "items": {"type": "string", "enum": ["remote", "office"]},
                           "description": "Work mode preference; office includes hybrid."},
                 "leadership_track": {"type": "string", "enum": ["ic", "manager"]},

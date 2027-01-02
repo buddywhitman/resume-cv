@@ -967,6 +967,7 @@
           "domains": { "type": "array", "items": { "type": "string" } },
           "role_types": { "type": "array", "items": { "type": "string" } },
           "employment_types": { "type": "array", "items": { "type": "string" } },
+          "shifts": { "type": "array", "items": { "type": "string", "enum": ["day", "evening", "night", "rotating"] }, "description": "Shifts the person can work. A role that states only other shifts moves below the matches; one that says nothing stays." },
           "freshness": {"type": "object", "description": "Data age: as_of, last_read_at, last_run_at, targets, targets_read_24h, share_read_24h, median_age_hours, p90_age_hours, postings_first_seen_24h, first_seen_per_day and per-source rows (source, targets, last_read_at, median_age_hours, read_24h_share). Cached two minutes.", "additionalProperties": true},
         "cities": { "type": "array", "items": { "type": "string" } }
         }

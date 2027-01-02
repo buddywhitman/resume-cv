@@ -83,7 +83,7 @@ What the product exposes and promises, read from the code. Each section names it
 | `export_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, shift, skills, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, path, format | path | any key | no |
 | `get_my_profile` | none | none | signed in | yes |
 | `profile_options` | none | none | signed in | yes |
-| `update_my_profile` | stage, college, branch, field_of_study, cgpa, education, education_status, grad_month, grad_year, exp, work_history, categories, skills, cities, location_countries, work_auth, routes, employment_types, modes, leadership_track, pay, completed | none | signed in | no |
+| `update_my_profile` | stage, college, branch, field_of_study, cgpa, education, education_status, grad_month, grad_year, exp, work_history, categories, skills, cities, location_countries, work_auth, routes, employment_types, shifts, modes, leadership_track, pay, completed | none | signed in | no |
 | `get_my_feed` | q, sort, posted_within_hours, page, limit | none | signed in | yes |
 | `list_my_applications` | none | none | signed in | yes |
 | `track_job` | job_id, status, remarks | job_id | signed in | no |

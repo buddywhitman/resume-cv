@@ -22,7 +22,7 @@ SAVED = {"status": "Student", "stage": "in_college", "college": "IIT Delhi", "br
          "education_status": "pursuing", "field_of_study": "", "grad_month": 6, "grad_year": 2027,
          "categories": ["engineering/software"], "work_auth": {"in": ["citizen"]},
          "location_countries": ["in"], "employment_types": ["internship"],
-         "leadership_track": "", "routes": [], "work_history": [], "plan_tier": "free", "is_pro": False,
+         "leadership_track": "", "shifts": [], "routes": [], "work_history": [], "plan_tier": "free", "is_pro": False,
          "referral_code": "ref_x", "telegram": {"chat_id": "", "enabled": False}}
 
 
@@ -97,6 +97,9 @@ class TestProfileOptions(unittest.TestCase):
         self.assertIn("need_sponsorship", o["work_auth_statuses"])
         self.assertEqual(set(o["routes"]), set(dashboard.ELIGIBILITY_ROUTES))
         self.assertIn("internship", o["employment_types"])
+        self.assertEqual(list(o["shifts"]), ["day", "evening", "night", "rotating"])
+        with self.assertRaisesRegex(ValueError, "shifts: lunch not recognised"):
+            dashboard.merge_profile_patch({}, True, {"shifts": ["day", "lunch"]})
         self.assertIn("applied", o["application_statuses"])
         self.assertIn("bengaluru", o["cities"])
 

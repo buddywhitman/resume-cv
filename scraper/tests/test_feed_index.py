@@ -244,6 +244,16 @@ class ChipsNarrowTheirOwnSection(EngineCase):
         self.assertEqual(ids, [901, 902])
         self.assertEqual(len(r.order), 5, "the others follow as similar roles, nothing is hidden")
         self.assertEqual(r.facets["shifts"], {"day": 1, "evening": 1, "night": 1, "rotating": 0, "weekend": 1, "as_needed": 0})
+        # The saved answer ("I can work days") rules out only the role that states other hours.
+        prof["shifts"] = ["day"]
+        ids, r = exact()
+        self.assertEqual(ids, [901, 902, 903, 904])
+        why = {int(ix.id[i]): fi.WHY_LABEL[int(w)] for i, w in zip(r.order, r.why)}
+        self.assertEqual((why[900], r.sections["shift"]), ("Different shift", "profile"))
+        self.assertEqual(exact(shifts=["night"])[0], [900], "a chip wins over the profile")
+        for anything in ([], ["day", "evening", "night", "rotating"], ["nonsense"], None):
+            prof["shifts"] = anything
+            self.assertEqual(len(exact()[0]), 5)
 
     def test_section_sources_are_reported(self):
         r, _, _, _ = self.run_feed(STUDENT, role_types=["internship"])

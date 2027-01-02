@@ -639,6 +639,7 @@ var state = {
     // step exists to replace.
     routes: [],
     leadership_track: "",
+    shifts: [],              // day | evening | night | rotating: the ones they can work (#81)
     job_deadline: "",        // BL-17: this_month | 3_months | this_year | just_looking
     work_history: [],        // [{title, employer, start, end}], newest first; orders the feed (work_history.py)
     permission_end: "",      // "YYYY-MM", only for a US status with an end date
@@ -6031,6 +6032,16 @@ var SHIFT_OPTS = [["day", "Day"], ["evening", "Evening"], ["night", "Night"], ["
 function shiftNames(j){
   return SHIFT_OPTS.filter(function(o){ return (j.shifts || []).indexOf(o[0]) > -1; }).map(function(o){ return o[1]; });
 }
+// "Which shifts can you work?" is asked where work comes in shifts, and of anyone who has answered it before.
+var SHIFT_FIELDS = ["healthcare", "hospitality", "trades", "operations", "business/customer", "public/emergency_services"];
+function asksShifts(p){
+  return (p.shifts || []).length > 0 || (p.categories || []).some(function(c){
+    return SHIFT_FIELDS.some(function(f){ return c === f || c.indexOf(f.replace(/\/?$/, "/")) === 0; });
+  });
+}
+function canShifts(p){
+  return SHIFT_OPTS.filter(function(o){ return (p.shifts || []).indexOf(o[0]) > -1; }).map(function(o){ return o[1] + " shift"; });
+}
 // On a card only what could rule a role out: "Night shift", "Evening or night shift". Day work goes without saying.
 function shiftLine(j){
   var s = (j.shifts || []), at = ["day", "evening", "night"].filter(function(k){ return s.indexOf(k) > -1; });
@@ -9240,7 +9251,7 @@ function renderProfile(){
       (p.employment_types || []).map(function(t){
         var hit = (TAX.employment_types || []).filter(function(e){ return e[0] === t; })[0];
         return hit ? hit[1] : t;
-      }).concat(p.modes || []).join(", ") || tl("Not set")],
+      }).concat(p.modes || [], canShifts(p)).join(", ") || tl("Not set")],
     ["skills", "Skills", p.skills.length ? p.skills.join(", ") : tl("Not set")],
     ["history", "Work history", historyLabel() || tl("Not set")],
     // Every onboarding screen has a card here. The résumé is the one that is not a single
@@ -11480,7 +11491,11 @@ function renderOnboard(){
       sortByPopularity(modeOpts(), "modes", function(w){ return w[1]; }).map(function(w){
         var on = p.modes.indexOf(w[1]) > -1;
         return '<button class="opt" data-multi="modes" data-val="' + esc(w[1]) + '" aria-pressed="' + on + '">' + esc(w[1]) + '</button>';
-      }).join("") + '</div></div>';
+      }).join("") + '</div></div>' +
+      (asksShifts(p) ? '<div class="block"><span class="k">Shifts you can work</span><div class="opts" data-kbd-group="opts">' +
+        SHIFT_OPTS.slice(0, 4).map(function(o){
+          return '<button class="opt" data-multi="shifts" data-val="' + o[0] + '" aria-pressed="' + ((p.shifts || []).indexOf(o[0]) > -1) + '">' + o[1] + '</button>';
+        }).join("") + '</div><div class="hint">Roles that state other shifts move below your matches. Leave empty if any will do.</div></div>' : "");
   }
   if (k === "history") {
     if (!state.ob.history) {
@@ -12275,6 +12290,7 @@ function buildOnboardingPayload(){
     location_countries: p.location_countries,
     employment_types: p.employment_types,
     leadership_track: p.leadership_track,
+    shifts: p.shifts || [],
     routes: p.routes || [],
     job_deadline: p.job_deadline || "",
     permission_end: hasUsClock() ? (p.permission_end || "") : "",

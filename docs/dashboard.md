@@ -1331,6 +1331,14 @@ Merge dates are GitHub's. Commit dates are set by the author's machine, so the t
 One refresh makes at most 60 requests (`MAX_REQUESTS`). When GitHub fails, the last result stays with its date.
 Stored in `work_evidence`, shown only to the person, removed with the account.
 
+## Shifts they can work (#81, 2027-01-03)
+
+`user_preferences.shifts` holds some of day, evening, night, rotating (`shift_tags.CLOCK`; weekend and PRN are not asked). The question
+sits on the "What kind of role?" screen and is shown only for fields where work comes in shifts (`SHIFT_FIELDS` in `app.js`) or to someone who
+has answered it. Most postings say nothing about shifts, so the saved answer moves only roles that state other hours out of the exact
+matches (`shift_tags.clashes`; `feed_index.sections`, `feed_exact_sql`, and minus 15 in the scorer). The chip in the filter pane is stricter:
+it keeps only roles that state one of the shifts picked, and it wins over the saved answer. All four, or none, mean any.
+
 ## Work history (`work_history.py`, #49 and #77, 2027-01-02)
 
 The jobs a person has had: `{title, employer, start, end, category}`, at most 20 (a date is `YYYY-MM`, or `YYYY`

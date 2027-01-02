@@ -153,5 +153,22 @@ def classify_shifts(title: str, text: str = "") -> list:
     return [s for s in SHIFTS if s in out]
 
 
+# What a person can be asked: the hours of the clock. Weekends and PRN come on top of one of these.
+CLOCK = ("day", "evening", "night", "rotating")
+
+
+def wanted(values) -> list:
+    """The saved answer to "which shifts can you work?". All four, like none, rules nothing out."""
+    got = {str(v).strip().lower() for v in (values or [])} if isinstance(values, (list, tuple, set)) else set()
+    keep = [s for s in CLOCK if s in got]
+    return [] if len(keep) == len(CLOCK) else keep
+
+
+def clashes(stated, can) -> bool:
+    """The posting states its hours and none of them is one this person can work. Silence never clashes."""
+    at, ok = mask(stated) & mask(CLOCK), mask(wanted(can))
+    return bool(at and ok and not at & ok)
+
+
 def mask(values) -> int:
     return sum(BITS[v] for v in set(values or ()) if v in BITS)
