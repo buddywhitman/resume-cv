@@ -1876,6 +1876,7 @@ class Engine:
         place_ok = np.ones(len(sub), dtype=bool)
         place_pts = np.zeros(len(sub), dtype=np.int16)
         place_named = np.zeros(len(sub), dtype=bool)
+        remote_hit_all = np.zeros(len(sub), dtype=bool)
         pd = np.zeros(len(sub), dtype=np.int8)
         pl = sec["place"]
         mode_allows_remote = sec["mode"] != ["office"]
@@ -1891,6 +1892,7 @@ class Engine:
                 remote_hit = np.zeros(len(sub), dtype=bool)
             # Any of the places named: a city, a whole country, or a remote role open to them.
             place_ok = city_hit | country_hit | remote_hit
+            remote_hit_all = remote_hit
             place_pts = np.where(city_hit, 60, np.where(country_hit, 45, np.where(remote_hit, 35, 0))).astype(np.int16)
             place_named = city_hit | country_hit
             # Loosening distance
@@ -2028,6 +2030,17 @@ class Engine:
         if early:
             entry_stated = ix.v_rt.mask(["new_grad", "junior", "internship"])[rt_sub]
             mid_guess = (rt_sub == ix.v_rt.codes.get("mid", -9)) & ((ix.inf[sub] & INF_BITS["seniority"]) > 0)
+        # A role reached only by sponsorship, in a country the person neither works in nor named
+        # (someone in Germany asking for sponsorship in the Netherlands, shown a UK role that
+        # would sponsor), is a far place however near the country: they asked about one move.
+        unnamed_abroad = np.zeros(len(sub), dtype=bool)
+        if home and pl is not None and "sponsored" in (req.get("routes") or profile_routes(p)):
+            ht_ = ix.scope_table(home)
+            abroad_ = (~ht_[ix.scope[sub]] & ~_csr_any_sub(ix, sub, ht_)
+                       & ~ix.scope_table(("remote", "unspecified", "multiple"))[ix.scope[sub]]
+                       & (ix.scope[sub] != ix.v_scope.codes[NULL]))
+            unnamed_abroad = abroad_ & ~place_named & ~remote_hit_all
+            far = far | unnamed_abroad
         band = np.where(exact, 0, np.where(far | mid_guess, 2, 1)).astype(np.int8)
         sk_bucket = np.minimum(skill_hits + 2 * entry_stated, 3)
         # Skills reorder only the far band: among unrelated fields and far-off places, the
