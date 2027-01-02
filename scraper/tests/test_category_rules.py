@@ -95,5 +95,25 @@ class SimilarOrdering(unittest.TestCase):
         self.assertEqual(set(self.pos), {1, 2, 3, 4, 5, 6, 7})
 
 
+class RecruitersAreRecruiters(unittest.TestCase):
+    """Titles from the live index, 2 January 2027: filed under nursing, factory safety, sales and AI before."""
+
+    def test_whoever_they_recruit(self):
+        for title in ("Travel Nurse Recruiter", "Locum Tenens Physician Recruiter", "Sr. Sales & Marketing Recruiter", "Recruiting Coordinator",
+                      "Education and Recruiting Coordinator", "Fleet Recruiting Manager", "Manager, Recruiting Operations",
+                      "Manager, Business Recruiting - Enterprise Sales", "Sr. Recruiting Business Partner", "Provider Recruiting Associate - Therapy"):
+            self.assertTrue(taxonomy.classify_category(title, "nursing physician sales machine learning safety").startswith("people/recruiting"), title)
+
+    def test_a_hiring_event_or_bonus_is_not_the_job(self):
+        for title, want in (("[Recruitment Drive ] Associate Engineer , Sr Associate Engineer", "engineering"),
+                            ("Cabin Crew Recruitment Day - Dublin", "operations/maritime_aviation/aviation_crew"),
+                            ("Physician (Gastroenterologist w/Recruitment/Relocation Incentive-EDRP)", "healthcare/physician")):
+            self.assertTrue(taxonomy.classify_category(title).startswith(want), title)
+
+    def test_building_or_selling_recruiting_software_is_not_recruiting(self):
+        for title, want in (("Software Engineer, Recruiting Products", "engineering"), ("Product Manager, Talent Acquisition", "product"),
+                            ("Account Executive, Talent Acquisition Software", "business/sales")):
+            self.assertTrue(taxonomy.classify_category(title).startswith(want), title)
+
 if __name__ == "__main__":
     unittest.main()

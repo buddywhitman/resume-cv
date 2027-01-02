@@ -22,6 +22,7 @@ import sys
 import time
 
 import psycopg2
+import psycopg2.extras
 
 log = logging.getLogger("migrate")
 LOCK = 727402
@@ -131,10 +132,57 @@ def remote_countries_read(conn) -> None:
     refresh_postings --bare-remote re-reads the rows last read before it, once."""
 
 
+def phenom_links(conn) -> None:
+    """Roles of other employers whose link was built on Cisco's site (scraper.phenom_job_url) get the link of their own page. The link is
+    what a role is known by, so the fingerprint moves with it and the next scrape finds the same row."""
+    import hashlib
+    import json
+    from pathlib import Path
+
+    from scraper import phenom_job_url
+    wrong = "https://careers.cisco.com/global/en/job/"
+    targets = json.loads((Path(__file__).parent / "targets.json").read_text(encoding="utf-8"))
+    site = {t["id"]: t.get("careers_url") or t.get("scrape_url") for t in targets if t.get("scrape_method") == "phenom_api"}
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, target_id, url FROM jobs WHERE starts_with(url, %s) AND target_id = ANY(%s)",
+                    (wrong, [i for i in site if "//careers.cisco.com" not in site[i]]))
+        fixed = [(i, phenom_job_url(site[t], u[len(wrong):])) for i, t, u in cur.fetchall()]
+    conn.rollback()
+
+    def move(cur, rows):
+        # A row that is already there under the right link stays; the wrong one leaves the board at the next scrape.
+        psycopg2.extras.execute_values(cur, "CREATE TEMP TABLE moving ON COMMIT DROP AS SELECT j.id, j.fingerprint AS old, v.url, v.fp "
+                                       "FROM (VALUES %s) v(id, url, fp) JOIN jobs j ON j.id = v.id "
+                                       "WHERE NOT EXISTS (SELECT 1 FROM jobs k WHERE k.fingerprint = v.fp)", rows)
+        cur.execute("UPDATE jobs j SET url = m.url, fingerprint = m.fp FROM moving m WHERE j.id = m.id")
+        cur.execute("UPDATE job_descriptions d SET fingerprint = m.fp FROM moving m WHERE d.fingerprint = m.old "
+                    "AND NOT EXISTS (SELECT 1 FROM job_descriptions k WHERE k.fingerprint = m.fp)")
+    for n in range(0, len(fixed), 500):
+        rows = [(i, u, hashlib.sha1(u.encode()).hexdigest()) for i, u in fixed[n:n + 500] if u]
+        if rows:
+            _quick(conn, lambda cur, rows=rows: move(cur, rows), "jobs links")
+    log.info("%d links moved to the employer's own site", len(fixed))
+
+
+def plain_places(conn) -> None:
+    """"Western MA &amp; CT": places stored before the reader took the markup out of them."""
+    import html
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, location FROM jobs WHERE location ~ '&(amp|#\\d+|#x[0-9a-fA-F]+|nbsp|quot|lt|gt);'")
+        rows = [(i, html.unescape(p).replace("\xa0", " ")) for i, p in cur.fetchall()]
+    conn.rollback()
+    for n in range(0, len(rows), 500):
+        _quick(conn, lambda cur, part=rows[n:n + 500]: psycopg2.extras.execute_values(
+            cur, "UPDATE jobs j SET location = v.place FROM (VALUES %s) v(id, place) WHERE j.id = v.id", part), "jobs places")
+    log.info("%d places cleaned", len(rows))
+
+
 STEPS = (
     (1, "company_daily by month", partition_company_daily),
     (2, "every place read", every_place_read),
     (3, "remote countries read", remote_countries_read),
+    (4, "links on the employer's own site", phenom_links),
+    (5, "places without markup", plain_places),
 )
 
 

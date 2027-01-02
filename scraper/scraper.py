@@ -1812,6 +1812,8 @@ class JobPosting:
         self.posted_at = parse_posted_date(self.posted_at)
         if self.title:
             self.title = clean_job_title(self.title)
+        if self.location:
+            self.location = html.unescape(self.location)    # "Western MA &amp; CT"
         if self.location and "," in self.location:      # "San Francisco, California, , United States"
             self.location = re.sub(r"\s*,(?:\s*,)+", ",", self.location).strip(" ,")
         self.company = role_identity.employer_from_link(self.company, self.title, self.url)
@@ -3682,7 +3684,7 @@ class JibeScraper:
         headers = {
             "User-Agent": BOT_UA,
             "Accept": "application/json",
-            "Referer": target.get("careers_url") or "https://join.atlassian.com/atlassian-talent-community/jobs"
+            "Referer": target.get("careers_url") or target["scrape_url"]
         }
 
         while True:
@@ -4093,6 +4095,13 @@ class CohesityScraper:
         return jobs
 
 
+def phenom_job_url(careers_url: str, job_id) -> str:
+    """A role's own page on the employer's Phenom site, for the boards that send no applyUrl ("" when it cannot be known).
+    It was once built on Cisco's site for every employer: 3,000 roles of five others led to a dead Cisco page."""
+    m = re.match(r"(https?://[^/?#]+)((?:/[a-z]+/[a-z]{2}(?=/|$))?)", (careers_url or "").strip())
+    return f"{m.group(1)}{m.group(2) or '/global/en'}/job/{job_id}" if m and job_id else ""
+
+
 class PhenomPeopleScraper:
     """
     Phenom People public widgets API.
@@ -4122,7 +4131,7 @@ class PhenomPeopleScraper:
             "User-Agent": BOT_UA,
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "Referer": target.get("careers_url") or "https://careers.cisco.com/global/en/search-results"
+            "Referer": target.get("careers_url") or scrape_url
         }
 
         while True:
@@ -4202,7 +4211,7 @@ class PhenomPeopleScraper:
                 if not is_eligible(title, location, desc):
                     continue
 
-                job_url = j.get("applyUrl") or f"https://careers.cisco.com/global/en/job/{j.get('jobId') or j.get('jobSeqNo')}"
+                job_url = j.get("applyUrl") or phenom_job_url(target.get("careers_url") or scrape_url, j.get("jobId") or j.get("jobSeqNo"))
                 posted_at = j.get("postedDate") or j.get("dateCreated")
                 posting = JobPosting(
                     target_id=target["id"],

@@ -1664,10 +1664,13 @@ def filter_skills(skills, category_path: str, title: str = ""):
 
 
 def classify_category(title: str, description: str = "") -> str:
-    title = _FRENCH_HEAD_RE.sub("responsable ", _GENDER_RE.sub("", _CHEF_FE_RE.sub("chef", title or "")))
+    title = _HIRING_EVENT_RE.sub(" ", title or "")
+    title = _FRENCH_HEAD_RE.sub("responsable ", _GENDER_RE.sub("", _CHEF_FE_RE.sub("chef", title)))
     if _TEST_ROLE_RE.search(title or ""):
         return "engineering/software/qa"
     path = _classify_category(title, description)
+    if not path.startswith("people/") and _RECRUITER_RE.search(title) and not _NOT_A_RECRUITER_RE.search(title):
+        path = "people/recruiting"
     if path and "/" not in path:                # "Técnico em Enfermagem": a broad field from one shared word
         deeper = title_words.find(title)
         path = deeper if "/" in deeper else path
@@ -1733,6 +1736,20 @@ _IT_ARCHITECT_RE = re.compile(
 
 # A test role is a test role whatever it tests: "Data Science SDET" is not a data scientist.
 _TEST_ROLE_RE = re.compile(r"\b(?:sdet|engineer in test|test automation engineer|qa (?:engineer|analyst|automation))\b", re.I)
+# A recruiter is a recruiter whoever they recruit: a "Travel Nurse Recruiter" is not a nurse, nor is "Manager, Business Recruiting -
+# Enterprise Sales" in sales. Someone who builds or sells the recruiting product is not one, and recruiting students, patients,
+# donors or volunteers is other work.
+_RECRUITER_RE = re.compile(r"\b(?:recruiters?|(?:talent|technical|tech|candidate) sourcers?|talent acquisition|head ?hunters?|"
+                           r"recruiting (?:manager|director|lead|partner|business partner|operations|coordinator|co-ordinator|specialist|associate|assistant|intern|"
+                           r"biz ops|sourcer|consultant)|(?:manager|director|head|lead|vp|president),? (?:of )?(?:\w+ ){0,2}recruit(?:ing|ment)|"
+                           r"recruitment (?:consultant|manager|specialist|co-?ordinator|officer|advis[eo]r|partner|lead|associate|executive|"
+                           r"assistant|intern|resourcer|administrator|operations))\b", re.I)
+# "[Recruitment Drive] Process Engineer", "Physician (Recruitment/Relocation Incentive)": how or with what they hire, not the job.
+_HIRING_EVENT_RE = re.compile(r"\brecruit(?:ment|ing)(?:\s*[/&,]\s*relocation)?\s+(?:drive|days?|events?|fair|hub|incentives?|bonus(?:es)?)\b"
+                              r"(?:\s+(?:available|authorized|authorised))?", re.I)
+_NOT_A_RECRUITER_RE = re.compile(r"\b(?:students?|patients?|donors?|volunteers?|participants?|subjects?|foster|franchise\w*|admissions?|enrol\w*|clinical trials?|"
+                                 r"engineer(?!ing)|developer|designer|data scientist|product manager|account (?:executive|manager)|sales (?:executive|manager|"
+                                 r"representative)|marketing (?:manager|director|lead|specialist|executive|associate|co-?ordinator)|counsel)\b", re.I)
 
 
 def _classify_category(title: str, description: str = "", _ranked: list | None = None) -> str:
