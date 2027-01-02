@@ -201,6 +201,31 @@ class WhoMayTakeIt(unittest.TestCase):
                     cur.execute("SELECT id FROM jobs WHERE is_active AND " + sql, params)
                     self.assertEqual(mine, {r[0] for r in cur.fetchall()}, (auth, routes))
 
+    def test_a_remote_refusal_is_open_where_its_employer_hires(self):
+        """A remote or unplaced role that refuses sponsorship names no country; its employer's
+        other live roles say where it hires. Before, it was hidden from everyone."""
+        import dashboard as D
+        import feed_index as fi
+        with self.conn.cursor() as cur:
+            cur.execute("UPDATE jobs SET is_active = FALSE WHERE is_active")
+            rows = (("home-us", "US Co", "us", None), ("remote-us", "US Co", "remote", False),
+                    ("unspec-us", "US Co", "unspecified", False), ("remote-nowhere", "Only Remote Co", "remote", False),
+                    ("remote-resident", "US Co", "remote", None))
+            for fp, co, scope, visa in rows:
+                cur.execute("INSERT INTO jobs (fingerprint, target_id, company, title, url, location_scope, visa_supported,"
+                            " requires_local_residence) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                            (fp, self.T, co, fp, f"https://x.test/{fp}", scope, visa, fp == "remote-resident"))
+        ix, eng = fi.FeedIndex.load(self.conn, lambda v: None), fi.Engine({}, lambda: (), min_rows=1)
+        for auth, sees in (({"us": ["citizen"]}, {"home-us", "remote-us", "unspec-us", "remote-resident"}),
+                           ({"in": ["citizen"]}, set())):
+            p = {"work_auth": auth}
+            mine = {ix.v_title.values[c] for c in ix.title[eng.route_mask(ix, p, ("authorized",))]}
+            self.assertEqual(mine, sees, auth)
+            sql, params = D.eligibility_route_sql(("authorized",), D.authorised_scopes(p), None)
+            with self.conn.cursor() as cur:
+                cur.execute("SELECT title FROM jobs WHERE is_active AND " + sql, params)
+                self.assertEqual({r[0] for r in cur.fetchall()}, sees, auth)
+
     def test_a_visa_is_not_enough_where_citizens_are_asked_for(self):
         import feed_index as fi
         with self.conn.cursor() as cur:

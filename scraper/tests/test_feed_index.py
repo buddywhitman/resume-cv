@@ -555,5 +555,123 @@ class SnapshotSurvivesRestart(unittest.TestCase):
         self.assertFalse(live.restore())
 
 
+
+class LevelWindowForRanking(unittest.TestCase):
+    """profile_level_window: "Full time" expands to the whole ladder, but a five-year
+    professional's exact set should not hold junior and new-grad roles (PersonaBench g2,
+    research/results/personabench-offline-baseline-2027-01-02-g2.md). Ranking only."""
+    ALL = {"new_grad", "junior", "mid", "senior", "lead_exec", "founding_engineer"}
+
+    def test_floor_rises_with_years(self):
+        self.assertEqual(fi.profile_level_window({"exp": [4, 8]}, self.ALL),
+                         {"mid", "senior", "founding_engineer"})
+        self.assertEqual(fi.profile_level_window({"exp": [2, 3]}, self.ALL),
+                         {"junior", "mid", "senior", "lead_exec", "founding_engineer"} - {"lead_exec"})
+        self.assertEqual(fi.profile_level_window({"exp": [9, 15]}, self.ALL),
+                         {"senior", "lead_exec", "founding_engineer"})
+
+    def test_students_and_leadership_track_keep_their_levels(self):
+        stud = {"stage": "in_college", "exp": [0, 1]}
+        self.assertEqual(fi.profile_level_window(stud, {"internship", "junior"}), {"internship", "junior"})
+        lead = {"exp": [5, 8], "leadership_track": True}
+        self.assertIn("lead_exec", fi.profile_level_window(lead, self.ALL))
+
+    def test_never_empties_and_ignores_unstated_years(self):
+        self.assertEqual(fi.profile_level_window({"exp": [6, 8]}, {"junior"}), {"junior"})
+        self.assertEqual(fi.profile_level_window({}, self.ALL), self.ALL)
+
+
+SENIOR_ROWS = [
+    _row(101, "Junior Software Engineer", "engineering/software/backend", "Bengaluru, India", "india", rt="junior", yoe=1),
+    _row(102, "Senior Data Engineer", "data_ai/data/data_eng", "Bengaluru, India", "india", rt="senior", yoe=8),
+    _row(103, "Data Engineer", "data_ai/data/data_eng", "Bengaluru, India", "india", rt="mid", yoe=2,
+         inferred=("seniority", "experience")),
+    _row(104, "Software Engineer", "engineering/software/backend", "Bengaluru, India", "india", rt="mid", yoe=5),
+    _row(105, "Staff Backend Engineer", "engineering/software/backend", "Bengaluru, India", "india", rt="senior", yoe=10),
+]
+SENIOR = {"categories": ["engineering/software"], "cities": ["bengaluru"], "location_countries": ["in"],
+          "work_auth": {"in": ["citizen"]}, "employment_types": ["full_time"], "education": "masters",
+          "education_status": "completed", "stage": "professional", "exp": [9, 15]}
+
+
+class LevelDistanceOrdersTheCloseRows(unittest.TestCase):
+    """PersonaBench g2: a level two rungs off is further than a neighbouring field at their level,
+    and a guessed level is not charged as a miss for someone past their first two years."""
+    @classmethod
+    def setUpClass(cls):
+        cls.ix = fi.FeedIndex.load(_Conn(SENIOR_ROWS), _parse, yield_s=0)
+        cls.eng = fi.Engine({}, lambda: _Companies(), min_rows=1)
+
+    def order(self, prefs):
+        r = self.eng.run(self.ix, prefs, {})
+        return [int(self.ix.id[p]) for p in r.order], [int(self.ix.id[p]) for p, e in zip(r.order, r.exact) if e]
+
+    def test_senior_order(self):
+        ids, exact = self.order(SENIOR)
+        self.assertEqual(exact, [105])
+        # own field one rung off, then the neighbouring field (stated senior, guessed mid),
+        # then own field two rungs off
+        self.assertLess(ids.index(104), ids.index(102))
+        self.assertLess(ids.index(102), ids.index(101))
+        self.assertLess(ids.index(103), ids.index(101))
+
+
+class HoursOnlyProfilesStillHaveALevel(unittest.TestCase):
+    def test_part_time_returner_gets_levels_from_years(self):
+        p = {"employment_types": ["part_time"], "exp": [4, 8], "stage": "professional",
+             "education_status": "completed", "categories": ["healthcare/nursing"], "location_countries": ["ca"]}
+        sec = fi.section_values(p, {}, None)
+        self.assertEqual(sec["kind"], (["founding_engineer", "mid", "senior"], ["part_time"]))
+        self.assertEqual(sec["_src"]["level"], "default")
+
+    def test_no_years_no_level(self):
+        p = {"employment_types": ["part_time"], "stage": "professional", "categories": ["healthcare/nursing"]}
+        self.assertIsNone(fi.section_values(p, {}, None)["_src"]["level"])
+
+
+class OneEmployerDoesNotFillTheScreen(unittest.TestCase):
+    def test_spread_inside_a_block_only(self):
+        order = np.arange(8)
+        company = np.array([1, 1, 1, 1, 1, 2, 3, 1])
+        block = np.array([0, 0, 0, 0, 0, 0, 0, 5])          # the last row is a looser block
+        out = fi._spread_employers(order, company, block, 2).tolist()
+        self.assertEqual(out, [0, 1, 5, 6, 2, 3, 4, 7])
+        self.assertEqual(out[-1], 7, "a looser row never climbs into a closer block")
+
+    def test_blocks_keep_their_order_whatever_their_keys(self):
+        out = fi._spread_employers(np.arange(4), np.array([1, 1, 2, 2]), np.array([9, 9, 3, 3]), 1).tolist()
+        self.assertEqual(out, [0, 1, 2, 3])
+
+    def test_off(self):
+        self.assertEqual(fi._spread_employers(np.arange(3), np.array([1, 1, 1]), np.zeros(3), 0).tolist(), [0, 1, 2])
+ABROAD_ROWS = [
+    _row(201, "Data Analyst", "data_ai/data/analytics", "Berlin, Germany", "de", rt="junior"),
+    _row(202, "Data Analyst", "data_ai/data/analytics", "Amsterdam, Netherlands", "nl", rt="junior", vlik=0.7),
+    _row(203, "Data Analyst", "data_ai/data/analytics", "London, UK", "uk", rt="junior", vlik=0.7),
+    _row(204, "Product Analyst", "product/biz_analysis", "Munich, Germany", "de", rt="junior"),
+]
+ABROAD = {"categories": ["data_ai/data"], "cities": ["berlin"], "location_countries": ["de", "nl"],
+          "work_auth": {"de": ["citizen"], "nl": ["need_sponsorship"]}, "employment_types": ["full_time"],
+          "education": "bachelors", "education_status": "completed", "stage": "professional", "exp": [1, 3]}
+
+
+class SponsorshipWhereTheyAsked(unittest.TestCase):
+    """A role reached only by sponsorship in a country the person did not name sits in the far
+    band (PersonaBench: most Leak@50 rows were UK roles shown to people asking about one other
+    country). Still in the feed: eligibility is unchanged."""
+    @classmethod
+    def setUpClass(cls):
+        cls.ix = fi.FeedIndex.load(_Conn(ABROAD_ROWS), _parse, yield_s=0)
+        cls.eng = fi.Engine({}, lambda: _Companies(), min_rows=1)
+
+    def test_unnamed_country_is_far(self):
+        r = self.eng.run(self.ix, ABROAD, {})
+        band = {int(self.ix.id[p]): int(b) for p, b in zip(r.order, r.band)}
+        self.assertIn(203, band, "still eligible through the sponsored route")
+        self.assertEqual(band[203], 2)
+        self.assertLessEqual(band[202], 1, "the country they asked sponsorship for stays close")
+        ids = [int(self.ix.id[p]) for p in r.order]
+        self.assertLess(ids.index(204), ids.index(203), "a home role in a neighbouring field comes first")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

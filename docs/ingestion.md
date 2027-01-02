@@ -521,6 +521,106 @@ its working SuccessFactors feed. The 163 employers looked at, with what was foun
 and Davey Tree (robots.txt disallows the listing endpoint), SWCA, PRG and Severn Trent (unreachable),
 Persefoni (no open roles), Corteva (the reader finds none).
 
+## Boards found by hand in a browser (2027-01-02)
+
+200 boards from three passes over about 430 employers, checked one by one in a cloud browser: the employer's
+own careers page, then its job listings, then the ATS behind them, with the live count read on the board
+itself (`discovered_roles`, about 98,800 roles on the day). 141 are new employers and 59 replace a
+`playwright_html` entry that pointed at a marketing page (`repaired_from` records it). Readers: Ashby 46,
+Workday 26, SuccessFactors 22, Greenhouse 20, niche_ats 15, Oracle 11, TalentBrew 11, Phenom 10, Lever 7,
+Zwayam 6, Darwinbox 5, Workable 5, RippleHire 4, Eightfold 3, and Kula, Keka, BrassRing, Jobsyn,
+SmartRecruiters, Recruitee. Markets: US 57, global 49, India 39, Europe and UK 23, Asia-Pacific 15, LatAm 9,
+Canada 3, Africa 3, Middle East 2. Examples: Kotak, Adani, IDFC First, Maruti, Mahindra, Persistent, Fortis,
+Manipal Hospitals; HSBC, Standard Chartered, UBS, Deutsche Bank, GSK, UnitedHealth, Allianz, OCBC, Walgreens,
+Nike, Mayo Clinic, Kaiser Permanente; Cohere, Cognition, Thinking Machines, Lambda, Baseten, Crusoe, MatX,
+Saronic; Toss, PayPay, Mercado Libre, Nubank, Octopus Energy, Checkout.com.
+`targets_edit.apply_items` wrote them; the network this was done from could not reach the vendor APIs, so
+the browser count stood in for `verify()`. Run `scraper.py --dry-run --target <id>` on each before relying on it.
+What was skipped, and boards that need a reader we don't have (Talentio, Comeet, TurboHire, Sense, Avature, Teamtailor,
+EU Greenhouse), are in `scraper/scripts/coverage/manual_browse_2027_01_02.json`. Shape checks:
+`tests/test_manual_browse_targets.py`.
+
+## Round 6 (2027-01-03)
+
+27 more boards, browser only (about 1,800 roles on the day), outside the US and India: UK (BT Group, BBC,
+ITV, Sky, NatWest on its RBS Workday, Trustpilot), Europe (Flix, Babbel, Vinted, Trade Republic, King,
+Kahoot!, Danske Bank, Novonesis), the Gulf (ADNOC, G42, Majid Al Futtaim, Aramco, Emaar, Etihad), Africa
+(MTN, Standard Bank, Discovery, Safaricom, Takealot) and Southeast Asia (PropertyGuru, Lalamove). Five of
+them replace old `playwright_html` rows (flixbus, natwest, kingcom, trade-republic, novozymes). Boards on EU
+Greenhouse or EU Lever (AUTO1, Rightmove, Jumia, SEB), Teamtailor, MokaHR, Salesforce-sites and Vodafone's
+Eightfold (its API refused the browser) are in the leads file.
+
+## Round 5 (2027-01-03)
+
+29 more boards, browser only (about 26,700 roles on the day): US defence and services (Lockheed Martin,
+L3Harris, Leidos, HII, KBR, Trinzic), medtech and research services (BD, Boston Scientific, ICON, Quest,
+Fortrea), industrials (3M, Johnson Controls, Otis, Teradyne, Volvo Group) and US consumer tech (Carvana,
+Zillow, Rocket, Gopuff, Peloton). Only about half of 88 large US, defence, medtech and GCC names were
+uncovered, so this pass found fewer gaps than the first four.
+
+## Round 4 and Avature boards (2027-01-03)
+
+31 more boards found the same way (`discovered_from: manual_browse_2027_01_03`, about 17,000 roles on the
+day) on existing readers (Zendesk, SentinelOne, Wiz, DigitalOcean, monday.com, Disney, Wolters Kluwer, Axis
+Max Life, eClerx, Tata Motors PV, ReNew, Syngene, Pearson ...). Five Avature boards (Tesco, TSMC,
+Woolworths Group, TotalEnergies, Siemens Energy/Omterra) and two HiBob boards (Volocopter, Ualá) went in
+through a follow-up pull request, so beta's scraper run is the readers' first live read: paging was checked
+in a browser, but this network could not send the scraper's own requests (HiBob's feed answers 401 without
+the `companyIdentifier` header). The Avature boards keep `timeout_seconds` 1800, since a full read is
+total/page size requests at least 2 s apart. If beta marks a read incomplete, no jobs are purged.
+
+## Four more niche_ats vendors (2027-01-03)
+
+`niche_ats` now also reads Sense (`<tenant>.sensehq.com/careers?pageSize=1000`, the page's own
+`__NEXT_DATA__`; job URL built as `/careers/jobs/<id>`), Deel (`jobs.deel.com/<org>/llms.txt`, which Deel's
+robots.txt points agents to; no date or description), Gupy (`<tenant>.gupy.io/`, `__NEXT_DATA__`; talent-pool
+entries kept) and Talentio (`open.talentio.com/r/1/c/<company>/homes/<id>`, one board per "home"; referral-only
+postings skipped). Robots: Deel allows all but `/api/`; Gupy disallows only `/companies` and `/candidates`;
+Talentio disallows nothing; Sense hosts serve no robots.txt. 12 boards use them (about 1,950 roles on the day):
+Zetwerk, LTTS, Klarna, Deel, Ambev, Itaú, PagBank, Preferred Networks (3 homes), LayerX (2 homes). Tests:
+`tests/test_niche_ats_<vendor>.py` with trimmed real fixtures in `tests/fixtures/niche_ats/`.
+Looked at and not added: TurboHire (robots `Disallow: /` and a token-gated API), Jobvite (HTML only),
+Taleo (RSS capped at the 10 newest jobs). Avature and HiBob got readers the same day (next section).
+
+## HiBob and Avature readers (2027-01-03)
+
+**HiBob** (`niche_ats` vendor `hibob`, board `https://<tenant>.careers.hibob.com/`). Feed
+`https://<tenant>.careers.hibob.com/api/job-ad`: one JSON response with every published ad (`jobAdDetails`; no
+paging). It answers 401 unless the request carries `companyIdentifier: <tenant>`, the tenant selector the careers
+SPA's own HTTP interceptor adds from the host's first label (no login, cookie or token). `VENDORS[v]["headers"]`
+holds per-vendor header templates, `niche_ats.feed_headers(vendor, slug)` formats them, and `NicheAtsScraper`
+passes them to `custom_site.polite_get(..., headers=...)`, which merges them into the request; the client's
+EmployedBot User-Agent and the robots/Crawl-delay hook are untouched (a `User-Agent`, `Cookie`, `Authorization` or
+transport header in `headers` is ignored). Job URL `/jobs/<uuid>`; location from `postingLocations` ("city, country",
+"; "-joined) or the ad's `country`, "" when `hideLocationInformation`; description = description, responsibilities,
+requirements and benefits HTML; `company` stays "" (not in the feed, so the target's name is used). Robots: the hosts
+serve the SPA shell for `/robots.txt`, i.e. no rules. Seen: Volocopter (9 roles), Ualá (9). Header-only sufficiency
+was read from the SPA's code and its anonymous calls in a browser; not yet fetched with the bot UA.
+
+**Avature** (`scrape_method: avature_api`, `scraper.AvatureScraper`; pure parser `niche_ats.parse_avature` and
+`niche_ats.avature_total`). Portals sit on the employer's own domain, one per path
+(`https://<host>/<ll_CC>/<portal>/<list page>`). The RSS feed (`<list page>/feed/`) always holds the 20 *oldest*
+postings and ignores paging, so the reader pages the server-rendered listing, newest first:
+`<scrape_url>/?jobRecordsPerPage=N&jobOffset=K`. Target:
+`{"scrape_method": "avature_api", "scrape_url": "https://careers.tesco.com/en_GB/careers/SearchJobs",
+"avature": {"page_size": 10, "offset_param": "jobOffset", "size_param": "jobRecordsPerPage"}}`. Folder-style lists
+(Omterra `.../en_US/jobs/Jobs`) use `folderRecordsPerPage`/`folderOffset`, with `listFilterMode=1` kept in
+`scrape_url`'s own query.
+- The tenant caps the page size (Tesco 10, TSMC 10, Woolworths 6, TotalEnergies 20, Omterra 20), so the offset
+  steps by the results a page actually returned. The read ends when a page adds no new job URL or the offset
+  reaches the legend's total ("1-10 of 743 results"; "999+" gives no total, so it pages until a page adds nothing).
+- One request at a time per host through `polite_get` (robots.txt and Crawl-delay on the shared client,
+  `MIN_HOST_GAP`, a 403/429 stops the board). It follows "A board read in part": `read_time_up()` before every
+  page after the first, `stopped_at_cap()` past `MAX_JOBS_PER_TARGET`, `mark_read_incomplete()` when a later page
+  fails or is blocked. A blocked or robots-refused first page returns None with no browser fallback.
+- A full board is about total/page-size GETs (Tesco ~75, TSMC ~80, Woolworths ~67) at >= 2 s each; such a target
+  needs `timeout_seconds` above the default, or it ends each run `degraded` at 85% of its limit.
+- Records: title, JobDetail/FolderDetail URL (`source=` tracking parameter dropped), numeric `job_id`, location,
+  posted date and legal entity where the tenant's theme shows them (`list-item-*` classes); never invented.
+  Robots: the five hosts checked allow `/<portal>` and `/*/<portal>` and disallow only `*qtvc=` URLs
+  (TotalEnergies ends `Disallow: /`, but `Allow: /*/careers` is the longer match). Tests: `tests/test_niche_ats_avature.py`, `tests/test_niche_ats_hibob.py` (fixtures in
+  `tests/fixtures/niche_ats/`); the paging and header-wiring tests skip where `scraper.py` cannot be imported.
+
 ## Niche startups and more ATS vendors (2026-12-08)
 
 - **New readers** (`scraper/niche_ats.py`, `scrape_method: niche_ats`, target `board: {vendor, slug}`):

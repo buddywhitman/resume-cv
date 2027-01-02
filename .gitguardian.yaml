@@ -5,3 +5,11 @@ secret:
       match: pvB5iAMcmu4ydUh2IW2O
     - name: RippleHire public career-site token, Axis Bank (part of the issuer's public apply URL, not a credential)
       match: WIXhCuz0XRZ7H0GZCwjJ
+    - name: RippleHire public career-site token, Tata Steel (part of the issuer's public apply URL, not a credential)
+      match: ULnMc1JcYcTNw7liaj2l
+    - name: RippleHire public career-site token, Mphasis (part of the issuer's public apply URL, not a credential)
+      match: ty4DfyWddnOrtpclQeia
+    - name: RippleHire public career-site token, Tata Technologies (part of the issuer's public apply URL, not a credential)
+      match: jjZIWXgr7fPCCF6T5yk4
+    - name: RippleHire public career-site token, STL (Sterlite Technologies) (part of the issuer's public apply URL, not a credential)
+      match: v0cOTxD3fgZqIF393gqj

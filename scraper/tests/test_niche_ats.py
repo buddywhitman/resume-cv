@@ -171,9 +171,11 @@ class DetectTests(unittest.TestCase):
         self.assertEqual(na.feed_url("bamboohr", "clearspace"), "https://clearspace.bamboohr.com/careers/list")
         self.assertEqual(na.board_url("rippling", "astra"), "https://ats.rippling.com/astra/jobs")
         self.assertEqual(na.board_url("personio", "cardmarket:com"), "https://cardmarket.jobs.personio.com/")
+        sample = {"talentio": "acme/homes/1"}   # a Talentio board is a company's numbered "home"
         for v in na.VENDORS:
-            self.assertTrue(na.feed_url(v, "acme").startswith("https://"))
-            self.assertEqual(na.detect_vendor(na.board_url(v, "acme"))[0], v)
+            slug = sample.get(v, "acme")
+            self.assertTrue(na.feed_url(v, slug).startswith("https://"))
+            self.assertEqual(na.detect_vendor(na.board_url(v, slug)), (v, slug))
 
 
 if __name__ == "__main__":

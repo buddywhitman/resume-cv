@@ -52,7 +52,8 @@ def verify(e: dict) -> int:
 
         async def go():
             async with httpx.AsyncClient(headers={"User-Agent": BOT_UA}, timeout=20, trust_env=False) as c:
-                _, text, _ = await custom_site.polite_get(c, url, site={"url": url})
+                _, text, _ = await custom_site.polite_get(c, url, site={"url": url},
+                                                          headers=niche_ats.feed_headers(v, sl))
             return len(niche_ats.parse(v, text or "", sl))
         try:
             return asyncio.run(go())
@@ -65,7 +66,7 @@ def verify(e: dict) -> int:
         return P.board_roles(kind, slug)
     cls = {"peoplestrong_api": "PeopleStrongScraper", "ripplehire_api": "RippleHireScraper", "successfactors_api": "SuccessFactorsScraper", "oracle_api": "OracleCloudHCMScraper",
            "phenom_api": "PhenomPeopleScraper", "recruitee_api": "RecruiteeScraper",
-           "keka_api": "KekaScraper", "darwinbox_api": "DarwinboxScraper"}.get(m)
+           "keka_api": "KekaScraper", "darwinbox_api": "DarwinboxScraper", "avature_api": "AvatureScraper"}.get(m)
     if cls:   # read the board with the production scraper itself, through the polite client
         import asyncio, httpx, scraper, crawl_policy
 

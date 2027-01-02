@@ -98,6 +98,63 @@ def with_handwritten(grid: dict) -> dict:
     return out
 
 
+# --- edge personas --------------------------------------------------------------------------
+# Profiles the grid's regular cells never produce, each one a shape that has broken a feed
+# before or that ranking changes tend to forget. Reported as their own table (run.py), so the
+# grid's means stay comparable with older reports.
+EDGES = {
+    "career switcher, 6y software to product, US": {
+        "categories": ["product"], "location_countries": ["us"], "cities": ["new york"], "work_auth": {"us": ["citizen"]},
+        "employment_types": ["full_time"], "education": "bachelors", "education_status": "completed", "stage": "professional",
+        "exp": [5, 8], "field_of_study": "cs", "skills": ["sql", "python", "jira"]},
+    "remote only, design, India": {
+        "categories": ["design/product_design"], "location_countries": ["in"], "cities": ["remote"], "modes": ["remote"],
+        "work_auth": {"in": ["citizen"]}, "employment_types": ["full_time"], "education": "bachelors",
+        "education_status": "completed", "stage": "professional", "exp": [1, 3], "field_of_study": "design",
+        "skills": ["figma"]},
+    "needs sponsorship everywhere, final year data, US only": {
+        "categories": ["data_ai/data"], "location_countries": ["us"], "work_auth": {"us": ["need_sponsorship"]},
+        "employment_types": ["internship", "new_grad_program", "full_time"], "education": "masters",
+        "education_status": "pursuing", "stage": "in_college", "exp": [0, 1], "grad_year": _YEAR + 1, "grad_month": 5,
+        "field_of_study": "statistics", "skills": ["python", "sql"]},
+    "part-time student, hospitality, UK": {
+        "categories": ["hospitality"], "location_countries": ["uk"], "cities": ["london"], "work_auth": {"uk": ["citizen"]},
+        "employment_types": ["part_time"], "education": "high_school", "education_status": "pursuing",
+        "stage": "in_college", "exp": [0, 1], "grad_year": _YEAR + 2, "field_of_study": "culinary"},
+    "freelancer, media, India": {
+        "categories": ["media"], "location_countries": ["in"], "cities": ["mumbai"], "work_auth": {"in": ["citizen"]},
+        "employment_types": ["freelance", "contract"], "education": "bachelors", "education_status": "completed",
+        "stage": "professional", "exp": [2, 4], "field_of_study": "film_media", "skills": ["video editing"]},
+    "leadership track, 7y engineering, US": {
+        "categories": ["engineering/software"], "location_countries": ["us"], "work_auth": {"us": ["citizen"]},
+        "employment_types": ["full_time"], "education": "masters", "education_status": "completed",
+        "stage": "professional", "exp": [6, 9], "leadership_track": True, "field_of_study": "cs"},
+    "two countries, finance, Germany and UK": {
+        "categories": ["finance"], "location_countries": ["de", "uk"], "work_auth": {"de": ["citizen"], "uk": ["authorised"]},
+        "employment_types": ["full_time"], "education": "masters", "education_status": "completed",
+        "stage": "professional", "exp": [2, 4], "field_of_study": "finance"},
+    "cleared citizen, public sector, US": {
+        "categories": ["public"], "location_countries": ["us"], "work_auth": {"us": ["citizen", "clearance"]},
+        "employment_types": ["full_time"], "education": "bachelors", "education_status": "completed",
+        "stage": "professional", "exp": [4, 8], "field_of_study": "public_policy"},
+    "school leaver apprentice, trades, UK": {
+        "categories": ["trades"], "location_countries": ["uk"], "work_auth": {"uk": ["citizen"]},
+        "employment_types": ["apprenticeship", "full_time"], "education": "high_school", "education_status": "completed",
+        "stage": "professional", "exp": [0, 0], "field_of_study": "iti_electrical"},
+    "returner after a gap, nursing, part time, Canada": {
+        "categories": ["healthcare/nursing"], "location_countries": ["ca"], "work_auth": {"ca": ["citizen"]},
+        "employment_types": ["part_time"], "education": "bachelors", "education_status": "completed",
+        "stage": "professional", "exp": [4, 8], "field_of_study": "nursing"},
+}
+
+
+def with_edges(grid: dict) -> dict:
+    out = dict(grid)
+    for name, prof in EDGES.items():
+        out[f"edge:{name}"] = {"cell": ("edge", name), "variant": "edge", "profile": prof}
+    return out
+
+
 # --- dev/test split and weekly labelling rotation ------------------------------------------
 TEST_FRACTION_PERCENT = 20
 
