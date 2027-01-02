@@ -4,13 +4,17 @@ name: Data sync PR
 # scraper/targets.json to the bot branch data/targets-sync, rebuilt from beta each time,
 # because main and beta are protected. This opens its pull request into beta, or leaves the
 # open one alone (the push already refreshed it), and arms auto-merge. Hosted, tiny.
+#
+# The node runs the last release, so its file also holds that release's version of every board.
+# The first step keeps only what the node changed since (scripts/merge_targets.py, three files):
+# board edits waiting on beta stay. A second run on the corrected branch finds nothing to do.
 on:
   push:
     branches: ["data/targets-sync"]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 concurrency:
@@ -22,7 +26,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Keep only what the node changed
+        id: keep
+        env:
+          RELEASE_PAT: ${{ secrets.RELEASE_PAT }}
+          WORKFLOW_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          TOKEN="$WORKFLOW_TOKEN"
+          if [ -n "${RELEASE_PAT:-}" ] && [ "$(GH_TOKEN=$RELEASE_PAT gh api "repos/$REPO" --jq .permissions.push 2>/dev/null || true)" = "true" ]; then TOKEN="$RELEASE_PAT"; fi
+          git init -q sync && cd sync
+          git remote add origin "https://x-access-token:$TOKEN@github.com/$REPO.git"
+          git fetch -q --depth 1 origin "+refs/heads/$HEAD:refs/remotes/origin/live" "+refs/heads/beta:refs/remotes/origin/beta" "+refs/heads/main:refs/remotes/origin/main"
+          git show origin/live:scraper/targets.json > ../live.json
+          git show origin/main:scraper/targets.json > ../released.json
+          git checkout -q -B sync origin/beta
+          python3 scripts/merge_targets.py ../live.json scraper/targets.json ../released.json
+          if git diff --quiet; then echo "changed=no" >> "$GITHUB_OUTPUT"; echo "beta already has everything the node found"; exit 0; fi
+          echo "changed=yes" >> "$GITHUB_OUTPUT"
+          if cmp -s scraper/targets.json ../live.json; then echo "the pushed file is already right"; exit 0; fi
+          git -c user.name="$(git log -1 --format=%an origin/live)" -c user.email="$(git log -1 --format=%ae origin/live)" commit -q -am "$(git log -1 --format=%B origin/live)"
+          git push -q --force origin "HEAD:refs/heads/$HEAD"
       - name: Open or keep the pull request into beta
+        if: steps.keep.outputs.changed == 'yes'
         env:
           RELEASE_PAT: ${{ secrets.RELEASE_PAT }}
           WORKFLOW_TOKEN: ${{ github.token }}

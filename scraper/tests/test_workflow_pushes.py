@@ -63,6 +63,31 @@ class MergeTargets(unittest.TestCase):
             m.main(["x", str(live), str(staged)])
             self.assertEqual([t["id"] for t in json.loads(staged.read_text())], ["a", "z"])
 
+    def test_a_board_we_dropped_as_a_duplicate_does_not_come_back_with_a_deploy(self):
+        m = _load_merge()
+        with tempfile.TemporaryDirectory() as d:
+            live, staged = Path(d) / "live.json", Path(d) / "targets.json"
+            (Path(d) / "data").mkdir()
+            (Path(d) / "data" / "employer_names.json").write_text(json.dumps({"names": {}, "boards": {"acme_india": "acme"}}))
+            live.write_text(json.dumps([{"id": "acme"}, {"id": "acme_india"}, {"id": "found"}]))
+            staged.write_text(json.dumps([{"id": "acme"}]))
+            m.main(["x", str(live), str(staged)])
+            self.assertEqual([t["id"] for t in json.loads(staged.read_text())], ["acme", "found"])
+
+    def test_the_way_back_takes_only_what_the_node_changed(self):
+        """The node runs the last release. Sending its whole file to beta undid every board edit waiting there."""
+        released = [{"id": "a", "name": "Ey"}, {"id": "b", "m": 1, "name": "Bo"}, {"id": "c"}, {"id": "gone"}, {"id": "e", "x": 1}]
+        live = [{"id": "a", "name": "Ey"}, {"id": "b", "m": 2, "r": 1, "name": "Bo"}, {"id": "gone"}, {"id": "e", "x": 2}, {"id": "new"}]
+        beta = [{"id": "a", "name": "EY"}, {"id": "b", "m": 1, "name": "BO"}, {"id": "c"}, {"id": "e", "x": 3}, {"id": "ours"}]
+        out, n = _load_merge().merge_changes(live, beta, released)
+        self.assertEqual(out, [{"id": "a", "name": "EY"}, {"id": "b", "m": 2, "name": "BO", "r": 1}, {"id": "e", "x": 3}, {"id": "ours"}, {"id": "new"}])
+        self.assertEqual(n, 3)                                       # repaired b, pruned c, found new
+        self.assertEqual(_load_merge().merge_changes(out, out, released)[0], out)        # a second run changes nothing
+
+    def test_the_sync_workflow_compares_with_the_release(self):
+        s = (ROOT / ".github" / "workflows" / "data-sync-pr.yml").read_text(encoding="utf-8")
+        self.assertIn("merge_targets.py ../live.json scraper/targets.json ../released.json", s)
+
 
 if __name__ == "__main__":
     unittest.main()
