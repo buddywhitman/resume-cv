@@ -52,6 +52,11 @@ COLUMNS = ("id", "fingerprint", "target_id", "company", "title", "url", "locatio
 
 _ARRAY_COLS = {"tech_stack", "certifications", "location_scopes", "grad_years", "inferred_signals"}
 _JSON_COLS = {"certifications"}  # jsonb in db_schema.py, not text[]
+# Stored as NULL when empty, exactly as scraper.py's insert does (`j.pay_kind or None`, ...). An
+# empty string is not the same value: the feed index reads `pay_kind IS NOT NULL` as "says it is
+# unpaid", so '' put every row outside every persona's exact set.
+_NULL_IF_EMPTY = {"category_path", "seniority_label", "leadership", "org_type", "visa_basis",
+                  "salary_currency", "salary_period", "pay_kind"}
 FORMAT = "personabench-fixture/1"
 
 
@@ -178,6 +183,17 @@ def read_fixture(path: str):
     return meta, recs
 
 
+def _db_value(rec: dict, col: str):
+    """One column as scraper.py's insert writes it."""
+    import psycopg2.extras
+    v = rec.get(col)
+    if col in _JSON_COLS:
+        return psycopg2.extras.Json(v or [])
+    if col in _NULL_IF_EMPTY:
+        return v or None
+    return v
+
+
 def load(dsn: str, records: list, reset: bool = False) -> int:
     """Insert the fixture into a scratch database whose schema dashboard.py created. Rows are
     live as of now (last_seen_at = scraped_at = NOW()), with their production ids."""
@@ -189,8 +205,7 @@ def load(dsn: str, records: list, reset: bool = False) -> int:
             if reset:
                 cur.execute("DELETE FROM jobs WHERE fingerprint LIKE 'fixture:%%'")
             cols = list(COLUMNS)
-            vals = [tuple(psycopg2.extras.Json(r.get(c) or []) if c in _JSON_COLS else r.get(c) for c in cols)
-                    for r in records]
+            vals = [tuple(_db_value(r, c) for c in cols) for r in records]
             psycopg2.extras.execute_values(
                 cur,
                 f"INSERT INTO jobs ({', '.join(cols)}, is_active, scraped_at, last_seen_at) VALUES %s "

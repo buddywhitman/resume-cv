@@ -105,6 +105,31 @@ class TestMetrics(unittest.TestCase):
         self.assertTrue(all(M.passes(good).values()))
 
 
+
+class TestGradeG2(unittest.TestCase):
+    """RUBRIC.md r1: 2 = picked field, named place, their level; 1 = one of the three a step off."""
+    def test_picked_field_place_level(self):
+        self.assertEqual(O.grade(row(), STUDENT), 2)
+
+    def test_one_step_off_each_way(self):
+        self.assertEqual(O.grade(row(location_scopes=["us"], location_scope="us", location="Austin, US"), STUDENT), 1)
+        self.assertEqual(O.grade(row(category_path="data_ai/data"), STUDENT), 1)          # neighbouring root
+        self.assertEqual(O.grade(row(role_type="junior"), dict(STUDENT, employment_types=["internship"],
+                                                               grad_year=2099)), 1)    # one rung up
+
+    def test_two_steps_off_is_zero(self):
+        self.assertEqual(O.grade(row(category_path="data_ai/data", location_scopes=["us"], location_scope="us",
+                                     location="Austin, US"), STUDENT), 0)
+        self.assertEqual(O.grade(row(category_path="healthcare/nursing"), STUDENT), 0)    # unrelated field
+        self.assertEqual(O.grade(row(role_type="senior"), STUDENT), 0)                   # far level
+
+    def test_guessed_level_is_not_evidence(self):
+        self.assertEqual(O.grade(row(role_type="mid", inferred_signals=["seniority"]), STUDENT), 2)
+
+    def test_g1_kept_for_old_reports(self):
+        self.assertEqual(O.grade(row(role_type="senior"), STUDENT, "g1"), 2)
+        self.assertEqual(O.grade(row(category_path="data_ai/data"), STUDENT, "g1"), 0)
+
 if __name__ == "__main__":
     unittest.main()
 

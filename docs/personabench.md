@@ -71,9 +71,51 @@ What it is not:
 * **Inferred flags are a heuristic.** Production's `inferred_signals` are not returned; the
   title-only guess is kept except where production states years, or its level or work arrangement
   differs from the guess.
-* **A few thousand rows, not 800k.** Recall is measured inside the sample; the relaxed floor
-  (`build_feed_relaxed`) fills thin feeds sooner than it would in production, so Leak@50 on thin
-  cells overstates production. Compare runs against each other, not against the targets.
+* **A few thousand rows, not 800k.** Recall is measured inside the sample, and a thin cell runs
+  out of roles in its own field and place after a handful of rows, so the top 50 reaches far
+  rows (other fields, sponsored roles in countries the persona did not name) much sooner than on
+  production. Leak@50 and inversions on thin cells overstate production. No persona hit the
+  authorisation floor (`Engine.min_rows`) on the 2027-01-02 fixture. Compare runs against each
+  other, not against the targets.
+* **Empty text is NULL.** The loader writes `''` as NULL for the columns `scraper.py` does
+  (`pay_kind`, `org_type`, `visa_basis`, ...). It matters: the index reads `pay_kind IS NOT NULL`
+  as "says it is unpaid", and a first load that kept `''` put every row outside every exact set.
+
+## Proxy grade g2 (2027-01-02)
+
+Where no gold label exists, nDCG and inversions use `oracle.grade`. The first proxy (g1) gave 2
+for a picked field in a named place and 1 for the same top-level field anywhere, whatever the
+level, so a senior role scored 2 for a student and a neighbouring field scored 0. g2 follows
+RUBRIC.md r1: 2 is a picked field, a named place and their level; 1 is exactly one of the three a
+step off (the same top-level field or one next to it in `taxonomy.ADJACENT_ROOTS`, the same
+field where they could work but did not name, or one rung of level away, new-grad and junior
+being one rung); 0 is anything further. A level the classifier only guessed counts as theirs.
+`--grade g1` keeps the old proxy, and a baseline with another grade version is compared on
+Leak@50 and recall only.
+
+## Baseline on the offline fixture (2027-01-02)
+
+5,197 rows, 295 personas, recall sample = the whole fixture. Commit `bench/personabench-fixture`.
+
+| metric | g1 mean | g2 mean | g2 worst cell | target |
+|---|---:|---:|---:|---:|
+| Leak@50 | 0.0101 | 0.0101 | 0.42 | 0.002 |
+| Eligible recall | 0.819 | 0.819 | 0.685 | 0.98 |
+| nDCG@20 | 0.862 | 0.803 | 0.163 | 0.85 |
+| Inversions / 100 pairs | 12.3 | 19.5 | 88.9 | 3 |
+
+What the leaks are (top 50, all personas): 129 of 149 are "not authorised" and almost all come
+from the sponsored route. The engine's sponsored route admits a role in any country the person is
+not authorised in when sponsorship is likely (`route_mask`), while the oracle only lets it through
+in a country the person said they would need sponsorship for. A Germany-based student who asked
+for sponsorship in the Netherlands sees UK apprenticeships. One of the two is wrong, and which one
+is a product decision. The rest are "years 2 > 1+0" (a stated two years shown to someone with at
+most one).
+
+What the inversions are (g1): among the close rows (band 1) a role in a neighbouring field at the
+person's level sorts above a role in their own top-level field one level off (closeness charges 3
+for a level miss and 2 more for the root), and above a role in a picked field and place whose only
+miss is the level or hours.
 
 Row ids are production ids, so a leak in a report can be opened on the live site.
 

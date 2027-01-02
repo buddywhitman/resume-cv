@@ -68,6 +68,19 @@ class TestBuildRecord(unittest.TestCase):
             self.assertIsInstance(self.rec[k], list, k)
 
 
+class TestDbValues(unittest.TestCase):
+    def test_empty_text_is_null_as_the_scraper_writes_it(self):
+        # pay_kind '' reads as "says it is unpaid" in the feed index (pay_kind IS NOT NULL).
+        rec = F.build_record(dict(NURSE, _q=[]))
+        rec.update(pay_kind="", org_type="", visa_basis="", category_path="")
+        for col in ("pay_kind", "org_type", "visa_basis", "category_path"):
+            self.assertIsNone(F._db_value(rec, col), col)
+        self.assertEqual(F._db_value(dict(rec, pay_kind="unpaid"), "pay_kind"), "unpaid")
+
+    def test_json_column(self):
+        self.assertEqual(F._db_value({"certifications": None}, "certifications").adapted, [])
+
+
 class TestFile(unittest.TestCase):
     def test_round_trip(self):
         rec = F.build_record(dict(NURSE, _q=[]))

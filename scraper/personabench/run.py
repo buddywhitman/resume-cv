@@ -58,7 +58,8 @@ def sample_ids(conn, n: int, seed: int) -> list:
         return [r[0] for r in cur.fetchall()]
 
 
-def evaluate(persona_id: str, profile: dict, order_ids: list, rows: dict, sample: list, gold: dict) -> dict:
+def evaluate(persona_id: str, profile: dict, order_ids: list, rows: dict, sample: list, gold: dict,
+             grade_version: str = "") -> dict:
     def verdict(jid):
         lab = gold.get((persona_id, jid))
         if lab is not None:
@@ -71,7 +72,7 @@ def evaluate(persona_id: str, profile: dict, order_ids: list, rows: dict, sample
         if lab is not None and "grade" in lab:
             return int(lab["grade"])
         row = rows.get(jid)
-        return O.grade(row, profile) if row else 0
+        return O.grade(row, profile, grade_version) if row else 0
 
     top = order_ids[:TOP]
     judged = {jid: verdict(jid) for jid in top}
@@ -99,7 +100,8 @@ def evaluate(persona_id: str, profile: dict, order_ids: list, rows: dict, sample
 def to_markdown(report: dict) -> str:
     lines = ["# PersonaBench report", "",
              f"Run {report['started']} · {report['personas']} personas · index {report['index_rows']} rows · "
-             f"recall sample {report['sample']} rows · gold labels {report['gold_labels']}", "",
+             f"recall sample {report['sample']} rows · gold labels {report['gold_labels']} · "
+             f"proxy grade {report.get('grade_version', 'g1')}", "",
              "| metric | mean | worst cell | target |", "|---|---:|---:|---:|"]
     for k, t in M.TARGETS.items():
         lines.append(f"| {k} | {report['summary'][k]['mean']:.4f} | {report['summary'][k]['worst']:.4f} | {t} |")
@@ -138,6 +140,7 @@ def _log_run(args, report: dict) -> None:
         payload = {"summary": report["summary"], "personas": report["personas"], "cells": report["cells"],
                    "cells_passing": report["cells_passing"], "index_rows": report["index_rows"],
                    "sample": report["sample"], "gold_labels": report["gold_labels"], "seed": args.seed,
+                   "grade_version": report.get("grade_version"),
                    "only": args.only, "variants": not args.no_variants, "seconds": report["seconds"],
                    "leak_reasons": report["leak_reasons"][:10]}
         conn = None
@@ -162,6 +165,8 @@ def main(argv=None):
     ap.add_argument("--only", default="", help="substring filter on persona ids")
     ap.add_argument("--no-variants", action="store_true")
     ap.add_argument("--baseline", default="")
+    ap.add_argument("--grade", default=O.GRADE_VERSION, choices=("g1", "g2"),
+                    help="proxy interest grade where no gold label exists (oracle.grade)")
     ap.add_argument("--fail-on-regression", action="store_true")
     args = ap.parse_args(argv)
 
@@ -202,7 +207,7 @@ def main(argv=None):
         if isinstance(o, Exception):
             results[pid] = {"error": f"{type(o).__name__}: {o}"}
             continue
-        m = evaluate(pid, spec["profile"], o, rows, sample, gold)
+        m = evaluate(pid, spec["profile"], o, rows, sample, gold, args.grade)
         results[pid] = m
         reasons.update(lk["why"] for lk in m["leaks"])
 
@@ -220,6 +225,7 @@ def main(argv=None):
     report = {
         "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "seconds": round(time.time() - t0, 1),
         "index_rows": int(ix.n), "personas": len(personas), "sample": len(sample), "gold_labels": len(gold),
+        "grade_version": args.grade,
         "summary": summary, "cells_passing": sum(all(all(m["pass"].values()) for m in ms) for ms in by_cell.values()),
         "cells": len(by_cell), "leak_reasons": reasons.most_common(30), "results": results,
     }
@@ -232,8 +238,14 @@ def main(argv=None):
     _log_run(args, report)
 
     if args.baseline and os.path.exists(args.baseline):
-        base = json.load(open(args.baseline))["summary"]
-        regress = [k for k in M.TARGETS
+        base_report = json.load(open(args.baseline))
+        base = base_report["summary"]
+        if base_report.get("grade_version", "g1") != args.grade:
+            print(f"baseline used proxy grade {base_report.get('grade_version', 'g1')}, this run {args.grade}: "
+                  "nDCG and inversions are not comparable")
+        comparable = [k for k in M.TARGETS
+                      if base_report.get("grade_version", "g1") == args.grade or k in ("leak@50", "recall")]
+        regress = [k for k in comparable
                    if (summary[k]["mean"] > base[k]["mean"] + 1e-4 if k in ("leak@50", "inversions")
                        else summary[k]["mean"] < base[k]["mean"] - 1e-4)]
         print("regressions vs baseline:", regress or "none")
