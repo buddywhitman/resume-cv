@@ -10455,6 +10455,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                      free_reveals.visitor_key(user_clerk_id, self.get_client_ip()),
                                      len(jobs), total_eligible, apply_quota.get("apply_left"))
 
+                        # Disclose the referral after ranking and pagination, on the per-request copy.
+                        partners = employer_pilot.partner_jobs(cur, jobs)
+                        for job in jobs:
+                            if job.get("id") in partners:
+                                job["employer_partner"] = True
                         self.send_json({
                             "jobs": jobs,
                             # The true count stays, so the upgrade prompt can say how many

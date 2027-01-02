@@ -38,6 +38,17 @@ been closed longer than the role keeps them (90 days unless set). A complete syn
 once; the second removes them. A failed or capped sync removes nobody. `employer_removals` keeps counts only.
 Commissions are billing records and stay.
 
+## Candidate onboarding and hiring partners
+
+On the final onboarding step, signed-in candidates can save normally or choose **Save and review GitHub evidence**.
+The latter opens the profile evidence controls. Opening them neither reads GitHub nor shares a report.
+The candidate still chooses to collect evidence, preview it and share it with a specific employer.
+
+The jobs feed marks **Hiring partner** and explains the possible referral fee on cards, rows, swipe and details.
+One query checks the returned job IDs after ranking, without modifying the shared feed cache.
+Only an active job with a verified individual route and an active employer workspace qualifies.
+Target-wide tracking parameters alone never qualify. A label or click cannot confirm an application or a start.
+
 ## Evidence an applicant shares
 
 Asking creates one link per applicant, which the employer sends from its own ATS, so we never hold a contact detail.
