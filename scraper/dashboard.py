@@ -12235,6 +12235,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "SELECT target_id, degraded_reason, jobs_found, jobs_found_max"
                             " FROM target_health WHERE status = 'degraded' AND target_id != ALL(%s)"
                             " ORDER BY jobs_found_max DESC NULLS LAST LIMIT 30", [_excl])]
+                    # The newest read of each board since yesterday that refused something (scraper.drop_reason).
+                    out["dropped"] = [
+                        {"target": t, "titles": ti, "links": li, "pools": po, "kept": k or 0, "shown": sh or []}
+                        for t, ti, li, po, k, sh in rows(
+                            "SELECT target_id, COALESCE((dropped->>'title')::int, 0), COALESCE((dropped->>'link')::int, 0),"
+                            " COALESCE((dropped->>'talent_pool')::int, 0), jobs_kept, dropped->'titles' FROM ("
+                            "SELECT DISTINCT ON (target_id) * FROM target_reads WHERE day >= CURRENT_DATE - 1 AND dropped IS NOT NULL"
+                            " AND target_id != ALL(%s) ORDER BY target_id, run_at DESC) r"
+                            " ORDER BY COALESCE((dropped->>'title')::int, 0) DESC, COALESCE((dropped->>'link')::int, 0) DESC LIMIT 40", [_excl])]
                     out["unresolvable_count"] = len(unresolvable_targets)
                     out["repairs"] = [{"key": o or "pending", "n": n} for o, n in rows(
                         "SELECT outcome, COUNT(*) FROM target_repairs GROUP BY 1 ORDER BY 2 DESC")]
@@ -18179,7 +18188,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
   // the overview, so a new panel is never silently unreachable.
   var VIEW_OF = {
     ingest: "overview", signals: "overview",
-    degraded: "ingestion", failing: "ingestion", methods: "ingestion", pressure: "ingestion", composition: "ingestion",
+    degraded: "ingestion", dropped: "ingestion", failing: "ingestion", methods: "ingestion", pressure: "ingestion", composition: "ingestion",
     accounts: "users", orgs: "users", risk: "users",
     tickets: "support", role_reports: "support", feedback_reports: "support", feedback: "support",
     product: "growth", usefulness: "growth", referrals: "growth",
@@ -18460,6 +18469,17 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
                 '<td class="num tnum">'+num(r.peak)+'</td>',
                 '<td class="num tnum">'+num(r.found)+'</td>',
                 '<td style="white-space:normal;color:var(--muted)">'+esc(r.reason)+'</td>'];
+      }));
+
+    html += panel("dropped", "Refused postings",
+      "rows a board returned that we did not take for a job; a real job title here is a gap in our rules", null,
+      table(["Target","Kept","Not a job title","No own link","Talent pool","Titles refused"], D.dropped, function(r){
+        return ['<td class="mono">'+esc(r.target)+'</td>',
+                '<td class="num tnum">'+num(r.kept)+'</td>',
+                '<td class="num tnum">'+num(r.titles)+'</td>',
+                '<td class="num tnum">'+num(r.links)+'</td>',
+                '<td class="num tnum">'+num(r.pools)+'</td>',
+                '<td style="white-space:normal;min-width:240px;color:var(--muted)">'+esc((r.shown||[]).join("; "))+'</td>'];
       }));
 
     html += panel("failing", "Failing targets",

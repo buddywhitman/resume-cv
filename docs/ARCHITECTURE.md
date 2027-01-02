@@ -191,7 +191,9 @@ flowchart TD
     T -- "'talent community', 'register<br/>your interest', 'general application'" --> X5["DROP"]
     T -- no --> H{"_ATS_HOST_RE matches?"}
     H -- "yes - greenhouse/lever/workday/…" --> K["KEEP<br/>a row on an ATS host is a<br/>posting by construction"]
-    H -- no --> N{"_ROLE_NOUN_RE or _CJK_ROLE_RE?"}
+    H -- no --> R{"reads_records(method)?"}
+    R -- "yes - JazzHR, SuccessFactors, Phenom…<br/>on the employer's own host" --> K
+    R -- "no - links off a page" --> N{"_ROLE_NOUN_RE or _CJK_ROLE_RE?"}
     N -- yes --> K
     N -- no --> X6["DROP<br/>scraped off a generic page and<br/>never names a role"]
 ```

@@ -441,6 +441,8 @@ CREATE TABLE IF NOT EXISTS target_reads (
     reader_hash    TEXT,                   -- the board's config and its reader's code
     PRIMARY KEY (target_id, run_at)
 );
+-- What the quality gate refused, by reason, with a few of the titles: {"link": 2, "title": 5, "titles": ["..."]}.
+ALTER TABLE target_reads ADD COLUMN IF NOT EXISTS dropped JSONB;
 CREATE INDEX IF NOT EXISTS idx_target_reads_day ON target_reads (day);
 
 -- Overnight jumps nobody believes until somebody looks (hiring_signals.is_step). 'checking' until

@@ -28,6 +28,7 @@ class TestRecordTargetHealthDrift(unittest.TestCase):
     def tearDown(self):
         with self.db.conn.cursor() as cur:
             cur.execute("DELETE FROM target_health WHERE target_id = %s;", (self.target_id,))
+            cur.execute("DELETE FROM target_reads WHERE target_id = %s;", (self.target_id,))
             cur.execute("DELETE FROM target_repairs WHERE target_id = %s;", (self.target_id,))
         self.db.conn.commit()
         self.db.conn.close()
@@ -60,6 +61,15 @@ class TestRecordTargetHealthDrift(unittest.TestCase):
         self.assertIn("apply host changed", reason)
         # History must not have been erased by the bad run - a later real fix needs it.
         self.assertEqual(jobs_max, 800)
+
+    def test_what_the_gate_refused_is_kept_with_the_read(self):
+        target = {"id": self.target_id, "name": "Drift Test Co", "scrape_method": "custom_site"}
+        self.db.record_target_health(target, "ok", jobs_found=5, jobs_kept=2,
+                                     read={"dropped": {"title": 2, "link": 1, "titles": ["Neck Creams", "Investors"]}})
+        self.db.record_target_health(target, "ok", jobs_found=2, jobs_kept=2, read={"dropped": {}})
+        with self.db.conn.cursor() as cur:
+            cur.execute("SELECT dropped FROM target_reads WHERE target_id = %s ORDER BY run_at", (self.target_id,))
+            self.assertEqual([r[0] for r in cur.fetchall()], [{"title": 2, "link": 1, "titles": ["Neck Creams", "Investors"]}, None])
 
     def test_degraded_does_not_increment_consecutive_failures(self):
         """A degraded target is still reachable; it must be scraped at full frequency,

@@ -1034,11 +1034,18 @@ def reader_code(cls) -> str:
     return _READER_CODE[cls]
 
 
+# Their postings always sit on the vendor's own host, so the title rule never touched them.
+_VENDOR_HOST_READERS = frozenset({"workday_api", "lever_api", "ashby_api", "smartrecruiters_api", "workable_api", "oracle_api"})
+
+
 def reader_hash(target: dict, cls) -> str:
     """What decided this read: the board's own config and its reader's code. A raised cap or a
-    changed pager shows in it without anybody writing it down."""
+    changed pager shows in it without anybody writing it down. So does the quality gate no longer asking a job system's
+    records for a role noun (2 January 2027): about one opening in seven more on those boards is our change, not hiring."""
+    method = target.get("scrape_method")
+    gate = "gate:records" if reads_records(method) and method not in _VENDOR_HOST_READERS else ""
     cfg = json.dumps({k: v for k, v in target.items() if k not in _NOT_READER_CONFIG}, sort_keys=True, default=str)
-    return hashlib.sha1((cfg + reader_code(cls)).encode()).hexdigest()[:16]
+    return hashlib.sha1((cfg + reader_code(cls) + gate).encode()).hexdigest()[:16]
 
 
 # Footer/nav boilerplate that is never a job title.
@@ -1354,7 +1361,12 @@ _NOT_A_POSTING_RE = re.compile(
     r"|\bdo\s+not\s+sell\b"
     r"|\bexecutive\s+bios\b"
     r"|\bbecome\s+an?\s+(?:partner|reseller|installer)\b"
-    r"|^click\s+here$",
+    r"|^(?:please\s+)?click\s+(?:here|on\b|the\b|below)|^apply\s+(?:here|now|today|online)\b"
+    # The same thing in other words and languages, and an employer trying out its own system.
+    r"|\binitiativbewerbung(?:en)?\b|\bcandidatura\s+(?:espont[âa]nea|spontanea)\b|\bcandidature\s+spontan[ée]e\b"
+    r"|\bspontanans[öo]kan\b|\bopen\s+sollicitatie\b"
+    r"|\bdo(?:n['’]?t|\s+not)\s+see\s+(?:your|a|the|what)\b|^(?:general|expressions?\s+of)\s+interest\b|^resume\s+drop\b"
+    r"|^test(?:ing)?\s+(?:job|posting|requisition|req)\b|\bdo\s+not\s+apply\b",
     re.I)
 
 _GENERIC_TITLE_BLOCKLIST = {
@@ -1394,6 +1406,17 @@ _ATS_HOST_RE = re.compile(
     r")(/|$)",
     re.IGNORECASE,
 )
+
+# Readers that collect links, posts or lists, so a row may be anything the page linked to and its title must name a
+# role. Every other reader returns a job system's own records, which are postings by construction on any host: on the
+# employer's own domain the role-noun test below refused 53% of Maruti Suzuki's openings, 40% of Outokumpu's, and
+# "Front of House Team Member", "Deputy Sheriff", "Painter" and "Electrical Drafter" everywhere (2 January 2027).
+LINK_READERS = frozenset({"playwright_html", "custom_site", "reddit_api", "hn_hiring_api", "github_api", "speedyapply_api"})
+
+
+def reads_records(method: Optional[str]) -> bool:
+    return bool(method) and method not in LINK_READERS
+
 
 # A real job title names a role. This is a positive signal, unlike the blocklist above -
 # a blocklist can never enumerate the open-ended junk a generic company page yields
@@ -1560,11 +1583,25 @@ def clean_job_title(raw: Optional[str]) -> Optional[str]:
     return (t if len(t) >= 3 else collapsed)[:180]
 
 
-def is_probably_a_job_title(title: Optional[str], url: Optional[str] = None) -> bool:
+def drop_reason(title: Optional[str], url: Optional[str], method: Optional[str] = None) -> str:
+    """Why the quality gate refuses a row: "link", "talent_pool" or "title"; "" when it is a posting. `method` is the
+    board's reader.
+
+    Counted per board (target_reads.dropped) because a refusal leaves no other trace: whole occupations were missing
+    from _ROLE_NOUN_RE for months and nothing said so."""
+    if not is_valid_job_url(url):
+        return "link"
+    if is_probably_a_job_title(title, url, reads_records(method)):
+        return ""
+    return "talent_pool" if _NOT_A_POSTING_RE.search(" ".join((title or "").split())) else "title"
+
+
+def is_probably_a_job_title(title: Optional[str], url: Optional[str] = None, records: bool = False) -> bool:
     """Rejects titles that are actually nav-menu/boilerplate/marketing text rather than a
     role. Two tiers, because the two kinds of source fail differently:
 
-    * A row whose URL is on an ATS's own host is a real posting by construction - only
+    * A row whose URL is on an ATS's own host, or that a reader took from a job system's
+      records (`records`), is a real posting by construction - only
       the explicit boilerplate blocklist applies. (Requiring an English role noun here
       would delete legitimate non-English postings; measured at ~7% of structured-API
       rows.)
@@ -1591,7 +1628,7 @@ def is_probably_a_job_title(title: Optional[str], url: Optional[str] = None) -> 
     # are not roles; nobody can be eligible for one, and they cost a click to find out.
     if _NOT_A_POSTING_RE.search(collapsed):
         return False
-    if url and _ATS_HOST_RE.match(url):
+    if records or (url and _ATS_HOST_RE.match(url)):
         return True
     # Non-ATS tier only, like the role-noun test below it: both are English-specific, and
     # a structured API's own rows are real by construction.
@@ -2789,9 +2826,10 @@ class DB:
             with self.conn.cursor() as cur:
                 cur.execute(
                     "INSERT INTO target_reads (target_id, status, jobs_found, jobs_kept, fetched, reported_total, capped, "
-                    "duration_s, source_group, reader_hash) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                    "duration_s, source_group, reader_hash, dropped) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
                     (target.get("id"), status, found, kept, read.get("fetched"), read.get("reported_total"),
-                     bool(read.get("capped")), read.get("duration_s"), target.get("scrape_method"), read.get("reader_hash")))
+                     bool(read.get("capped")), read.get("duration_s"), target.get("scrape_method"), read.get("reader_hash"),
+                     json.dumps(read["dropped"]) if read.get("dropped") else None))
             self.conn.commit()
         except Exception as e:
             log.debug(f"could not record the read of {target.get('id')}: {e}")
@@ -9130,6 +9168,8 @@ async def scrape_target(
         # Keep the API's own first complaint: without it target_health only says "fell back".
         why = f" ({str(api_warnings.messages[0])[:120]})" if api_warnings.messages else ""
         mark_read_incomplete(f"{method} failed; read via generic Playwright fallback{why}")
+        if read_meta_ctx.get() is not None:
+            read_meta_ctx.get()["page_links"] = True   # links off a page, so the title rule applies (drop_reason)
         token = relax_location_ctx.set(target.get("relax_location", False))
         try:
             pw_target = target.copy()
@@ -9909,6 +9949,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
                     jobs_to_insert = []
                     jobs_kept_count = 0
+                    dropped: dict = {}
                     # Every fingerprint this board returned that cleared the quality
                     # gate - including the ones already in Postgres, which are the
                     # whole point. Those never reach insert_many, so nothing else
@@ -9922,7 +9963,12 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         # A dead/generic link or a nav-menu label mistaken for a job title
                         # is worse than no listing at all - drop it here, once, for every
                         # source (see is_valid_job_url / is_probably_a_job_title).
-                        if not is_valid_job_url(job.url) or not is_probably_a_job_title(job.title, job.url):
+                        why = drop_reason(job.title, job.url, "playwright_html" if read_meta.get("page_links") else target.get("scrape_method"))
+                        if why:
+                            dropped[why] = dropped.get(why, 0) + 1
+                            shown = dropped.setdefault("titles", [])
+                            if why == "title" and job.title and len(shown) < 5 and job.title[:80] not in shown:
+                                shown.append(job.title[:80])
                             continue
                         # Counted here, not from len(jobs_to_insert): a dedup-only skip
                         # (already in Postgres from an earlier run) must not look like a
@@ -10032,7 +10078,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         db.record_target_health(target, target_status, len(jobs),
                                                 inserted_count, target_error,
                                                 jobs_kept=jobs_kept_count,
-                                                apply_host=dominant_apply_host(jobs), read=read_meta)
+                                                apply_host=dominant_apply_host(jobs), read={**(read_meta or {}), "dropped": dropped})
 
                 except Exception as proc_e:
                     log.warning(f"Error processing jobs for {target['id']}: {proc_e}")
