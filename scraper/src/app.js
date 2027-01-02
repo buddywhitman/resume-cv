@@ -6321,23 +6321,23 @@ function whyLine(j){
     (term ? (bits.length ? " " : "") + tl("The title names {term}.").replace("{term}", term) : "");
 }
 // No ATS tells us how many people applied. What we do know: how old the posting is and how
-// many people on Employed opened it in the last 14 days. Labelled a proxy wherever it shows.
+// many people on Employed opened it in the last 14 days. The explanation says so wherever it shows.
 function oddsProxy(j){
   var days = (j.mins || 0) / 1440, n = j.opened || 0, level;
   if (days <= 3 && n <= 3) level = "early";
   else if (days > 21 || n >= 15) level = "busy";
   else level = "steady";
-  var label = { early: tl("Early"), steady: tl("Some interest"), busy: tl("Older or popular") }[level];
+  var label = { early: tl("Early applicant"), steady: tl("Some interest"), busy: tl("Older or popular") }[level];
   var detail = agoLabel(j) + ". " +
     (n === 1 ? tl("1 person here opened it in the last 14 days.")
              : tl("{n} people here opened it in the last 14 days.").replace("{n}", n)) + " " +
-    tl("A proxy: we cannot see how many applied.");
+    tl("How many applied is not public.");
   return { level: level, label: label, detail: detail };
 }
 function oddsBadge(j){
   var o = oddsProxy(j);
   return '<span class="b odds odds-' + o.level + '" title="' + esc(o.detail) + '">' +
-    esc(tl("Odds proxy")) + ': ' + esc(o.label) + '</span>';
+    esc(o.label) + '</span>';
 }
 function todayRoles(list){
   if (state.q || state.lucky) return [];

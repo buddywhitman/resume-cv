@@ -59,9 +59,10 @@ class Client(unittest.TestCase):
         self.assertIn('(view === "cards" || view === "table" || view === "swipe")', self.fn("renderToday"))
         self.assertIn('view === "swipe" ? lsJSON("guaq.todayOpen", "") !== day', self.fn("todayFolded"))
 
-    def test_odds_is_labelled_a_proxy(self):
-        self.assertIn("A proxy: we cannot see how many applied.", self.fn("oddsProxy"))
-        self.assertIn("Odds proxy", self.fn("oddsBadge"))
+    def test_the_interest_chip_says_what_it_rests_on_in_plain_words(self):
+        self.assertIn("How many applied is not public.", self.fn("oddsProxy"))
+        self.assertIn('title="\' + esc(o.detail)', self.fn("oddsBadge"))
+        self.assertNotIn('tl("Odds proxy")', APP)
 
     def test_strongest_term_uses_word_boundaries(self):
         self.assertIn("[^a-z0-9+#]", self.fn("strongestTerm"))

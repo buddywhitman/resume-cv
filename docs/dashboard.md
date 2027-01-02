@@ -1306,9 +1306,9 @@ look.
 - **Odds proxy** (`oddsProxy`): from posting age and `opened`, the number of people on
   Employed who pressed Apply on the role in the last 14 days (`apply_tracking.OPENS`,
   recounted every ten minutes by the background flush loop, never on the request path;
-  `dev_admin` excluded). Early (3 days or less and 3 opens or fewer), Older or popular
-  (over 21 days or 15 or more opens), otherwise Some interest. Always labelled a proxy:
-  no ATS gives applicant counts.
+  `dev_admin` excluded). Early applicant (3 days or less and 3 opens or fewer), Older or popular
+  (over 21 days or 15 or more opens), otherwise Some interest. The chip shows only that; what it
+  rests on, and that applicant counts are not public, is in its tooltip and under More.
 
 ## Work evidence on the profile (`work_evidence.py`, 2026-12-24)
 
