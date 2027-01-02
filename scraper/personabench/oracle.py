@@ -230,8 +230,8 @@ def level_distance(row: dict, p: dict) -> int:
     wanted = _wanted_levels(p)
     if rt in wanted:
         return 0
-    i = _RUNG[rt]
-    return 1 if any(abs(i - _RUNG[w]) == 1 for w in wanted) else 2
+    gap = min(abs(_RUNG[rt] - _RUNG[w]) for w in wanted)
+    return min(gap, 2)
 
 
 def _field_distance(cat: str, picks: list) -> int:

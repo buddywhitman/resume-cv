@@ -117,6 +117,13 @@ class TestGradeG2(unittest.TestCase):
         self.assertEqual(O.grade(row(role_type="junior"), dict(STUDENT, employment_types=["internship"],
                                                                grad_year=2099)), 1)    # one rung up
 
+    def test_new_grad_and_junior_are_one_rung(self):
+        early = dict(MID, exp=[1, 3], categories=["data_ai/data"])
+        r = row(category_path="data_ai/data", location_scopes=["us"], location_scope="us", location="Austin, US")
+        self.assertEqual(O.level_distance(dict(r, role_type="new_grad"), early), 0)
+        self.assertEqual(O.level_distance(dict(r, role_type="senior"), early), 1)
+        self.assertEqual(O.level_distance(dict(r, role_type="lead_exec"), early), 2)
+
     def test_two_steps_off_is_zero(self):
         self.assertEqual(O.grade(row(category_path="data_ai/data", location_scopes=["us"], location_scope="us",
                                      location="Austin, US"), STUDENT), 0)

@@ -1,13 +1,13 @@
 # PersonaBench report
 
-Run 2027-01-02T18:10:25Z · 295 personas · index 5197 rows · recall sample 5197 rows · gold labels 0 · proxy grade g2
+Run 2027-01-02T18:14:27Z · 295 personas · index 5197 rows · recall sample 5197 rows · gold labels 0 · proxy grade g2
 
 | metric | mean | worst cell | target |
 |---|---:|---:|---:|
 | leak@50 | 0.0101 | 0.4200 | 0.002 |
 | recall | 0.8192 | 0.6849 | 0.98 |
-| ndcg@20 | 0.8067 | 0.2345 | 0.85 |
-| inversions | 17.8659 | 88.8731 | 3.0 |
+| ndcg@20 | 0.8189 | 0.2345 | 0.85 |
+| inversions | 16.5046 | 88.8731 | 3.0 |
 
 ## Worst cells
 
