@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (219; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (220; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -86,6 +86,7 @@ Every variable the code reads (219; 73 explained nowhere else yet). Defaults are
 | `FAKE_DOOR_START` | "2027-01-11" | surveys.py | docs/billing.md, docs/observability.md |
 | `FEED_BUILD_CONCURRENCY` | "3" | dashboard.py | docs/dashboard.md |
 | `FEED_BUILD_WAIT_S` | "45" | dashboard.py | docs/dashboard.md |
+| `FEED_EMPLOYER_RUN` | "3" | feed_index.py | docs/dashboard.md |
 | `FEED_INDEX` | "1" | dashboard.py | docs/b2b-personas.md |
 | `FEED_INDEX_CACHE_MB` | "32" | feed_index.py | - |
 | `FEED_INDEX_CONCURRENCY` | "3" | dashboard.py | - |

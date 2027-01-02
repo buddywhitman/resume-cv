@@ -50,7 +50,7 @@ import feed_search
 import inference
 import taxonomy
 import work_history
-from suitability_scorer import wanted_role_types, is_fresher
+from suitability_scorer import wanted_role_types, is_fresher, _full_time_for
 
 log = logging.getLogger("job_scraper.feed_index")
 
@@ -1008,6 +1008,61 @@ def needs_sponsorship_everywhere(p: dict) -> bool:
     return any("need_sponsorship" in (st or []) for st in auth.values())
 
 
+# Level rungs for ranking distance: new-grad and junior are one rung (the first full-time job).
+_RUNGS = {"internship": 0, "new_grad": 1, "junior": 1, "mid": 2, "senior": 3, "lead_exec": 4,
+          "founding_engineer": 3}
+
+
+def _rung_gap(ix, sub, levels) -> np.ndarray:
+    """Over `sub`: rungs from the row's level to the nearest of `levels` (0 for a level off the
+    ladder or unset: nothing to measure)."""
+    want = [_RUNGS[str(w).strip().lower()] for w in levels if str(w).strip().lower() in _RUNGS]
+    vals = ix.v_rt.values
+    t = np.zeros(len(vals) + 1, dtype=np.int8)
+    if want:
+        for code, v in enumerate(vals):
+            r = _RUNGS.get(str(v).lower())
+            if r is not None:
+                t[code] = min(abs(r - w) for w in want)
+    return t[ix.rt[sub]]
+
+
+def _stated_years(p: dict) -> bool:
+    exp = p.get("exp") or []
+    return isinstance(exp, list) and len(exp) > 1 and all(isinstance(x, (int, float)) for x in exp[:2])
+
+
+def profile_level_window(p: dict, levels) -> set:
+    """The profile's levels narrowed to the rungs around the years they stated, for ranking only.
+
+    "Full time" expands to the whole ladder above a few years (suitability_scorer._full_time_for),
+    so a five-year engineer's exact set held junior and new-grad roles level with mid and senior
+    ones, with the same level points. Eligibility is untouched: those roles stay in the feed and
+    only leave the exact set. A level chip (the person picking levels by hand) is never narrowed,
+    and neither is a leadership track above the floor. The window (PersonaBench g2 / RUBRIC.md r1):
+    two or more years takes new-grad programmes out, four or more junior roles too, nine or more mid
+    roles too, and at most eight years without a leadership track takes lead and executive roles out.
+    """
+    levels = set(levels or ())
+    if still_studying(p):
+        return levels
+    exp = p.get("exp") or []
+    try:
+        lo, hi = float(exp[0]), float(exp[1])
+    except (IndexError, TypeError, ValueError):
+        return levels
+    out = set(levels)
+    if lo >= 2:
+        out.discard("new_grad")
+    if lo >= 4:
+        out.discard("junior")
+    if lo >= 9:
+        out.discard("mid")
+    if hi <= 8 and not p.get("leadership_track"):
+        out.discard("lead_exec")
+    return out or levels
+
+
 def profile_routes(p: dict) -> list:
     """The routes the profile asked for (the browser's defaultRoutes, server-side): always
     "where I can already work" once a country is named, plus what they chose for abroad."""
@@ -1089,13 +1144,17 @@ def section_values(p: dict, chips: dict, field_domains=None) -> dict:
     if levels:
         src["level"] = "chip"
     else:
-        levels = sorted(wanted_role_types(p.get("kinds"), p.get("employment_types"), p))
+        levels = sorted(profile_level_window(p, wanted_role_types(p.get("kinds"), p.get("employment_types"), p)))
         if levels:
             src["level"] = "profile"
         elif still_studying(p):
             levels, src["level"] = ["internship", "junior", "new_grad"], "default"
         else:
-            src["level"] = None
+            # A profile that saved only hours ("Part time") asks for no level, so an experienced
+            # returner's feed ranked a junior technician level with a mid nursing role. Their
+            # stated years give the level, as full-time would have (PersonaBench edge persona).
+            levels = sorted(profile_level_window(p, _full_time_for(p))) if _stated_years(p) else []
+            src["level"] = "default" if levels else None
     hours = sorted(set(chips.get("employment_kinds") or []))
     if hours:
         src["hours"] = "chip"
@@ -1393,6 +1452,34 @@ def prewarm_search(ix: "FeedIndex", n: int = 200):
             ix.text_table("v_title", w)
 
 
+def _spread_employers(order: np.ndarray, company: np.ndarray, block: np.ndarray, run: int) -> np.ndarray:
+    """`order` with each employer's rows spread out inside its block (a run of rows with the same
+    `block` value in `order`: tier, band and closeness), `run` at a time:
+    every employer's first `run` rows keep their order, then every employer's next `run`, and so on.
+
+    One employer with many openings filled whole first screens (PersonaBench: 19 of a feed's top 20
+    from one hospital group; 4.8 of 20 on average). Rows never leave their block, so no looser match
+    climbs above a closer one, and each employer's own rows keep their order. `run` <= 0 turns it off.
+    """
+    if run <= 0 or len(order) < 2:
+        return order
+    c = company[order].astype(np.int64)
+    key = block[order].astype(np.int64)
+    # A block is a run of equal keys in the order as given, numbered in that order, so blocks
+    # keep their sequence whatever their key values.
+    b = np.concatenate(([0], np.cumsum(key[1:] != key[:-1]))).astype(np.int64)
+    pos = np.arange(len(order), dtype=np.int64)
+    # k-th row of its employer within its block, counted in order
+    g = np.lexsort((pos, c, b))
+    gb, gc = b[g], c[g]
+    start = np.ones(len(g), dtype=bool)
+    start[1:] = (gb[1:] != gb[:-1]) | (gc[1:] != gc[:-1])
+    first = np.maximum.accumulate(np.where(start, np.arange(len(g)), 0))
+    k = np.empty(len(g), dtype=np.int64)
+    k[g] = np.arange(len(g)) - first
+    return order[np.lexsort((pos, k // run, b))]
+
+
 def _drop_copies(order: np.ndarray, groups: np.ndarray) -> np.ndarray:
     """`order` without the rows whose group (FeedIndex.copy_groups, by position) came earlier."""
     g = groups[order]
@@ -1584,6 +1671,15 @@ class Engine:
             # remote job) is not open to someone authorised elsewhere: same refusal test as
             # the sponsored route. Keep in step with dashboard.eligibility_route_sql.
             out |= in_auth_u | overlap | (remote_or_unspec & visa_not_false & rloc_not_true)
+            # A remote or unplaced role that refuses sponsorship, or asks you to live there
+            # already, names no country, so the test above hid it from everyone, the people who
+            # could take it included (about 9,500 roles on 2 Jan 2027). Its employer's other
+            # live roles say where it hires: it is open to someone authorised in one of those
+            # countries. Keep in step with dashboard.eligibility_route_sql.
+            if auth:
+                refuses = (ix.visa == 0) | (ix.rloc == 1)
+                home_co = ix.company_scope_table(auth)[ix.company]
+                out |= remote_or_unspec & refuses & home_co
         if "sponsored" in routes:
             # A NULL scope reads as '' here, neither remote nor unspecified, so it passes the
             # scope tests exactly as in SQL.
@@ -1826,6 +1922,7 @@ class Engine:
         place_ok = np.ones(len(sub), dtype=bool)
         place_pts = np.zeros(len(sub), dtype=np.int16)
         place_named = np.zeros(len(sub), dtype=bool)
+        remote_hit_all = np.zeros(len(sub), dtype=bool)
         pd = np.zeros(len(sub), dtype=np.int8)
         pl = sec["place"]
         mode_allows_remote = sec["mode"] != ["office"]
@@ -1841,6 +1938,7 @@ class Engine:
                 remote_hit = np.zeros(len(sub), dtype=bool)
             # Any of the places named: a city, a whole country, or a remote role open to them.
             place_ok = city_hit | country_hit | remote_hit
+            remote_hit_all = remote_hit
             place_pts = np.where(city_hit, 60, np.where(country_hit, 45, np.where(remote_hit, 35, 0))).astype(np.int16)
             place_named = city_hit | country_hit
             # Loosening distance
@@ -1939,6 +2037,25 @@ class Engine:
         closeness = (f_w + p_w).astype(np.int16)
         for name, mk in others:
             closeness += np.where(mk, 0, weights[name]).astype(np.int16)
+        # A level two or more rungs from every level asked for (a junior role for someone with
+        # twelve years, a director role for someone with two) is further than a neighbouring
+        # field at their level: one rung off costs 3, two or more cost 6, against 4 for the
+        # neighbouring field (PersonaBench g2; RUBRIC.md r1 "a level one step off").
+        if levels:
+            gap = _rung_gap(ix, sub, levels)
+            closeness += np.where(~kind_ok & ~guessed & (gap >= 2), 3, 0).astype(np.int16)
+            # A level the classifier only guessed ("Data Engineer" filed mid) is no evidence of a
+            # mismatch for someone past their first two years: their hours decide alone, so a
+            # neighbouring field's untitled role is not charged a level miss it may not have.
+            # Early careers keep the charge (their guessed mid goes to the far band below).
+            exp_w = p.get("exp") or []
+            settled = (not still_studying(p) and isinstance(exp_w, list) and len(exp_w) > 1
+                       and isinstance(exp_w[1], (int, float)) and exp_w[1] > 2)
+            if settled:
+                emp_ok = self.employment_mask(ix, sub, hours)
+                if emp_ok is None:
+                    emp_ok = np.ones(len(sub), dtype=bool)
+                closeness -= np.where(~kind_ok & guessed & emp_ok, weights["level"], 0).astype(np.int16)
         mismatch = np.zeros(len(sub), dtype=np.int8)
         for _, mk in others:
             mismatch += (~mk).astype(np.int8)
@@ -1959,6 +2076,17 @@ class Engine:
         if early:
             entry_stated = ix.v_rt.mask(["new_grad", "junior", "internship"])[rt_sub]
             mid_guess = (rt_sub == ix.v_rt.codes.get("mid", -9)) & ((ix.inf[sub] & INF_BITS["seniority"]) > 0)
+        # A role reached only by sponsorship, in a country the person neither works in nor named
+        # (someone in Germany asking for sponsorship in the Netherlands, shown a UK role that
+        # would sponsor), is a far place however near the country: they asked about one move.
+        unnamed_abroad = np.zeros(len(sub), dtype=bool)
+        if home and pl is not None and "sponsored" in (req.get("routes") or profile_routes(p)):
+            ht_ = ix.scope_table(home)
+            abroad_ = (~ht_[ix.scope[sub]] & ~_csr_any_sub(ix, sub, ht_)
+                       & ~ix.scope_table(("remote", "unspecified", "multiple"))[ix.scope[sub]]
+                       & (ix.scope[sub] != ix.v_scope.codes[NULL]))
+            unnamed_abroad = abroad_ & ~place_named & ~remote_hit_all
+            far = far | unnamed_abroad
         band = np.where(exact, 0, np.where(far | mid_guess, 2, 1)).astype(np.int8)
         sk_bucket = np.minimum(skill_hits + 2 * entry_stated, 3)
         # Skills reorder only the far band: among unrelated fields and far-off places, the
@@ -2047,6 +2175,10 @@ class Engine:
         # (JazzHR: five "Appointment Setter" ads, same title and place, five apply links) filled
         # a feed with copies, which read as a broken, random list. Keep the best-ranked copy.
         order = _drop_copies(order, ix.copy_groups()[sub])
+        if sort not in ("fresh", "lucky"):
+            # Blocks are tier, band and closeness: only equally close rows trade places.
+            blk = (((tier.astype(np.int64) << 2) | band) << 10) | np.where(exact, 0, np.minimum(closeness, 1023))
+            order = _spread_employers(order, ix.company[sub], blk, int(os.environ.get("FEED_EMPLOYER_RUN", "3")))
         # Compact dtypes: a result is cached per feed, and the widest feeds run to 500k rows.
         r.order = sub[order].astype(np.int32)
         r.exact = exact[order]
