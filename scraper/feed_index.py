@@ -1996,6 +1996,18 @@ class Engine:
         if levels:
             gap = _rung_gap(ix, sub, levels)
             closeness += np.where(~kind_ok & ~guessed & (gap >= 2), 3, 0).astype(np.int16)
+            # A level the classifier only guessed ("Data Engineer" filed mid) is no evidence of a
+            # mismatch for someone past their first two years: their hours decide alone, so a
+            # neighbouring field's untitled role is not charged a level miss it may not have.
+            # Early careers keep the charge (their guessed mid goes to the far band below).
+            exp_w = p.get("exp") or []
+            settled = (not still_studying(p) and isinstance(exp_w, list) and len(exp_w) > 1
+                       and isinstance(exp_w[1], (int, float)) and exp_w[1] > 2)
+            if settled:
+                emp_ok = self.employment_mask(ix, sub, hours)
+                if emp_ok is None:
+                    emp_ok = np.ones(len(sub), dtype=bool)
+                closeness -= np.where(~kind_ok & guessed & emp_ok, weights["level"], 0).astype(np.int16)
         mismatch = np.zeros(len(sub), dtype=np.int8)
         for _, mk in others:
             mismatch += (~mk).astype(np.int8)

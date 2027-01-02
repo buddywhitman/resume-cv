@@ -580,5 +580,40 @@ class LevelWindowForRanking(unittest.TestCase):
         self.assertEqual(fi.profile_level_window({"exp": [6, 8]}, {"junior"}), {"junior"})
         self.assertEqual(fi.profile_level_window({}, self.ALL), self.ALL)
 
+
+SENIOR_ROWS = [
+    _row(101, "Junior Software Engineer", "engineering/software/backend", "Bengaluru, India", "india", rt="junior", yoe=1),
+    _row(102, "Senior Data Engineer", "data_ai/data/data_eng", "Bengaluru, India", "india", rt="senior", yoe=8),
+    _row(103, "Data Engineer", "data_ai/data/data_eng", "Bengaluru, India", "india", rt="mid", yoe=2,
+         inferred=("seniority", "experience")),
+    _row(104, "Software Engineer", "engineering/software/backend", "Bengaluru, India", "india", rt="mid", yoe=5),
+    _row(105, "Staff Backend Engineer", "engineering/software/backend", "Bengaluru, India", "india", rt="senior", yoe=10),
+]
+SENIOR = {"categories": ["engineering/software"], "cities": ["bengaluru"], "location_countries": ["in"],
+          "work_auth": {"in": ["citizen"]}, "employment_types": ["full_time"], "education": "masters",
+          "education_status": "completed", "stage": "professional", "exp": [9, 15]}
+
+
+class LevelDistanceOrdersTheCloseRows(unittest.TestCase):
+    """PersonaBench g2: a level two rungs off is further than a neighbouring field at their level,
+    and a guessed level is not charged as a miss for someone past their first two years."""
+    @classmethod
+    def setUpClass(cls):
+        cls.ix = fi.FeedIndex.load(_Conn(SENIOR_ROWS), _parse, yield_s=0)
+        cls.eng = fi.Engine({}, lambda: _Companies(), min_rows=1)
+
+    def order(self, prefs):
+        r = self.eng.run(self.ix, prefs, {})
+        return [int(self.ix.id[p]) for p in r.order], [int(self.ix.id[p]) for p, e in zip(r.order, r.exact) if e]
+
+    def test_senior_order(self):
+        ids, exact = self.order(SENIOR)
+        self.assertEqual(exact, [105])
+        # own field one rung off, then the neighbouring field (stated senior, guessed mid),
+        # then own field two rungs off
+        self.assertLess(ids.index(104), ids.index(102))
+        self.assertLess(ids.index(102), ids.index(101))
+        self.assertLess(ids.index(103), ids.index(101))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
