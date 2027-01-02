@@ -555,5 +555,30 @@ class SnapshotSurvivesRestart(unittest.TestCase):
         self.assertFalse(live.restore())
 
 
+
+class LevelWindowForRanking(unittest.TestCase):
+    """profile_level_window: "Full time" expands to the whole ladder, but a five-year
+    professional's exact set should not hold junior and new-grad roles (PersonaBench g2,
+    research/results/personabench-offline-baseline-2027-01-02-g2.md). Ranking only."""
+    ALL = {"new_grad", "junior", "mid", "senior", "lead_exec", "founding_engineer"}
+
+    def test_floor_rises_with_years(self):
+        self.assertEqual(fi.profile_level_window({"exp": [4, 8]}, self.ALL),
+                         {"mid", "senior", "founding_engineer"})
+        self.assertEqual(fi.profile_level_window({"exp": [2, 3]}, self.ALL),
+                         {"junior", "mid", "senior", "lead_exec", "founding_engineer"} - {"lead_exec"})
+        self.assertEqual(fi.profile_level_window({"exp": [9, 15]}, self.ALL),
+                         {"mid", "senior", "lead_exec", "founding_engineer"})
+
+    def test_students_and_leadership_track_keep_their_levels(self):
+        stud = {"stage": "in_college", "exp": [0, 1]}
+        self.assertEqual(fi.profile_level_window(stud, {"internship", "junior"}), {"internship", "junior"})
+        lead = {"exp": [5, 8], "leadership_track": True}
+        self.assertIn("lead_exec", fi.profile_level_window(lead, self.ALL))
+
+    def test_never_empties_and_ignores_unstated_years(self):
+        self.assertEqual(fi.profile_level_window({"exp": [6, 8]}, {"junior"}), {"junior"})
+        self.assertEqual(fi.profile_level_window({}, self.ALL), self.ALL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

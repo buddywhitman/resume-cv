@@ -1008,6 +1008,35 @@ def needs_sponsorship_everywhere(p: dict) -> bool:
     return any("need_sponsorship" in (st or []) for st in auth.values())
 
 
+def profile_level_window(p: dict, levels) -> set:
+    """The profile's levels narrowed to the rungs around the years they stated, for ranking only.
+
+    "Full time" expands to the whole ladder above a few years (suitability_scorer._full_time_for),
+    so a five-year engineer's exact set held junior and new-grad roles level with mid and senior
+    ones, with the same level points. Eligibility is untouched: those roles stay in the feed and
+    only leave the exact set. A level chip (the person picking levels by hand) is never narrowed,
+    and neither is a leadership track above the floor. The window (PersonaBench g2 / RUBRIC.md r1):
+    two or more years takes new-grad programmes out, four or more junior roles too, and at most
+    eight years without a leadership track takes lead and executive roles out.
+    """
+    levels = set(levels or ())
+    if still_studying(p):
+        return levels
+    exp = p.get("exp") or []
+    try:
+        lo, hi = float(exp[0]), float(exp[1])
+    except (IndexError, TypeError, ValueError):
+        return levels
+    out = set(levels)
+    if lo >= 2:
+        out.discard("new_grad")
+    if lo >= 4:
+        out.discard("junior")
+    if hi <= 8 and not p.get("leadership_track"):
+        out.discard("lead_exec")
+    return out or levels
+
+
 def profile_routes(p: dict) -> list:
     """The routes the profile asked for (the browser's defaultRoutes, server-side): always
     "where I can already work" once a country is named, plus what they chose for abroad."""
@@ -1089,7 +1118,7 @@ def section_values(p: dict, chips: dict, field_domains=None) -> dict:
     if levels:
         src["level"] = "chip"
     else:
-        levels = sorted(wanted_role_types(p.get("kinds"), p.get("employment_types"), p))
+        levels = sorted(profile_level_window(p, wanted_role_types(p.get("kinds"), p.get("employment_types"), p)))
         if levels:
             src["level"] = "profile"
         elif still_studying(p):
