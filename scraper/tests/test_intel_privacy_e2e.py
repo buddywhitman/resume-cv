@@ -79,6 +79,8 @@ async def main():
             async def third_party(route):
                 r = route.request
                 if r.url.startswith(BASE):
+                    if r.method == "POST" and "/api/intel/settings" in r.url:
+                        await asyncio.sleep(0.9)        # a slow save: the next name is typed before it lands
                     return await route.continue_()
                 sent.append(readable(r))
                 if "array.js" in r.url:
@@ -91,6 +93,9 @@ async def main():
             if os.environ.get("PRIVACY_DEBUG"):
                 page.on("console", lambda m: print("console:", m.text[:300]))
                 page.on("pageerror", lambda e: print("pageerror:", str(e)[:300]))
+            # Start with no list: names left by an earlier run hid that adding three quickly kept only the last.
+            r = await ctx.request.post(f"{BASE}/api/intel/settings", data={"clerk_id": "dev_admin", "settings": {}})
+            assert r.ok, await r.text()
             q = "%7C".join("T%3A" + t for t in TICKERS)
             await page.goto(f"{BASE}/?e2e_bypass=1&view=intel#intel/compare?t.q={q}", wait_until="domcontentloaded")
             await page.wait_for_selector("#intelScreen", timeout=20000)
@@ -111,8 +116,10 @@ async def main():
                         await chip.click(timeout=800)
                     except Exception:
                         pass
-            on_screen = await page.evaluate("document.querySelector('#intelScreen').textContent.includes('ZZQA')")
-            assert on_screen, "the test tickers never reached the screen, so this test would prove nothing"
+            try:
+                await page.wait_for_function("t => t.every(x => document.querySelector('#iaWlBody').textContent.includes(x))", arg=TICKERS, timeout=10000)
+            except Exception:
+                raise AssertionError("names added one after another are missing from the watchlist: " + await page.evaluate("document.querySelector('#iaWlBody').textContent"))
             recording = await page.evaluate("window.posthog.sessionRecordingStarted ? window.posthog.sessionRecordingStarted() : window.__rec")
             assert not recording, "session replay is running in the workspace"
             # An error that quotes the name, and an event raised by our own code.
