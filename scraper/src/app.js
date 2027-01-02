@@ -6380,6 +6380,7 @@ function card(j){
     '<div class="head">' + logoTile(j) +
       '<div class="t"><div class="role">' + esc(j.role) + '</div>' +
       '<div class="co">' + coLine(j) + '</div></div></div>' +
+    partnerNotice(j) +
     '<div class="badges">' +
       (j.exact === false && j.why ? '<span class="b why" title="Why this is outside your exact matches">' + esc(j.why) + '</span>' : '') +
       (fresh ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>'
@@ -6502,13 +6503,20 @@ function sortHTML(){
       return '<button type="button" role="menuitemradio" class="opt sm" data-sort="' + o[0] + '" aria-checked="' + (cur === o[0]) + '">' + o[1] + '</button>';
     }).join("") + '</div>' : '');
 }
+function partnerBadge(j){
+  return j.employer_partner ? '<span class="b">' + esc(tl("Hiring partner")) + '</span>' : "";
+}
+function partnerNotice(j){
+  return j.employer_partner ? '<p class="hint">' + partnerBadge(j) + ' ' +
+      esc(tl("Employed may earn a referral fee if you start this job. Your match is unaffected.")) + '</p>' : '';
+}
 // A table row. The same facts as a card, one line each, in fixed columns so a long list can be
 // scanned down a column (newest, best match, who states pay) instead of read card by card.
 function rowHTML(j){
   var fresh = isFresh(j), pay = fmtPay(j.salary);
   var place = [j.city, j.mode].filter(Boolean).map(esc).join(" · ");
   return '<article class="card jrow" data-job="' + j.id + '"' + (state.sel === j.id ? ' aria-current="true"' : "") + '>' +
-    '<div class="jr-role"><span class="role">' + esc(j.role) + '</span>' +
+    '<div class="jr-role"><span class="role">' + esc(j.role) + '</span>' + partnerNotice(j) +
       (j.exact === false && j.why ? '<span class="b why" title="Why this is outside your exact matches">' + esc(j.why) + '</span>' : '') +
       (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>'
         : (j.visa_odds >= 0.6 ? '<span class="b likely" title="' + esc(visaWhy(j)) + '">LIKELY SPONSORS</span>' : '')) +
@@ -6612,6 +6620,7 @@ function swipeHTML(list){
         (fresh ? '<span class="b fresh">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>' : '<span class="b">' + esc(agoLabel(j)) + '</span>') +
         matchBadge(j) +
         '<span class="fact">' + esc(primaryCategory(j)) + '</span><span class="fact">' + esc(kindLabel(j.kind)) + '</span></div>' +
+      partnerNotice(j) +
       '<div class="sw-peek"><div class="kvlist">' + swipePeek(j) + '</div></div>' +
       '<div class="sw-extra">' + (swipeRole(j.role) !== j.role ? '<div class="s u-m10-0">' + esc(j.role) + '</div>' : '') + verifiedLine(j) + detailFacts(j) + '</div>' +
       '<button type="button" class="sw-more" data-swmore="1">' + esc(state.swipeMore ? t('swipe_less') : t('swipe_more')) + '</button>' +
@@ -7978,6 +7987,7 @@ function renderDetail(){
       // tabindex=-1 so openJob() can move focus here: the pane is the thing that just
       // appeared, and leaving focus on <body> made a keyboard user start over.
       '<div><h2 class="role" id="detailTitle" tabindex="-1" style="font-size:21px">' + esc(j.role) + '</h2><div class="co">' + coLine(j) + '</div></div></div>' +
+    partnerNotice(j) +
     '<div class="badges">' +
       (isFresh(j) ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>'
                      : '<span class="b" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</span>') +
@@ -11508,6 +11518,11 @@ function renderOnboard(){
   // answers do not change what it counts.
   var countHTML = (!editing && ["resume", "confirm"].indexOf(k) === -1)
     ? '<span class="ob-match" id="obMatchCount" aria-live="polite">Loading matches…</span>' : '<span class="ob-match"></span>';
+  if (!editing && !detour && !state.onboarded && state.user && i === S.length - 1) {
+    body += '<section class="gm"><h3>' + esc(tl("Show your work")) + '</h3><p>' +
+      esc(tl("Review public GitHub projects alongside your skills. They stay private until you choose what to share. Private work is welcome too.")) +
+      '</p><button class="btn sm" type="button" id="obEvidence">' + esc(tl("Save and review GitHub evidence")) + '</button></section>';
+  }
   if (showSkip || showJobsNow) {
     body += '<div class="foot2">' +
       (showSkip ? '<button class="skip" id="obSkip" data-obact="skip">' + skipLabel + '</button>' : '') +
@@ -11520,6 +11535,7 @@ function renderOnboard(){
     '<button class="btn primary" id="obNext" data-obact="next">' + nextLabel + '</button></div>';
 
   $("obBody").innerHTML = body;
+  if ($("obEvidence")) $("obEvidence").onclick = function(){ finishOnboard(true); };
   // wireRanges() fires its onChange once immediately on setup, with the value the slider
   // was already seeded to - not just on a real drag. Re-rendering unconditionally on
   // that call recreates the same range element, which fires the same setup-time
@@ -12315,7 +12331,7 @@ function onboardingStepIndexFromUrl(){
   return 0;
 }
 
-function finishOnboard(){
+function finishOnboard(reviewEvidence){
   var p = state.profile;
   feedCacheClear();          // new answers, new feed: nothing cached for the old profile stands
   // The step key, not a boolean - which answer was edited decides whether the feed's
@@ -12390,6 +12406,13 @@ function finishOnboard(){
     renderFilters();
     fetchBackendJobs();
 
+    if (reviewEvidence === true) {
+      go("profile");
+      var evidence = $("evidenceBox");
+      evidence.tabIndex = -1;
+      evidence.focus({preventScroll: true});
+      evidence.scrollIntoView({block: "center"});
+    }
     if (isRefValidityError) {
       toast(ref.message || "That referral code could not be verified.");
     } else if (ref.submitted && ref.status === "accepted") {
@@ -12408,7 +12431,7 @@ function finishOnboard(){
         buttonText: "Show me jobs ↗"
       });
     } else {
-      toast(tl("Profile saved. Here are your personalized matches."));
+      toast(tl(reviewEvidence === true ? "Profile saved. Review your evidence here." : "Profile saved. Here are your personalized matches."));
     }
   }).catch(function(err){
     console.error("Error saving onboarding:", err);

@@ -1123,6 +1123,20 @@ def apply_tracking_parameters(url, parameters):
     return parts._replace(query=urlencode([*current, *parameters.items()])).geturl()
 
 
+def partner_jobs(cur, jobs):
+    """Only individually verified, still active referral routes qualify for disclosure."""
+    ids = [int(j["id"]) for j in jobs if str(j.get("id", "")).isdigit()]
+    if not ids:
+        return set()
+    cur.execute("""SELECT l.job_id FROM employer_apply_links l
+                   JOIN organizations o ON o.id=l.org_id
+                   JOIN jobs j ON j.id=l.job_id
+                   WHERE l.job_id=ANY(%s) AND j.is_active AND l.verified_at IS NOT NULL
+                     AND l.redirect_active AND o.is_active AND NOT o.suspended
+                     AND 'employers'=ANY(o.workspaces)""", (ids,))
+    return {row[0] for row in cur.fetchall()}
+
+
 def save_target_link(conn, org_key, body):
     target = str(body.get("target_id") or "").strip()
     remove = body.get("remove") is True

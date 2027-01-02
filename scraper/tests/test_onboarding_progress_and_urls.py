@@ -71,7 +71,7 @@ class TestClientAutosavesAfterEveryStep(unittest.TestCase):
         self.assertIn("saveOnboardingDraft();", block)
 
     def test_final_step_still_sends_completed_true(self):
-        i = TPL.index("function finishOnboard()")
+        i = TPL.index("function finishOnboard(")
         j = TPL.index("function ", i + 10)  # start of the next top-level function
         block = TPL[i:j]
         self.assertIn("payload.completed = true;", block)

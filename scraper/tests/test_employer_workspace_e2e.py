@@ -424,6 +424,11 @@ class TestEmployerBrowser(unittest.TestCase):
         self.records[self.negative]["source"] = None
         self.write(panel.locator(".employerSaveLink"), "/api/admin/orgs/apply-link")
 
+        def partners():
+            import employer_pilot
+            with self.control.cursor() as cur:
+                return employer_pilot.partner_jobs(cur, [{"id": i} for i in (self.indexed, self.generic, self.closed)])
+        self.assertEqual(partners(), {self.indexed})
         candidate = self.new_page()
         generic = candidate.request.get(f"{self.base}/go/{self.generic}?s=email", max_redirects=0)
         self.assertEqual(generic.status, 302)
@@ -488,6 +493,7 @@ class TestEmployerBrowser(unittest.TestCase):
         expect(panel.locator(".employerLedger")).to_have_text("No confirmed starts.")
         self.records[attributed]["status"] = "Hired"
         self.write(panel.locator(".employerRemoveLink"), "/api/admin/orgs/apply-link")
+        self.assertEqual(partners(), set())
         fallback = candidate.request.get(f"{self.base}/go/{self.indexed}?s=email", max_redirects=0)
         self.assertEqual(fallback.headers["location"], self.careers + "?utm_source=employed-all")
         self.write(panel.locator(".employerRemoveTarget"), "/api/admin/orgs/apply-link")
@@ -886,6 +892,44 @@ class TestEmployerBrowser(unittest.TestCase):
                           "Could not be read on 25 Dec 2026"])
         disputed = page.locator(".ev-claim").nth(3).locator(".ev-facts li").inner_text()
         self.assertLess(disputed.index("I paired on it"), disputed.index("Merged into up/lib"))
+
+    def test_private_evidence_onboarding(self):
+        page = self.new_page({"width": 390, "height": 844})
+        page.add_init_script("localStorage.setItem('fixture.user', 'analyst')")
+        page.add_locator_handler(page.locator("#guaq-consent"),
+                                 lambda: page.locator('#guaq-consent [data-c="denied"]').click())
+        reads = []
+        page.on("request", lambda req: reads.append(req.url) if "/api/evidence/" in req.url else None)
+        page.goto(self.base + "/")
+        page.wait_for_function("document.querySelector('#obWrap.on')")
+        page.locator("#obNext").click()
+        page.locator('[data-stage="professional"]:not([data-fresh])').first.click()
+        page.locator('[data-pick="education"]').nth(2).click()
+        for _ in range(12):
+            if page.locator("#obEvidence").count():
+                break
+            page.locator("#obNext").click()
+        expect(page.locator("#obEvidence")).to_be_visible()
+        expect(page.locator("#obNext")).to_be_visible()
+        with page.expect_request(lambda r: r.url.endswith("/api/user/onboarding") and
+                                 r.method == "POST" and r.post_data_json.get("completed") is True):
+            page.locator("#obEvidence").click()
+        expect(page.locator("#evAdd")).to_be_visible(timeout=15000)
+        self.assertFalse(reads, "Opening evidence should never contact GitHub")
+        job = {"id": 8, "role": "Engineer", "co": "Fixture", "kind": "full_time",
+               "employer_partner": True, "skills": [], "tags": [], "city": "London", "mins": 20}
+        ordinary = dict(job, id=9, role="Designer")
+        del ordinary["employer_partner"]
+        page.route("**/api/jobs?*", lambda route: route.fulfill(json={"jobs": [job, ordinary], "total_count": 2}))
+        page.goto(self.base + "/feed")
+        expect(page.locator(".swipe-card").get_by_text("Hiring partner", exact=True)).to_be_visible()
+        expect(page.locator(".swipe-card p").filter(has_text="may earn a referral fee")).to_be_visible()
+        page.set_viewport_size({"width": 1440, "height": 960})
+        page.reload()
+        expect(page.locator('article.card[data-job="9"]')).to_be_visible()
+        expect(page.locator('article.card[data-job="9"]')).not_to_contain_text("Hiring partner")
+        page.locator('article.card[data-job="8"]').get_by_text("Hiring partner", exact=True).click()
+        expect(page.locator("#detail")).to_contain_text("may earn a referral fee")
 
     def test_a_github_failure_keeps_the_last_good_evidence_with_its_date(self):
         import work_evidence
